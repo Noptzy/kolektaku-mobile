@@ -1,6 +1,7 @@
 mod box_future;
 mod catalog;
 mod clock;
+mod home_snapshots;
 mod page_source;
 mod scene_search;
 mod source_provider;
@@ -13,6 +14,7 @@ mod video_source;
 pub use box_future::BoxFuture;
 pub use catalog::MetadataCatalog;
 pub use clock::Clock;
+pub use home_snapshots::{HomeSnapshots, StoredHome};
 pub use page_source::PageSource;
 pub use scene_search::SceneSearch;
 pub use source_provider::SourceProvider;

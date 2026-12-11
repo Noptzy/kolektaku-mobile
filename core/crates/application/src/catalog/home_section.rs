@@ -1,6 +1,8 @@
+use serde::{Deserialize, Serialize};
+
 use super::MediaCard;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HomeSectionId {
     Trending,
     Seasonal,
@@ -21,7 +23,7 @@ impl HomeSectionId {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct HomeSection {
     pub id: HomeSectionId,
     pub cards: Vec<MediaCard>,

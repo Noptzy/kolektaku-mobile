@@ -1,7 +1,8 @@
 use domain::media::{MediaRef, MediaSummary};
 use domain::source::SourceLink;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MediaCard {
     pub reference: MediaRef,
     pub title: String,
