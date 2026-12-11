@@ -50,6 +50,10 @@ abstract interface class CatalogGateway {
 
   Future<DetailViewDto> detail(MediaKindDto kind, MediaRefDto reference);
 
+  Future<DetailViewDto?> detailStored(MediaKindDto kind, MediaRefDto reference);
+
+  Future<UnitsDto?> unitsStored(MediaRefDto reference);
+
   Future<ProfileDto> profile(ProfileKindDto kind, BigInt id);
 
   Future<List<ProfileSummaryDto>> searchPeople(

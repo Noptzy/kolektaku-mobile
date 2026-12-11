@@ -195,10 +195,26 @@ class FakeCatalogGateway implements CatalogGateway {
   @override
   Future<DetailViewDto> detail(MediaKindDto kind, MediaRefDto reference) async {
     detailCalls++;
+    final wait = detailGate;
+    if (wait != null) await wait;
     final error = detailError;
     if (error != null) throw error;
     return detailResult!;
   }
+
+  DetailViewDto? storedDetail;
+  UnitsDto? storedUnits;
+  Future<void>? detailGate;
+  Future<void>? unitsGate;
+
+  @override
+  Future<DetailViewDto?> detailStored(
+    MediaKindDto kind,
+    MediaRefDto reference,
+  ) async => storedDetail;
+
+  @override
+  Future<UnitsDto?> unitsStored(MediaRefDto reference) async => storedUnits;
 
   @override
   Future<List<ProfileSummaryDto>> searchPeople(
@@ -229,6 +245,8 @@ class FakeCatalogGateway implements CatalogGateway {
   @override
   Future<UnitsDto> units(MediaRefDto reference, {String? source}) async {
     unitSources.add(source);
+    final wait = unitsGate;
+    if (wait != null) await wait;
     final error = unitsError;
     if (error != null) throw error;
     return unitsResult!;

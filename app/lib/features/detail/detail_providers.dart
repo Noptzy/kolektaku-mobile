@@ -8,12 +8,38 @@ import 'detail_request.dart';
 
 typedef UnitsArgs = ({DetailRequest request, String? source});
 
-final detailProvider = FutureProvider.autoDispose
-    .family<DetailViewDto, DetailRequest>((ref, request) {
+final detailProvider = StreamProvider.autoDispose
+    .family<DetailViewDto, DetailRequest>((ref, request) async* {
       ref.keepFor(detailKeepAlive);
-      return ref
-          .watch(catalogGatewayProvider)
-          .detail(request.kind, request.reference);
+      final gateway = ref.watch(catalogGatewayProvider);
+      DetailViewDto? stored;
+      try {
+        stored = await gateway.detailStored(request.kind, request.reference);
+      } on Object {
+        stored = null;
+      }
+      if (stored != null) yield stored;
+      try {
+        yield await gateway.detail(request.kind, request.reference);
+      } on Object {
+        if (stored == null) rethrow;
+      }
+    });
+
+final storedUnitsProvider = FutureProvider.autoDispose
+    .family<UnitsDto?, UnitsArgs>((ref, args) async {
+      try {
+        final stored = await ref
+            .watch(catalogGatewayProvider)
+            .unitsStored(args.request.reference);
+        final wanted = args.source;
+        if (stored == null || (wanted != null && stored.source != wanted)) {
+          return null;
+        }
+        return stored;
+      } on Object {
+        return null;
+      }
     });
 
 final unitsProvider = FutureProvider.autoDispose.family<UnitsDto, UnitsArgs>((

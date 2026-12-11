@@ -84,6 +84,16 @@ class BridgeCatalogGateway implements CatalogGateway {
       detail_api.mediaDetail(kind: kind, reference: reference);
 
   @override
+  Future<DetailViewDto?> detailStored(
+    MediaKindDto kind,
+    MediaRefDto reference,
+  ) => detail_api.mediaDetailStored(kind: kind, reference: reference);
+
+  @override
+  Future<UnitsDto?> unitsStored(MediaRefDto reference) =>
+      detail_api.unitsStored(reference: reference);
+
+  @override
   Future<ProfileDto> profile(ProfileKindDto kind, BigInt id) =>
       people.profile(kind: kind, id: id);
 
