@@ -11,10 +11,25 @@ use super::{
 const START: u64 = 5_000_000;
 const REFILL_MILLIS: u64 = 3_000;
 
+fn settings() -> BudgetSettings {
+    BudgetSettings {
+        per_minute: 20.0,
+        burst: 10.0,
+        screen_reserve: 3.0,
+        server_floor: 2.0,
+    }
+}
+
 fn budget() -> (Arc<RequestBudget>, Arc<FakePause>) {
     let pause = Arc::new(FakePause::at(START));
-    let budget = Arc::new(RequestBudget::new(pause.clone(), BudgetSettings::default()));
+    let budget = Arc::new(RequestBudget::new(pause.clone(), settings()));
     (budget, pause)
+}
+
+#[test]
+fn the_default_budget_never_allows_more_than_twenty_eight_a_minute() {
+    let defaults = BudgetSettings::default();
+    assert!(defaults.burst + defaults.per_minute <= 28.0);
 }
 
 async fn take_many(budget: &RequestBudget, lane: Lane, count: usize) {
@@ -106,7 +121,7 @@ async fn an_abandoned_screen_request_stops_holding_back_background_work() {
 #[tokio::test]
 async fn a_laned_client_spends_from_the_shared_budget() {
     let pause = Arc::new(FakePause::at(START));
-    let shared = Arc::new(RequestBudget::new(pause.clone(), BudgetSettings::default()));
+    let shared = Arc::new(RequestBudget::new(pause.clone(), settings()));
     let replies = (0..8).map(|_| Ok(HttpResponse::new(200, "{}"))).collect();
     let origin = Arc::new(FakeHttp::scripted(replies));
     let limited = Arc::new(
@@ -174,7 +189,9 @@ async fn the_client_charges_the_cost_its_policy_names() {
     let pause = Arc::new(FakePause::at(START));
     let replies = (0..2).map(|_| Ok(HttpResponse::new(200, "{}"))).collect();
     let origin = Arc::new(FakeHttp::scripted(replies));
+    let shared = Arc::new(RequestBudget::new(pause.clone(), settings()));
     let client = RateLimitedClient::new(origin, pause.clone(), RateLimitSettings::default())
+        .with_budget(shared)
         .with_cost(six_each);
     client
         .send(HttpRequest::get("https://x.test/1"))

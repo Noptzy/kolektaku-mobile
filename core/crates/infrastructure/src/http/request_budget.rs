@@ -23,7 +23,7 @@ impl Default for BudgetSettings {
     fn default() -> Self {
         Self {
             per_minute: 20.0,
-            burst: 10.0,
+            burst: 8.0,
             screen_reserve: 3.0,
             server_floor: 2.0,
         }
