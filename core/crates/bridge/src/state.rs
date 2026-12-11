@@ -6,8 +6,9 @@ use application::ports::{Clock, MetadataCatalog, SourceProvider, TranslationHeal
 use application::settings::AppSettingsStore;
 use application::sources::{ResolveSources, SourceDirectory, SourceHealth, SourceSwitches};
 use domain::media::MediaKind;
+use infrastructure::config::SourceSettings;
 use infrastructure::download::EpisodeDownloader;
-use infrastructure::http::{HttpClient, ReqwestClient};
+use infrastructure::http::{HttpClient, ReqwestClient, ResponseCache};
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::SourceRegistry;
 use infrastructure::storage::{
@@ -18,6 +19,8 @@ use infrastructure::storage::{
 use crate::error::BridgeError;
 use crate::service::home_locks::HomeLocks;
 
+const LOGO_CACHE_CAPACITY: usize = 200;
+
 pub struct AppState<C: MetadataCatalog> {
     pub catalog: Arc<C>,
     pub fresh_catalog: Arc<C>,
@@ -25,6 +28,8 @@ pub struct AppState<C: MetadataCatalog> {
     pub home_snapshots: Arc<SqliteHomeSnapshots>,
     pub home_locks: Arc<HomeLocks>,
     pub detail_snapshots: Arc<SqliteDetailSnapshots>,
+    pub source_sites: Arc<Vec<SourceSettings>>,
+    pub logo_cache: Arc<ResponseCache>,
     pub registry: SourceRegistry,
     pub directory: Arc<SourceDirectory>,
     pub library: Arc<SqliteLibraryRepository>,
@@ -73,6 +78,12 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         let highlights = Arc::new(SqliteHighlightStore::new(database.clone()));
         let home_snapshots = Arc::new(SqliteHomeSnapshots::new(database.clone()));
         let detail_snapshots = Arc::new(SqliteDetailSnapshots::new(database.clone()));
+        let logo_cache = Arc::new(ResponseCache::in_database(
+            database.clone(),
+            "logos",
+            clock.clone(),
+            LOGO_CACHE_CAPACITY,
+        ));
         let switches = SourceSwitches::load(library.as_ref()).await;
         let settings = AppSettingsStore::load(library.as_ref()).await;
         let directory =
@@ -101,6 +112,8 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             home_snapshots,
             home_locks: Arc::default(),
             detail_snapshots,
+            source_sites: Arc::default(),
+            logo_cache,
             registry,
             directory,
             library,
@@ -132,6 +145,11 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
 
     pub fn with_fresh_catalog(mut self, catalog: Arc<C>) -> Self {
         self.fresh_catalog = catalog;
+        self
+    }
+
+    pub fn with_source_sites(mut self, sites: Vec<SourceSettings>) -> Self {
+        self.source_sites = Arc::new(sites);
         self
     }
 

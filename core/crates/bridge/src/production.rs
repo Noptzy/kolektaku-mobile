@@ -139,7 +139,8 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     });
     Ok(state
         .with_fresh_catalog(fresh_catalog)
-        .with_background_catalog(background_catalog))
+        .with_background_catalog(background_catalog)
+        .with_source_sites(settings))
 }
 
 static GLOBAL: std::sync::OnceLock<AppState<AniListCatalog>> = std::sync::OnceLock::new();

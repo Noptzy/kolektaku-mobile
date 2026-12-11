@@ -3,6 +3,7 @@ pub mod clock;
 pub mod config;
 pub mod download;
 pub mod http;
+pub mod logos;
 pub mod scene;
 pub mod sources;
 pub mod storage;
