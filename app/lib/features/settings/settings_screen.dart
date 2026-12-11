@@ -106,6 +106,11 @@ class SettingsScreen extends ConsumerWidget {
                     children: [
                       _row(
                         context,
+                        SettingsPage.background,
+                        'Beranda dan detail siap lebih dulu',
+                      ),
+                      _row(
+                        context,
                         SettingsPage.notifications,
                         'Episode dan chapter baru',
                       ),

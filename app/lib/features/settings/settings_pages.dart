@@ -66,6 +66,14 @@ enum SettingsPage {
         'Simpan episode ke HP untuk ditonton tanpa internet. Pilih kualitas '
         'dan subtitle yang ikut disimpan di dalam file.',
   ),
+  background(
+    slug: 'data-latar',
+    title: 'Data di latar',
+    icon: LucideIcons.refreshCw,
+    intro:
+        'Kolektaku bisa menyiapkan Beranda dan detail di latar belakang, '
+        'jadi semuanya sudah tampil saat aplikasi dibuka.',
+  ),
   notifications(
     slug: 'notifikasi',
     title: 'Notifikasi',

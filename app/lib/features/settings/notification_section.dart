@@ -28,7 +28,6 @@ class _NotificationSectionState extends State<NotificationSection> {
   late final Notifier _notifier = widget.notifier ?? LocalNotifier();
   bool _enabled = false;
   bool _permitted = false;
-  int _hours = defaultHours;
   bool _loaded = false;
   bool _checking = false;
 
@@ -41,12 +40,10 @@ class _NotificationSectionState extends State<NotificationSection> {
   Future<void> _load() async {
     await _notifier.init();
     final enabled = await NotificationPrefs.enabled();
-    final hours = await NotificationPrefs.hours();
     final permitted = await _notifier.isPermitted();
     if (!mounted) return;
     setState(() {
       _enabled = enabled && permitted;
-      _hours = hours;
       _permitted = permitted;
       _loaded = true;
     });
@@ -57,7 +54,7 @@ class _NotificationSectionState extends State<NotificationSection> {
       await turnOnNotifications(_notifier);
     } else {
       await NotificationPrefs.setEnabled(false);
-      await cancelChecks();
+      await scheduleBackground();
     }
     await _load();
   }
@@ -110,12 +107,6 @@ class _NotificationSectionState extends State<NotificationSection> {
     }
   }
 
-  Future<void> _pickHours(int hours) async {
-    await NotificationPrefs.setHours(hours);
-    if (_enabled) await scheduleChecks(hours);
-    await _load();
-  }
-
   @override
   Widget build(BuildContext context) {
     if (!_loaded) return const SizedBox.shrink();
@@ -130,13 +121,6 @@ class _NotificationSectionState extends State<NotificationSection> {
               : 'Izin notifikasi belum diberikan. Nyalakan untuk meminta izin.',
           value: _enabled,
           onChanged: _toggle,
-        ),
-        ChoiceRow<int>(
-          title: 'Seberapa sering diperiksa',
-          hint: 'Android menggeser waktunya demi baterai.',
-          options: [for (final hours in hourChoices) (hours, '$hours jam')],
-          value: _hours,
-          onChanged: _pickHours,
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
