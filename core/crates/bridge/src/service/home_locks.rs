@@ -5,9 +5,11 @@ use application::catalog::HomePart;
 use domain::media::MediaKind;
 use tokio::sync::{Mutex as AsyncMutex, OwnedMutexGuard};
 
+type PartLock = Arc<AsyncMutex<()>>;
+
 #[derive(Default)]
 pub struct HomeLocks {
-    locks: Mutex<HashMap<(MediaKind, HomePart), Arc<AsyncMutex<()>>>>,
+    locks: Mutex<HashMap<(MediaKind, HomePart), PartLock>>,
 }
 
 impl HomeLocks {
