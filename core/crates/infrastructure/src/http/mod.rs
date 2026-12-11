@@ -10,6 +10,8 @@ mod response;
 mod response_cache;
 
 #[cfg(test)]
+mod cached_http_tests;
+#[cfg(test)]
 mod fake_http;
 #[cfg(test)]
 mod fake_pause;
