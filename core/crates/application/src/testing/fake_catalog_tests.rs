@@ -69,3 +69,38 @@ async fn a_registered_profile_is_returned_and_an_unknown_one_is_not_found() {
         ]
     );
 }
+
+#[tokio::test]
+async fn lists_asks_for_each_list_in_turn_by_default() {
+    use domain::media::MediaListKind;
+    let catalog = FakeCatalog::new()
+        .with_list(
+            MediaKind::Anime,
+            MediaListKind::Trending,
+            vec![summary(1, "A")],
+        )
+        .with_list(
+            MediaKind::Anime,
+            MediaListKind::Popular,
+            vec![summary(2, "B"), summary(3, "C")],
+        );
+    let pages = catalog
+        .lists(
+            MediaKind::Anime,
+            &[MediaListKind::Popular, MediaListKind::Trending],
+        )
+        .await
+        .unwrap();
+    let sizes: Vec<usize> = pages.iter().map(|page| page.items.len()).collect();
+    assert_eq!(sizes, vec![2, 1]);
+}
+
+#[tokio::test]
+async fn lists_fails_when_one_list_fails_by_default() {
+    use domain::media::MediaListKind;
+    let catalog = FakeCatalog::new().failing_with(SourceError::Unavailable("down".into()));
+    let result = catalog
+        .lists(MediaKind::Anime, &[MediaListKind::Trending])
+        .await;
+    assert!(matches!(result, Err(SourceError::Unavailable(_))));
+}

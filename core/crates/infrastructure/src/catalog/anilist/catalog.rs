@@ -13,6 +13,7 @@ use super::covers::fetch_covers;
 use super::discover::discover_variables;
 use super::format_lookup::fetch_comic_formats;
 use super::graphql::GraphQl;
+use super::grouped_lists::fetch_grouped;
 use super::list_request::list_request;
 use super::mapper::{map_detail, visible_summaries};
 use super::matching::match_all;
@@ -129,6 +130,14 @@ impl MetadataCatalog for AniListCatalog {
                 .await;
         }
         self.page(query, request.variables, page).await
+    }
+
+    async fn lists(
+        &self,
+        kind: MediaKind,
+        lists: &[MediaListKind],
+    ) -> Result<Vec<MediaPage>, SourceError> {
+        fetch_grouped(&self.graphql, kind, lists, self.clock.now_secs()).await
     }
 
     async fn search(

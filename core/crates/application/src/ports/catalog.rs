@@ -36,6 +36,20 @@ pub trait MetadataCatalog: Send + Sync {
         page: u32,
     ) -> impl Future<Output = Result<MediaPage, SourceError>> + Send;
 
+    fn lists(
+        &self,
+        kind: MediaKind,
+        lists: &[MediaListKind],
+    ) -> impl Future<Output = Result<Vec<MediaPage>, SourceError>> + Send {
+        async move {
+            let mut pages = Vec::with_capacity(lists.len());
+            for list in lists {
+                pages.push(self.list(kind, *list, 1).await?);
+            }
+            Ok(pages)
+        }
+    }
+
     fn search(
         &self,
         kind: MediaKind,

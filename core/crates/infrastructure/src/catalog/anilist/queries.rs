@@ -21,6 +21,10 @@ const RICH_EXTRA: &str = "synopsis: description(asHtml: false)";
 const PREQUELS: &str = "prequels: relations { edges { relationType(version: 2) } }";
 
 fn summary_fragment(rich: bool, prequels: bool) -> String {
+    named_summary_fragment("S", rich, prequels)
+}
+
+pub fn named_summary_fragment(name: &str, rich: bool, prequels: bool) -> String {
     let (cover, extra) = if rich {
         (RICH_COVER, RICH_EXTRA)
     } else {
@@ -29,7 +33,7 @@ fn summary_fragment(rich: bool, prequels: bool) -> String {
     let links = if prequels { PREQUELS } else { "" };
     format!(
         "
-fragment S on Media {{{SUMMARY_FIELDS}  {cover}
+fragment {name} on Media {{{SUMMARY_FIELDS}  {cover}
   {extra}
   {links}
 }}"

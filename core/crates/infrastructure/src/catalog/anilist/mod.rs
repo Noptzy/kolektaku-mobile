@@ -5,6 +5,7 @@ mod discover;
 mod format_lookup;
 mod format_scope;
 mod graphql;
+mod grouped_lists;
 mod list_request;
 mod mapper;
 mod matching;
@@ -43,6 +44,8 @@ mod catalog_test_support;
 mod catalog_titles_tests;
 #[cfg(test)]
 mod format_lookup_tests;
+#[cfg(test)]
+mod grouped_lists_tests;
 #[cfg(test)]
 mod scope_tests;
 

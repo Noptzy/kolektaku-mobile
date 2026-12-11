@@ -11,7 +11,7 @@ mod summary;
 pub use cover::RawCoverPage;
 pub use credits::{RawCharacterEdge, RawEdges, RawRecommendations, RawRelationEdge, RawStaffEdge};
 pub use detail::{RawDetail, RawExternalLink, RawStreamingEpisode, RawTrailer};
-pub use page::{RawBatchPage, RawDetailResponse, RawListResponse};
+pub use page::{RawBatchPage, RawDetailResponse, RawListResponse, RawPage};
 pub use people::{
     RawPeoplePage, RawPeopleResponse, RawPerson, RawPersonName, RawStudio, RawStudioResponse,
 };
