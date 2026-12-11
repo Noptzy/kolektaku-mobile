@@ -3214,6 +3214,7 @@ impl SseDecode for crate::dto::downloads::DownloadDto {
         let mut var_filePath = <Option<String>>::sse_decode(deserializer);
         let mut var_error = <Option<String>>::sse_decode(deserializer);
         let mut var_interrupted = <bool>::sse_decode(deserializer);
+        let mut var_skips = <Vec<crate::dto::stream_extras::SkipDto>>::sse_decode(deserializer);
         return crate::dto::downloads::DownloadDto {
             id: var_id,
             target: var_target,
@@ -3223,6 +3224,7 @@ impl SseDecode for crate::dto::downloads::DownloadDto {
             file_path: var_filePath,
             error: var_error,
             interrupted: var_interrupted,
+            skips: var_skips,
         };
     }
 }
@@ -5882,6 +5884,7 @@ impl flutter_rust_bridge::IntoDart for crate::dto::downloads::DownloadDto {
             self.file_path.into_into_dart().into_dart(),
             self.error.into_into_dart().into_dart(),
             self.interrupted.into_into_dart().into_dart(),
+            self.skips.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -7946,6 +7949,7 @@ impl SseEncode for crate::dto::downloads::DownloadDto {
         <Option<String>>::sse_encode(self.file_path, serializer);
         <Option<String>>::sse_encode(self.error, serializer);
         <bool>::sse_encode(self.interrupted, serializer);
+        <Vec<crate::dto::stream_extras::SkipDto>>::sse_encode(self.skips, serializer);
     }
 }
 

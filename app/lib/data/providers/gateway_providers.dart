@@ -5,6 +5,7 @@ import '../gateways/bridge_library_gateway.dart';
 import '../gateways/catalog_gateway.dart';
 import '../gateways/highlight_gateway.dart';
 import '../gateways/library_gateway.dart';
+import '../gateways/offline_gateway.dart';
 import '../gateways/scene_gateway.dart';
 import '../gateways/settings_gateway.dart';
 import '../gateways/source_gateway.dart';
@@ -20,6 +21,10 @@ final libraryGatewayProvider = Provider<LibraryGateway>(
 
 final sourceGatewayProvider = Provider<SourceGateway>(
   (ref) => const BridgeSourceGateway(),
+);
+
+final offlineGatewayProvider = Provider<OfflineGateway>(
+  (ref) => const BridgeOfflineGateway(),
 );
 
 final sceneGatewayProvider = Provider<SceneGateway>(

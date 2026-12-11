@@ -20,6 +20,7 @@ class WatchRequest {
     this.expectedMinutes,
     this.scene,
     this.synopsis,
+    this.downloadId,
   });
 
   final MediaRefDto reference;
@@ -33,6 +34,9 @@ class WatchRequest {
   final int? expectedMinutes;
   final SceneEstimate? scene;
   final String? synopsis;
+  final int? downloadId;
+
+  bool get fromDownload => downloadId != null;
 
   WatchRequest copyWith({
     double? episode,
@@ -54,6 +58,7 @@ class WatchRequest {
       expectedMinutes: expectedMinutes,
       scene: clearStart ? null : scene,
       synopsis: synopsis,
+      downloadId: downloadId,
     );
   }
 }

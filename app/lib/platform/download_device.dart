@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -16,6 +18,8 @@ abstract interface class DownloadDevice {
   Future<bool> open(String target, String name);
 
   Future<int?> openForReading(String target);
+
+  Future<bool> exists(String target);
 
   Future<String?> folder();
 }
@@ -58,6 +62,12 @@ class ChannelDownloadDevice implements DownloadDevice {
   @override
   Future<bool> delete(String target) async =>
       await _call<bool>('delete', {'target': target}) ?? false;
+
+  @override
+  Future<bool> exists(String target) async {
+    if (!target.startsWith('content://')) return File(target).exists();
+    return await _call<bool>('exists', {'target': target}) ?? false;
+  }
 
   @override
   Future<int?> openForReading(String target) async {

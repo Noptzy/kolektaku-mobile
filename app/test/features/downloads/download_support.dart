@@ -35,4 +35,5 @@ DownloadDto job(
   bytes: BigInt.from(bytes),
   filePath: filePath,
   interrupted: interrupted,
+  skips: const [],
 );

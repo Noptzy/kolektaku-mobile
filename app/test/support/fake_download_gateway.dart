@@ -38,6 +38,7 @@ class FakeDownloadGateway implements DownloadGateway {
       progress: 0,
       bytes: BigInt.zero,
       interrupted: false,
+      skips: const [],
     );
     jobs = [job, ...jobs];
     return job;
@@ -111,6 +112,10 @@ class FakeDownloadDevice implements DownloadDevice {
 
   int? descriptor = 42;
   final List<String> readOpened = [];
+  Set<String> missing = {};
+
+  @override
+  Future<bool> exists(String target) async => !missing.contains(target);
 
   @override
   Future<int?> openForReading(String target) async {

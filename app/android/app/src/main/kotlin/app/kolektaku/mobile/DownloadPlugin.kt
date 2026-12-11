@@ -33,6 +33,9 @@ class DownloadPlugin(
             "delete" -> inBackground(result) {
                 MediaExport.delete(activity, call.argument<String>("target") ?: "")
             }
+            "exists" -> inBackground(result) {
+                exists(call.argument<String>("target") ?: "")
+            }
             "openFd" -> inBackground(result) {
                 openForReading(call.argument<String>("target") ?: "")
             }
@@ -73,6 +76,13 @@ class DownloadPlugin(
                 activity.startService(intent)
             }
         }
+    }
+
+    private fun exists(target: String): Boolean {
+        if (!target.startsWith("content://")) return File(target).exists()
+        return runCatching {
+            activity.contentResolver.openFileDescriptor(Uri.parse(target), "r")?.use { true } ?: false
+        }.getOrDefault(false)
     }
 
     private fun openForReading(target: String): Int {

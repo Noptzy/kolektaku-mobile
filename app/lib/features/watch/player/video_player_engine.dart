@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:video_player/video_player.dart';
 
+import 'media_source.dart';
 import 'playback_engine.dart';
 import 'start_guard.dart';
 import 'video_quality.dart';
@@ -48,10 +49,7 @@ class VideoPlayerEngine implements PlaybackEngine {
   }) async {
     await _release();
     _userSeeked = false;
-    final controller = VideoPlayerController.networkUrl(
-      Uri.parse(source.url),
-      httpHeaders: source.headers,
-    );
+    final controller = controllerFor(source);
     _controller = controller;
     _liveControllers++;
     controller.addListener(_publish);

@@ -1,13 +1,16 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../core/routes.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../data/providers/download_providers.dart';
 import '../../src/rust/dto/downloads.dart';
 import '../../widgets/screen_header.dart';
 import '../../widgets/state_view.dart';
 import '../collection/confirm_sheet.dart';
+import '../watch/watch_request.dart';
 import 'download_row.dart';
 import 'download_starter.dart';
 
@@ -67,6 +70,40 @@ class DownloadsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _play(
+    BuildContext context,
+    WidgetRef ref,
+    DownloadDto job,
+  ) async {
+    final board = ref.read(downloadsProvider.notifier);
+    if (!await board.fileExists(job)) {
+      if (!context.mounted) return;
+      final agreed = await confirmSheet(
+        context,
+        title: 'File tidak ditemukan',
+        message:
+            'File episode ini sudah tidak ada di HP, mungkin terhapus atau '
+            'dipindah. Hapus dari daftar unduhan?',
+        confirmLabel: 'Hapus dari daftar',
+      );
+      if (agreed) await board.remove(job, deleteFile: false);
+      return;
+    }
+    if (!context.mounted) return;
+    final target = job.target;
+    await context.push(
+      Routes.watch,
+      extra: WatchRequest(
+        reference: target.reference,
+        kind: target.kind,
+        title: target.title,
+        episode: target.episode,
+        coverUrl: target.coverUrl,
+        downloadId: job.id,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final jobs = ref.watch(downloadsProvider);
@@ -98,6 +135,7 @@ class DownloadsScreen extends ConsumerWidget {
                               ref.read(downloadsProvider.notifier).cancel(job),
                           onRetry: () => _retry(context, ref, job),
                           onOpen: () => _open(context, ref, job),
+                          onPlay: () => _play(context, ref, job),
                           onRemove: () => _remove(context, ref, job),
                         );
                       },

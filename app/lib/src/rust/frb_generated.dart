@@ -3299,8 +3299,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DownloadDto dco_decode_download_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return DownloadDto(
       id: dco_decode_i_64(arr[0]),
       target: dco_decode_download_target_dto(arr[1]),
@@ -3310,6 +3310,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       filePath: dco_decode_opt_String(arr[5]),
       error: dco_decode_opt_String(arr[6]),
       interrupted: dco_decode_bool(arr[7]),
+      skips: dco_decode_list_skip_dto(arr[8]),
     );
   }
 
@@ -5114,6 +5115,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_filePath = sse_decode_opt_String(deserializer);
     var var_error = sse_decode_opt_String(deserializer);
     var var_interrupted = sse_decode_bool(deserializer);
+    var var_skips = sse_decode_list_skip_dto(deserializer);
     return DownloadDto(
       id: var_id,
       target: var_target,
@@ -5123,6 +5125,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       filePath: var_filePath,
       error: var_error,
       interrupted: var_interrupted,
+      skips: var_skips,
     );
   }
 
@@ -7438,6 +7441,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.filePath, serializer);
     sse_encode_opt_String(self.error, serializer);
     sse_encode_bool(self.interrupted, serializer);
+    sse_encode_list_skip_dto(self.skips, serializer);
   }
 
   @protected

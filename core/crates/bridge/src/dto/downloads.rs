@@ -4,6 +4,7 @@ use domain::download::{
 use domain::settings::QualityPreference;
 
 use super::media::{MediaKindDto, MediaRefDto};
+use super::stream_extras::SkipDto;
 use crate::error::BridgeError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -62,6 +63,7 @@ pub struct DownloadDto {
     pub file_path: Option<String>,
     pub error: Option<String>,
     pub interrupted: bool,
+    pub skips: Vec<SkipDto>,
 }
 
 impl From<&DownloadJob> for DownloadDto {
@@ -81,6 +83,7 @@ impl From<&DownloadJob> for DownloadDto {
             file_path: job.file_path.clone(),
             error: job.error.clone(),
             interrupted: job.error.as_deref() == Some(application::downloads::INTERRUPTED),
+            skips: job.stream.skips.iter().map(SkipDto::from).collect(),
         }
     }
 }

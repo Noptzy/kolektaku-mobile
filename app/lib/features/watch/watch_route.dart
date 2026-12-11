@@ -9,6 +9,7 @@ import '../detail/detail_providers.dart';
 import '../detail/detail_request.dart';
 import '../detail/episode_info_map.dart';
 import '../settings/settings_logic.dart';
+import 'local_watch_route.dart';
 import 'watch_request.dart';
 import 'watch_screen.dart';
 
@@ -33,6 +34,7 @@ class WatchRoute extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (request.fromDownload) return LocalWatchRoute(request: request);
     final statuses = ref.watch(sourceStatusProvider).value ?? const [];
     final detail = ref.watch(
       detailProvider(
