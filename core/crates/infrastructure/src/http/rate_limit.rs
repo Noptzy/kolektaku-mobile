@@ -24,8 +24,15 @@ impl Default for RateLimitSettings {
     }
 }
 
+pub type CostPolicy = fn(&HttpRequest) -> u32;
+
+fn one_per_request(_: &HttpRequest) -> u32 {
+    1
+}
+
 pub struct RateLimitedClient {
     inner: Arc<dyn HttpClient>,
+    cost_of: CostPolicy,
     pause: Arc<dyn Pause>,
     settings: RateLimitSettings,
     budget: Arc<RequestBudget>,
@@ -41,6 +48,7 @@ impl RateLimitedClient {
         let budget = Arc::new(RequestBudget::new(pause.clone(), BudgetSettings::default()));
         Self {
             inner,
+            cost_of: one_per_request,
             pause,
             settings,
             budget,
@@ -50,6 +58,11 @@ impl RateLimitedClient {
 
     pub fn with_budget(mut self, budget: Arc<RequestBudget>) -> Self {
         self.budget = budget;
+        self
+    }
+
+    pub fn with_cost(mut self, cost_of: CostPolicy) -> Self {
+        self.cost_of = cost_of;
         self
     }
 
@@ -76,6 +89,7 @@ impl RateLimitedClient {
         let Some(remaining) = response.header_number("x-ratelimit-remaining") else {
             return;
         };
+        self.budget.sync_with_server(remaining);
         if remaining >= self.settings.min_remaining {
             return;
         }
@@ -96,14 +110,15 @@ impl RateLimitedClient {
         request: HttpRequest,
         lane: Lane,
     ) -> Result<HttpResponse, SourceError> {
-        self.budget.take(lane).await;
+        let cost = (self.cost_of)(&request);
+        self.budget.take_cost(lane, cost).await;
         self.wait_for_window().await;
         let mut response = self.inner.send(request.clone()).await?;
         self.observe(&response);
         let mut retries = 0;
         while response.status == 429 && retries < self.settings.max_retries {
             retries += 1;
-            self.budget.take(lane).await;
+            self.budget.take_cost(lane, cost).await;
             self.wait_for_window().await;
             response = self.inner.send(request.clone()).await?;
             self.observe(&response);

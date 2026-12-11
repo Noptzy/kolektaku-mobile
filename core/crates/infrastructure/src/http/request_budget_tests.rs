@@ -122,3 +122,90 @@ async fn a_laned_client_spends_from_the_shared_budget() {
     }
     assert_eq!(pause.sleeps(), vec![REFILL_MILLIS]);
 }
+
+#[tokio::test]
+async fn an_expensive_request_spends_its_whole_cost() {
+    let (budget, pause) = budget();
+    budget.take_cost(Lane::Screen, 6).await;
+    budget.take_cost(Lane::Screen, 6).await;
+    assert_eq!(pause.sleeps(), vec![2 * REFILL_MILLIS]);
+}
+
+#[tokio::test]
+async fn a_request_costing_more_than_the_burst_goes_once_the_bucket_is_full_and_leaves_a_debt() {
+    let (budget, pause) = budget();
+    budget.take_cost(Lane::Screen, 15).await;
+    assert!(pause.sleeps().is_empty());
+    budget.take(Lane::Screen).await;
+    assert_eq!(pause.sleeps(), vec![6 * REFILL_MILLIS]);
+}
+
+#[tokio::test]
+async fn an_expensive_background_request_still_gets_its_turn() {
+    let (budget, pause) = budget();
+    budget.take_cost(Lane::Background, 15).await;
+    assert!(pause.sleeps().is_empty());
+}
+
+#[tokio::test]
+async fn the_server_count_lowers_our_estimate() {
+    let (budget, pause) = budget();
+    budget.sync_with_server(4);
+    take_many(&budget, Lane::Screen, 2).await;
+    assert!(pause.sleeps().is_empty());
+    budget.take(Lane::Screen).await;
+    assert_eq!(pause.sleeps(), vec![REFILL_MILLIS]);
+}
+
+#[tokio::test]
+async fn a_generous_server_count_never_raises_it_past_the_burst() {
+    let (budget, pause) = budget();
+    budget.sync_with_server(29);
+    take_many(&budget, Lane::Screen, 11).await;
+    assert_eq!(pause.sleeps(), vec![REFILL_MILLIS]);
+}
+
+fn six_each(_: &HttpRequest) -> u32 {
+    6
+}
+
+#[tokio::test]
+async fn the_client_charges_the_cost_its_policy_names() {
+    let pause = Arc::new(FakePause::at(START));
+    let replies = (0..2).map(|_| Ok(HttpResponse::new(200, "{}"))).collect();
+    let origin = Arc::new(FakeHttp::scripted(replies));
+    let client = RateLimitedClient::new(origin, pause.clone(), RateLimitSettings::default())
+        .with_cost(six_each);
+    client
+        .send(HttpRequest::get("https://x.test/1"))
+        .await
+        .unwrap();
+    client
+        .send(HttpRequest::get("https://x.test/2"))
+        .await
+        .unwrap();
+    assert_eq!(pause.sleeps(), vec![2 * REFILL_MILLIS]);
+}
+
+#[tokio::test]
+async fn the_remaining_header_slows_the_client_down() {
+    let pause = Arc::new(FakePause::at(START));
+    let low = HttpResponse::new(200, "{}").with_header("x-ratelimit-remaining", "6");
+    let replies = vec![
+        Ok(low),
+        Ok(HttpResponse::new(200, "{}")),
+        Ok(HttpResponse::new(200, "{}")),
+        Ok(HttpResponse::new(200, "{}")),
+        Ok(HttpResponse::new(200, "{}")),
+        Ok(HttpResponse::new(200, "{}")),
+    ];
+    let origin = Arc::new(FakeHttp::scripted(replies));
+    let client = RateLimitedClient::new(origin, pause.clone(), RateLimitSettings::default());
+    for index in 0..6 {
+        client
+            .send(HttpRequest::get(format!("https://x.test/{index}")))
+            .await
+            .unwrap();
+    }
+    assert!(!pause.sleeps().is_empty());
+}

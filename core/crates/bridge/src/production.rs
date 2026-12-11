@@ -3,7 +3,9 @@ use std::sync::Arc;
 
 use application::library::MigrateNovelEntries;
 use application::ports::Clock;
-use infrastructure::catalog::anilist::{AniListCatalog, catalog_refetch, catalog_ttl};
+use infrastructure::catalog::anilist::{
+    AniListCatalog, catalog_cost, catalog_refetch, catalog_ttl,
+};
 use infrastructure::clock::SystemClock;
 use infrastructure::config::{ConfigLoader, FileConfigStore, merge};
 use infrastructure::http::{
@@ -61,11 +63,14 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
         plain.clone(),
         Arc::new(SystemPause),
     ));
-    let limited: Arc<dyn HttpClient> = Arc::new(RateLimitedClient::new(
-        transport,
-        Arc::new(SystemPause),
-        RateLimitSettings::default(),
-    ));
+    let limited: Arc<dyn HttpClient> = Arc::new(
+        RateLimitedClient::new(
+            transport,
+            Arc::new(SystemPause),
+            RateLimitSettings::default(),
+        )
+        .with_cost(catalog_cost),
+    );
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let store = Arc::new(FileConfigStore::new(data_dir.join("config.json")));
     let loader = Arc::new(ConfigLoader::new(plain.clone(), store, RELEASE_CONFIG_URL));

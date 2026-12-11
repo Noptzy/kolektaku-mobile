@@ -16,6 +16,7 @@ pub struct BudgetSettings {
     pub per_minute: f64,
     pub burst: f64,
     pub screen_reserve: f64,
+    pub server_floor: f64,
 }
 
 impl Default for BudgetSettings {
@@ -24,6 +25,7 @@ impl Default for BudgetSettings {
             per_minute: 25.0,
             burst: 10.0,
             screen_reserve: 3.0,
+            server_floor: 2.0,
         }
     }
 }
@@ -75,9 +77,13 @@ impl RequestBudget {
     }
 
     pub async fn take(&self, lane: Lane) {
+        self.take_cost(lane, 1).await;
+    }
+
+    pub async fn take_cost(&self, lane: Lane, cost: u32) {
         let _waiting = (lane == Lane::Screen).then(|| WaitingScreen::enter(self));
         loop {
-            match self.try_take(lane) {
+            match self.try_take(lane, f64::from(cost.max(1))) {
                 Turn::Go => return,
                 Turn::Wait(millis) => {
                     self.pause.sleep(millis).await;
@@ -87,22 +93,37 @@ impl RequestBudget {
         }
     }
 
-    fn try_take(&self, lane: Lane) -> Turn {
+    pub fn sync_with_server(&self, remaining: u64) {
         let now = self.pause.now_millis();
         let mut bucket = self.bucket.lock().unwrap();
+        self.refill(&mut bucket, now);
+        let allowed = remaining as f64 - self.settings.server_floor;
+        bucket.tokens = bucket.tokens.min(allowed);
+    }
+
+    fn refill(&self, bucket: &mut Bucket, now: u64) {
         let elapsed = now.saturating_sub(bucket.updated_at) as f64;
         let refilled = bucket.tokens + elapsed * self.settings.per_minute / MILLIS_PER_MINUTE;
         bucket.tokens = refilled.min(self.settings.burst);
         bucket.updated_at = now;
+    }
+
+    fn try_take(&self, lane: Lane, cost: f64) -> Turn {
+        let now = self.pause.now_millis();
+        let mut bucket = self.bucket.lock().unwrap();
+        self.refill(&mut bucket, now);
         if lane == Lane::Background && bucket.screens_waiting > 0 {
             return Turn::Wait(BACKGROUND_RECHECK_MILLIS);
         }
+        let affordable = cost.min(self.settings.burst);
         let needed = match lane {
-            Lane::Screen => 1.0,
-            Lane::Background => 1.0 + self.settings.screen_reserve,
+            Lane::Screen => affordable,
+            Lane::Background => {
+                (affordable + self.settings.screen_reserve).min(self.settings.burst)
+            }
         };
         if bucket.tokens >= needed {
-            bucket.tokens -= 1.0;
+            bucket.tokens -= cost;
             return Turn::Go;
         }
         let missing = needed - bucket.tokens;

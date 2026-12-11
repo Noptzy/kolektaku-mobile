@@ -13,6 +13,7 @@ mod people_queries;
 mod profile_fetch;
 mod profile_queries;
 mod queries;
+mod request_cost;
 mod sanitize;
 mod schema;
 mod search_request;
@@ -51,3 +52,4 @@ mod scope_tests;
 
 pub use cache_policy::{catalog_refetch, catalog_ttl};
 pub use catalog::AniListCatalog;
+pub use request_cost::catalog_cost;

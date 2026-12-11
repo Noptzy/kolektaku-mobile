@@ -28,7 +28,7 @@ pub use cached_http::{CachedHttp, TtlPolicy};
 pub use client::HttpClient;
 pub use laned_client::LanedClient;
 pub use pause::{Pause, SystemPause};
-pub use rate_limit::{RateLimitSettings, RateLimitedClient};
+pub use rate_limit::{CostPolicy, RateLimitSettings, RateLimitedClient};
 pub use request::{HttpMethod, HttpRequest};
 pub use request_budget::{BudgetSettings, Lane, RequestBudget};
 pub use reqwest_client::ReqwestClient;
