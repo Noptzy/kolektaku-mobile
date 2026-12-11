@@ -16,11 +16,13 @@ use infrastructure::storage::{
 };
 
 use crate::error::BridgeError;
+use crate::service::home_locks::HomeLocks;
 
 pub struct AppState<C: MetadataCatalog> {
     pub catalog: Arc<C>,
     pub fresh_catalog: Arc<C>,
     pub home_snapshots: Arc<SqliteHomeSnapshots>,
+    pub home_locks: Arc<HomeLocks>,
     pub registry: SourceRegistry,
     pub directory: Arc<SourceDirectory>,
     pub library: Arc<SqliteLibraryRepository>,
@@ -94,6 +96,7 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             fresh_catalog: catalog.clone(),
             catalog,
             home_snapshots,
+            home_locks: Arc::default(),
             registry,
             directory,
             library,

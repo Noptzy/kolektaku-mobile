@@ -1,0 +1,24 @@
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+
+use application::catalog::HomePart;
+use domain::media::MediaKind;
+use tokio::sync::{Mutex as AsyncMutex, OwnedMutexGuard};
+
+#[derive(Default)]
+pub struct HomeLocks {
+    locks: Mutex<HashMap<(MediaKind, HomePart), Arc<AsyncMutex<()>>>>,
+}
+
+impl HomeLocks {
+    pub async fn hold(&self, kind: MediaKind, part: HomePart) -> OwnedMutexGuard<()> {
+        let lock = self
+            .locks
+            .lock()
+            .unwrap()
+            .entry((kind, part))
+            .or_default()
+            .clone();
+        lock.lock_owned().await
+    }
+}

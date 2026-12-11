@@ -44,6 +44,7 @@ pub async fn refresh<C: MetadataCatalog + 'static>(
     part: HomePartDto,
     force: bool,
 ) -> Result<HomePartOutcomeDto, BridgeError> {
+    let _turn = state.home_locks.hold(kind.into(), part.into()).await;
     let outcome = parts(state, kind, force)
         .refresh(kind.into(), part.into(), force)
         .await?;

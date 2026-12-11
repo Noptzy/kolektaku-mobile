@@ -18,6 +18,7 @@ use infrastructure::translate::google::GoogleTranslator;
 use infrastructure::translate::{CACHE_CAPACITY as TRANSLATION_CACHE_CAPACITY, CachedTranslator};
 
 use crate::error::BridgeError;
+use crate::service::home_warmup::warm_home;
 use crate::state::AppState;
 
 const CACHE_CAPACITY: usize = 400;
@@ -128,5 +129,8 @@ pub async fn install(data_dir: &Path) -> Result<(), BridgeError> {
     }
     let state = build_production(data_dir).await?;
     let _ = GLOBAL.set(state);
+    if let Some(state) = GLOBAL.get() {
+        warm_home(state);
+    }
     Ok(())
 }

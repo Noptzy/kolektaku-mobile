@@ -72,3 +72,26 @@ async fn forcing_asks_the_fresh_catalog_and_keeps_its_answer() {
         .unwrap();
     assert_eq!(first_title(&stored), "Beta");
 }
+
+#[tokio::test]
+async fn two_screens_asking_at_once_share_one_catalog_request() {
+    let folder = Folder::new();
+    let catalog = Arc::new(catalog_with_trending("Alpha"));
+    let state = state_with_catalog(&folder, catalog_with_trending("unused"))
+        .await
+        .with_fresh_catalog(catalog.clone());
+    let mut state = state;
+    state.catalog = catalog.clone();
+    let (one, two) = tokio::join!(
+        home::refresh(&state, MediaKindDto::Anime, HomePartDto::Top, false),
+        home::refresh(&state, MediaKindDto::Anime, HomePartDto::Top, false),
+    );
+    assert_eq!(first_title(&one.unwrap()), "Alpha");
+    assert_eq!(first_title(&two.unwrap()), "Alpha");
+    let trending_calls = catalog
+        .calls()
+        .iter()
+        .filter(|call| call.contains("Trending"))
+        .count();
+    assert_eq!(trending_calls, 1);
+}
