@@ -1,5 +1,6 @@
 mod cache_policy;
 mod catalog;
+mod catalog_support;
 mod covers;
 mod discover;
 mod format_lookup;
@@ -18,6 +19,7 @@ mod sanitize;
 mod schema;
 mod search_request;
 mod season;
+mod title_cache;
 
 #[cfg(test)]
 mod catalog_cover_tests;
@@ -49,6 +51,8 @@ mod format_lookup_tests;
 mod grouped_lists_tests;
 #[cfg(test)]
 mod scope_tests;
+#[cfg(test)]
+mod title_cache_tests;
 
 pub use cache_policy::{catalog_refetch, catalog_ttl};
 pub use catalog::AniListCatalog;

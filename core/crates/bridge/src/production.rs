@@ -25,6 +25,7 @@ use crate::state::AppState;
 
 const CACHE_CAPACITY: usize = 400;
 const PAGE_CACHE_CAPACITY: usize = 600;
+const TITLE_CACHE_CAPACITY: usize = 3_000;
 const DATABASE_FILE: &str = "kolektaku.db";
 
 const RELEASE_CONFIG_URL: &str =
@@ -109,8 +110,20 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
         Arc::new(CachedHttp::new(limited.clone(), cache.clone(), catalog_ttl));
     let refetching: Arc<dyn HttpClient> =
         Arc::new(CachedHttp::new(limited, cache.clone(), catalog_refetch));
-    let catalog = Arc::new(AniListCatalog::new(remembered, clock.clone()));
-    let fresh_catalog = Arc::new(AniListCatalog::new(refetching, clock.clone()));
+    let titles = Arc::new(ResponseCache::in_database(
+        database.clone(),
+        "titles",
+        clock.clone(),
+        TITLE_CACHE_CAPACITY,
+    ));
+    let pruned_titles = titles.clone();
+    tokio::spawn(async move {
+        pruned_titles.prune().await;
+    });
+    let catalog =
+        Arc::new(AniListCatalog::new(remembered, clock.clone()).with_title_cache(titles.clone()));
+    let fresh_catalog =
+        Arc::new(AniListCatalog::new(refetching, clock.clone()).with_title_cache(titles));
     let state = AppState::assemble_in(database, catalog, registry, clock, scene, plain).await?;
     state.downloader.set_output(data_dir.join("downloads"));
     let migration = MigrateNovelEntries::new(state.library.clone(), state.catalog.clone());
