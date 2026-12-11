@@ -4,7 +4,7 @@ use domain::error::SourceError;
 use domain::media::MediaKind;
 
 use super::SearchNotice;
-use super::home_latest::latest_part;
+use super::home_latest::{LatestMatching, latest_part};
 use super::home_lists::catalog_part;
 use super::home_part::HomePart;
 use super::home_section::HomeSection;
@@ -40,7 +40,13 @@ impl<C: MetadataCatalog + 'static> HomeFeed<C> {
         let (top, rest, latest) = tokio::join!(
             catalog_part(catalog, kind, HomePart::Top),
             catalog_part(catalog, kind, HomePart::Rest),
-            latest_part(catalog, &self.sources, kind, self.clock.now_secs()),
+            latest_part(
+                catalog,
+                &self.sources,
+                kind,
+                self.clock.now_secs(),
+                LatestMatching::WithCatalog,
+            ),
         );
         let mut sections = Vec::new();
         let mut notices = Vec::new();

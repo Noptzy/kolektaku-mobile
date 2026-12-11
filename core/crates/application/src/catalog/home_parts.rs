@@ -4,7 +4,7 @@ use domain::error::SourceError;
 use domain::media::MediaKind;
 
 use super::SearchNotice;
-use super::home_latest::latest_part;
+use super::home_latest::{LatestMatching, latest_part};
 use super::home_lists::catalog_part;
 use super::home_part::HomePart;
 use super::home_section::HomeSection;
@@ -110,6 +110,18 @@ impl<C: MetadataCatalog, S: HomeSnapshots> HomeParts<C, S> {
         }
     }
 
+    pub async fn quick_latest(&self, kind: MediaKind) -> PartOutcome {
+        let now = self.clock.now_secs();
+        let matching = LatestMatching::SitesOnly;
+        let latest = latest_part(self.catalog.as_ref(), &self.sources, kind, now, matching).await;
+        PartOutcome {
+            sections: latest.section.into_iter().collect(),
+            notices: latest.notices,
+            fetched_at_secs: now,
+            fresh: false,
+        }
+    }
+
     async fn fetch(
         &self,
         kind: MediaKind,
@@ -120,7 +132,8 @@ impl<C: MetadataCatalog, S: HomeSnapshots> HomeParts<C, S> {
             return Ok((sections, Vec::new()));
         }
         let now = self.clock.now_secs();
-        let latest = latest_part(self.catalog.as_ref(), &self.sources, kind, now).await;
+        let matching = LatestMatching::WithCatalog;
+        let latest = latest_part(self.catalog.as_ref(), &self.sources, kind, now, matching).await;
         match (latest.answered, latest.first_error()) {
             (false, Some(error)) => Err(error),
             _ => Ok((latest.section.into_iter().collect(), latest.notices)),

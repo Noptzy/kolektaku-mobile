@@ -6,7 +6,7 @@ use domain::source::{Genre, SourceOrder, SourcePage};
 use tokio::task::JoinSet;
 
 use super::compose::SiteItems;
-use super::site_feed::cards_for_sites;
+use super::site_feed::{TITLES_PER_SITE, cards_for_sites};
 use super::{MediaCard, SearchNotice};
 use crate::ports::{Clock, MetadataCatalog, SourceProvider};
 
@@ -122,8 +122,14 @@ impl<C: MetadataCatalog + 'static> GenreBrowse<C> {
         {
             return Err(error);
         }
-        let (cards, failure) =
-            cards_for_sites(self.catalog.as_ref(), kind, sites, self.clock.now_secs()).await;
+        let (cards, failure) = cards_for_sites(
+            self.catalog.as_ref(),
+            kind,
+            sites,
+            self.clock.now_secs(),
+            TITLES_PER_SITE,
+        )
+        .await;
         notices.extend(failure.map(|error| SearchNotice {
             origin: None,
             error,

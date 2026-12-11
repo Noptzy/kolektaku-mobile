@@ -25,3 +25,6 @@ Future<HomePartOutcomeDto> homePart({
   part_: part_,
   force: force,
 );
+
+Future<HomePartOutcomeDto> homeQuickLatest({required MediaKindDto kind}) =>
+    RustLib.instance.api.crateApiHomeHomeQuickLatest(kind: kind);

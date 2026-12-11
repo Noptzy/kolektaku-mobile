@@ -50,3 +50,11 @@ pub async fn refresh<C: MetadataCatalog + 'static>(
         .await?;
     Ok(HomePartOutcomeDto::from(&outcome))
 }
+
+pub async fn quick_latest<C: MetadataCatalog + 'static>(
+    state: &AppState<C>,
+    kind: MediaKindDto,
+) -> HomePartOutcomeDto {
+    let outcome = parts(state, kind, false).quick_latest(kind.into()).await;
+    HomePartOutcomeDto::from(&outcome)
+}

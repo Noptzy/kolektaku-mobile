@@ -18,3 +18,7 @@ pub async fn home_part(
 ) -> Result<HomePartOutcomeDto, BridgeError> {
     home::refresh(global()?, kind, part, force).await
 }
+
+pub async fn home_quick_latest(kind: MediaKindDto) -> Result<HomePartOutcomeDto, BridgeError> {
+    Ok(home::quick_latest(global()?, kind).await)
+}

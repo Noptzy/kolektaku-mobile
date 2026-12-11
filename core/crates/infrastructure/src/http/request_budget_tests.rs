@@ -9,7 +9,7 @@ use super::{
 };
 
 const START: u64 = 5_000_000;
-const REFILL_MILLIS: u64 = 2_400;
+const REFILL_MILLIS: u64 = 3_000;
 
 fn budget() -> (Arc<RequestBudget>, Arc<FakePause>) {
     let pause = Arc::new(FakePause::at(START));
@@ -38,12 +38,12 @@ async fn the_eleventh_request_waits_for_one_refill() {
 }
 
 #[tokio::test]
-async fn the_rate_stays_under_twenty_five_a_minute_after_the_burst() {
+async fn no_minute_ever_sees_more_than_thirty_requests() {
     let (budget, pause) = budget();
-    take_many(&budget, Lane::Screen, 35).await;
-    let waited: u64 = pause.sleeps().iter().sum();
+    take_many(&budget, Lane::Screen, 30).await;
     assert!(pause.now_millis() - START >= 60_000);
-    assert_eq!(waited, 25 * REFILL_MILLIS);
+    let waited: u64 = pause.sleeps().iter().sum();
+    assert_eq!(waited, 20 * REFILL_MILLIS);
 }
 
 #[tokio::test]

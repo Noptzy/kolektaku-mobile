@@ -203,3 +203,43 @@ async fn a_stored_part_reports_whether_it_is_still_fresh() {
             .is_none()
     );
 }
+
+#[tokio::test]
+async fn the_quick_latest_part_shows_site_cards_without_the_catalog_and_keeps_nothing() {
+    let sources =
+        vec![source("a").with_latest(vec![item("1/alpha", "Alpha"), item("2/beta", "Beta")])];
+    let rig = rig(full_catalog(), MemoryHomeSnapshots::new(), sources);
+    let outcome = rig.parts.quick_latest(MediaKind::Anime).await;
+    assert_eq!(titles(&outcome.sections), vec!["Alpha", "Beta"]);
+    assert!(
+        outcome.sections[0]
+            .cards
+            .iter()
+            .all(|card| card.summary.is_none())
+    );
+    assert!(rig.catalog.calls().is_empty());
+    assert_eq!(rig.snapshots.writes(), 0);
+}
+
+#[tokio::test]
+async fn the_home_latest_part_shows_at_most_twelve_titles_per_site() {
+    let many: Vec<_> = (0..20)
+        .map(|index| {
+            item(
+                &format!("{index}/show"),
+                &format!("Unrelated Show Number {index}"),
+            )
+        })
+        .collect();
+    let rig = rig(
+        FakeCatalog::new(),
+        MemoryHomeSnapshots::new(),
+        vec![source("a").with_latest(many)],
+    );
+    let outcome = rig
+        .parts
+        .refresh(MediaKind::Anime, HomePart::Latest, false)
+        .await
+        .unwrap();
+    assert!(outcome.sections[0].cards.len() <= 12);
+}

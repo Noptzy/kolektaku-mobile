@@ -8,8 +8,14 @@ use tokio::task::JoinSet;
 use super::SearchNotice;
 use super::compose::SiteItems;
 use super::home_section::{HomeSection, HomeSectionId};
-use super::site_feed::cards_for_sites;
+use super::site_feed::{HOME_TITLES_PER_SITE, cards_for_sites, site_only_cards};
 use crate::ports::{MetadataCatalog, SourceProvider};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LatestMatching {
+    WithCatalog,
+    SitesOnly,
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct LatestPart {
@@ -45,6 +51,7 @@ pub async fn latest_part<C: MetadataCatalog>(
     sources: &[Arc<dyn SourceProvider>],
     kind: MediaKind,
     now_secs: u64,
+    matching: LatestMatching,
 ) -> LatestPart {
     let mut sites = Vec::new();
     let mut notices = Vec::new();
@@ -73,11 +80,18 @@ pub async fn latest_part<C: MetadataCatalog>(
     }
     sites.sort_by_key(|(priority, _)| *priority);
     let sites = sites.into_iter().map(|(_, site)| site).collect();
-    let (cards, failure) = cards_for_sites(catalog, kind, sites, now_secs).await;
-    notices.extend(failure.map(|error| SearchNotice {
-        origin: None,
-        error,
-    }));
+    let cards = match matching {
+        LatestMatching::SitesOnly => site_only_cards(sites, now_secs, HOME_TITLES_PER_SITE),
+        LatestMatching::WithCatalog => {
+            let (cards, failure) =
+                cards_for_sites(catalog, kind, sites, now_secs, HOME_TITLES_PER_SITE).await;
+            notices.extend(failure.map(|error| SearchNotice {
+                origin: None,
+                error,
+            }));
+            cards
+        }
+    };
     LatestPart {
         section: Some(HomeSection {
             id: HomeSectionId::Latest,
