@@ -4,6 +4,7 @@ pub mod downloads;
 pub mod follow;
 pub mod foundation;
 pub mod highlights;
+pub mod home;
 pub mod library;
 pub mod people;
 pub mod play;

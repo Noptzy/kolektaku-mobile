@@ -38,6 +38,10 @@ pub fn catalog_ttl(request: &HttpRequest) -> Option<u64> {
     })
 }
 
+pub fn catalog_refetch(request: &HttpRequest) -> Option<u64> {
+    catalog_ttl(request).map(|_| 0)
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -97,6 +101,12 @@ mod tests {
     fn the_season_alone_is_kept_a_day() {
         let request = grouped(MediaKind::Anime, &[MediaListKind::Seasonal]);
         assert_eq!(catalog_ttl(&request), Some(24 * HOUR_SECS));
+    }
+
+    #[test]
+    fn a_forced_refresh_never_trusts_a_stored_answer_but_still_keeps_one() {
+        assert_eq!(catalog_refetch(&post(list_query(false, false))), Some(0));
+        assert_eq!(catalog_refetch(&HttpRequest::get("https://x.test")), None);
     }
 
     #[test]

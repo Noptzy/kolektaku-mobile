@@ -7,6 +7,7 @@ pub mod downloads;
 pub mod episodes;
 pub mod follow;
 pub mod highlight;
+pub mod home;
 pub mod library;
 pub mod links;
 pub mod media;

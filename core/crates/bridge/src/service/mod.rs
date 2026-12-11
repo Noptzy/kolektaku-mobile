@@ -3,6 +3,7 @@ pub mod detail;
 pub mod downloads;
 pub mod follow;
 pub mod highlights;
+pub mod home;
 pub mod library;
 pub mod people;
 pub mod play;
@@ -21,6 +22,8 @@ mod downloads_tests;
 mod follow_tests;
 #[cfg(test)]
 mod highlights_tests;
+#[cfg(test)]
+mod home_tests;
 #[cfg(test)]
 mod people_search_tests;
 #[cfg(test)]

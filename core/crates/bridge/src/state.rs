@@ -11,14 +11,16 @@ use infrastructure::http::{HttpClient, ReqwestClient, ResponseCache};
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::SourceRegistry;
 use infrastructure::storage::{
-    Database, SqliteDownloadLedger, SqliteHighlightStore, SqliteLibraryRepository,
-    SqliteSourceLinkStore, SqliteUpdateLedger,
+    Database, SqliteDownloadLedger, SqliteHighlightStore, SqliteHomeSnapshots,
+    SqliteLibraryRepository, SqliteSourceLinkStore, SqliteUpdateLedger,
 };
 
 use crate::error::BridgeError;
 
 pub struct AppState<C: MetadataCatalog> {
     pub catalog: Arc<C>,
+    pub fresh_catalog: Arc<C>,
+    pub home_snapshots: Arc<SqliteHomeSnapshots>,
     pub registry: SourceRegistry,
     pub directory: Arc<SourceDirectory>,
     pub library: Arc<SqliteLibraryRepository>,
@@ -66,6 +68,7 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         let links = Arc::new(SqliteSourceLinkStore::new(database.clone()));
         let updates = Arc::new(SqliteUpdateLedger::new(database.clone()));
         let highlights = Arc::new(SqliteHighlightStore::new(database.clone()));
+        let home_snapshots = Arc::new(SqliteHomeSnapshots::new(database.clone()));
         let switches = SourceSwitches::load(library.as_ref()).await;
         let settings = AppSettingsStore::load(library.as_ref()).await;
         let directory =
@@ -88,7 +91,9 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         )
         .await;
         Ok(Self {
+            fresh_catalog: catalog.clone(),
             catalog,
+            home_snapshots,
             registry,
             directory,
             library,
@@ -116,6 +121,11 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
     ) -> Self {
         self.translator = translator;
         self.translation_health = health;
+        self
+    }
+
+    pub fn with_fresh_catalog(mut self, catalog: Arc<C>) -> Self {
+        self.fresh_catalog = catalog;
         self
     }
 

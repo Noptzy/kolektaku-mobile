@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use application::library::MigrateNovelEntries;
 use application::ports::Clock;
-use infrastructure::catalog::anilist::{AniListCatalog, catalog_ttl};
+use infrastructure::catalog::anilist::{AniListCatalog, catalog_refetch, catalog_ttl};
 use infrastructure::clock::SystemClock;
 use infrastructure::config::{ConfigLoader, FileConfigStore, merge};
 use infrastructure::http::{
@@ -100,15 +100,20 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
         pages.prune().await;
     });
     let remembered: Arc<dyn HttpClient> =
-        Arc::new(CachedHttp::new(limited, cache.clone(), catalog_ttl));
+        Arc::new(CachedHttp::new(limited.clone(), cache.clone(), catalog_ttl));
+    let refetching: Arc<dyn HttpClient> =
+        Arc::new(CachedHttp::new(limited, cache.clone(), catalog_refetch));
     let catalog = Arc::new(AniListCatalog::new(remembered, clock.clone()));
+    let fresh_catalog = Arc::new(AniListCatalog::new(refetching, clock.clone()));
     let state = AppState::assemble_in(database, catalog, registry, clock, scene, plain).await?;
     state.downloader.set_output(data_dir.join("downloads"));
     let migration = MigrateNovelEntries::new(state.library.clone(), state.catalog.clone());
     tokio::spawn(async move {
         migration.execute().await;
     });
-    Ok(state.with_response_cache(cache))
+    Ok(state
+        .with_fresh_catalog(fresh_catalog)
+        .with_response_cache(cache))
 }
 
 static GLOBAL: std::sync::OnceLock<AppState<AniListCatalog>> = std::sync::OnceLock::new();

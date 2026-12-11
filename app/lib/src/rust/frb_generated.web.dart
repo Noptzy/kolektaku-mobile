@@ -12,6 +12,7 @@ import 'api/downloads.dart';
 import 'api/follow.dart';
 import 'api/foundation.dart';
 import 'api/highlights.dart';
+import 'api/home.dart';
 import 'api/library.dart';
 import 'api/people.dart';
 import 'api/play.dart';
@@ -35,6 +36,7 @@ import 'dto/downloads.dart';
 import 'dto/episodes.dart';
 import 'dto/follow.dart';
 import 'dto/highlight.dart';
+import 'dto/home.dart';
 import 'dto/library.dart';
 import 'dto/links.dart';
 import 'dto/media.dart';
@@ -113,6 +115,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HighlightInputDto dco_decode_box_autoadd_highlight_input_dto(dynamic raw);
+
+  @protected
+  HomePartOutcomeDto dco_decode_box_autoadd_home_part_outcome_dto(dynamic raw);
 
   @protected
   MediaRefDto dco_decode_box_autoadd_media_ref_dto(dynamic raw);
@@ -242,6 +247,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HomeDto dco_decode_home_dto(dynamic raw);
+
+  @protected
+  HomePartDto dco_decode_home_part_dto(dynamic raw);
+
+  @protected
+  HomePartOutcomeDto dco_decode_home_part_outcome_dto(dynamic raw);
 
   @protected
   HomeSectionDto dco_decode_home_section_dto(dynamic raw);
@@ -410,6 +421,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  HomePartOutcomeDto? dco_decode_opt_box_autoadd_home_part_outcome_dto(
+    dynamic raw,
+  );
 
   @protected
   NextAiringDto? dco_decode_opt_box_autoadd_next_airing_dto(dynamic raw);
@@ -662,6 +678,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  HomePartOutcomeDto sse_decode_box_autoadd_home_part_outcome_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   MediaRefDto sse_decode_box_autoadd_media_ref_dto(
     SseDeserializer deserializer,
   );
@@ -811,6 +832,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HomeDto sse_decode_home_dto(SseDeserializer deserializer);
+
+  @protected
+  HomePartDto sse_decode_home_part_dto(SseDeserializer deserializer);
+
+  @protected
+  HomePartOutcomeDto sse_decode_home_part_outcome_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   HomeSectionDto sse_decode_home_section_dto(SseDeserializer deserializer);
@@ -1027,6 +1056,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  HomePartOutcomeDto? sse_decode_opt_box_autoadd_home_part_outcome_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   NextAiringDto? sse_decode_opt_box_autoadd_next_airing_dto(
@@ -1327,6 +1361,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_home_part_outcome_dto(
+    HomePartOutcomeDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_media_ref_dto(
     MediaRefDto self,
     SseSerializer serializer,
@@ -1520,6 +1560,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_home_dto(HomeDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_home_part_dto(HomePartDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_home_part_outcome_dto(
+    HomePartOutcomeDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_home_section_dto(
@@ -1799,6 +1848,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_home_part_outcome_dto(
+    HomePartOutcomeDto? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_next_airing_dto(

@@ -49,5 +49,5 @@ mod grouped_lists_tests;
 #[cfg(test)]
 mod scope_tests;
 
-pub use cache_policy::catalog_ttl;
+pub use cache_policy::{catalog_refetch, catalog_ttl};
 pub use catalog::AniListCatalog;
