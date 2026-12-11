@@ -5,6 +5,7 @@ mod greeting;
 pub mod library;
 pub mod matching;
 pub mod ports;
+pub mod prepare;
 pub mod reading;
 pub mod scene;
 pub mod settings;

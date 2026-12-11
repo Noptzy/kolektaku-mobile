@@ -9,15 +9,30 @@ use crate::dto::media::MediaKindDto;
 use crate::error::BridgeError;
 use crate::state::AppState;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Asker {
+    Screen,
+    Background,
+}
+
 fn parts<C: MetadataCatalog + 'static>(
     state: &AppState<C>,
     kind: MediaKindDto,
     force: bool,
 ) -> HomeParts<C, SqliteHomeSnapshots> {
-    let catalog = if force {
-        state.fresh_catalog.clone()
-    } else {
-        state.catalog.clone()
+    parts_for(state, kind, force, Asker::Screen)
+}
+
+fn parts_for<C: MetadataCatalog + 'static>(
+    state: &AppState<C>,
+    kind: MediaKindDto,
+    force: bool,
+    asker: Asker,
+) -> HomeParts<C, SqliteHomeSnapshots> {
+    let catalog = match (force, asker) {
+        (true, _) => state.fresh_catalog.clone(),
+        (false, Asker::Background) => state.background_catalog.clone(),
+        (false, Asker::Screen) => state.catalog.clone(),
     };
     HomeParts::new(
         catalog,
@@ -44,8 +59,18 @@ pub async fn refresh<C: MetadataCatalog + 'static>(
     part: HomePartDto,
     force: bool,
 ) -> Result<HomePartOutcomeDto, BridgeError> {
+    refresh_for(state, kind, part, force, Asker::Screen).await
+}
+
+pub async fn refresh_for<C: MetadataCatalog + 'static>(
+    state: &AppState<C>,
+    kind: MediaKindDto,
+    part: HomePartDto,
+    force: bool,
+    asker: Asker,
+) -> Result<HomePartOutcomeDto, BridgeError> {
     let _turn = state.home_locks.hold(kind.into(), part.into()).await;
-    let outcome = parts(state, kind, force)
+    let outcome = parts_for(state, kind, force, asker)
         .refresh(kind.into(), part.into(), force)
         .await?;
     Ok(HomePartOutcomeDto::from(&outcome))

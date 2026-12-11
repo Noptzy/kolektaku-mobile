@@ -21,6 +21,7 @@ use crate::service::home_locks::HomeLocks;
 pub struct AppState<C: MetadataCatalog> {
     pub catalog: Arc<C>,
     pub fresh_catalog: Arc<C>,
+    pub background_catalog: Arc<C>,
     pub home_snapshots: Arc<SqliteHomeSnapshots>,
     pub home_locks: Arc<HomeLocks>,
     pub detail_snapshots: Arc<SqliteDetailSnapshots>,
@@ -95,6 +96,7 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         .await;
         Ok(Self {
             fresh_catalog: catalog.clone(),
+            background_catalog: catalog.clone(),
             catalog,
             home_snapshots,
             home_locks: Arc::default(),
@@ -130,6 +132,11 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
 
     pub fn with_fresh_catalog(mut self, catalog: Arc<C>) -> Self {
         self.fresh_catalog = catalog;
+        self
+    }
+
+    pub fn with_background_catalog(mut self, catalog: Arc<C>) -> Self {
+        self.background_catalog = catalog;
         self
     }
 

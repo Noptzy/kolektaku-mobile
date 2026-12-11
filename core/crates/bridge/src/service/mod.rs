@@ -10,6 +10,8 @@ pub mod home_warmup;
 pub mod library;
 pub mod people;
 pub mod play;
+pub mod prepare;
+pub mod prepare_targets;
 pub mod scene;
 pub mod settings;
 pub mod sources;
@@ -29,6 +31,8 @@ mod highlights_tests;
 mod home_tests;
 #[cfg(test)]
 mod people_search_tests;
+#[cfg(test)]
+mod prepare_tests;
 #[cfg(test)]
 mod scene_tests;
 #[cfg(test)]

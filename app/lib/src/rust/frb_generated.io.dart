@@ -13,6 +13,7 @@ import 'api/home.dart';
 import 'api/library.dart';
 import 'api/people.dart';
 import 'api/play.dart';
+import 'api/prepare.dart';
 import 'api/scene.dart';
 import 'api/session.dart';
 import 'api/settings.dart';
@@ -39,6 +40,7 @@ import 'dto/library.dart';
 import 'dto/links.dart';
 import 'dto/media.dart';
 import 'dto/novel.dart';
+import 'dto/prepare.dart';
 import 'dto/profile.dart';
 import 'dto/profile_facts.dart';
 import 'dto/profile_summary.dart';
@@ -472,6 +474,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlaybackDto dco_decode_playback_dto(dynamic raw);
+
+  @protected
+  PrepareSummaryDto dco_decode_prepare_summary_dto(dynamic raw);
 
   @protected
   ProfileDto dco_decode_profile_dto(dynamic raw);
@@ -1135,6 +1140,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlaybackDto sse_decode_playback_dto(SseDeserializer deserializer);
+
+  @protected
+  PrepareSummaryDto sse_decode_prepare_summary_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ProfileDto sse_decode_profile_dto(SseDeserializer deserializer);
@@ -1961,6 +1971,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_playback_dto(PlaybackDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_prepare_summary_dto(
+    PrepareSummaryDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_profile_dto(ProfileDto self, SseSerializer serializer);

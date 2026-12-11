@@ -9,8 +9,8 @@ use infrastructure::catalog::anilist::{
 use infrastructure::clock::SystemClock;
 use infrastructure::config::{ConfigLoader, FileConfigStore, merge};
 use infrastructure::http::{
-    CachedHttp, HttpClient, RateLimitSettings, RateLimitedClient, ReqwestClient, ResponseCache,
-    SystemPause,
+    CachedHttp, HttpClient, Lane, LanedClient, RateLimitSettings, RateLimitedClient, ReqwestClient,
+    ResponseCache, SystemPause,
 };
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::{SourceEnv, SourceRegistry, all_defaults};
@@ -64,7 +64,7 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
         plain.clone(),
         Arc::new(SystemPause),
     ));
-    let limited: Arc<dyn HttpClient> = Arc::new(
+    let rate_limited = Arc::new(
         RateLimitedClient::new(
             transport,
             Arc::new(SystemPause),
@@ -72,6 +72,9 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
         )
         .with_cost(catalog_cost),
     );
+    let limited: Arc<dyn HttpClient> = rate_limited.clone();
+    let background: Arc<dyn HttpClient> =
+        Arc::new(LanedClient::new(rate_limited, Lane::Background));
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let store = Arc::new(FileConfigStore::new(data_dir.join("config.json")));
     let loader = Arc::new(ConfigLoader::new(plain.clone(), store, RELEASE_CONFIG_URL));
@@ -110,6 +113,8 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
         Arc::new(CachedHttp::new(limited.clone(), cache.clone(), catalog_ttl));
     let refetching: Arc<dyn HttpClient> =
         Arc::new(CachedHttp::new(limited, cache.clone(), catalog_refetch));
+    let patient: Arc<dyn HttpClient> =
+        Arc::new(CachedHttp::new(background, cache.clone(), catalog_ttl));
     let titles = Arc::new(ResponseCache::in_database(
         database.clone(),
         "titles",
@@ -123,14 +128,18 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     let catalog =
         Arc::new(AniListCatalog::new(remembered, clock.clone()).with_title_cache(titles.clone()));
     let fresh_catalog =
-        Arc::new(AniListCatalog::new(refetching, clock.clone()).with_title_cache(titles));
+        Arc::new(AniListCatalog::new(refetching, clock.clone()).with_title_cache(titles.clone()));
+    let background_catalog =
+        Arc::new(AniListCatalog::new(patient, clock.clone()).with_title_cache(titles));
     let state = AppState::assemble_in(database, catalog, registry, clock, scene, plain).await?;
     state.downloader.set_output(data_dir.join("downloads"));
     let migration = MigrateNovelEntries::new(state.library.clone(), state.catalog.clone());
     tokio::spawn(async move {
         migration.execute().await;
     });
-    Ok(state.with_fresh_catalog(fresh_catalog))
+    Ok(state
+        .with_fresh_catalog(fresh_catalog)
+        .with_background_catalog(background_catalog))
 }
 
 static GLOBAL: std::sync::OnceLock<AppState<AniListCatalog>> = std::sync::OnceLock::new();

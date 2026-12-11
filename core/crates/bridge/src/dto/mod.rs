@@ -12,6 +12,7 @@ pub mod library;
 pub mod links;
 pub mod media;
 pub mod novel;
+pub mod prepare;
 pub mod profile;
 pub mod profile_facts;
 pub mod profile_summary;

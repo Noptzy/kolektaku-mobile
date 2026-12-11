@@ -13,9 +13,18 @@ pub async fn media_detail<C: MetadataCatalog + 'static>(
     kind: MediaKindDto,
     target: &MediaRefDto,
 ) -> Result<DetailViewDto, BridgeError> {
+    media_detail_from(state, state.catalog.clone(), kind, target).await
+}
+
+pub async fn media_detail_from<C: MetadataCatalog + 'static>(
+    state: &AppState<C>,
+    catalog: std::sync::Arc<C>,
+    kind: MediaKindDto,
+    target: &MediaRefDto,
+) -> Result<DetailViewDto, BridgeError> {
     let kind: MediaKind = kind.into();
     let resolver = std::sync::Arc::new(state.resolver(kind));
-    let viewer = MediaViewer::new(state.catalog.clone(), resolver, state.directory.clone());
+    let viewer = MediaViewer::new(catalog, resolver, state.directory.clone());
     let reference = target.require()?;
     let view = viewer.execute(kind, &reference).await?;
     let stored = StoredView {

@@ -8,6 +8,7 @@ pub mod home;
 pub mod library;
 pub mod people;
 pub mod play;
+pub mod prepare;
 pub mod scene;
 pub mod session;
 pub mod settings;
