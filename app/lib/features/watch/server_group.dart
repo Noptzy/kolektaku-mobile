@@ -3,13 +3,21 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/source_logo.dart';
 
 class GroupHeading extends StatelessWidget {
-  const GroupHeading({super.key, required this.title, this.note, this.badge});
+  const GroupHeading({
+    super.key,
+    required this.title,
+    this.note,
+    this.badge,
+    this.sourceId,
+  });
 
   final String title;
   final String? note;
   final String? badge;
+  final String? sourceId;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +29,10 @@ class GroupHeading extends StatelessWidget {
         children: [
           Row(
             children: [
+              if (sourceId != null) ...[
+                SourceLogo(sourceId: sourceId!, label: title),
+                const SizedBox(width: Spacing.sm),
+              ],
               Flexible(
                 child: Text(
                   title,

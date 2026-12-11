@@ -30,6 +30,7 @@ class ServerOptions extends StatelessWidget {
         if (here != null)
           GroupHeading(
             title: here.label,
+            sourceId: here.id,
             note: here.summary,
             badge: others.isEmpty ? null : 'Sedang dipakai',
           ),
@@ -43,7 +44,11 @@ class ServerOptions extends StatelessWidget {
             onTap: () => onChoice(PickServer(servers[i].id)),
           ),
         for (final other in others) ...[
-          GroupHeading(title: other.label, note: other.summary),
+          GroupHeading(
+            title: other.label,
+            sourceId: other.id,
+            note: other.summary,
+          ),
           OptionRow(
             key: Key('source-option-${other.id}'),
             label: 'Putar dari sumber ini',

@@ -3,11 +3,13 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../widgets/source_logo.dart';
 import 'source_ping_labels.dart';
 
 class SourceTile extends StatelessWidget {
   const SourceTile({
     super.key,
+    required this.sourceId,
     required this.label,
     required this.hint,
     required this.enabled,
@@ -16,6 +18,7 @@ class SourceTile extends StatelessWidget {
     this.checking = false,
   });
 
+  final String sourceId;
   final String label;
   final String hint;
   final bool enabled;
@@ -33,6 +36,8 @@ class SourceTile extends StatelessWidget {
       ),
       child: Row(
         children: [
+          SourceLogo(sourceId: sourceId, label: label),
+          const SizedBox(width: Spacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

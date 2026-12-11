@@ -26,6 +26,7 @@ CurrentSource? _currentOf(
   if (playback == null || label == null) return null;
   return CurrentSource(
     label: label,
+    id: playback.source,
     summary: sourceSummaries[playback.source],
     audioOptions: playback.audioOptions,
     audio: playback.audio,

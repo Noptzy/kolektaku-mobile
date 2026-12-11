@@ -31,12 +31,14 @@ typedef OtherSource = ({String id, String label, String? summary});
 class CurrentSource {
   const CurrentSource({
     required this.label,
+    this.id,
     this.summary,
     this.audioOptions = const [],
     this.audio,
   });
 
   final String label;
+  final String? id;
   final String? summary;
   final List<String> audioOptions;
   final String? audio;

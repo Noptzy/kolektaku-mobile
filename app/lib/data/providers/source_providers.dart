@@ -22,3 +22,14 @@ final candidatesProvider = FutureProvider.autoDispose
           .watch(catalogGatewayProvider)
           .sourceCandidates(args.source, args.query),
     );
+
+final sourceLogoProvider = FutureProvider.family<String?, String>((
+  ref,
+  id,
+) async {
+  try {
+    return await ref.watch(sourceGatewayProvider).logo(id);
+  } on Object {
+    return null;
+  }
+});
