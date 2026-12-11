@@ -24,6 +24,8 @@ fn entry(id: &str) -> RemoteSource {
         api_url: None,
         enabled: None,
         priority: None,
+        logo: None,
+        doh: None,
     }
 }
 
@@ -127,4 +129,34 @@ fn unknown_and_repeated_entries_never_add_or_override_anything() {
         merged.rejected,
         vec![Rejection::UnknownSource("ghost-site".into())]
     );
+}
+
+#[test]
+fn a_logo_on_an_allowed_host_and_a_doh_switch_are_taken() {
+    let mut remote = entry("anime-site");
+    remote.logo = Some("https://cdn.anime.example/icon.png".into());
+    remote.doh = Some(true);
+    let merged = merge(&[ANIME], Some(&config(vec![remote])));
+    assert_eq!(
+        merged.settings[0].logo.as_deref(),
+        Some("https://cdn.anime.example/icon.png")
+    );
+    assert!(merged.settings[0].doh);
+}
+
+#[test]
+fn a_logo_on_another_host_is_refused() {
+    let mut remote = entry("anime-site");
+    remote.logo = Some("https://evil.test/icon.png".into());
+    let merged = merge(&[ANIME], Some(&config(vec![remote])));
+    assert_eq!(merged.settings[0].logo, None);
+    assert_eq!(merged.rejected.len(), 1);
+}
+
+#[test]
+fn an_old_config_without_logo_or_doh_still_reads() {
+    let text = r#"{"version":1,"sources":[{"id":"anime-site","enabled":false}]}"#;
+    let parsed = RemoteConfig::parse(text).unwrap();
+    assert_eq!(parsed.sources[0].logo, None);
+    assert_eq!(parsed.sources[0].doh, None);
 }

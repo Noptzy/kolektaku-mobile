@@ -7,6 +7,8 @@ pub struct SourceSettings {
     pub api_url: Option<String>,
     pub enabled: bool,
     pub priority: u8,
+    pub logo: Option<String>,
+    pub doh: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,6 +19,10 @@ pub struct RemoteSource {
     pub api_url: Option<String>,
     pub enabled: Option<bool>,
     pub priority: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub logo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub doh: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -78,6 +84,8 @@ mod tests {
                 api_url: None,
                 enabled: Some(true),
                 priority: Some(3),
+                logo: None,
+                doh: None,
             }],
         };
         assert_eq!(RemoteConfig::parse(&config.to_json()), Some(config));
