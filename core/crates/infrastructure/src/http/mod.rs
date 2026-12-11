@@ -1,8 +1,10 @@
 mod cached_http;
 mod client;
+mod laned_client;
 mod pause;
 mod rate_limit;
 mod request;
+mod request_budget;
 mod reqwest_client;
 mod response;
 mod response_cache;
@@ -16,13 +18,17 @@ mod local_server;
 #[cfg(test)]
 mod rate_limit_tests;
 #[cfg(test)]
+mod request_budget_tests;
+#[cfg(test)]
 mod reqwest_client_tests;
 
 pub use cached_http::{CachedHttp, TtlPolicy};
 pub use client::HttpClient;
+pub use laned_client::LanedClient;
 pub use pause::{Pause, SystemPause};
 pub use rate_limit::{RateLimitSettings, RateLimitedClient};
 pub use request::{HttpMethod, HttpRequest};
+pub use request_budget::{BudgetSettings, Lane, RequestBudget};
 pub use reqwest_client::ReqwestClient;
 pub(crate) use reqwest_client::network_error;
 pub use response::HttpResponse;

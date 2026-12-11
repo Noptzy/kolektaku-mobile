@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use application::ports::BoxFuture;
 use domain::error::SourceError;
 
-use super::{HttpClient, HttpRequest, HttpResponse, Pause};
+use super::{BudgetSettings, HttpClient, HttpRequest, HttpResponse, Lane, Pause, RequestBudget};
 
 const MAX_WAIT_MILLIS: u64 = 65_000;
 const DEFAULT_RETRY_AFTER_SECS: u64 = 60;
@@ -28,6 +28,7 @@ pub struct RateLimitedClient {
     inner: Arc<dyn HttpClient>,
     pause: Arc<dyn Pause>,
     settings: RateLimitSettings,
+    budget: Arc<RequestBudget>,
     blocked_until: Mutex<u64>,
 }
 
@@ -37,12 +38,19 @@ impl RateLimitedClient {
         pause: Arc<dyn Pause>,
         settings: RateLimitSettings,
     ) -> Self {
+        let budget = Arc::new(RequestBudget::new(pause.clone(), BudgetSettings::default()));
         Self {
             inner,
             pause,
             settings,
+            budget,
             blocked_until: Mutex::new(0),
         }
+    }
+
+    pub fn with_budget(mut self, budget: Arc<RequestBudget>) -> Self {
+        self.budget = budget;
+        self
     }
 
     async fn wait_for_window(&self) {
@@ -83,13 +91,19 @@ impl RateLimitedClient {
         *until = (*until).max(time.min(limit));
     }
 
-    async fn send_with_retries(&self, request: HttpRequest) -> Result<HttpResponse, SourceError> {
+    pub async fn send_in(
+        &self,
+        request: HttpRequest,
+        lane: Lane,
+    ) -> Result<HttpResponse, SourceError> {
+        self.budget.take(lane).await;
         self.wait_for_window().await;
         let mut response = self.inner.send(request.clone()).await?;
         self.observe(&response);
         let mut retries = 0;
         while response.status == 429 && retries < self.settings.max_retries {
             retries += 1;
+            self.budget.take(lane).await;
             self.wait_for_window().await;
             response = self.inner.send(request.clone()).await?;
             self.observe(&response);
@@ -100,6 +114,6 @@ impl RateLimitedClient {
 
 impl HttpClient for RateLimitedClient {
     fn send(&self, request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, SourceError>> {
-        Box::pin(self.send_with_retries(request))
+        Box::pin(self.send_in(request, Lane::Screen))
     }
 }
