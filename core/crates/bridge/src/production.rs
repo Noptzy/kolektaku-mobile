@@ -130,9 +130,7 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     tokio::spawn(async move {
         migration.execute().await;
     });
-    Ok(state
-        .with_fresh_catalog(fresh_catalog)
-        .with_response_cache(cache))
+    Ok(state.with_fresh_catalog(fresh_catalog))
 }
 
 static GLOBAL: std::sync::OnceLock<AppState<AniListCatalog>> = std::sync::OnceLock::new();

@@ -17,8 +17,6 @@ pub mod translate;
 pub mod update;
 
 #[cfg(test)]
-mod cache_tests;
-#[cfg(test)]
 mod downloads_tests;
 #[cfg(test)]
 mod follow_tests;

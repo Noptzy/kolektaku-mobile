@@ -3,15 +3,16 @@ import 'package:kolektaku/data/gateways/catalog_gateway.dart';
 import 'package:kolektaku/src/rust/dto/cards.dart';
 import 'package:kolektaku/src/rust/dto/covers.dart';
 import 'package:kolektaku/src/rust/dto/discover.dart';
+import 'package:kolektaku/src/rust/dto/home.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/profile.dart';
 import 'package:kolektaku/src/rust/dto/profile_summary.dart';
 import 'package:kolektaku/src/rust/dto/sources.dart';
 import 'package:kolektaku/src/rust/service/browse.dart';
 
-import 'fake_cache_clearing.dart';
+import 'fake_home_parts.dart';
 
-class FakeCatalogGateway with FakeCacheClearing implements CatalogGateway {
+class FakeCatalogGateway implements CatalogGateway {
   HomeDto homeResult = const HomeDto(sections: [], notices: []);
   List<GenreDto> genreResult = const [];
   List<GenreCoverDto> coverResult = const [];
@@ -77,14 +78,41 @@ class FakeCatalogGateway with FakeCacheClearing implements CatalogGateway {
   final List<String> selected = [];
   final List<String> forgotten = [];
 
-  @override
-  Future<HomeDto> home(MediaKindDto kind) async {
-    homeCalls++;
+  final Map<(MediaKindDto, HomePartDto), HomePartOutcomeDto> storedParts = {};
+  final List<(MediaKindDto, HomePartDto, bool)> partAsks = [];
+  int quickLatestCalls = 0;
+  bool answerFresh = true;
+
+  Future<HomeDto> _wholeHome(MediaKindDto kind) async {
     final handler = onHome;
     if (handler != null) return handler(kind);
     final error = homeError;
     if (error != null) throw error;
     return homeResult;
+  }
+
+  @override
+  Future<HomePartOutcomeDto?> homeStored(
+    MediaKindDto kind,
+    HomePartDto part,
+  ) async => storedParts[(kind, part)];
+
+  @override
+  Future<HomePartOutcomeDto> homePart(
+    MediaKindDto kind,
+    HomePartDto part, {
+    bool force = false,
+  }) async {
+    partAsks.add((kind, part, force));
+    if (part == HomePartDto.top) homeCalls++;
+    return partOfHome(await _wholeHome(kind), kind, part, fresh: answerFresh);
+  }
+
+  @override
+  Future<HomePartOutcomeDto> homeQuickLatest(MediaKindDto kind) async {
+    quickLatestCalls++;
+    final whole = await _wholeHome(kind);
+    return partOfHome(whole, kind, HomePartDto.latest, fresh: false);
   }
 
   @override

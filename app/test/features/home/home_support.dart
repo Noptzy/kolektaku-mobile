@@ -80,8 +80,9 @@ Future<ScreenHarness> openHome(
   bool prefersAnime = true,
   void Function(ScreenHarness harness)? prepare,
   Size size = const Size(390, 844),
+  ScreenHarness? harnessOverride,
 }) async {
-  final harness = ScreenHarness();
+  final harness = harnessOverride ?? ScreenHarness();
   harness.settings.stored = defaultSettings.copyWith(
     prefersAnime: prefersAnime,
   );

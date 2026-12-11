@@ -1,10 +1,12 @@
 import '../../core/year_filter.dart';
 import '../../src/rust/api/browse.dart' as browse;
 import '../../src/rust/api/detail.dart' as detail_api;
+import '../../src/rust/api/home.dart' as home_api;
 import '../../src/rust/api/people.dart' as people;
 import '../../src/rust/dto/cards.dart';
 import '../../src/rust/dto/covers.dart';
 import '../../src/rust/dto/discover.dart';
+import '../../src/rust/dto/home.dart';
 import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/profile.dart';
 import '../../src/rust/dto/profile_summary.dart';
@@ -16,10 +18,19 @@ class BridgeCatalogGateway implements CatalogGateway {
   const BridgeCatalogGateway();
 
   @override
-  Future<void> clearCache() => browse.clearCatalogCache();
+  Future<HomePartOutcomeDto?> homeStored(MediaKindDto kind, HomePartDto part) =>
+      home_api.homeStored(kind: kind, part_: part);
 
   @override
-  Future<HomeDto> home(MediaKindDto kind) => browse.home(kind: kind);
+  Future<HomePartOutcomeDto> homePart(
+    MediaKindDto kind,
+    HomePartDto part, {
+    bool force = false,
+  }) => home_api.homePart(kind: kind, part_: part, force: force);
+
+  @override
+  Future<HomePartOutcomeDto> homeQuickLatest(MediaKindDto kind) =>
+      home_api.homeQuickLatest(kind: kind);
 
   @override
   Future<CardPageDto> search(MediaKindDto kind, String query, int page) =>

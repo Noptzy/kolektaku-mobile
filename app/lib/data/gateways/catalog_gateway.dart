@@ -2,6 +2,7 @@ import '../../core/year_filter.dart';
 import '../../src/rust/dto/cards.dart';
 import '../../src/rust/dto/covers.dart';
 import '../../src/rust/dto/discover.dart';
+import '../../src/rust/dto/home.dart';
 import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/profile.dart';
 import '../../src/rust/dto/profile_summary.dart';
@@ -9,9 +10,15 @@ import '../../src/rust/dto/sources.dart';
 import '../../src/rust/service/browse.dart';
 
 abstract interface class CatalogGateway {
-  Future<void> clearCache();
+  Future<HomePartOutcomeDto?> homeStored(MediaKindDto kind, HomePartDto part);
 
-  Future<HomeDto> home(MediaKindDto kind);
+  Future<HomePartOutcomeDto> homePart(
+    MediaKindDto kind,
+    HomePartDto part, {
+    bool force = false,
+  });
+
+  Future<HomePartOutcomeDto> homeQuickLatest(MediaKindDto kind);
 
   Future<CardPageDto> search(MediaKindDto kind, String query, int page);
 

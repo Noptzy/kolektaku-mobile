@@ -7,7 +7,7 @@ use application::settings::AppSettingsStore;
 use application::sources::{ResolveSources, SourceDirectory, SourceHealth, SourceSwitches};
 use domain::media::MediaKind;
 use infrastructure::download::EpisodeDownloader;
-use infrastructure::http::{HttpClient, ReqwestClient, ResponseCache};
+use infrastructure::http::{HttpClient, ReqwestClient};
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::SourceRegistry;
 use infrastructure::storage::{
@@ -37,7 +37,6 @@ pub struct AppState<C: MetadataCatalog> {
     pub translator: Arc<dyn Translator>,
     pub translation_health: Arc<dyn TranslationHealth>,
     pub http: Arc<dyn HttpClient>,
-    pub response_cache: Option<Arc<ResponseCache>>,
     pub downloads: Arc<DownloadQueue<SqliteDownloadLedger>>,
     pub downloader: Arc<EpisodeDownloader>,
 }
@@ -111,7 +110,6 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             translator: translation.clone(),
             translation_health: translation,
             http,
-            response_cache: None,
             downloads,
             downloader,
         })
@@ -129,11 +127,6 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
 
     pub fn with_fresh_catalog(mut self, catalog: Arc<C>) -> Self {
         self.fresh_catalog = catalog;
-        self
-    }
-
-    pub fn with_response_cache(mut self, cache: Arc<ResponseCache>) -> Self {
-        self.response_cache = Some(cache);
         self
     }
 
