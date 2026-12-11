@@ -22,6 +22,17 @@ Future<DetailViewDto> mediaDetail({
   reference: reference,
 );
 
+Future<DetailViewDto?> mediaDetailStored({
+  required MediaKindDto kind,
+  required MediaRefDto reference,
+}) => RustLib.instance.api.crateApiDetailMediaDetailStored(
+  kind: kind,
+  reference: reference,
+);
+
+Future<UnitsDto?> unitsStored({required MediaRefDto reference}) =>
+    RustLib.instance.api.crateApiDetailUnitsStored(reference: reference);
+
 Future<UnitsDto> units({required MediaRefDto reference, String? source}) =>
     RustLib.instance.api.crateApiDetailUnits(
       reference: reference,

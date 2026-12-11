@@ -4,23 +4,26 @@ use domain::error::SourceError;
 use domain::media::{MediaDetail, MediaKind, MediaRef};
 use domain::source::{SourceDetail, SourceId, SourceLinkStore};
 
+use serde::{Deserialize, Serialize};
+
 use crate::ports::MetadataCatalog;
 use crate::sources::{ResolveSources, ResolvedSources, SourceDirectory};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CatalogView {
     pub detail: MediaDetail,
     pub sources: ResolvedSources,
+    #[serde(skip)]
     pub resolve_error: Option<SourceError>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SiteView {
     pub source: SourceId,
     pub detail: SourceDetail,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum MediaView {
     Catalog(Box<CatalogView>),
     Site(Box<SiteView>),

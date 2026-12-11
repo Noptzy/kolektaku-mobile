@@ -15,7 +15,7 @@ pub use json_file::JsonFile;
 pub use library::JsonLibraryRepository;
 pub use source_links::JsonSourceLinkStore;
 pub use sqlite::{
-    CacheStore, Database, ImportReport, SqliteDownloadLedger, SqliteHighlightStore,
-    SqliteHomeSnapshots, SqliteLibraryRepository, SqliteSourceLinkStore, SqliteUpdateLedger,
-    import_legacy,
+    CacheStore, Database, ImportReport, SqliteDetailSnapshots, SqliteDownloadLedger,
+    SqliteHighlightStore, SqliteHomeSnapshots, SqliteLibraryRepository, SqliteSourceLinkStore,
+    SqliteUpdateLedger, import_legacy,
 };

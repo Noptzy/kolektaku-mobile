@@ -11,8 +11,8 @@ use infrastructure::http::{HttpClient, ReqwestClient};
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::SourceRegistry;
 use infrastructure::storage::{
-    Database, SqliteDownloadLedger, SqliteHighlightStore, SqliteHomeSnapshots,
-    SqliteLibraryRepository, SqliteSourceLinkStore, SqliteUpdateLedger,
+    Database, SqliteDetailSnapshots, SqliteDownloadLedger, SqliteHighlightStore,
+    SqliteHomeSnapshots, SqliteLibraryRepository, SqliteSourceLinkStore, SqliteUpdateLedger,
 };
 
 use crate::error::BridgeError;
@@ -23,6 +23,7 @@ pub struct AppState<C: MetadataCatalog> {
     pub fresh_catalog: Arc<C>,
     pub home_snapshots: Arc<SqliteHomeSnapshots>,
     pub home_locks: Arc<HomeLocks>,
+    pub detail_snapshots: Arc<SqliteDetailSnapshots>,
     pub registry: SourceRegistry,
     pub directory: Arc<SourceDirectory>,
     pub library: Arc<SqliteLibraryRepository>,
@@ -70,6 +71,7 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         let updates = Arc::new(SqliteUpdateLedger::new(database.clone()));
         let highlights = Arc::new(SqliteHighlightStore::new(database.clone()));
         let home_snapshots = Arc::new(SqliteHomeSnapshots::new(database.clone()));
+        let detail_snapshots = Arc::new(SqliteDetailSnapshots::new(database.clone()));
         let switches = SourceSwitches::load(library.as_ref()).await;
         let settings = AppSettingsStore::load(library.as_ref()).await;
         let directory =
@@ -96,6 +98,7 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             catalog,
             home_snapshots,
             home_locks: Arc::default(),
+            detail_snapshots,
             registry,
             directory,
             library,

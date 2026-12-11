@@ -91,6 +91,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DetailReasonDto dco_decode_box_autoadd_detail_reason_dto(dynamic raw);
 
   @protected
+  DetailViewDto dco_decode_box_autoadd_detail_view_dto(dynamic raw);
+
+  @protected
   DiscoverFilterDto dco_decode_box_autoadd_discover_filter_dto(dynamic raw);
 
   @protected
@@ -152,6 +155,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int dco_decode_box_autoadd_u_8(dynamic raw);
+
+  @protected
+  UnitsDto dco_decode_box_autoadd_units_dto(dynamic raw);
 
   @protected
   UpdateOfferDto dco_decode_box_autoadd_update_offer_dto(dynamic raw);
@@ -412,6 +418,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DetailReasonDto? dco_decode_opt_box_autoadd_detail_reason_dto(dynamic raw);
 
   @protected
+  DetailViewDto? dco_decode_opt_box_autoadd_detail_view_dto(dynamic raw);
+
+  @protected
   DownloadDto? dco_decode_opt_box_autoadd_download_dto(dynamic raw);
 
   @protected
@@ -451,6 +460,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
+
+  @protected
+  UnitsDto? dco_decode_opt_box_autoadd_units_dto(dynamic raw);
 
   @protected
   UpdateOfferDto? dco_decode_opt_box_autoadd_update_offer_dto(dynamic raw);
@@ -644,6 +656,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  DetailViewDto sse_decode_box_autoadd_detail_view_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   DiscoverFilterDto sse_decode_box_autoadd_discover_filter_dto(
     SseDeserializer deserializer,
   );
@@ -725,6 +742,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
+
+  @protected
+  UnitsDto sse_decode_box_autoadd_units_dto(SseDeserializer deserializer);
 
   @protected
   UpdateOfferDto sse_decode_box_autoadd_update_offer_dto(
@@ -1045,6 +1065,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  DetailViewDto? sse_decode_opt_box_autoadd_detail_view_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   DownloadDto? sse_decode_opt_box_autoadd_download_dto(
     SseDeserializer deserializer,
   );
@@ -1096,6 +1121,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
+
+  @protected
+  UnitsDto? sse_decode_opt_box_autoadd_units_dto(SseDeserializer deserializer);
 
   @protected
   UpdateOfferDto? sse_decode_opt_box_autoadd_update_offer_dto(
@@ -1317,6 +1345,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_detail_view_dto(
+    DetailViewDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_discover_filter_dto(
     DiscoverFilterDto self,
     SseSerializer serializer,
@@ -1423,6 +1457,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_units_dto(
+    UnitsDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_update_offer_dto(
@@ -1836,6 +1876,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_detail_view_dto(
+    DetailViewDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_download_dto(
     DownloadDto? self,
     SseSerializer serializer,
@@ -1894,6 +1940,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_units_dto(
+    UnitsDto? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_update_offer_dto(

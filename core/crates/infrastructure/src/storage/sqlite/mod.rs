@@ -1,5 +1,6 @@
 mod cache_store;
 mod database;
+mod detail_snapshots;
 mod downloads;
 mod favorites;
 mod highlights;
@@ -23,6 +24,7 @@ mod library_tests;
 
 pub use cache_store::CacheStore;
 pub use database::Database;
+pub use detail_snapshots::SqliteDetailSnapshots;
 pub use downloads::SqliteDownloadLedger;
 pub use highlights::SqliteHighlightStore;
 pub use home_snapshots::SqliteHomeSnapshots;

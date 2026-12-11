@@ -1,7 +1,7 @@
 use crate::dto::media::{MediaKindDto, MediaRefDto};
 use crate::dto::sources::{DetailViewDto, SourceLinkDto, UnitsDto};
 use crate::error::BridgeError;
-use crate::service::detail;
+use crate::service::{detail, detail_stored};
 use crate::state::global;
 
 pub async fn media_detail(
@@ -9,6 +9,17 @@ pub async fn media_detail(
     reference: MediaRefDto,
 ) -> Result<DetailViewDto, BridgeError> {
     detail::media_detail(global()?, kind, &reference).await
+}
+
+pub async fn media_detail_stored(
+    kind: MediaKindDto,
+    reference: MediaRefDto,
+) -> Result<Option<DetailViewDto>, BridgeError> {
+    Ok(detail_stored::stored_detail(global()?, kind, &reference).await)
+}
+
+pub async fn units_stored(reference: MediaRefDto) -> Result<Option<UnitsDto>, BridgeError> {
+    Ok(detail_stored::stored_units(global()?, &reference).await)
 }
 
 pub async fn units(

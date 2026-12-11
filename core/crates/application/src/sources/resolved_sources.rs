@@ -1,6 +1,6 @@
 use domain::source::{SourceId, SourceLink};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ResolvedSources {
     pub links: Vec<SourceLink>,
 }

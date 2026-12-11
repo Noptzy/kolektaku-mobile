@@ -1,5 +1,6 @@
 pub mod browse;
 pub mod detail;
+pub mod detail_stored;
 pub mod downloads;
 pub mod follow;
 pub mod highlights;
@@ -16,6 +17,8 @@ pub mod subtitle;
 pub mod translate;
 pub mod update;
 
+#[cfg(test)]
+mod detail_stored_tests;
 #[cfg(test)]
 mod downloads_tests;
 #[cfg(test)]
