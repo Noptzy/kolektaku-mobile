@@ -109,6 +109,15 @@ class FakeDownloadDevice implements DownloadDevice {
     return true;
   }
 
+  int? descriptor = 42;
+  final List<String> readOpened = [];
+
+  @override
+  Future<int?> openForReading(String target) async {
+    readOpened.add(target);
+    return descriptor;
+  }
+
   @override
   Future<String?> folder() async => '/storage/films';
 }

@@ -11,6 +11,7 @@ import 'api/foundation.dart';
 import 'api/highlights.dart';
 import 'api/home.dart';
 import 'api/library.dart';
+import 'api/offline.dart';
 import 'api/people.dart';
 import 'api/play.dart';
 import 'api/prepare.dart';
@@ -40,6 +41,7 @@ import 'dto/library.dart';
 import 'dto/links.dart';
 import 'dto/media.dart';
 import 'dto/novel.dart';
+import 'dto/offline.dart';
 import 'dto/prepare.dart';
 import 'dto/profile.dart';
 import 'dto/profile_facts.dart';
@@ -321,6 +323,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NovelBlockDto> dco_decode_list_novel_block_dto(dynamic raw);
 
   @protected
+  List<OfflineTrackDto> dco_decode_list_offline_track_dto(dynamic raw);
+
+  @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
 
   @protected
@@ -408,6 +413,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NovelChapterDto dco_decode_novel_chapter_dto(dynamic raw);
 
   @protected
+  OfflineTrackDto dco_decode_offline_track_dto(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
@@ -468,6 +476,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   UpdateOfferDto? dco_decode_opt_box_autoadd_update_offer_dto(dynamic raw);
+
+  @protected
+  List<OfflineTrackDto>? dco_decode_opt_list_offline_track_dto(dynamic raw);
 
   @protected
   PingVerdictDto dco_decode_ping_verdict_dto(dynamic raw);
@@ -945,6 +956,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<OfflineTrackDto> sse_decode_list_offline_track_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
 
   @protected
@@ -1052,6 +1068,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NovelChapterDto sse_decode_novel_chapter_dto(SseDeserializer deserializer);
 
   @protected
+  OfflineTrackDto sse_decode_offline_track_dto(SseDeserializer deserializer);
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
@@ -1132,6 +1151,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   UpdateOfferDto? sse_decode_opt_box_autoadd_update_offer_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<OfflineTrackDto>? sse_decode_opt_list_offline_track_dto(
     SseDeserializer deserializer,
   );
 
@@ -1724,6 +1748,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_offline_track_dto(
+    List<OfflineTrackDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
@@ -1865,6 +1895,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_offline_track_dto(
+    OfflineTrackDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
@@ -1960,6 +1996,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_update_offer_dto(
     UpdateOfferDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_list_offline_track_dto(
+    List<OfflineTrackDto>? self,
     SseSerializer serializer,
   );
 
