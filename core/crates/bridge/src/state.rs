@@ -13,7 +13,8 @@ use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::SourceRegistry;
 use infrastructure::storage::{
     Database, SqliteDetailSnapshots, SqliteDownloadLedger, SqliteHighlightStore,
-    SqliteHomeSnapshots, SqliteLibraryRepository, SqliteSourceLinkStore, SqliteUpdateLedger,
+    SqliteHomeSnapshots, SqliteLibraryRepository, SqliteOfflineItems, SqliteSourceLinkStore,
+    SqliteUpdateLedger,
 };
 
 use crate::error::BridgeError;
@@ -46,6 +47,7 @@ pub struct AppState<C: MetadataCatalog> {
     pub http: Arc<dyn HttpClient>,
     pub downloads: Arc<DownloadQueue<SqliteDownloadLedger>>,
     pub downloader: Arc<EpisodeDownloader>,
+    pub offline_items: Arc<SqliteOfflineItems>,
 }
 
 impl<C: MetadataCatalog + 'static> AppState<C> {
@@ -90,12 +92,16 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             Arc::new(SourceDirectory::new(registry.all()).with_settings(settings.clone()));
         let health = Arc::new(SourceHealth::new(clock.clone()));
         let translation = translation_service(&database, &http, &clock);
-        let downloader = Arc::new(EpisodeDownloader::new(
-            http.clone(),
-            Arc::new(ReqwestClient::for_files()?),
-            translation.clone(),
-            std::env::temp_dir().join("kolektaku-downloads"),
-        ));
+        let offline_items = Arc::new(SqliteOfflineItems::new(database.clone()));
+        let downloader = Arc::new(
+            EpisodeDownloader::new(
+                http.clone(),
+                Arc::new(ReqwestClient::for_files()?),
+                translation.clone(),
+                std::env::temp_dir().join("kolektaku-downloads"),
+            )
+            .with_offline(offline_items.clone()),
+        );
         let language = settings.clone();
         let downloads = DownloadQueue::load(
             Arc::new(SqliteDownloadLedger::new(database.clone())),
@@ -130,6 +136,7 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             http,
             downloads,
             downloader,
+            offline_items,
         })
     }
 

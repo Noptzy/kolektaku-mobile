@@ -43,7 +43,10 @@ async fn fetch_playlist(
     fetch_segments(batch, on_segment).await.map(|_| ())
 }
 
-async fn subtitles(downloader: &EpisodeDownloader, session: &Session<'_>) -> Vec<SubtitleInput> {
+pub async fn planned_subtitles(
+    downloader: &EpisodeDownloader,
+    session: &Session<'_>,
+) -> Vec<SubtitleInput> {
     let order = session.order;
     let Some(plan) = plan_subtitles(
         &order.job.stream.subtitles,
@@ -112,7 +115,8 @@ pub async fn save_hls(
     let written = fetch_all(downloader, session, &pieces, work).await?;
     session.check_stopped()?;
     session.report(DownloadPhase::Subtitles, FETCH_SHARE, written);
-    let subtitles = subtitles(downloader, session).await;
+    let subtitles = planned_subtitles(downloader, session).await;
+    downloader.keep_cues(session.order.job.id, &subtitles).await;
     session.check_stopped()?;
     session.report(DownloadPhase::Muxing, MUX_START, written);
     let output = unique_path(&downloader.output_folder()?, &session.file_stem(), "mkv");

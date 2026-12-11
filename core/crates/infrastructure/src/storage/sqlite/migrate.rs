@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-const MIGRATIONS: [&str; 8] = [
+const MIGRATIONS: [&str; 9] = [
     include_str!("migrations/0001_library.sql"),
     include_str!("migrations/0002_source_links.sql"),
     include_str!("migrations/0003_cache.sql"),
@@ -9,6 +9,7 @@ const MIGRATIONS: [&str; 8] = [
     include_str!("migrations/0006_downloads.sql"),
     include_str!("migrations/0007_home_snapshot.sql"),
     include_str!("migrations/0008_detail_snapshot.sql"),
+    include_str!("migrations/0009_offline.sql"),
 ];
 
 #[cfg(test)]

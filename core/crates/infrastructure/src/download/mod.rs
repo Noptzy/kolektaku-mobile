@@ -2,6 +2,8 @@ mod bytes;
 pub mod codec;
 mod episode;
 #[cfg(test)]
+mod episode_subtitles_tests;
+#[cfg(test)]
 mod episode_tests;
 #[cfg(test)]
 mod fake_bytes;
@@ -18,6 +20,8 @@ mod sample_media;
 mod segments;
 mod session;
 mod subtitle_plan;
+#[cfg(test)]
+mod subtitle_plan_tests;
 mod subtitles;
 pub mod ts;
 

@@ -6,6 +6,7 @@ use crate::dto::downloads::{DownloadDto, DownloadSettingsDto, DownloadTargetDto}
 use crate::dto::stream::StreamSetDto;
 use crate::dto::stream_input::stream_set_from;
 use crate::error::BridgeError;
+use crate::service::offline_title;
 use crate::state::AppState;
 
 pub fn list<C: MetadataCatalog>(state: &AppState<C>) -> Vec<DownloadDto> {
@@ -22,6 +23,7 @@ pub async fn enqueue<C: MetadataCatalog>(
         return Err(BridgeError::not_found("this episode has no video to save"));
     }
     let job = state.downloads.enqueue(target.to_domain()?, stream).await?;
+    offline_title::remember_title(state, &job.target).await;
     Ok((&job).into())
 }
 
@@ -43,7 +45,9 @@ pub async fn remove<C: MetadataCatalog>(
     id: i64,
     delete_file: bool,
 ) -> Result<(), BridgeError> {
-    Ok(state.downloads.remove(id, delete_file).await?)
+    state.downloads.remove(id, delete_file).await?;
+    let _ = state.offline_items.forget_subtitles(id).await;
+    Ok(())
 }
 
 pub async fn relocate<C: MetadataCatalog>(

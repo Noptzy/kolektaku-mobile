@@ -9,6 +9,7 @@ pub mod home_locks;
 pub mod home_warmup;
 pub mod library;
 pub mod logos;
+pub mod offline_title;
 pub mod people;
 pub mod play;
 pub mod prepare;
@@ -32,6 +33,8 @@ mod highlights_tests;
 mod home_tests;
 #[cfg(test)]
 mod logos_tests;
+#[cfg(test)]
+mod offline_title_tests;
 #[cfg(test)]
 mod people_search_tests;
 #[cfg(test)]

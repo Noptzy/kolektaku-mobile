@@ -10,9 +10,9 @@ import '../../src/rust/dto/downloads.dart';
 import 'settings_widgets.dart';
 
 const downloadSubtitleOptions = [
-  (DownloadSubtitlesDto.translated, 'Terjemahan otomatis + teks asli'),
-  (DownloadSubtitlesDto.original, 'Teks asli saja'),
-  (DownloadSubtitlesDto.off, 'Tanpa subtitle'),
+  (DownloadSubtitlesDto.translated, 'Terjemahan'),
+  (DownloadSubtitlesDto.original, 'Teks asli'),
+  (DownloadSubtitlesDto.off, 'Mati'),
 ];
 
 const downloadQualityOptions = [
@@ -34,7 +34,7 @@ String downloadSummary(DownloadSettingsDto? settings) {
   final subtitles = switch (settings.subtitles) {
     DownloadSubtitlesDto.translated => 'subtitle terjemahan',
     DownloadSubtitlesDto.original => 'subtitle asli',
-    DownloadSubtitlesDto.off => 'tanpa subtitle',
+    DownloadSubtitlesDto.off => 'subtitle mati',
   };
   return '$quality · $subtitles';
 }
@@ -55,11 +55,11 @@ class DownloadSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ChoiceRow<DownloadSubtitlesDto>(
-          title: 'Subtitle di dalam file',
+          title: 'Subtitle yang tampil duluan',
           hint:
-              'Subtitle asing diterjemahkan ke bahasa di Pengaturan › '
-              'Terjemahan otomatis saat diunduh. Subtitle buatan manusia '
-              'dalam bahasamu dipakai bila tersedia.',
+              'File unduhan menyimpan terjemahan dan teks asli bila ada. '
+              'Pilihan ini menentukan yang tampil saat diputar; trek lain '
+              'tetap bisa dipilih di pemutar.',
           options: downloadSubtitleOptions,
           value: settings.subtitles,
           onChanged: (value) => _save(
