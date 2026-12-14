@@ -8,6 +8,7 @@ pub struct Defaults {
     pub api_url: Option<&'static str>,
     pub priority: u8,
     pub allowed_hosts: &'static [&'static str],
+    pub doh: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,7 +32,7 @@ impl Defaults {
             enabled: true,
             priority: self.priority,
             logo: None,
-            doh: false,
+            doh: self.doh,
         }
     }
 }

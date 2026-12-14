@@ -7,6 +7,7 @@ const ANIME: Defaults = Defaults {
     api_url: None,
     priority: 1,
     allowed_hosts: &["*.anime.example"],
+    doh: false,
 };
 
 const MANGA: Defaults = Defaults {
@@ -15,6 +16,7 @@ const MANGA: Defaults = Defaults {
     api_url: Some("https://api.manga.example"),
     priority: 5,
     allowed_hosts: &["manga.example", "api.manga.example"],
+    doh: false,
 };
 
 fn entry(id: &str) -> RemoteSource {

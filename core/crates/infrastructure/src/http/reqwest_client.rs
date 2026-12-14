@@ -4,6 +4,7 @@ use std::time::Duration;
 use application::ports::BoxFuture;
 use domain::error::SourceError;
 
+use super::doh::{DohDns, DohResolver};
 use super::{HttpClient, HttpMethod, HttpRequest, HttpResponse};
 
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(20);
@@ -35,6 +36,17 @@ impl ReqwestClient {
             .connect_timeout(DEFAULT_TIMEOUT)
             .read_timeout(FILE_READ_TIMEOUT)
             .user_agent(USER_AGENT)
+            .use_preconfigured_tls(tls_config()?)
+            .build()
+            .map_err(network_error)?;
+        Ok(Self { client })
+    }
+
+    pub fn resolving_with(resolver: Arc<DohResolver>) -> Result<Self, SourceError> {
+        let client = reqwest::Client::builder()
+            .timeout(DEFAULT_TIMEOUT)
+            .user_agent(USER_AGENT)
+            .dns_resolver(Arc::new(DohDns(resolver)))
             .use_preconfigured_tls(tls_config()?)
             .build()
             .map_err(network_error)?;

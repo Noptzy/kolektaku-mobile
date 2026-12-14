@@ -14,6 +14,7 @@ pub const REGISTRATION: Registration = Registration {
         api_url: None,
         priority: 8,
         allowed_hosts: &["komikindo.ch", "*.komikindo.ch"],
+        doh: true,
     },
     build,
     #[cfg(test)]

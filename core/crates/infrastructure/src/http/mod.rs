@@ -1,5 +1,7 @@
 mod cached_http;
 mod client;
+mod doh;
+mod doh_answer;
 mod laned_client;
 mod offline_gate;
 mod pause;
@@ -27,6 +29,8 @@ mod reqwest_client_tests;
 
 pub use cached_http::{CachedHttp, TtlPolicy};
 pub use client::HttpClient;
+pub use doh::{DohDns, DohResolver};
+pub use doh_answer::DOH_ENDPOINT;
 pub use laned_client::LanedClient;
 pub use offline_gate::{GatedClient, NetworkGate, OFFLINE_MODE, offline_error};
 pub use pause::{Pause, SystemPause};

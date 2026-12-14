@@ -10,12 +10,12 @@ use infrastructure::catalog::anilist::{
 use infrastructure::clock::SystemClock;
 use infrastructure::config::{ConfigLoader, FileConfigStore, merge};
 use infrastructure::http::{
-    CachedHttp, GatedClient, HttpClient, Lane, LanedClient, NetworkGate, RateLimitSettings,
-    RateLimitedClient, ReqwestClient, ResponseCache, SystemPause,
+    CachedHttp, DohResolver, GatedClient, HttpClient, Lane, LanedClient, NetworkGate,
+    RateLimitSettings, RateLimitedClient, ReqwestClient, ResponseCache, SystemPause,
 };
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::{SourceEnv, SourceRegistry, all_defaults};
-use infrastructure::sources::share_page_cache;
+use infrastructure::sources::{doh_hosts, share_page_cache};
 use infrastructure::storage::{Database, SqliteLibraryRepository, import_legacy};
 use infrastructure::translate::google::GoogleTranslator;
 use infrastructure::translate::{CACHE_CAPACITY as TRANSLATION_CACHE_CAPACITY, CachedTranslator};
@@ -68,8 +68,12 @@ async fn saved_offline_mode(database: &Database, clock: &Arc<dyn Clock>) -> bool
 pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog>, BridgeError> {
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let network = Arc::new(NetworkGate::new(clock.clone()));
-    let transport: Arc<dyn HttpClient> = Arc::new(GatedClient::new(
+    let doh = Arc::new(DohResolver::new(
         Arc::new(ReqwestClient::standard()?),
+        clock.clone(),
+    ));
+    let transport: Arc<dyn HttpClient> = Arc::new(GatedClient::new(
+        Arc::new(ReqwestClient::resolving_with(doh.clone())?),
         network.clone(),
     ));
     let plain: Arc<dyn HttpClient> = transport.clone();
@@ -94,6 +98,7 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     let loader = Arc::new(ConfigLoader::new(plain.clone(), store, RELEASE_CONFIG_URL));
     let cached = loader.cached().await;
     let settings = merge(&all_defaults(), cached.as_ref()).settings;
+    doh.set_hosts(doh_hosts(&settings));
     let env = SourceEnv {
         http: plain.clone(),
         clock: clock.clone(),

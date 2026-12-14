@@ -14,6 +14,7 @@ pub const REGISTRATION: Registration = Registration {
         api_url: None,
         priority: 10,
         allowed_hosts: &["baka-tsuki.org", "*.baka-tsuki.org"],
+        doh: false,
     },
     build,
     #[cfg(test)]
