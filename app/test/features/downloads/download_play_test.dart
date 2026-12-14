@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/routes.dart';
+import 'package:kolektaku/data/providers/library_providers.dart';
 import 'package:kolektaku/features/downloads/downloads_screen.dart';
 import 'package:kolektaku/features/watch/watch_request.dart';
 import 'package:kolektaku/src/rust/dto/downloads.dart';
+import 'package:kolektaku/src/rust/dto/media.dart';
 
 import '../../support/screen_harness.dart';
 import 'download_support.dart';
@@ -33,6 +36,15 @@ void main() {
       (3, 3.0, 'Judul'),
     );
     expect(harness.device.opened, isEmpty);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('stub:${Routes.watch}')),
+    );
+    container.listen(historyProvider(MediaKindDto.anime), (_, _) {});
+    await tester.pump();
+    final asked = harness.library.historyCalls;
+    Navigator.of(tester.element(find.text('stub:${Routes.watch}'))).pop();
+    await tester.pumpAndSettle();
+    expect(harness.library.historyCalls, greaterThan(asked));
   });
 
   testWidgets('another app is still one tap away', (tester) async {

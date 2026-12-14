@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use super::database::Database;
 use super::rows::{encode, media_key};
 
-pub const LARGEST_COVER_BYTES: usize = 50 * 1024;
+pub const LARGEST_COVER_BYTES: usize = 200 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StoredSubtitle {

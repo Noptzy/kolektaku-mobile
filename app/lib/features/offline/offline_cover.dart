@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -13,6 +14,18 @@ class OfflineCover extends ConsumerWidget {
   const OfflineCover({super.key, required this.shelf});
 
   final OfflineShelf shelf;
+
+  Widget _cached(Widget initial) {
+    final url = shelf.coverUrl;
+    if (url == null) return initial;
+    return CachedNetworkImage(
+      key: const Key('offline-cover-cached'),
+      imageUrl: url,
+      fit: BoxFit.cover,
+      placeholder: (_, _) => initial,
+      errorWidget: (_, _, _) => initial,
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +49,7 @@ class OfflineCover extends ConsumerWidget {
         width: offlineCoverWidth,
         height: offlineCoverHeight,
         child: bytes == null
-            ? initial
+            ? _cached(initial)
             : Image.memory(
                 bytes,
                 key: const Key('offline-cover-image'),

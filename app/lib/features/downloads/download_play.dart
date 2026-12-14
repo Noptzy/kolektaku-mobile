@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/routes.dart';
 import '../../data/providers/download_providers.dart';
+import '../../data/providers/home_providers.dart';
+import '../../data/providers/library_providers.dart';
 import '../../src/rust/dto/downloads.dart';
 import '../collection/confirm_sheet.dart';
 import '../watch/watch_request.dart';
@@ -41,4 +43,6 @@ Future<void> playDownload(
   }
   if (!context.mounted) return;
   await context.push(Routes.watch, extra: downloadRequest(job));
+  ref.invalidate(historyProvider(job.target.kind));
+  ref.invalidate(continueProvider(job.target.kind));
 }

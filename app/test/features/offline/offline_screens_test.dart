@@ -8,6 +8,7 @@ import 'package:kolektaku/features/offline/offline_home.dart';
 import 'package:kolektaku/features/search/search_tab_screen.dart';
 import 'package:kolektaku/features/watch/watch_request.dart';
 import 'package:kolektaku/src/rust/dto/downloads.dart';
+import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/offline.dart';
 
 import '../../support/screen_harness.dart';
@@ -151,6 +152,34 @@ void main() {
     await harness.pump(tester, const OfflineHome());
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('offline-empty')), findsOneWidget);
+    expect(find.text('Kembali'), findsNothing);
+  });
+
+  testWidgets('without a stored cover the image cache is tried first', (
+    tester,
+  ) async {
+    final harness = ScreenHarness()..network.offlineMode = true;
+    harness.downloads.jobs = [
+      DownloadDto(
+        id: 9,
+        target: DownloadTargetDto(
+          reference: catalogRef(5),
+          kind: MediaKindDto.anime,
+          title: 'Sampul',
+          episode: 1,
+          coverUrl: 'https://img.test/cover.jpg',
+        ),
+        phase: DownloadPhaseDto.done,
+        progress: 1,
+        bytes: BigInt.zero,
+        filePath: '/f/9.mkv',
+        interrupted: false,
+        skips: const [],
+      ),
+    ];
+    await harness.pump(tester, const OfflineHome(), settle: false);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('offline-cover-cached')), findsOneWidget);
   });
 
   testWidgets('search explains it needs the internet', (tester) async {

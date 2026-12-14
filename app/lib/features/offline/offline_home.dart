@@ -8,7 +8,6 @@ import '../../data/providers/library_providers.dart';
 import '../../src/rust/dto/library.dart';
 import '../../src/rust/dto/media.dart';
 import '../../widgets/dock_inset.dart';
-import '../../widgets/screen_header.dart';
 import '../../widgets/state_view.dart';
 import 'offline_banner.dart';
 import 'offline_shelf_view.dart';
@@ -31,8 +30,19 @@ class OfflineHome extends ConsumerWidget {
         bottom: false,
         child: CustomScrollView(
           slivers: [
-            const SliverToBoxAdapter(
-              child: ScreenHeader(title: 'Tontonan offline'),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.screenGutter,
+                  Spacing.lg,
+                  Spacing.screenGutter,
+                  Spacing.md,
+                ),
+                child: Text(
+                  'Tontonan offline',
+                  style: ShadTheme.of(context).textTheme.h3,
+                ),
+              ),
             ),
             const SliverToBoxAdapter(child: OfflineBanner()),
             const SliverToBoxAdapter(child: SizedBox(height: Spacing.md)),
