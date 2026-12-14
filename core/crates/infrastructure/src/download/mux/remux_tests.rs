@@ -4,7 +4,7 @@ use application::streaming::Cue;
 
 use super::remux::{RemuxJob, remux};
 use super::tracks::SubtitleInput;
-use crate::download::sample_media::{audio_ts, video_ts};
+use crate::download::sample_media::{audio_ts, muxed_ts, video_ts};
 
 fn folder(name: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!("kolektaku-remux-{name}-{}", std::process::id()));
@@ -71,5 +71,44 @@ fn a_video_file_without_picture_settings_is_refused() {
         expected_ms: 0.0,
     };
     assert!(remux(&job, &mut |_| {}).is_err());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn sound_inside_the_video_stream_is_kept_even_when_it_starts_late() {
+    let dir = folder("muxed");
+    std::fs::write(dir.join("video.ts"), muxed_ts()).unwrap();
+    let output = dir.join("out.mkv");
+    let job = RemuxJob {
+        video: &dir.join("video.ts"),
+        audio: None,
+        subtitles: &[],
+        resolution: (640, 360),
+        output: &output,
+        expected_ms: 3_000.0,
+    };
+    remux(&job, &mut |_| {}).unwrap();
+    let bytes = std::fs::read(&output).unwrap();
+    assert!(find(&bytes, b"A_AAC"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_video_without_any_sound_is_still_saved() {
+    let dir = folder("silent");
+    std::fs::write(dir.join("video.ts"), video_ts()).unwrap();
+    let output = dir.join("out.mkv");
+    let job = RemuxJob {
+        video: &dir.join("video.ts"),
+        audio: None,
+        subtitles: &[],
+        resolution: (640, 360),
+        output: &output,
+        expected_ms: 3_000.0,
+    };
+    remux(&job, &mut |_| {}).unwrap();
+    let bytes = std::fs::read(&output).unwrap();
+    assert!(find(&bytes, b"V_MPEG4/ISO/AVC"));
+    assert!(!find(&bytes, b"A_AAC"));
     let _ = std::fs::remove_dir_all(&dir);
 }

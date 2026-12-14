@@ -12,6 +12,7 @@ use super::tracks::{SubtitleInput, build_tracks};
 use crate::download::mkv::MkvWriter;
 
 const LOOKAHEAD_FRAMES: usize = 3_000;
+const MUXED_AUDIO_FRAMES: usize = 400;
 const VIDEO_TRACK: u64 = 1;
 const AUDIO_TRACK: u64 = 2;
 
@@ -33,24 +34,33 @@ fn open(path: &Path, takes_audio: bool) -> Result<FrameReader<BufReader<File>>, 
     Ok(FrameReader::new(BufReader::new(file), takes_audio))
 }
 
-fn ready(merge: &FrameMerge<BufReader<File>>, wants_audio: bool) -> bool {
-    let video = merge
+fn video_ready(merge: &FrameMerge<BufReader<File>>) -> bool {
+    merge
         .readers()
         .iter()
-        .any(|reader| reader.parameters().is_complete());
-    let audio = merge
+        .any(|reader| reader.parameters().is_complete())
+}
+
+fn audio_ready(merge: &FrameMerge<BufReader<File>>) -> bool {
+    merge
         .readers()
         .iter()
-        .any(|reader| reader.audio_config().is_some());
-    video && (audio || !wants_audio)
+        .any(|reader| reader.audio_config().is_some())
 }
 
 fn look_ahead(
     merge: &mut FrameMerge<BufReader<File>>,
-    wants_audio: bool,
+    separate_audio: bool,
 ) -> Result<Vec<Frame>, SourceError> {
     let mut buffered = Vec::new();
-    while !ready(merge, wants_audio) && buffered.len() < LOOKAHEAD_FRAMES {
+    let mut since_video = 0;
+    while buffered.len() < LOOKAHEAD_FRAMES && !(video_ready(merge) && audio_ready(merge)) {
+        if video_ready(merge) && !separate_audio {
+            if since_video >= MUXED_AUDIO_FRAMES {
+                break;
+            }
+            since_video += 1;
+        }
         match merge.next_frame().map_err(failed)? {
             Some(frame) => buffered.push(frame),
             None => break,

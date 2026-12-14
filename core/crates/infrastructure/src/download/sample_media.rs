@@ -57,3 +57,26 @@ pub fn audio_ts() -> Vec<u8> {
         .collect();
     ts_file(&[stream], units)
 }
+
+pub fn muxed_ts() -> Vec<u8> {
+    let streams = [
+        ElementaryStream {
+            stream_type: STREAM_H264,
+            pid: 0x100,
+        },
+        ElementaryStream {
+            stream_type: STREAM_AAC_ADTS,
+            pid: 0x101,
+        },
+    ];
+    let mut units: Vec<(u16, Vec<u8>)> = (0..8).map(|index| (0x100, video_unit(index))).collect();
+    for index in 8..75u64 {
+        units.push((0x100, video_unit(index)));
+        let time = 90_000 + index * 3_600;
+        units.push((
+            0x101,
+            build_pes(0xC0, Some(time), None, &build_adts(&[7; 6])),
+        ));
+    }
+    ts_file(&streams, units)
+}
