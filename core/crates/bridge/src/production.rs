@@ -59,6 +59,14 @@ pub(crate) fn translation_service(
     Arc::new(CachedTranslator::new(online, cache, clock.clone()))
 }
 
+fn anilist(
+    catalog_http: Arc<dyn HttpClient>,
+    pages: &Arc<dyn HttpClient>,
+    clock: &Arc<dyn Clock>,
+) -> AniListCatalog {
+    AniListCatalog::new(catalog_http, clock.clone()).with_page_client(pages.clone())
+}
+
 async fn saved_offline_mode(database: &Database, clock: &Arc<dyn Clock>) -> bool {
     let library = SqliteLibraryRepository::new(database.clone(), clock.clone());
     let saved = library.preference(OFFLINE_PREFERENCE).await.ok().flatten();
@@ -143,12 +151,10 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     tokio::spawn(async move {
         pruned_titles.prune().await;
     });
-    let catalog =
-        Arc::new(AniListCatalog::new(remembered, clock.clone()).with_title_cache(titles.clone()));
+    let catalog = Arc::new(anilist(remembered, &plain, &clock).with_title_cache(titles.clone()));
     let fresh_catalog =
-        Arc::new(AniListCatalog::new(refetching, clock.clone()).with_title_cache(titles.clone()));
-    let background_catalog =
-        Arc::new(AniListCatalog::new(patient, clock.clone()).with_title_cache(titles));
+        Arc::new(anilist(refetching, &plain, &clock).with_title_cache(titles.clone()));
+    let background_catalog = Arc::new(anilist(patient, &plain, &clock).with_title_cache(titles));
     let state =
         AppState::assemble_in(database, catalog, registry, clock, scene, plain, network).await?;
     state.downloader.set_output(data_dir.join("downloads"));

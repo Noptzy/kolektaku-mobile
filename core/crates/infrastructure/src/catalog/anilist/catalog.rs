@@ -32,7 +32,7 @@ const ANIME_COUNTRY: &str = "JP";
 
 pub struct AniListCatalog {
     graphql: GraphQl,
-    http: Arc<dyn HttpClient>,
+    pages: Arc<dyn HttpClient>,
     clock: Arc<dyn Clock>,
     titles: Option<Arc<ResponseCache>>,
 }
@@ -41,10 +41,15 @@ impl AniListCatalog {
     pub fn new(http: Arc<dyn HttpClient>, clock: Arc<dyn Clock>) -> Self {
         Self {
             graphql: GraphQl::new(http.clone(), ENDPOINT),
-            http,
+            pages: http,
             clock,
             titles: None,
         }
+    }
+
+    pub fn with_page_client(mut self, pages: Arc<dyn HttpClient>) -> Self {
+        self.pages = pages;
+        self
     }
 
     pub fn with_title_cache(mut self, titles: Arc<ResponseCache>) -> Self {
@@ -83,7 +88,7 @@ impl MetadataCatalog for AniListCatalog {
         if detail.summary.kind != MediaKind::Anime {
             return detail.episodes.clone();
         }
-        titled_episodes(self.http.as_ref(), detail).await
+        titled_episodes(self.pages.as_ref(), detail).await
     }
 
     async fn list(

@@ -29,6 +29,8 @@ pub enum MediaView {
     Site(Box<SiteView>),
 }
 
+pub const EPISODE_TITLES_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
+
 pub struct MediaViewer<C: MetadataCatalog, S: SourceLinkStore> {
     catalog: Arc<C>,
     resolver: Arc<ResolveSources<S>>,
@@ -56,11 +58,13 @@ impl<C: MetadataCatalog + 'static, S: SourceLinkStore + 'static> MediaViewer<C, 
         match reference {
             MediaRef::Catalog { id } => {
                 let mut detail = self.catalog.detail_fast(kind, *id).await?;
-                let (resolved, titled) = tokio::join!(
-                    self.resolver.execute(&detail.summary),
-                    self.catalog.episode_titles(&detail)
-                );
-                detail.episodes = titled;
+                let titles =
+                    tokio::time::timeout(EPISODE_TITLES_WAIT, self.catalog.episode_titles(&detail));
+                let (resolved, titled) =
+                    tokio::join!(self.resolver.execute(&detail.summary), titles);
+                if let Ok(titled) = titled {
+                    detail.episodes = titled;
+                }
                 let (sources, resolve_error) = match resolved {
                     Ok(resolved) => (resolved, None),
                     Err(error) => (ResolvedSources { links: Vec::new() }, Some(error)),

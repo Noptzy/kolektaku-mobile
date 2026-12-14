@@ -26,6 +26,11 @@ impl FakeCatalog {
         self
     }
 
+    pub fn with_slow_episode_titles(mut self, delay: std::time::Duration) -> Self {
+        self.titles_delay = Some(delay);
+        self
+    }
+
     pub fn with_list(
         mut self,
         kind: MediaKind,
