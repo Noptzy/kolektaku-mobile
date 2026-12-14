@@ -11,7 +11,7 @@ import '../../support/screen_harness.dart';
 late MemoryPrefsStore prefs;
 late FakeScheduler scheduler;
 
-Future<void> open(WidgetTester tester) async {
+Future<ScreenHarness> open(WidgetTester tester) async {
   prefs = MemoryPrefsStore();
   NotificationPrefs.store = prefs;
   scheduler = FakeScheduler();
@@ -20,11 +20,13 @@ Future<void> open(WidgetTester tester) async {
     NotificationPrefs.store = const CorePrefsStore();
     checksScheduler = const WorkmanagerScheduler();
   });
-  await ScreenHarness().pump(
+  final harness = ScreenHarness();
+  await harness.pump(
     tester,
     const SingleChildScrollView(child: BackgroundSection()),
     size: const Size(390, 1000),
   );
+  return harness;
 }
 
 void main() {
@@ -72,5 +74,15 @@ void main() {
     await tester.tap(find.text('Siapkan data di latar'));
     await tester.pumpAndSettle();
     expect(prefs.values[prepareKey], '0');
+  });
+
+  testWidgets('offline mode is switched on from here and reaches the core', (
+    tester,
+  ) async {
+    final harness = await open(tester);
+    expect(find.text('Mode offline'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('offline-mode')));
+    await tester.pumpAndSettle();
+    expect(harness.network.switched, [true]);
   });
 }

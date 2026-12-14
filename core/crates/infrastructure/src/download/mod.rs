@@ -8,6 +8,7 @@ mod episode_tests;
 #[cfg(test)]
 mod fake_bytes;
 mod files;
+mod gated_bytes;
 pub mod hls;
 mod hls_save;
 mod media_plan;
@@ -27,6 +28,7 @@ pub mod ts;
 
 pub use bytes::{ByteFetcher, ByteProgress};
 pub use episode::EpisodeDownloader;
+pub use gated_bytes::GatedBytes;
 pub use media_plan::{MediaPlan, plan_media};
 pub use segments::{SegmentBatch, fetch_segments};
 pub use subtitle_plan::{SubtitlePlan, plan_subtitles};

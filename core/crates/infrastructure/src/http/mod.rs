@@ -1,6 +1,7 @@
 mod cached_http;
 mod client;
 mod laned_client;
+mod offline_gate;
 mod pause;
 mod rate_limit;
 mod request;
@@ -27,6 +28,7 @@ mod reqwest_client_tests;
 pub use cached_http::{CachedHttp, TtlPolicy};
 pub use client::HttpClient;
 pub use laned_client::LanedClient;
+pub use offline_gate::{GatedClient, NetworkGate, OFFLINE_MODE, offline_error};
 pub use pause::{Pause, SystemPause};
 pub use rate_limit::{CostPolicy, RateLimitSettings, RateLimitedClient};
 pub use request::{HttpMethod, HttpRequest};

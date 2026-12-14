@@ -6,6 +6,7 @@ pub mod foundation;
 pub mod highlights;
 pub mod home;
 pub mod library;
+pub mod network;
 pub mod offline;
 pub mod people;
 pub mod play;

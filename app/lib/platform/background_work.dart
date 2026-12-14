@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
 
 import '../src/rust/api/home.dart' as home_api;
+import '../src/rust/api/network.dart' as network_api;
 import '../src/rust/api/prepare.dart' as prepare_api;
 import '../src/rust/dto/home.dart';
 import '../src/rust/dto/media.dart';
@@ -13,6 +14,8 @@ const _topTen = 10;
 const _heroSections = {'top_rated', 'new_week', 'finished_week', 'returning'};
 
 abstract interface class BackgroundWork {
+  Future<bool> offlineMode();
+
   Future<void> prepare(int budgetSecs);
 
   Future<List<String>> firstScreenCovers();
@@ -22,6 +25,10 @@ abstract interface class BackgroundWork {
 
 class CoreBackgroundWork implements BackgroundWork {
   const CoreBackgroundWork();
+
+  @override
+  Future<bool> offlineMode() async =>
+      (await network_api.networkState()).offlineMode;
 
   @override
   Future<void> prepare(int budgetSecs) =>

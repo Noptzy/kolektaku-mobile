@@ -42,6 +42,7 @@ Future<bool> runBackgroundRound({
     await RustLib.init();
     await startCore();
   }
+  if (await work.offlineMode()) return true;
   final shown = notifier ?? LocalNotifier();
   final notifies = await NotificationPrefs.enabled();
   if (notifies) {

@@ -6,6 +6,7 @@ import '../../platform/background_checks.dart';
 import '../../platform/background_prefs.dart';
 import '../collection/confirm_sheet.dart';
 import 'settings_widgets.dart';
+import 'offline_mode_switch.dart';
 
 String backgroundHoursLabel(int hours) =>
     hours == backgroundOff ? 'Mati' : '$hours jam';
@@ -75,6 +76,7 @@ class _BackgroundSectionState extends State<BackgroundSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const OfflineModeSwitch(),
         ChoiceRow<int>(
           title: 'Periksa di latar setiap',
           hint: 'Android menggeser waktunya demi baterai.',

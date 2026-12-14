@@ -11,7 +11,7 @@ use domain::media::{
 };
 use domain::source::{ItemId, SourceDetail, SourceItem, Unit};
 use domain::stream::{EpisodeServer, StreamPlan};
-use infrastructure::http::{HttpClient, HttpRequest, HttpResponse, SystemPause};
+use infrastructure::http::{HttpClient, HttpRequest, HttpResponse, NetworkGate, SystemPause};
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::SourceRegistry;
 
@@ -149,6 +149,7 @@ pub async fn state_with(
         Arc::new(FakeClock::at(1_000)),
         scene,
         http,
+        Arc::new(NetworkGate::new(Arc::new(FakeClock::at(1_000)))),
     )
     .await
     .unwrap()
@@ -167,6 +168,7 @@ pub async fn state_with_catalog(folder: &Folder, catalog: FakeCatalog) -> AppSta
         Arc::new(FakeClock::at(1_000)),
         scene,
         http,
+        Arc::new(NetworkGate::new(Arc::new(FakeClock::at(1_000)))),
     )
     .await
     .unwrap()

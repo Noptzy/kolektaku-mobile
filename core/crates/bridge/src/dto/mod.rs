@@ -11,6 +11,7 @@ pub mod home;
 pub mod library;
 pub mod links;
 pub mod media;
+pub mod network;
 pub mod novel;
 pub mod offline;
 pub mod prepare;

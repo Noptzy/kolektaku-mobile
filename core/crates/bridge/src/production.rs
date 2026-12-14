@@ -3,24 +3,26 @@ use std::sync::Arc;
 
 use application::library::MigrateNovelEntries;
 use application::ports::Clock;
+use domain::library::LibraryRepository;
 use infrastructure::catalog::anilist::{
     AniListCatalog, catalog_cost, catalog_refetch, catalog_ttl,
 };
 use infrastructure::clock::SystemClock;
 use infrastructure::config::{ConfigLoader, FileConfigStore, merge};
 use infrastructure::http::{
-    CachedHttp, HttpClient, Lane, LanedClient, RateLimitSettings, RateLimitedClient, ReqwestClient,
-    ResponseCache, SystemPause,
+    CachedHttp, GatedClient, HttpClient, Lane, LanedClient, NetworkGate, RateLimitSettings,
+    RateLimitedClient, ReqwestClient, ResponseCache, SystemPause,
 };
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::{SourceEnv, SourceRegistry, all_defaults};
 use infrastructure::sources::share_page_cache;
-use infrastructure::storage::{Database, import_legacy};
+use infrastructure::storage::{Database, SqliteLibraryRepository, import_legacy};
 use infrastructure::translate::google::GoogleTranslator;
 use infrastructure::translate::{CACHE_CAPACITY as TRANSLATION_CACHE_CAPACITY, CachedTranslator};
 
 use crate::error::BridgeError;
 use crate::service::home_warmup::warm_home;
+use crate::service::network_state::{OFFLINE_ON, OFFLINE_PREFERENCE};
 use crate::state::AppState;
 
 const CACHE_CAPACITY: usize = 400;
@@ -57,8 +59,19 @@ pub(crate) fn translation_service(
     Arc::new(CachedTranslator::new(online, cache, clock.clone()))
 }
 
+async fn saved_offline_mode(database: &Database, clock: &Arc<dyn Clock>) -> bool {
+    let library = SqliteLibraryRepository::new(database.clone(), clock.clone());
+    let saved = library.preference(OFFLINE_PREFERENCE).await.ok().flatten();
+    saved.as_deref() == Some(OFFLINE_ON)
+}
+
 pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog>, BridgeError> {
-    let transport = Arc::new(ReqwestClient::standard()?);
+    let clock: Arc<dyn Clock> = Arc::new(SystemClock);
+    let network = Arc::new(NetworkGate::new(clock.clone()));
+    let transport: Arc<dyn HttpClient> = Arc::new(GatedClient::new(
+        Arc::new(ReqwestClient::standard()?),
+        network.clone(),
+    ));
     let plain: Arc<dyn HttpClient> = transport.clone();
     let scene = Arc::new(TraceMoeSceneSearch::new(
         plain.clone(),
@@ -75,7 +88,8 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     let limited: Arc<dyn HttpClient> = rate_limited.clone();
     let background: Arc<dyn HttpClient> =
         Arc::new(LanedClient::new(rate_limited, Lane::Background));
-    let clock: Arc<dyn Clock> = Arc::new(SystemClock);
+    let database = open_database(data_dir).await?;
+    network.set_offline(saved_offline_mode(&database, &clock).await);
     let store = Arc::new(FileConfigStore::new(data_dir.join("config.json")));
     let loader = Arc::new(ConfigLoader::new(plain.clone(), store, RELEASE_CONFIG_URL));
     let cached = loader.cached().await;
@@ -88,7 +102,6 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     tokio::spawn(async move {
         loader.refresh().await;
     });
-    let database = open_database(data_dir).await?;
     let cache = Arc::new(ResponseCache::in_database(
         database.clone(),
         "catalog",
@@ -131,7 +144,8 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
         Arc::new(AniListCatalog::new(refetching, clock.clone()).with_title_cache(titles.clone()));
     let background_catalog =
         Arc::new(AniListCatalog::new(patient, clock.clone()).with_title_cache(titles));
-    let state = AppState::assemble_in(database, catalog, registry, clock, scene, plain).await?;
+    let state =
+        AppState::assemble_in(database, catalog, registry, clock, scene, plain, network).await?;
     state.downloader.set_output(data_dir.join("downloads"));
     let migration = MigrateNovelEntries::new(state.library.clone(), state.catalog.clone());
     tokio::spawn(async move {

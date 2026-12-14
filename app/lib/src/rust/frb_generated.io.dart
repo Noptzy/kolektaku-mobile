@@ -11,6 +11,7 @@ import 'api/foundation.dart';
 import 'api/highlights.dart';
 import 'api/home.dart';
 import 'api/library.dart';
+import 'api/network.dart';
 import 'api/offline.dart';
 import 'api/people.dart';
 import 'api/play.dart';
@@ -40,6 +41,7 @@ import 'dto/home.dart';
 import 'dto/library.dart';
 import 'dto/links.dart';
 import 'dto/media.dart';
+import 'dto/network.dart';
 import 'dto/novel.dart';
 import 'dto/offline.dart';
 import 'dto/prepare.dart';
@@ -399,6 +401,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MediaSummaryDto dco_decode_media_summary_dto(dynamic raw);
+
+  @protected
+  NetworkStateDto dco_decode_network_state_dto(dynamic raw);
 
   @protected
   NextAiringDto dco_decode_next_airing_dto(dynamic raw);
@@ -1054,6 +1059,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MediaSummaryDto sse_decode_media_summary_dto(SseDeserializer deserializer);
+
+  @protected
+  NetworkStateDto sse_decode_network_state_dto(SseDeserializer deserializer);
 
   @protected
   NextAiringDto sse_decode_next_airing_dto(SseDeserializer deserializer);
@@ -1876,6 +1884,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_media_summary_dto(
     MediaSummaryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_network_state_dto(
+    NetworkStateDto self,
     SseSerializer serializer,
   );
 

@@ -2,13 +2,12 @@ use std::path::Path;
 use std::sync::Arc;
 
 use application::downloads::{DownloadQueue, DownloadSettingsStore};
-use application::ports::{Clock, MetadataCatalog, SourceProvider, TranslationHealth, Translator};
+use application::ports::{Clock, MetadataCatalog, TranslationHealth, Translator};
 use application::settings::AppSettingsStore;
-use application::sources::{ResolveSources, SourceDirectory, SourceHealth, SourceSwitches};
-use domain::media::MediaKind;
+use application::sources::{SourceDirectory, SourceHealth, SourceSwitches};
 use infrastructure::config::SourceSettings;
-use infrastructure::download::EpisodeDownloader;
-use infrastructure::http::{HttpClient, ReqwestClient, ResponseCache};
+use infrastructure::download::{EpisodeDownloader, GatedBytes};
+use infrastructure::http::{HttpClient, NetworkGate, ReqwestClient, ResponseCache};
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::SourceRegistry;
 use infrastructure::storage::{
@@ -48,6 +47,7 @@ pub struct AppState<C: MetadataCatalog> {
     pub downloads: Arc<DownloadQueue<SqliteDownloadLedger>>,
     pub downloader: Arc<EpisodeDownloader>,
     pub offline_items: Arc<SqliteOfflineItems>,
+    pub network: Arc<NetworkGate>,
 }
 
 impl<C: MetadataCatalog + 'static> AppState<C> {
@@ -58,9 +58,10 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         clock: Arc<dyn Clock>,
         scene: Arc<TraceMoeSceneSearch>,
         http: Arc<dyn HttpClient>,
+        network: Arc<NetworkGate>,
     ) -> Result<Self, BridgeError> {
         let database = open_database(data_dir).await?;
-        Self::assemble_in(database, catalog, registry, clock, scene, http).await
+        Self::assemble_in(database, catalog, registry, clock, scene, http, network).await
     }
 
     pub async fn assemble_in(
@@ -70,6 +71,7 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         clock: Arc<dyn Clock>,
         scene: Arc<TraceMoeSceneSearch>,
         http: Arc<dyn HttpClient>,
+        network: Arc<NetworkGate>,
     ) -> Result<Self, BridgeError> {
         let library = Arc::new(SqliteLibraryRepository::new(
             database.clone(),
@@ -96,7 +98,10 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         let downloader = Arc::new(
             EpisodeDownloader::new(
                 http.clone(),
-                Arc::new(ReqwestClient::for_files()?),
+                Arc::new(GatedBytes::new(
+                    Arc::new(ReqwestClient::for_files()?),
+                    network.clone(),
+                )),
                 translation.clone(),
                 std::env::temp_dir().join("kolektaku-downloads"),
             )
@@ -137,50 +142,8 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             downloads,
             downloader,
             offline_items,
+            network,
         })
-    }
-
-    pub fn with_translator(
-        mut self,
-        translator: Arc<dyn Translator>,
-        health: Arc<dyn TranslationHealth>,
-    ) -> Self {
-        self.translator = translator;
-        self.translation_health = health;
-        self
-    }
-
-    pub fn with_fresh_catalog(mut self, catalog: Arc<C>) -> Self {
-        self.fresh_catalog = catalog;
-        self
-    }
-
-    pub fn with_source_sites(mut self, sites: Vec<SourceSettings>) -> Self {
-        self.source_sites = Arc::new(sites);
-        self
-    }
-
-    pub fn with_background_catalog(mut self, catalog: Arc<C>) -> Self {
-        self.background_catalog = catalog;
-        self
-    }
-
-    pub fn active_sources(&self, kind: MediaKind) -> Vec<Arc<dyn SourceProvider>> {
-        self.registry
-            .for_kind(kind)
-            .into_iter()
-            .filter(|source| self.switches.is_enabled(&source.info().id))
-            .collect()
-    }
-
-    pub fn resolver(&self, kind: MediaKind) -> ResolveSources<SqliteSourceLinkStore> {
-        ResolveSources::new(
-            self.active_sources(kind),
-            self.links.clone(),
-            self.health.clone(),
-            self.clock.clone(),
-        )
-        .with_settings(self.settings.clone())
     }
 }
 
