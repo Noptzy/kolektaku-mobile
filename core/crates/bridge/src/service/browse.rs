@@ -94,7 +94,7 @@ pub async fn genre_covers<C: MetadataCatalog + 'static>(
     kind: MediaKindDto,
     genres: &[String],
 ) -> Result<Vec<GenreCoverDto>, BridgeError> {
-    let covers = GenreCovers::new(state.catalog.clone())
+    let covers = GenreCovers::new(state.background_catalog.clone())
         .execute(kind.into(), genres)
         .await?;
     Ok(covers.iter().map(Into::into).collect())

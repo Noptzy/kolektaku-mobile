@@ -6,7 +6,9 @@ use infrastructure::http::{DohResolver, HttpClient, HttpRequest, ReqwestClient};
 #[tokio::test]
 #[ignore]
 async fn a_site_blocked_by_the_isp_dns_is_reached_over_doh() {
-    rustls::crypto::ring::default_provider().install_default().ok();
+    rustls::crypto::ring::default_provider()
+        .install_default()
+        .ok();
     let doh = Arc::new(DohResolver::new(
         Arc::new(ReqwestClient::standard().unwrap()),
         Arc::new(SystemClock),
@@ -21,5 +23,9 @@ async fn a_site_blocked_by_the_isp_dns_is_reached_over_doh() {
     println!("status {} in {:?}", response.status, started.elapsed());
     assert!(response.status < 500);
     let addresses = doh.addresses("v20.kuramanime.ing").await.unwrap();
-    assert!(addresses.iter().all(|address| address.to_string() != "36.86.63.185"));
+    assert!(
+        addresses
+            .iter()
+            .all(|address| address.to_string() != "36.86.63.185")
+    );
 }

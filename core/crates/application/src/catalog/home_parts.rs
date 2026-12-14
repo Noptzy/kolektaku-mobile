@@ -44,6 +44,7 @@ impl PartOutcome {
 
 pub struct HomeParts<C: MetadataCatalog, S: HomeSnapshots> {
     catalog: Arc<C>,
+    matcher: Option<Arc<C>>,
     sources: Vec<Arc<dyn SourceProvider>>,
     snapshots: Arc<S>,
     clock: Arc<dyn Clock>,
@@ -58,10 +59,16 @@ impl<C: MetadataCatalog, S: HomeSnapshots> HomeParts<C, S> {
     ) -> Self {
         Self {
             catalog,
+            matcher: None,
             sources,
             snapshots,
             clock,
         }
+    }
+
+    pub fn with_matcher(mut self, matcher: Arc<C>) -> Self {
+        self.matcher = Some(matcher);
+        self
     }
 
     pub async fn stored(&self, kind: MediaKind, part: HomePart) -> Option<PartOutcome> {
@@ -133,7 +140,8 @@ impl<C: MetadataCatalog, S: HomeSnapshots> HomeParts<C, S> {
         }
         let now = self.clock.now_secs();
         let matching = LatestMatching::WithCatalog;
-        let latest = latest_part(self.catalog.as_ref(), &self.sources, kind, now, matching).await;
+        let matcher = self.matcher.as_deref().unwrap_or(self.catalog.as_ref());
+        let latest = latest_part(matcher, &self.sources, kind, now, matching).await;
         match (latest.answered, latest.first_error()) {
             (false, Some(error)) => Err(error),
             _ => Ok((latest.section.into_iter().collect(), latest.notices)),

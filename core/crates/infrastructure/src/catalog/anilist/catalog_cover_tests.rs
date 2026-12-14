@@ -93,7 +93,7 @@ fn ok(value: serde_json::Value) -> Result<HttpResponse, SourceError> {
 }
 
 #[tokio::test]
-async fn many_genres_are_asked_in_chunks_that_stay_under_the_complexity_limit() {
+async fn many_genres_are_asked_in_small_chunks_that_leave_room_for_the_screen() {
     use std::sync::Arc;
 
     use super::catalog_test_support::{OCTOBER_2026, catalog_over};
@@ -107,10 +107,10 @@ async fn many_genres_are_asked_in_chunks_that_stay_under_the_complexity_limit() 
         .await
         .unwrap();
     assert_eq!(found.len(), 60);
-    assert_eq!(http.requests().len(), 3);
-    for index in 0..3 {
+    assert_eq!(http.requests().len(), 30);
+    for index in 0..30 {
         let aliases = sent_query(&http, index).matches("Page(perPage: 4)").count();
-        assert!(aliases * 4 <= 400, "{aliases} aliases in request {index}");
+        assert!(aliases <= 5, "{aliases} aliases in request {index}");
     }
 }
 

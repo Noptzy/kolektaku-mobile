@@ -40,6 +40,7 @@ fn parts_for<C: MetadataCatalog + 'static>(
         state.home_snapshots.clone(),
         Arc::clone(&state.clock),
     )
+    .with_matcher(state.background_catalog.clone())
 }
 
 pub async fn stored<C: MetadataCatalog + 'static>(

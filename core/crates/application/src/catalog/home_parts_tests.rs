@@ -243,3 +243,32 @@ async fn the_home_latest_part_shows_at_most_twelve_titles_per_site() {
         .unwrap();
     assert!(outcome.sections[0].cards.len() <= 12);
 }
+
+#[tokio::test]
+async fn new_episodes_are_matched_through_the_matcher_catalog() {
+    let screen = Arc::new(full_catalog());
+    let matcher = Arc::new(full_catalog());
+    let sources: Vec<Arc<dyn SourceProvider>> = vec![Arc::new(
+        source("a").with_latest(vec![item("1/alpha", "Alpha")]),
+    )];
+    let parts = HomeParts::new(
+        screen.clone(),
+        sources,
+        Arc::new(MemoryHomeSnapshots::new()),
+        Arc::new(FakeClock::at(NOW)),
+    )
+    .with_matcher(matcher.clone());
+    parts
+        .refresh(MediaKind::Anime, HomePart::Latest, true)
+        .await
+        .unwrap();
+    let matched = |catalog: &FakeCatalog| {
+        catalog
+            .calls()
+            .iter()
+            .filter(|call| call.starts_with("match_titles"))
+            .count()
+    };
+    assert_eq!(matched(&screen), 0);
+    assert!(matched(&matcher) > 0);
+}

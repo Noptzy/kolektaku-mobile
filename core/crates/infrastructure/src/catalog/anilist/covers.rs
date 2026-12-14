@@ -9,7 +9,7 @@ use super::graphql::GraphQl;
 use super::queries::genre_covers_query;
 use super::schema::RawCoverPage;
 
-const COVER_CHUNK: usize = 24;
+const COVER_CHUNK: usize = 2;
 
 const ALIASES: [(&str, &str); 29] = [
     ("Anthropomorphic", "Anthropomorphism"),
