@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use domain::error::SourceError;
 use domain::media::MediaKind;
@@ -30,8 +31,12 @@ impl LatestPart {
     }
 }
 
+pub const QUICK_SITE_WAIT: Duration = Duration::from_secs(6);
+pub const FULL_SITE_WAIT: Duration = Duration::from_secs(25);
+
 async fn site_pages(
     sources: &[Arc<dyn SourceProvider>],
+    wait: Duration,
 ) -> Vec<(usize, Result<SourcePage, SourceError>)> {
     let mut tasks = JoinSet::new();
     for (index, source) in sources.iter().enumerate() {
@@ -39,9 +44,12 @@ async fn site_pages(
         tasks.spawn(async move { (index, source.latest(1).await) });
     }
     let mut answers = Vec::new();
-    while let Some(Ok(answer)) = tasks.join_next().await {
-        answers.push(answer);
-    }
+    let gather = async {
+        while let Some(Ok(answer)) = tasks.join_next().await {
+            answers.push(answer);
+        }
+    };
+    let _ = tokio::time::timeout(wait, gather).await;
     answers.sort_by_key(|(index, _)| *index);
     answers
 }
@@ -55,7 +63,11 @@ pub async fn latest_part<C: MetadataCatalog>(
 ) -> LatestPart {
     let mut sites = Vec::new();
     let mut notices = Vec::new();
-    for (index, answer) in site_pages(sources).await {
+    let wait = match matching {
+        LatestMatching::SitesOnly => QUICK_SITE_WAIT,
+        LatestMatching::WithCatalog => FULL_SITE_WAIT,
+    };
+    for (index, answer) in site_pages(sources, wait).await {
         let info = sources[index].info();
         match answer {
             Ok(page) => sites.push((
@@ -101,3 +113,7 @@ pub async fn latest_part<C: MetadataCatalog>(
         answered: true,
     }
 }
+
+#[cfg(test)]
+#[path = "home_latest_tests.rs"]
+mod tests;
