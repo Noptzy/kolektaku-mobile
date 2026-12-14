@@ -9,6 +9,20 @@ use super::{HttpClient, HttpMethod, HttpRequest, HttpResponse};
 
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(20);
 const FILE_READ_TIMEOUT: Duration = Duration::from_secs(60);
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+const IDLE_CONNECTION: Duration = Duration::from_secs(30);
+const KEEPALIVE: Duration = Duration::from_secs(15);
+const KEEPALIVE_ANSWER: Duration = Duration::from_secs(5);
+
+fn watched(builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
+    builder
+        .connect_timeout(CONNECT_TIMEOUT)
+        .pool_idle_timeout(IDLE_CONNECTION)
+        .tcp_keepalive(KEEPALIVE)
+        .http2_keep_alive_interval(KEEPALIVE)
+        .http2_keep_alive_timeout(KEEPALIVE_ANSWER)
+        .http2_keep_alive_while_idle(true)
+}
 const USER_AGENT: &str = "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
 
 fn tls_config() -> Result<rustls::ClientConfig, SourceError> {
@@ -43,7 +57,7 @@ impl ReqwestClient {
     }
 
     pub fn resolving_with(resolver: Arc<DohResolver>) -> Result<Self, SourceError> {
-        let client = reqwest::Client::builder()
+        let client = watched(reqwest::Client::builder())
             .timeout(DEFAULT_TIMEOUT)
             .user_agent(USER_AGENT)
             .dns_resolver(Arc::new(DohDns(resolver)))
@@ -54,7 +68,7 @@ impl ReqwestClient {
     }
 
     pub fn new(timeout: Duration) -> Result<Self, SourceError> {
-        let client = reqwest::Client::builder()
+        let client = watched(reqwest::Client::builder())
             .timeout(timeout)
             .user_agent(USER_AGENT)
             .use_preconfigured_tls(tls_config()?)

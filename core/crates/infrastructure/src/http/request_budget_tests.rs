@@ -17,6 +17,8 @@ fn settings() -> BudgetSettings {
         burst: 10.0,
         screen_reserve: 3.0,
         server_floor: 2.0,
+        background_per_minute: 20.0,
+        background_burst: 10.0,
     }
 }
 
@@ -225,4 +227,24 @@ async fn the_remaining_header_slows_the_client_down() {
             .unwrap();
     }
     assert!(!pause.sleeps().is_empty());
+}
+
+#[tokio::test]
+async fn background_work_is_held_to_its_own_slower_pace() {
+    let pause = Arc::new(FakePause::at(0));
+    let budget = RequestBudget::new(pause.clone(), BudgetSettings::default());
+    budget.take_cost(Lane::Background, 5).await;
+    assert!(pause.sleeps().is_empty());
+    budget.take_cost(Lane::Background, 5).await;
+    let waited: u64 = pause.sleeps().iter().sum();
+    assert_eq!(waited, 37_500);
+}
+
+#[tokio::test]
+async fn the_screen_is_not_slowed_by_the_background_pace() {
+    let pause = Arc::new(FakePause::at(0));
+    let budget = RequestBudget::new(pause.clone(), BudgetSettings::default());
+    budget.take_cost(Lane::Background, 5).await;
+    budget.take_cost(Lane::Screen, 3).await;
+    assert!(pause.sleeps().is_empty());
 }

@@ -17,6 +17,8 @@ pub struct BudgetSettings {
     pub burst: f64,
     pub screen_reserve: f64,
     pub server_floor: f64,
+    pub background_per_minute: f64,
+    pub background_burst: f64,
 }
 
 impl Default for BudgetSettings {
@@ -26,12 +28,15 @@ impl Default for BudgetSettings {
             burst: 8.0,
             screen_reserve: 3.0,
             server_floor: 2.0,
+            background_per_minute: 8.0,
+            background_burst: 5.0,
         }
     }
 }
 
 struct Bucket {
     tokens: f64,
+    background_tokens: f64,
     updated_at: u64,
     screens_waiting: usize,
 }
@@ -66,6 +71,7 @@ impl RequestBudget {
     pub fn new(pause: Arc<dyn Pause>, settings: BudgetSettings) -> Self {
         let bucket = Bucket {
             tokens: settings.burst,
+            background_tokens: settings.background_burst,
             updated_at: pause.now_millis(),
             screens_waiting: 0,
         };
@@ -105,6 +111,9 @@ impl RequestBudget {
         let elapsed = now.saturating_sub(bucket.updated_at) as f64;
         let refilled = bucket.tokens + elapsed * self.settings.per_minute / MILLIS_PER_MINUTE;
         bucket.tokens = refilled.min(self.settings.burst);
+        let background = bucket.background_tokens
+            + elapsed * self.settings.background_per_minute / MILLIS_PER_MINUTE;
+        bucket.background_tokens = background.min(self.settings.background_burst);
         bucket.updated_at = now;
     }
 
@@ -122,8 +131,19 @@ impl RequestBudget {
                 (affordable + self.settings.screen_reserve).min(self.settings.burst)
             }
         };
+        if lane == Lane::Background {
+            let share = cost.min(self.settings.background_burst);
+            if bucket.background_tokens < share {
+                let missing = share - bucket.background_tokens;
+                let millis = missing * MILLIS_PER_MINUTE / self.settings.background_per_minute;
+                return Turn::Wait(millis.ceil() as u64);
+            }
+        }
         if bucket.tokens >= needed {
             bucket.tokens -= cost;
+            if lane == Lane::Background {
+                bucket.background_tokens -= cost;
+            }
             return Turn::Go;
         }
         let missing = needed - bucket.tokens;
