@@ -1,6 +1,7 @@
-use crate::dto::offline::OfflineTrackDto;
+use crate::dto::media::{MediaKindDto, MediaRefDto};
+use crate::dto::offline::{OfflineTitleDto, OfflineTrackDto};
 use crate::error::BridgeError;
-use crate::service::offline;
+use crate::service::{offline, offline_title};
 use crate::state::global;
 
 pub async fn offline_subtitles(id: i64) -> Result<Option<Vec<OfflineTrackDto>>, BridgeError> {
@@ -21,4 +22,11 @@ pub async fn offline_subtitles_from_fd(
 ) -> Result<Vec<OfflineTrackDto>, BridgeError> {
     let file = offline::file_of(fd)?;
     offline::subtitles_from_file(global()?, id, file).await
+}
+
+pub async fn offline_title(
+    kind: MediaKindDto,
+    reference: MediaRefDto,
+) -> Result<Option<OfflineTitleDto>, BridgeError> {
+    Ok(offline_title::stored_title(global()?, kind, &reference).await)
 }

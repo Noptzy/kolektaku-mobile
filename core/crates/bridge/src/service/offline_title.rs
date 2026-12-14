@@ -6,6 +6,8 @@ use domain::download::DownloadTarget;
 use infrastructure::http::HttpRequest;
 use infrastructure::storage::OfflineTitle;
 
+use crate::dto::media::{MediaKindDto, MediaRefDto};
+use crate::dto::offline::OfflineTitleDto;
 use crate::state::AppState;
 
 const SHORT_SYNOPSIS_CHARS: usize = 400;
@@ -61,4 +63,18 @@ pub async fn remember_title<C: MetadataCatalog>(state: &AppState<C>, target: &Do
         .offline_items
         .save_title(target.kind, &target.media, info, cover)
         .await;
+}
+
+pub async fn stored_title<C: MetadataCatalog>(
+    state: &AppState<C>,
+    kind: MediaKindDto,
+    reference: &MediaRefDto,
+) -> Option<OfflineTitleDto> {
+    let media = reference.to_domain()?;
+    let (info, cover) = state
+        .offline_items
+        .title(kind.into(), &media)
+        .await
+        .ok()??;
+    Some(OfflineTitleDto::new(info, cover))
 }

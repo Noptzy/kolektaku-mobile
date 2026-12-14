@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2138474566;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 982091849;
 
 // Section: executor
 
@@ -2080,6 +2080,44 @@ fn wire__crate__api__offline__offline_subtitles_from_path_impl(
                         let output_ok =
                             crate::api::offline::offline_subtitles_from_path(api_id, api_path)
                                 .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__offline__offline_title_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "offline_title",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_kind = <crate::dto::media::MediaKindDto>::sse_decode(&mut deserializer);
+            let api_reference = <crate::dto::media::MediaRefDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::error::BridgeError>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::offline::offline_title(api_kind, api_reference).await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -4317,6 +4355,22 @@ impl SseDecode for crate::dto::novel::NovelChapterDto {
     }
 }
 
+impl SseDecode for crate::dto::offline::OfflineTitleDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_synopsis = <Option<String>>::sse_decode(deserializer);
+        let mut var_episodes = <Option<u32>>::sse_decode(deserializer);
+        let mut var_cover = <Option<Vec<u8>>>::sse_decode(deserializer);
+        return crate::dto::offline::OfflineTitleDto {
+            title: var_title,
+            synopsis: var_synopsis,
+            episodes: var_episodes,
+            cover: var_cover,
+        };
+    }
+}
+
 impl SseDecode for crate::dto::offline::OfflineTrackDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4455,6 +4509,19 @@ impl SseDecode for Option<crate::dto::credits::NextAiringDto> {
     }
 }
 
+impl SseDecode for Option<crate::dto::offline::OfflineTitleDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::dto::offline::OfflineTitleDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::dto::library::ProgressDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4576,6 +4643,17 @@ impl SseDecode for Option<Vec<crate::dto::offline::OfflineTrackDto>> {
             return Some(<Vec<crate::dto::offline::OfflineTrackDto>>::sse_decode(
                 deserializer,
             ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<Vec<u8>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<Vec<u8>>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -5602,35 +5680,36 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        55 => wire__crate__api__play__open_chapter_impl(port, ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__play__open_episode_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__play__open_novel_chapter_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__scene__open_scene_impl(port, ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__play__parse_stream_payload_impl(port, ptr, rust_vec_len, data_len),
-        60 => wire__crate__api__sources__ping_source_impl(port, ptr, rust_vec_len, data_len),
-        61 => wire__crate__api__play__preload_novel_chapter_impl(port, ptr, rust_vec_len, data_len),
-        62 => wire__crate__api__prepare__prepare_ahead_impl(port, ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__people__profile_impl(port, ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__settings__save_settings_impl(port, ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__scene__scene_quota_impl(port, ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__browse__search_impl(port, ptr, rust_vec_len, data_len),
-        67 => wire__crate__api__people__search_people_impl(port, ptr, rust_vec_len, data_len),
-        68 => wire__crate__api__detail__select_source_impl(port, ptr, rust_vec_len, data_len),
-        69 => wire__crate__api__network__set_offline_mode_impl(port, ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__sources__set_source_enabled_impl(port, ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__browse__source_candidates_impl(port, ptr, rust_vec_len, data_len),
-        72 => wire__crate__api__sources__source_logo_impl(port, ptr, rust_vec_len, data_len),
-        73 => wire__crate__api__sources__sources_status_impl(port, ptr, rust_vec_len, data_len),
-        74 => wire__crate__api__play__stream_plan_impl(port, ptr, rust_vec_len, data_len),
-        75 => wire__crate__api__translate__translate_texts_impl(port, ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__translate__translation_paused_until_impl(
+        55 => wire__crate__api__offline__offline_title_impl(port, ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__play__open_chapter_impl(port, ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__play__open_episode_impl(port, ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__play__open_novel_chapter_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__scene__open_scene_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__play__parse_stream_payload_impl(port, ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__sources__ping_source_impl(port, ptr, rust_vec_len, data_len),
+        62 => wire__crate__api__play__preload_novel_chapter_impl(port, ptr, rust_vec_len, data_len),
+        63 => wire__crate__api__prepare__prepare_ahead_impl(port, ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__people__profile_impl(port, ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__settings__save_settings_impl(port, ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__scene__scene_quota_impl(port, ptr, rust_vec_len, data_len),
+        67 => wire__crate__api__browse__search_impl(port, ptr, rust_vec_len, data_len),
+        68 => wire__crate__api__people__search_people_impl(port, ptr, rust_vec_len, data_len),
+        69 => wire__crate__api__detail__select_source_impl(port, ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__network__set_offline_mode_impl(port, ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__sources__set_source_enabled_impl(port, ptr, rust_vec_len, data_len),
+        72 => wire__crate__api__browse__source_candidates_impl(port, ptr, rust_vec_len, data_len),
+        73 => wire__crate__api__sources__source_logo_impl(port, ptr, rust_vec_len, data_len),
+        74 => wire__crate__api__sources__sources_status_impl(port, ptr, rust_vec_len, data_len),
+        75 => wire__crate__api__play__stream_plan_impl(port, ptr, rust_vec_len, data_len),
+        76 => wire__crate__api__translate__translate_texts_impl(port, ptr, rust_vec_len, data_len),
+        77 => wire__crate__api__translate__translation_paused_until_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        77 => wire__crate__api__detail__units_impl(port, ptr, rust_vec_len, data_len),
-        78 => wire__crate__api__detail__units_stored_impl(port, ptr, rust_vec_len, data_len),
+        78 => wire__crate__api__detail__units_impl(port, ptr, rust_vec_len, data_len),
+        79 => wire__crate__api__detail__units_stored_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -6651,6 +6730,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::dto::novel::NovelChapterDto>
     for crate::dto::novel::NovelChapterDto
 {
     fn into_into_dart(self) -> crate::dto::novel::NovelChapterDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::dto::offline::OfflineTitleDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.title.into_into_dart().into_dart(),
+            self.synopsis.into_into_dart().into_dart(),
+            self.episodes.into_into_dart().into_dart(),
+            self.cover.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::dto::offline::OfflineTitleDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::dto::offline::OfflineTitleDto>
+    for crate::dto::offline::OfflineTitleDto
+{
+    fn into_into_dart(self) -> crate::dto::offline::OfflineTitleDto {
         self
     }
 }
@@ -8817,6 +8919,16 @@ impl SseEncode for crate::dto::novel::NovelChapterDto {
     }
 }
 
+impl SseEncode for crate::dto::offline::OfflineTitleDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.title, serializer);
+        <Option<String>>::sse_encode(self.synopsis, serializer);
+        <Option<u32>>::sse_encode(self.episodes, serializer);
+        <Option<Vec<u8>>>::sse_encode(self.cover, serializer);
+    }
+}
+
 impl SseEncode for crate::dto::offline::OfflineTrackDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -8927,6 +9039,16 @@ impl SseEncode for Option<crate::dto::credits::NextAiringDto> {
     }
 }
 
+impl SseEncode for Option<crate::dto::offline::OfflineTitleDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::dto::offline::OfflineTitleDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::dto::library::ProgressDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -9033,6 +9155,16 @@ impl SseEncode for Option<Vec<crate::dto::offline::OfflineTrackDto>> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <Vec<crate::dto::offline::OfflineTrackDto>>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<Vec<u8>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <Vec<u8>>::sse_encode(value, serializer);
         }
     }
 }

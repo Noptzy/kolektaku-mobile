@@ -39,9 +39,11 @@ class MediaGridSliver extends StatelessWidget {
     this.progressOf,
     this.tagOf,
     this.onRemove,
+    this.dimmedOf,
   });
 
   final String? Function(MediaCardDto card)? tagOf;
+  final bool Function(MediaCardDto card)? dimmedOf;
   final ValueChanged<MediaCardDto>? onRemove;
   final List<MediaCardDto> cards;
   final ValueChanged<MediaCardDto>? onTap;
@@ -63,6 +65,7 @@ class MediaGridSliver extends StatelessWidget {
             unitLabel: unitLabel,
             progress: progressOf?.call(card),
             tag: tagOf?.call(card),
+            dimmed: dimmedOf?.call(card) ?? false,
             onRemove: onRemove == null ? null : () => onRemove!(card),
             onTap: onTap == null ? null : () => onTap!(card),
           );

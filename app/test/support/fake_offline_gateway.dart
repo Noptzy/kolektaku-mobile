@@ -1,5 +1,6 @@
 import 'package:kolektaku/data/gateways/offline_gateway.dart';
 import 'package:kolektaku/src/rust/dto/cues.dart';
+import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/offline.dart';
 
 OfflineTrackDto offlineTrack(
@@ -43,4 +44,12 @@ class FakeOfflineGateway implements OfflineGateway {
     asked.add('fd:$downloadId:$descriptor');
     return inFile;
   }
+
+  Map<String, OfflineTitleDto> titles = {};
+
+  @override
+  Future<OfflineTitleDto?> title(
+    MediaKindDto kind,
+    MediaRefDto reference,
+  ) async => titles['${kind.name}:${reference.id}'];
 }

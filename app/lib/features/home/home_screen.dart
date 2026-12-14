@@ -25,6 +25,8 @@ import 'home_status_bar.dart';
 import 'home_view.dart';
 import 'home_view_notifier.dart';
 import 'mixed_home.dart';
+import '../../data/providers/connectivity_providers.dart';
+import '../offline/offline_home.dart';
 
 const _kinds = [MediaKindDto.anime, MediaKindDto.manga];
 
@@ -86,6 +88,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(offlineProvider)) return const OfflineHome();
     final prefersAnime = ref.watch(currentSettingsProvider).prefersAnime;
     final painted = ref.watch(homeFirstPaintProvider);
     final views = {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/gateways/catalog_gateway.dart';
@@ -5,6 +7,7 @@ import '../../data/providers/gateway_providers.dart';
 import '../../src/rust/dto/home.dart';
 import '../../src/rust/dto/media.dart';
 import 'home_view.dart';
+import '../../data/providers/connectivity_providers.dart';
 
 class HomeViewNotifier extends Notifier<HomeView> {
   HomeViewNotifier(this.kind);
@@ -60,10 +63,22 @@ class HomeViewNotifier extends Notifier<HomeView> {
     try {
       final outcome = await _gateway.homePart(kind, part, force: force);
       _put(part, outcome);
+      _noteNetwork(reached: outcome.fresh);
     } on Object catch (error) {
       if (ref.mounted) state = state.failedWith(error);
+      _noteNetwork(reached: false);
     } finally {
       _settle(part);
+    }
+  }
+
+  void _noteNetwork({required bool reached}) {
+    if (!ref.mounted) return;
+    final trouble = ref.read(networkTroubleProvider.notifier);
+    if (reached) {
+      trouble.clear();
+    } else {
+      unawaited(trouble.check());
     }
   }
 

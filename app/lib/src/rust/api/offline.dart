@@ -4,6 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../dto/cues.dart';
+import '../dto/media.dart';
 import '../dto/offline.dart';
 import '../error.dart';
 import '../frb_generated.dart';
@@ -26,3 +27,11 @@ Future<List<OfflineTrackDto>> offlineSubtitlesFromFd({
   required int fd,
 }) =>
     RustLib.instance.api.crateApiOfflineOfflineSubtitlesFromFd(id: id, fd: fd);
+
+Future<OfflineTitleDto?> offlineTitle({
+  required MediaKindDto kind,
+  required MediaRefDto reference,
+}) => RustLib.instance.api.crateApiOfflineOfflineTitle(
+  kind: kind,
+  reference: reference,
+);

@@ -135,6 +135,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NextAiringDto dco_decode_box_autoadd_next_airing_dto(dynamic raw);
 
   @protected
+  OfflineTitleDto dco_decode_box_autoadd_offline_title_dto(dynamic raw);
+
+  @protected
   ProgressDto dco_decode_box_autoadd_progress_dto(dynamic raw);
 
   @protected
@@ -420,6 +423,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NovelChapterDto dco_decode_novel_chapter_dto(dynamic raw);
 
   @protected
+  OfflineTitleDto dco_decode_offline_title_dto(dynamic raw);
+
+  @protected
   OfflineTrackDto dco_decode_offline_track_dto(dynamic raw);
 
   @protected
@@ -455,6 +461,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NextAiringDto? dco_decode_opt_box_autoadd_next_airing_dto(dynamic raw);
 
   @protected
+  OfflineTitleDto? dco_decode_opt_box_autoadd_offline_title_dto(dynamic raw);
+
+  @protected
   ProgressDto? dco_decode_opt_box_autoadd_progress_dto(dynamic raw);
 
   @protected
@@ -486,6 +495,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<OfflineTrackDto>? dco_decode_opt_list_offline_track_dto(dynamic raw);
+
+  @protected
+  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
 
   @protected
   PingVerdictDto dco_decode_ping_verdict_dto(dynamic raw);
@@ -727,6 +739,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NextAiringDto sse_decode_box_autoadd_next_airing_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  OfflineTitleDto sse_decode_box_autoadd_offline_title_dto(
     SseDeserializer deserializer,
   );
 
@@ -1078,6 +1095,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NovelChapterDto sse_decode_novel_chapter_dto(SseDeserializer deserializer);
 
   @protected
+  OfflineTitleDto sse_decode_offline_title_dto(SseDeserializer deserializer);
+
+  @protected
   OfflineTrackDto sse_decode_offline_track_dto(SseDeserializer deserializer);
 
   @protected
@@ -1125,6 +1145,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  OfflineTitleDto? sse_decode_opt_box_autoadd_offline_title_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ProgressDto? sse_decode_opt_box_autoadd_progress_dto(
     SseDeserializer deserializer,
   );
@@ -1168,6 +1193,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<OfflineTrackDto>? sse_decode_opt_list_offline_track_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
   PingVerdictDto sse_decode_ping_verdict_dto(SseDeserializer deserializer);
@@ -1451,6 +1479,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_next_airing_dto(
     NextAiringDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_offline_title_dto(
+    OfflineTitleDto self,
     SseSerializer serializer,
   );
 
@@ -1911,6 +1945,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_offline_title_dto(
+    OfflineTitleDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_offline_track_dto(
     OfflineTrackDto self,
     SseSerializer serializer,
@@ -1968,6 +2008,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_offline_title_dto(
+    OfflineTitleDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_progress_dto(
     ProgressDto? self,
     SseSerializer serializer,
@@ -2018,6 +2064,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_list_offline_track_dto(
     List<OfflineTrackDto>? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_list_prim_u_8_strict(
+    Uint8List? self,
     SseSerializer serializer,
   );
 

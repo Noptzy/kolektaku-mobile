@@ -8,6 +8,34 @@ import 'cues.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+class OfflineTitleDto {
+  final String title;
+  final String? synopsis;
+  final int? episodes;
+  final Uint8List? cover;
+
+  const OfflineTitleDto({
+    required this.title,
+    this.synopsis,
+    this.episodes,
+    this.cover,
+  });
+
+  @override
+  int get hashCode =>
+      title.hashCode ^ synopsis.hashCode ^ episodes.hashCode ^ cover.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OfflineTitleDto &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          synopsis == other.synopsis &&
+          episodes == other.episodes &&
+          cover == other.cover;
+}
+
 class OfflineTrackDto {
   final String name;
   final String? language;

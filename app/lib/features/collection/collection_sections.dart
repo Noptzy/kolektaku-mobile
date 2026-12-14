@@ -12,6 +12,7 @@ import '../home/home_sections.dart';
 import '../home/resume_card.dart';
 import 'collection_logic.dart';
 import 'history_panel.dart';
+import '../offline/offline_titles.dart';
 
 class SectionTitle extends StatelessWidget {
   const SectionTitle({super.key, required this.text, this.trailing});
@@ -75,8 +76,9 @@ class SectionLoading extends StatelessWidget {
 List<Widget> continueSection(
   MediaKindDto kind,
   List<ProgressDto> items,
-  ValueChanged<ProgressDto> onOpen,
-) {
+  ValueChanged<ProgressDto> onOpen, {
+  bool Function(MediaRefDto reference)? needsNetwork,
+}) {
   if (items.isEmpty) return const [];
   final cards = [for (final item in items) resumeCard(item)];
   return [
@@ -88,6 +90,10 @@ List<Widget> continueSection(
           cards: cards,
           unitLabel: unitLabelFor(kind),
           progressOf: (card) => resumeFraction(items[cards.indexOf(card)]),
+          dimmedOf: needsNetwork == null
+              ? null
+              : (card) => needsNetwork(items[cards.indexOf(card)].reference),
+          dimmedTag: needsInternet,
           onTap: (card) => onOpen(items[cards.indexOf(card)]),
         ),
       ),
@@ -99,8 +105,9 @@ List<Widget> favoritesSection(
   MediaKindDto kind,
   List<FavoriteDto> items,
   ValueChanged<FavoriteDto> onOpen,
-  ValueChanged<FavoriteDto> onRemove,
-) {
+  ValueChanged<FavoriteDto> onRemove, {
+  bool Function(MediaRefDto reference)? needsNetwork,
+}) {
   final cards = [for (final item in items) favoriteCard(item)];
   return [
     const SliverToBoxAdapter(child: SectionTitle(text: 'Favorit')),
@@ -110,6 +117,14 @@ List<Widget> favoritesSection(
       MediaGridSliver(
         cards: cards,
         unitLabel: unitLabelFor(kind),
+        dimmedOf: needsNetwork == null
+            ? null
+            : (card) => needsNetwork(items[cards.indexOf(card)].reference),
+        tagOf: needsNetwork == null
+            ? null
+            : (card) => needsNetwork(items[cards.indexOf(card)].reference)
+                  ? needsInternet
+                  : null,
         onTap: (card) => onOpen(items[cards.indexOf(card)]),
         onRemove: (card) => onRemove(items[cards.indexOf(card)]),
       ),
