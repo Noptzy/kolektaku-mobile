@@ -4,11 +4,12 @@ use application::ports::TorrentIndex;
 
 use super::nyaa::{self, NyaaIndex};
 use super::seadex::{self, SeadexIndex};
+use super::torrentio::{self, TorrentioIndex};
 use crate::config::{Defaults, SourceSettings};
 use crate::http::HttpClient;
 
 pub fn torrent_defaults() -> Vec<Defaults> {
-    vec![seadex::DEFAULTS, nyaa::DEFAULTS]
+    vec![seadex::DEFAULTS, nyaa::DEFAULTS, torrentio::DEFAULTS]
 }
 
 pub fn torrent_indexes(
@@ -21,6 +22,11 @@ pub fn torrent_indexes(
             indexes.push(Arc::new(SeadexIndex::new(http.clone(), &setting.base_url)));
         } else if setting.id == nyaa::NYAA_ID {
             indexes.push(Arc::new(NyaaIndex::new(http.clone(), &setting.base_url)));
+        } else if setting.id == torrentio::TORRENTIO_ID {
+            indexes.push(Arc::new(TorrentioIndex::new(
+                http.clone(),
+                &setting.base_url,
+            )));
         }
     }
     indexes
@@ -42,19 +48,19 @@ mod tests {
             .iter()
             .map(|index| index.id().to_string())
             .collect();
-        assert_eq!(ids, ["seadex", "nyaa"]);
+        assert_eq!(ids, ["seadex", "nyaa", "torrentio"]);
         let mut off = settings.clone();
         off[1].enabled = false;
-        assert_eq!(torrent_indexes(&http, &off).len(), 1);
+        assert_eq!(torrent_indexes(&http, &off).len(), 2);
     }
 
     #[test]
-    fn only_the_general_index_needs_doh() {
+    fn the_general_indexes_need_doh() {
         let flagged: Vec<&str> = torrent_defaults()
             .into_iter()
             .filter(|defaults| defaults.doh)
             .map(|defaults| defaults.id)
             .collect();
-        assert_eq!(flagged, ["nyaa"]);
+        assert_eq!(flagged, ["nyaa", "torrentio"]);
     }
 }

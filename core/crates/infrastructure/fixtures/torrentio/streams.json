@@ -1,0 +1,52 @@
+{
+ "streams": [
+  {
+   "name": "Torrentio\n4k",
+   "title": "[Feibanyama] Frieren Beyond Journeys End Season 1 [IQIYI WebRip 2160p HEVC OPUS Multi-Subs] (Sousou no Frieren)\n[Feibanyama] Frieren Beyond Journeys End - 01 [IQIYI WebRip 2160p HEVC OPUS Multi-Subs].mkv\n\ud83d\udc64 55 \ud83d\udcbe 1.45 GB \u2699\ufe0f NyaaSi\nMulti Subs",
+   "infoHash": "091b1b30d24c4d41759da1b0e24ddfffc89925c4",
+   "fileIdx": 15,
+   "behaviorHints": {
+    "bingeGroup": "torrentio|091b1b30d24c4d41759da1b0e24ddfffc89925c4",
+    "filename": "[Feibanyama] Frieren Beyond Journeys End - 01 [IQIYI WebRip 2160p HEVC OPUS Multi-Subs].mkv"
+   },
+   "sources": [
+    "tracker:udp://tracker.opentrackr.org:1337/announce",
+    "tracker:udp://open.stealth.si:80/announce",
+    "tracker:udp://tracker.torrent.eu.org:451/announce",
+    "tracker:udp://open.demonii.com:1337/announce"
+   ]
+  },
+  {
+   "name": "Torrentio\n1080p HDR",
+   "title": "[Salieri] Frieren - Beyond Journey's End S1 - BD (1080p) (HDR) [Dual Audio]\n[Salieri] Frieren - Beyond Journey's End - 01 (1080p) (HDR) [Dual Audio].mkv\n\ud83d\udc64 23 \ud83d\udcbe 3.28 GB \u2699\ufe0f NyaaSi\nDubbed / Dual Audio",
+   "infoHash": "b5f614d0031124b9b7530ebb552c691455cfb076",
+   "fileIdx": 8,
+   "behaviorHints": {
+    "bingeGroup": "torrentio|b5f614d0031124b9b7530ebb552c691455cfb076",
+    "filename": "[Salieri] Frieren - Beyond Journey's End - 01 (1080p) (HDR) [Dual Audio].mkv"
+   },
+   "sources": [
+    "tracker:udp://tracker.opentrackr.org:1337/announce",
+    "tracker:udp://open.stealth.si:80/announce",
+    "tracker:udp://tracker.torrent.eu.org:451/announce",
+    "tracker:udp://open.demonii.com:1337/announce"
+   ]
+  },
+  {
+   "name": "Torrentio\n1080p",
+   "title": "Frieren Beyond Journeys End S01 Season 1 1080p CR WEBRip Dual Audio 10bits x265-Rapta\nFrieren - Beyond Journey's End - S01E01.mkv\n\ud83d\udc64 322 \ud83d\udcbe 270.09 MB \u2699\ufe0f NyaaSi\nDubbed / Dual Audio / \ud83c\uddec\ud83c\udde7 / \ud83c\uddf7\ud83c\uddfa / \ud83c\uddee\ud83c\uddf9 / \ud83c\uddf5\ud83c\uddf9 / \ud83c\uddea\ud83c\uddf8 / \ud83c\uddf2\ud83c\uddfd / \ud83c\uddeb\ud83c\uddf7 / \ud83c\udde9\ud83c\uddea / \ud83c\uddf8\ud83c\udde6",
+   "infoHash": "fd41effc804fb49ae2e25150e0e1ed8b393d6d10",
+   "fileIdx": 0,
+   "behaviorHints": {
+    "bingeGroup": "torrentio|fd41effc804fb49ae2e25150e0e1ed8b393d6d10",
+    "filename": "Frieren - Beyond Journey's End - S01E01.mkv"
+   },
+   "sources": [
+    "tracker:udp://tracker.opentrackr.org:1337/announce",
+    "tracker:udp://open.stealth.si:80/announce",
+    "tracker:udp://tracker.torrent.eu.org:451/announce",
+    "tracker:udp://open.demonii.com:1337/announce"
+   ]
+  }
+ ]
+}

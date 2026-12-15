@@ -4,6 +4,7 @@ pub mod registry;
 pub mod seadex;
 pub(crate) mod support;
 mod torrent_indexes;
+pub mod torrentio;
 
 #[cfg(test)]
 mod contract;
