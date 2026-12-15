@@ -66,6 +66,9 @@ async fn a_range_request_gets_exactly_those_bytes() {
     assert!(head.contains("Accept-Ranges: bytes"));
     assert_eq!(body, data[100..200]);
     assert_eq!(read_at.load(Ordering::SeqCst), 200);
+    ask(&stream, "GET /x HTTP/1.1\r\nRange: bytes=199000-199999\r\n\r\n").await;
+    ask(&stream, "GET /x HTTP/1.1\r\nRange: bytes=300-399\r\n\r\n").await;
+    assert_eq!(read_at.load(Ordering::SeqCst), 400);
 }
 
 #[tokio::test]

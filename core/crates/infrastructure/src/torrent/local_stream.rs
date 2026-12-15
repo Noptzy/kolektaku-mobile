@@ -102,7 +102,7 @@ async fn answer(mut socket: TcpStream, served: Served) -> io::Result<()> {
         }
         socket.write_all(&buffer[..read]).await?;
         sent += read as u64;
-        served.read_at.fetch_max(start + sent, Ordering::SeqCst);
+        served.read_at.store(start + sent, Ordering::SeqCst);
     }
     socket.flush().await
 }
