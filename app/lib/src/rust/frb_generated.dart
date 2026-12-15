@@ -21,6 +21,7 @@ import 'api/session.dart';
 import 'api/settings.dart';
 import 'api/sources.dart';
 import 'api/subtitle.dart';
+import 'api/torrent.dart';
 import 'api/translate.dart';
 import 'api/update.dart';
 
@@ -53,6 +54,7 @@ import 'dto/sources.dart';
 import 'dto/stream.dart';
 import 'dto/stream_extras.dart';
 import 'dto/studio.dart';
+import 'dto/torrent.dart';
 import 'dto/translate.dart';
 import 'dto/update.dart';
 import 'error.dart';
@@ -119,7 +121,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 982091849;
+  int get rustContentHash => -371199588;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -450,6 +452,29 @@ abstract class RustLibApi extends BaseApi {
     required String episodeId,
     required String server,
   });
+
+  Future<List<TorrentChoiceDto>> crateApiTorrentTorrentChoices({
+    required MediaKindDto kind,
+    required MediaRefDto reference,
+    required double episode,
+    required DecodersDto decoders,
+    required bool cellular,
+  });
+
+  Future<void> crateApiTorrentTorrentSaveSettings({
+    required TorrentSettingsDto chosen,
+  });
+
+  Future<TorrentSettingsDto> crateApiTorrentTorrentSettings();
+
+  Future<TorrentPlaybackDto> crateApiTorrentTorrentStart({
+    required TorrentChoiceDto choice,
+    required double episode,
+  });
+
+  Future<TorrentStatusDto?> crateApiTorrentTorrentStatus();
+
+  Future<void> crateApiTorrentTorrentStop();
 
   Future<TextTranslationDto> crateApiTranslateTranslateTexts({
     required List<String> texts,
@@ -2920,6 +2945,196 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
+  Future<List<TorrentChoiceDto>> crateApiTorrentTorrentChoices({
+    required MediaKindDto kind,
+    required MediaRefDto reference,
+    required double episode,
+    required DecodersDto decoders,
+    required bool cellular,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_media_kind_dto(kind, serializer);
+          sse_encode_box_autoadd_media_ref_dto(reference, serializer);
+          sse_encode_f_64(episode, serializer);
+          sse_encode_box_autoadd_decoders_dto(decoders, serializer);
+          sse_encode_bool(cellular, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 76,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_torrent_choice_dto,
+          decodeErrorData: sse_decode_bridge_error,
+        ),
+        constMeta: kCrateApiTorrentTorrentChoicesConstMeta,
+        argValues: [kind, reference, episode, decoders, cellular],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTorrentTorrentChoicesConstMeta =>
+      const TaskConstMeta(
+        debugName: "torrent_choices",
+        argNames: ["kind", "reference", "episode", "decoders", "cellular"],
+      );
+
+  @override
+  Future<void> crateApiTorrentTorrentSaveSettings({
+    required TorrentSettingsDto chosen,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_torrent_settings_dto(chosen, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 77,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_bridge_error,
+        ),
+        constMeta: kCrateApiTorrentTorrentSaveSettingsConstMeta,
+        argValues: [chosen],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTorrentTorrentSaveSettingsConstMeta =>
+      const TaskConstMeta(
+        debugName: "torrent_save_settings",
+        argNames: ["chosen"],
+      );
+
+  @override
+  Future<TorrentSettingsDto> crateApiTorrentTorrentSettings() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 78,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_torrent_settings_dto,
+          decodeErrorData: sse_decode_bridge_error,
+        ),
+        constMeta: kCrateApiTorrentTorrentSettingsConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTorrentTorrentSettingsConstMeta =>
+      const TaskConstMeta(debugName: "torrent_settings", argNames: []);
+
+  @override
+  Future<TorrentPlaybackDto> crateApiTorrentTorrentStart({
+    required TorrentChoiceDto choice,
+    required double episode,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_torrent_choice_dto(choice, serializer);
+          sse_encode_f_64(episode, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 79,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_torrent_playback_dto,
+          decodeErrorData: sse_decode_bridge_error,
+        ),
+        constMeta: kCrateApiTorrentTorrentStartConstMeta,
+        argValues: [choice, episode],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTorrentTorrentStartConstMeta =>
+      const TaskConstMeta(
+        debugName: "torrent_start",
+        argNames: ["choice", "episode"],
+      );
+
+  @override
+  Future<TorrentStatusDto?> crateApiTorrentTorrentStatus() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 80,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_torrent_status_dto,
+          decodeErrorData: sse_decode_bridge_error,
+        ),
+        constMeta: kCrateApiTorrentTorrentStatusConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTorrentTorrentStatusConstMeta =>
+      const TaskConstMeta(debugName: "torrent_status", argNames: []);
+
+  @override
+  Future<void> crateApiTorrentTorrentStop() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 81,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_bridge_error,
+        ),
+        constMeta: kCrateApiTorrentTorrentStopConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTorrentTorrentStopConstMeta =>
+      const TaskConstMeta(debugName: "torrent_stop", argNames: []);
+
+  @override
   Future<TextTranslationDto> crateApiTranslateTranslateTexts({
     required List<String> texts,
   }) {
@@ -2931,7 +3146,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 76,
+            funcId: 82,
             port: port_,
           );
         },
@@ -2958,7 +3173,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 77,
+            funcId: 83,
             port: port_,
           );
         },
@@ -2990,7 +3205,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 78,
+            funcId: 84,
             port: port_,
           );
         },
@@ -3022,7 +3237,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 79,
+            funcId: 85,
             port: port_,
           );
         },
@@ -3089,6 +3304,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   CatalogDetailDto dco_decode_box_autoadd_catalog_detail_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_catalog_detail_dto(raw);
+  }
+
+  @protected
+  DecodersDto dco_decode_box_autoadd_decoders_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_decoders_dto(raw);
   }
 
   @protected
@@ -3205,6 +3426,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   StreamSetDto dco_decode_box_autoadd_stream_set_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_stream_set_dto(raw);
+  }
+
+  @protected
+  TorrentChoiceDto dco_decode_box_autoadd_torrent_choice_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_torrent_choice_dto(raw);
+  }
+
+  @protected
+  TorrentSettingsDto dco_decode_box_autoadd_torrent_settings_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_torrent_settings_dto(raw);
+  }
+
+  @protected
+  TorrentStatusDto dco_decode_box_autoadd_torrent_status_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_torrent_status_dto(raw);
   }
 
   @protected
@@ -3361,6 +3600,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       year: dco_decode_opt_box_autoadd_u_16(arr[0]),
       month: dco_decode_opt_box_autoadd_u_8(arr[1]),
       day: dco_decode_opt_box_autoadd_u_8(arr[2]),
+    );
+  }
+
+  @protected
+  DecodersDto dco_decode_decoders_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return DecodersDto(
+      h264: dco_decode_bool(arr[0]),
+      hevc: dco_decode_bool(arr[1]),
+      hevcTenBit: dco_decode_bool(arr[2]),
+      av1: dco_decode_bool(arr[3]),
     );
   }
 
@@ -3863,6 +4116,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<TorrentChoiceDto> dco_decode_list_torrent_choice_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_torrent_choice_dto).toList();
+  }
+
+  @protected
+  List<TorrentTrackDto> dco_decode_list_torrent_track_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_torrent_track_dto).toList();
+  }
+
+  @protected
   List<UnitDto> dco_decode_list_unit_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_unit_dto).toList();
@@ -4165,6 +4430,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SiteDetailDto? dco_decode_opt_box_autoadd_site_detail_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_site_detail_dto(raw);
+  }
+
+  @protected
+  TorrentStatusDto? dco_decode_opt_box_autoadd_torrent_status_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_torrent_status_dto(raw);
   }
 
   @protected
@@ -4707,6 +4978,80 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TorrentChoiceDto dco_decode_torrent_choice_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return TorrentChoiceDto(
+      index: dco_decode_String(arr[0]),
+      title: dco_decode_String(arr[1]),
+      infoHash: dco_decode_String(arr[2]),
+      episodeBytes: dco_decode_u_64(arr[3]),
+      seeders: dco_decode_opt_box_autoadd_u_32(arr[4]),
+      resolution: dco_decode_opt_box_autoadd_u_32(arr[5]),
+      best: dco_decode_bool(arr[6]),
+      dualAudio: dco_decode_bool(arr[7]),
+      filePath: dco_decode_opt_String(arr[8]),
+      trackers: dco_decode_list_String(arr[9]),
+    );
+  }
+
+  @protected
+  TorrentPlaybackDto dco_decode_torrent_playback_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return TorrentPlaybackDto(
+      url: dco_decode_String(arr[0]),
+      fileName: dco_decode_String(arr[1]),
+      sizeBytes: dco_decode_u_64(arr[2]),
+      tracks: dco_decode_list_torrent_track_dto(arr[3]),
+    );
+  }
+
+  @protected
+  TorrentSettingsDto dco_decode_torrent_settings_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return TorrentSettingsDto(
+      enabled: dco_decode_bool(arr[0]),
+      cacheMb: dco_decode_u_32(arr[1]),
+    );
+  }
+
+  @protected
+  TorrentStatusDto dco_decode_torrent_status_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return TorrentStatusDto(
+      peers: dco_decode_u_32(arr[0]),
+      bytesPerSec: dco_decode_u_64(arr[1]),
+      downloadedBytes: dco_decode_u_64(arr[2]),
+      uploadedBytes: dco_decode_u_64(arr[3]),
+    );
+  }
+
+  @protected
+  TorrentTrackDto dco_decode_torrent_track_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return TorrentTrackDto(
+      index: dco_decode_u_32(arr[0]),
+      name: dco_decode_String(arr[1]),
+      language: dco_decode_opt_String(arr[2]),
+      dialogue: dco_decode_bool(arr[3]),
+    );
+  }
+
+  @protected
   TrailerDto dco_decode_trailer_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -4906,6 +5251,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DecodersDto sse_decode_box_autoadd_decoders_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_decoders_dto(deserializer));
+  }
+
+  @protected
   DetailReasonDto sse_decode_box_autoadd_detail_reason_dto(
     SseDeserializer deserializer,
   ) {
@@ -5051,6 +5404,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_stream_set_dto(deserializer));
+  }
+
+  @protected
+  TorrentChoiceDto sse_decode_box_autoadd_torrent_choice_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_torrent_choice_dto(deserializer));
+  }
+
+  @protected
+  TorrentSettingsDto sse_decode_box_autoadd_torrent_settings_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_torrent_settings_dto(deserializer));
+  }
+
+  @protected
+  TorrentStatusDto sse_decode_box_autoadd_torrent_status_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_torrent_status_dto(deserializer));
   }
 
   @protected
@@ -5210,6 +5587,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_month = sse_decode_opt_box_autoadd_u_8(deserializer);
     var var_day = sse_decode_opt_box_autoadd_u_8(deserializer);
     return DateDto(year: var_year, month: var_month, day: var_day);
+  }
+
+  @protected
+  DecodersDto sse_decode_decoders_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_h264 = sse_decode_bool(deserializer);
+    var var_hevc = sse_decode_bool(deserializer);
+    var var_hevcTenBit = sse_decode_bool(deserializer);
+    var var_av1 = sse_decode_bool(deserializer);
+    return DecodersDto(
+      h264: var_h264,
+      hevc: var_hevc,
+      hevcTenBit: var_hevcTenBit,
+      av1: var_av1,
+    );
   }
 
   @protected
@@ -5964,6 +6356,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<TorrentChoiceDto> sse_decode_list_torrent_choice_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <TorrentChoiceDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_torrent_choice_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<TorrentTrackDto> sse_decode_list_torrent_track_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <TorrentTrackDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_torrent_track_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<UnitDto> sse_decode_list_unit_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -6412,6 +6832,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_site_detail_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  TorrentStatusDto? sse_decode_opt_box_autoadd_torrent_status_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_torrent_status_dto(deserializer));
     } else {
       return null;
     }
@@ -7092,6 +7525,90 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TorrentChoiceDto sse_decode_torrent_choice_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_index = sse_decode_String(deserializer);
+    var var_title = sse_decode_String(deserializer);
+    var var_infoHash = sse_decode_String(deserializer);
+    var var_episodeBytes = sse_decode_u_64(deserializer);
+    var var_seeders = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_resolution = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_best = sse_decode_bool(deserializer);
+    var var_dualAudio = sse_decode_bool(deserializer);
+    var var_filePath = sse_decode_opt_String(deserializer);
+    var var_trackers = sse_decode_list_String(deserializer);
+    return TorrentChoiceDto(
+      index: var_index,
+      title: var_title,
+      infoHash: var_infoHash,
+      episodeBytes: var_episodeBytes,
+      seeders: var_seeders,
+      resolution: var_resolution,
+      best: var_best,
+      dualAudio: var_dualAudio,
+      filePath: var_filePath,
+      trackers: var_trackers,
+    );
+  }
+
+  @protected
+  TorrentPlaybackDto sse_decode_torrent_playback_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_url = sse_decode_String(deserializer);
+    var var_fileName = sse_decode_String(deserializer);
+    var var_sizeBytes = sse_decode_u_64(deserializer);
+    var var_tracks = sse_decode_list_torrent_track_dto(deserializer);
+    return TorrentPlaybackDto(
+      url: var_url,
+      fileName: var_fileName,
+      sizeBytes: var_sizeBytes,
+      tracks: var_tracks,
+    );
+  }
+
+  @protected
+  TorrentSettingsDto sse_decode_torrent_settings_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_enabled = sse_decode_bool(deserializer);
+    var var_cacheMb = sse_decode_u_32(deserializer);
+    return TorrentSettingsDto(enabled: var_enabled, cacheMb: var_cacheMb);
+  }
+
+  @protected
+  TorrentStatusDto sse_decode_torrent_status_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_peers = sse_decode_u_32(deserializer);
+    var var_bytesPerSec = sse_decode_u_64(deserializer);
+    var var_downloadedBytes = sse_decode_u_64(deserializer);
+    var var_uploadedBytes = sse_decode_u_64(deserializer);
+    return TorrentStatusDto(
+      peers: var_peers,
+      bytesPerSec: var_bytesPerSec,
+      downloadedBytes: var_downloadedBytes,
+      uploadedBytes: var_uploadedBytes,
+    );
+  }
+
+  @protected
+  TorrentTrackDto sse_decode_torrent_track_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_index = sse_decode_u_32(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_language = sse_decode_opt_String(deserializer);
+    var var_dialogue = sse_decode_bool(deserializer);
+    return TorrentTrackDto(
+      index: var_index,
+      name: var_name,
+      language: var_language,
+      dialogue: var_dialogue,
+    );
+  }
+
+  @protected
   TrailerDto sse_decode_trailer_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_site = sse_decode_String(deserializer);
@@ -7303,6 +7820,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_decoders_dto(
+    DecodersDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_decoders_dto(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_detail_reason_dto(
     DetailReasonDto self,
     SseSerializer serializer,
@@ -7468,6 +7994,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_torrent_choice_dto(
+    TorrentChoiceDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_torrent_choice_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_torrent_settings_dto(
+    TorrentSettingsDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_torrent_settings_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_torrent_status_dto(
+    TorrentStatusDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_torrent_status_dto(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_trailer_dto(
     TrailerDto self,
     SseSerializer serializer,
@@ -7600,6 +8153,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_u_16(self.year, serializer);
     sse_encode_opt_box_autoadd_u_8(self.month, serializer);
     sse_encode_opt_box_autoadd_u_8(self.day, serializer);
+  }
+
+  @protected
+  void sse_encode_decoders_dto(DecodersDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.h264, serializer);
+    sse_encode_bool(self.hevc, serializer);
+    sse_encode_bool(self.hevcTenBit, serializer);
+    sse_encode_bool(self.av1, serializer);
   }
 
   @protected
@@ -8256,6 +8818,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_torrent_choice_dto(
+    List<TorrentChoiceDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_torrent_choice_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_torrent_track_dto(
+    List<TorrentTrackDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_torrent_track_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_unit_dto(List<UnitDto> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
@@ -8626,6 +9212,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_site_detail_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_torrent_status_dto(
+    TorrentStatusDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_torrent_status_dto(self, serializer);
     }
   }
 
@@ -9176,6 +9775,70 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_String(self.texts, serializer);
     sse_encode_bool(self.translated, serializer);
     sse_encode_bool(self.failed, serializer);
+  }
+
+  @protected
+  void sse_encode_torrent_choice_dto(
+    TorrentChoiceDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.index, serializer);
+    sse_encode_String(self.title, serializer);
+    sse_encode_String(self.infoHash, serializer);
+    sse_encode_u_64(self.episodeBytes, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.seeders, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.resolution, serializer);
+    sse_encode_bool(self.best, serializer);
+    sse_encode_bool(self.dualAudio, serializer);
+    sse_encode_opt_String(self.filePath, serializer);
+    sse_encode_list_String(self.trackers, serializer);
+  }
+
+  @protected
+  void sse_encode_torrent_playback_dto(
+    TorrentPlaybackDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.url, serializer);
+    sse_encode_String(self.fileName, serializer);
+    sse_encode_u_64(self.sizeBytes, serializer);
+    sse_encode_list_torrent_track_dto(self.tracks, serializer);
+  }
+
+  @protected
+  void sse_encode_torrent_settings_dto(
+    TorrentSettingsDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.enabled, serializer);
+    sse_encode_u_32(self.cacheMb, serializer);
+  }
+
+  @protected
+  void sse_encode_torrent_status_dto(
+    TorrentStatusDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.peers, serializer);
+    sse_encode_u_64(self.bytesPerSec, serializer);
+    sse_encode_u_64(self.downloadedBytes, serializer);
+    sse_encode_u_64(self.uploadedBytes, serializer);
+  }
+
+  @protected
+  void sse_encode_torrent_track_dto(
+    TorrentTrackDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.index, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_opt_String(self.language, serializer);
+    sse_encode_bool(self.dialogue, serializer);
   }
 
   @protected

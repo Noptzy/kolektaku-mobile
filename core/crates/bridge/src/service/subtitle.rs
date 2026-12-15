@@ -11,6 +11,7 @@ use crate::error::BridgeError;
 use crate::state::AppState;
 
 const FORWARDED: [&str; 2] = ["referer", "origin"];
+pub const TORRENT_CUES: &str = "torrent://";
 
 fn secure(address: &str) -> bool {
     address
@@ -23,6 +24,11 @@ async fn download<C: MetadataCatalog>(
     url: &str,
     headers: &[HeaderDto],
 ) -> Result<Vec<Cue>, BridgeError> {
+    if let Some(index) = url.trim().strip_prefix(TORRENT_CUES) {
+        let index = index.parse().unwrap_or(usize::MAX);
+        return super::torrent::cues(state, index)
+            .ok_or_else(|| BridgeError::not_found("this torrent subtitle is gone"));
+    }
     if !secure(url.trim()) {
         return Err(BridgeError::not_found("the subtitle address is not secure"));
     }

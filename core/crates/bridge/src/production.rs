@@ -3,7 +3,6 @@ use std::sync::Arc;
 
 use application::library::MigrateNovelEntries;
 use application::ports::Clock;
-use domain::library::LibraryRepository;
 use infrastructure::catalog::anilist::{
     AniListCatalog, catalog_cost, catalog_refetch, catalog_ttl,
 };
@@ -15,63 +14,20 @@ use infrastructure::http::{
 };
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::{SourceEnv, SourceRegistry, all_defaults};
-use infrastructure::sources::{doh_hosts, share_page_cache};
-use infrastructure::storage::{Database, SqliteLibraryRepository, import_legacy};
-use infrastructure::translate::google::GoogleTranslator;
-use infrastructure::translate::{CACHE_CAPACITY as TRANSLATION_CACHE_CAPACITY, CachedTranslator};
+use infrastructure::sources::{doh_hosts, share_page_cache, torrent_defaults, torrent_indexes};
+use infrastructure::torrent::RqbitEngine;
 
 use crate::error::BridgeError;
+use crate::production_support::{anilist, open_database, saved_offline_mode};
 use crate::service::home_warmup::warm_home;
-use crate::service::network_state::{OFFLINE_ON, OFFLINE_PREFERENCE};
 use crate::state::AppState;
 
 const CACHE_CAPACITY: usize = 400;
 const PAGE_CACHE_CAPACITY: usize = 600;
 const TITLE_CACHE_CAPACITY: usize = 3_000;
-const DATABASE_FILE: &str = "kolektaku.db";
 
 const RELEASE_CONFIG_URL: &str =
     "https://github.com/Noptzy/kolektaku-mobile/releases/latest/download/config.json";
-
-pub(crate) async fn open_database(data_dir: &Path) -> Result<Database, BridgeError> {
-    let database = Database::open(&data_dir.join(DATABASE_FILE))?;
-    import_legacy(&database, data_dir).await?;
-    let _ = tokio::fs::remove_dir_all(data_dir.join("cache")).await;
-    Ok(database)
-}
-
-pub(crate) fn translation_service(
-    database: &Database,
-    http: &Arc<dyn HttpClient>,
-    clock: &Arc<dyn Clock>,
-) -> Arc<CachedTranslator> {
-    let cache = Arc::new(ResponseCache::in_database(
-        database.clone(),
-        "translation",
-        clock.clone(),
-        TRANSLATION_CACHE_CAPACITY,
-    ));
-    let pruned = cache.clone();
-    tokio::spawn(async move {
-        pruned.prune().await;
-    });
-    let online = Arc::new(GoogleTranslator::new(http.clone()));
-    Arc::new(CachedTranslator::new(online, cache, clock.clone()))
-}
-
-fn anilist(
-    catalog_http: Arc<dyn HttpClient>,
-    pages: &Arc<dyn HttpClient>,
-    clock: &Arc<dyn Clock>,
-) -> AniListCatalog {
-    AniListCatalog::new(catalog_http, clock.clone()).with_page_client(pages.clone())
-}
-
-async fn saved_offline_mode(database: &Database, clock: &Arc<dyn Clock>) -> bool {
-    let library = SqliteLibraryRepository::new(database.clone(), clock.clone());
-    let saved = library.preference(OFFLINE_PREFERENCE).await.ok().flatten();
-    saved.as_deref() == Some(OFFLINE_ON)
-}
 
 pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog>, BridgeError> {
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
@@ -106,7 +62,9 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     let loader = Arc::new(ConfigLoader::new(plain.clone(), store, RELEASE_CONFIG_URL));
     let cached = loader.cached().await;
     let settings = merge(&all_defaults(), cached.as_ref()).settings;
-    doh.set_hosts(doh_hosts(&settings));
+    let torrent_sites = merge(&torrent_defaults(), cached.as_ref()).settings;
+    let every_site: Vec<_> = settings.iter().chain(&torrent_sites).cloned().collect();
+    doh.set_hosts(doh_hosts(&every_site));
     let env = SourceEnv {
         http: plain.clone(),
         clock: clock.clone(),
@@ -155,6 +113,7 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     let fresh_catalog =
         Arc::new(anilist(refetching, &plain, &clock).with_title_cache(titles.clone()));
     let background_catalog = Arc::new(anilist(patient, &plain, &clock).with_title_cache(titles));
+    let torrents = torrent_indexes(&plain, &torrent_sites);
     let state =
         AppState::assemble_in(database, catalog, registry, clock, scene, plain, network).await?;
     state.downloader.set_output(data_dir.join("downloads"));
@@ -165,7 +124,11 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     Ok(state
         .with_fresh_catalog(fresh_catalog)
         .with_background_catalog(background_catalog)
-        .with_source_sites(settings))
+        .with_source_sites(every_site)
+        .with_torrent(
+            torrents,
+            Arc::new(RqbitEngine::new(data_dir.join("torrent"))),
+        ))
 }
 
 static GLOBAL: std::sync::OnceLock<AppState<AniListCatalog>> = std::sync::OnceLock::new();

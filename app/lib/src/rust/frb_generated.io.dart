@@ -21,6 +21,7 @@ import 'api/session.dart';
 import 'api/settings.dart';
 import 'api/sources.dart';
 import 'api/subtitle.dart';
+import 'api/torrent.dart';
 import 'api/translate.dart';
 import 'api/update.dart';
 
@@ -54,6 +55,7 @@ import 'dto/sources.dart';
 import 'dto/stream.dart';
 import 'dto/stream_extras.dart';
 import 'dto/studio.dart';
+import 'dto/torrent.dart';
 import 'dto/translate.dart';
 import 'dto/update.dart';
 import 'error.dart';
@@ -92,6 +94,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CatalogDetailDto dco_decode_box_autoadd_catalog_detail_dto(dynamic raw);
+
+  @protected
+  DecodersDto dco_decode_box_autoadd_decoders_dto(dynamic raw);
 
   @protected
   DetailReasonDto dco_decode_box_autoadd_detail_reason_dto(dynamic raw);
@@ -151,6 +156,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   StreamSetDto dco_decode_box_autoadd_stream_set_dto(dynamic raw);
 
   @protected
+  TorrentChoiceDto dco_decode_box_autoadd_torrent_choice_dto(dynamic raw);
+
+  @protected
+  TorrentSettingsDto dco_decode_box_autoadd_torrent_settings_dto(dynamic raw);
+
+  @protected
+  TorrentStatusDto dco_decode_box_autoadd_torrent_status_dto(dynamic raw);
+
+  @protected
   TrailerDto dco_decode_box_autoadd_trailer_dto(dynamic raw);
 
   @protected
@@ -197,6 +211,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DateDto dco_decode_date_dto(dynamic raw);
+
+  @protected
+  DecodersDto dco_decode_decoders_dto(dynamic raw);
 
   @protected
   DetailReasonDto dco_decode_detail_reason_dto(dynamic raw);
@@ -379,6 +396,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SubtitleDto> dco_decode_list_subtitle_dto(dynamic raw);
 
   @protected
+  List<TorrentChoiceDto> dco_decode_list_torrent_choice_dto(dynamic raw);
+
+  @protected
+  List<TorrentTrackDto> dco_decode_list_torrent_track_dto(dynamic raw);
+
+  @protected
   List<UnitDto> dco_decode_list_unit_dto(dynamic raw);
 
   @protected
@@ -469,6 +492,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SiteDetailDto? dco_decode_opt_box_autoadd_site_detail_dto(dynamic raw);
+
+  @protected
+  TorrentStatusDto? dco_decode_opt_box_autoadd_torrent_status_dto(dynamic raw);
 
   @protected
   TrailerDto? dco_decode_opt_box_autoadd_trailer_dto(dynamic raw);
@@ -618,6 +644,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TextTranslationDto dco_decode_text_translation_dto(dynamic raw);
 
   @protected
+  TorrentChoiceDto dco_decode_torrent_choice_dto(dynamic raw);
+
+  @protected
+  TorrentPlaybackDto dco_decode_torrent_playback_dto(dynamic raw);
+
+  @protected
+  TorrentSettingsDto dco_decode_torrent_settings_dto(dynamic raw);
+
+  @protected
+  TorrentStatusDto dco_decode_torrent_status_dto(dynamic raw);
+
+  @protected
+  TorrentTrackDto dco_decode_torrent_track_dto(dynamic raw);
+
+  @protected
   TrailerDto dco_decode_trailer_dto(dynamic raw);
 
   @protected
@@ -682,6 +723,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CatalogDetailDto sse_decode_box_autoadd_catalog_detail_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  DecodersDto sse_decode_box_autoadd_decoders_dto(SseDeserializer deserializer);
 
   @protected
   DetailReasonDto sse_decode_box_autoadd_detail_reason_dto(
@@ -767,6 +811,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  TorrentChoiceDto sse_decode_box_autoadd_torrent_choice_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TorrentSettingsDto sse_decode_box_autoadd_torrent_settings_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TorrentStatusDto sse_decode_box_autoadd_torrent_status_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TrailerDto sse_decode_box_autoadd_trailer_dto(SseDeserializer deserializer);
 
   @protected
@@ -815,6 +874,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DateDto sse_decode_date_dto(SseDeserializer deserializer);
+
+  @protected
+  DecodersDto sse_decode_decoders_dto(SseDeserializer deserializer);
 
   @protected
   DetailReasonDto sse_decode_detail_reason_dto(SseDeserializer deserializer);
@@ -1047,6 +1109,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SubtitleDto> sse_decode_list_subtitle_dto(SseDeserializer deserializer);
 
   @protected
+  List<TorrentChoiceDto> sse_decode_list_torrent_choice_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<TorrentTrackDto> sse_decode_list_torrent_track_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<UnitDto> sse_decode_list_unit_dto(SseDeserializer deserializer);
 
   @protected
@@ -1159,6 +1231,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SiteDetailDto? sse_decode_opt_box_autoadd_site_detail_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TorrentStatusDto? sse_decode_opt_box_autoadd_torrent_status_dto(
     SseDeserializer deserializer,
   );
 
@@ -1330,6 +1407,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  TorrentChoiceDto sse_decode_torrent_choice_dto(SseDeserializer deserializer);
+
+  @protected
+  TorrentPlaybackDto sse_decode_torrent_playback_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TorrentSettingsDto sse_decode_torrent_settings_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TorrentStatusDto sse_decode_torrent_status_dto(SseDeserializer deserializer);
+
+  @protected
+  TorrentTrackDto sse_decode_torrent_track_dto(SseDeserializer deserializer);
+
+  @protected
   TrailerDto sse_decode_trailer_dto(SseDeserializer deserializer);
 
   @protected
@@ -1405,6 +1501,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_catalog_detail_dto(
     CatalogDetailDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_decoders_dto(
+    DecodersDto self,
     SseSerializer serializer,
   );
 
@@ -1517,6 +1619,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_torrent_choice_dto(
+    TorrentChoiceDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_torrent_settings_dto(
+    TorrentSettingsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_torrent_status_dto(
+    TorrentStatusDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_trailer_dto(
     TrailerDto self,
     SseSerializer serializer,
@@ -1581,6 +1701,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_date_dto(DateDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_decoders_dto(DecodersDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_detail_reason_dto(
@@ -1883,6 +2006,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_torrent_choice_dto(
+    List<TorrentChoiceDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_torrent_track_dto(
+    List<TorrentTrackDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_unit_dto(List<UnitDto> self, SseSerializer serializer);
 
   @protected
@@ -2026,6 +2161,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_site_detail_dto(
     SiteDetailDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_torrent_status_dto(
+    TorrentStatusDto? self,
     SseSerializer serializer,
   );
 
@@ -2254,6 +2395,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_text_translation_dto(
     TextTranslationDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_torrent_choice_dto(
+    TorrentChoiceDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_torrent_playback_dto(
+    TorrentPlaybackDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_torrent_settings_dto(
+    TorrentSettingsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_torrent_status_dto(
+    TorrentStatusDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_torrent_track_dto(
+    TorrentTrackDto self,
     SseSerializer serializer,
   );
 

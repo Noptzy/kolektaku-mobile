@@ -20,6 +20,7 @@ pub mod scene;
 pub mod settings;
 pub mod sources;
 pub mod subtitle;
+pub mod torrent;
 pub mod translate;
 pub mod update;
 
@@ -65,6 +66,8 @@ mod sources_ping_tests;
 mod subtitle_tests;
 #[cfg(test)]
 mod subtitle_translation_tests;
+#[cfg(test)]
+mod torrent_tests;
 #[cfg(test)]
 mod translate_tests;
 #[cfg(test)]

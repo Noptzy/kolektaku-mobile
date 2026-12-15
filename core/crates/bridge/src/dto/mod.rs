@@ -25,6 +25,7 @@ pub mod stream;
 pub mod stream_extras;
 pub mod stream_input;
 pub mod studio;
+pub mod torrent;
 pub mod translate;
 pub mod update;
 

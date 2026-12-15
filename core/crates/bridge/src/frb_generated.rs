@@ -28,7 +28,7 @@
 // Section: imports
 
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
-use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
 
 // Section: boilerplate
@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 982091849;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -371199588;
 
 // Section: executor
 
@@ -2905,6 +2905,234 @@ fn wire__crate__api__play__stream_plan_impl(
         },
     )
 }
+fn wire__crate__api__torrent__torrent_choices_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "torrent_choices",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_kind = <crate::dto::media::MediaKindDto>::sse_decode(&mut deserializer);
+            let api_reference = <crate::dto::media::MediaRefDto>::sse_decode(&mut deserializer);
+            let api_episode = <f64>::sse_decode(&mut deserializer);
+            let api_decoders = <crate::dto::torrent::DecodersDto>::sse_decode(&mut deserializer);
+            let api_cellular = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::error::BridgeError>(
+                    (move || async move {
+                        let output_ok = crate::api::torrent::torrent_choices(
+                            api_kind,
+                            api_reference,
+                            api_episode,
+                            api_decoders,
+                            api_cellular,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__torrent__torrent_save_settings_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "torrent_save_settings",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_chosen =
+                <crate::dto::torrent::TorrentSettingsDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::error::BridgeError>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::torrent::torrent_save_settings(api_chosen).await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__torrent__torrent_settings_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "torrent_settings",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::error::BridgeError>(
+                    (move || async move {
+                        let output_ok = crate::api::torrent::torrent_settings().await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__torrent__torrent_start_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "torrent_start",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_choice = <crate::dto::torrent::TorrentChoiceDto>::sse_decode(&mut deserializer);
+            let api_episode = <f64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::error::BridgeError>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::torrent::torrent_start(api_choice, api_episode).await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__torrent__torrent_status_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "torrent_status",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::error::BridgeError>(
+                    (move || async move {
+                        let output_ok = crate::api::torrent::torrent_status().await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__torrent__torrent_stop_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "torrent_stop",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::error::BridgeError>(
+                    (move || async move {
+                        let output_ok = crate::api::torrent::torrent_stop().await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__translate__translate_texts_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -3244,6 +3472,22 @@ impl SseDecode for crate::dto::credits::DateDto {
             year: var_year,
             month: var_month,
             day: var_day,
+        };
+    }
+}
+
+impl SseDecode for crate::dto::torrent::DecodersDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_h264 = <bool>::sse_decode(deserializer);
+        let mut var_hevc = <bool>::sse_decode(deserializer);
+        let mut var_hevcTenBit = <bool>::sse_decode(deserializer);
+        let mut var_av1 = <bool>::sse_decode(deserializer);
+        return crate::dto::torrent::DecodersDto {
+            h264: var_h264,
+            hevc: var_hevc,
+            hevc_ten_bit: var_hevcTenBit,
+            av1: var_av1,
         };
     }
 }
@@ -4076,6 +4320,34 @@ impl SseDecode for Vec<crate::dto::stream_extras::SubtitleDto> {
     }
 }
 
+impl SseDecode for Vec<crate::dto::torrent::TorrentChoiceDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::dto::torrent::TorrentChoiceDto>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::dto::torrent::TorrentTrackDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::dto::torrent::TorrentTrackDto>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::dto::sources::UnitDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4549,6 +4821,19 @@ impl SseDecode for Option<crate::dto::sources::SiteDetailDto> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::dto::sources::SiteDetailDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::dto::torrent::TorrentStatusDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::dto::torrent::TorrentStatusDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -5363,6 +5648,94 @@ impl SseDecode for crate::dto::translate::TextTranslationDto {
     }
 }
 
+impl SseDecode for crate::dto::torrent::TorrentChoiceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_index = <String>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_infoHash = <String>::sse_decode(deserializer);
+        let mut var_episodeBytes = <u64>::sse_decode(deserializer);
+        let mut var_seeders = <Option<u32>>::sse_decode(deserializer);
+        let mut var_resolution = <Option<u32>>::sse_decode(deserializer);
+        let mut var_best = <bool>::sse_decode(deserializer);
+        let mut var_dualAudio = <bool>::sse_decode(deserializer);
+        let mut var_filePath = <Option<String>>::sse_decode(deserializer);
+        let mut var_trackers = <Vec<String>>::sse_decode(deserializer);
+        return crate::dto::torrent::TorrentChoiceDto {
+            index: var_index,
+            title: var_title,
+            info_hash: var_infoHash,
+            episode_bytes: var_episodeBytes,
+            seeders: var_seeders,
+            resolution: var_resolution,
+            best: var_best,
+            dual_audio: var_dualAudio,
+            file_path: var_filePath,
+            trackers: var_trackers,
+        };
+    }
+}
+
+impl SseDecode for crate::dto::torrent::TorrentPlaybackDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_url = <String>::sse_decode(deserializer);
+        let mut var_fileName = <String>::sse_decode(deserializer);
+        let mut var_sizeBytes = <u64>::sse_decode(deserializer);
+        let mut var_tracks = <Vec<crate::dto::torrent::TorrentTrackDto>>::sse_decode(deserializer);
+        return crate::dto::torrent::TorrentPlaybackDto {
+            url: var_url,
+            file_name: var_fileName,
+            size_bytes: var_sizeBytes,
+            tracks: var_tracks,
+        };
+    }
+}
+
+impl SseDecode for crate::dto::torrent::TorrentSettingsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_enabled = <bool>::sse_decode(deserializer);
+        let mut var_cacheMb = <u32>::sse_decode(deserializer);
+        return crate::dto::torrent::TorrentSettingsDto {
+            enabled: var_enabled,
+            cache_mb: var_cacheMb,
+        };
+    }
+}
+
+impl SseDecode for crate::dto::torrent::TorrentStatusDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_peers = <u32>::sse_decode(deserializer);
+        let mut var_bytesPerSec = <u64>::sse_decode(deserializer);
+        let mut var_downloadedBytes = <u64>::sse_decode(deserializer);
+        let mut var_uploadedBytes = <u64>::sse_decode(deserializer);
+        return crate::dto::torrent::TorrentStatusDto {
+            peers: var_peers,
+            bytes_per_sec: var_bytesPerSec,
+            downloaded_bytes: var_downloadedBytes,
+            uploaded_bytes: var_uploadedBytes,
+        };
+    }
+}
+
+impl SseDecode for crate::dto::torrent::TorrentTrackDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_index = <u32>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_language = <Option<String>>::sse_decode(deserializer);
+        let mut var_dialogue = <bool>::sse_decode(deserializer);
+        return crate::dto::torrent::TorrentTrackDto {
+            index: var_index,
+            name: var_name,
+            language: var_language,
+            dialogue: var_dialogue,
+        };
+    }
+}
+
 impl SseDecode for crate::dto::credits::TrailerDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -5701,15 +6074,23 @@ fn pde_ffi_dispatcher_primary_impl(
         73 => wire__crate__api__sources__source_logo_impl(port, ptr, rust_vec_len, data_len),
         74 => wire__crate__api__sources__sources_status_impl(port, ptr, rust_vec_len, data_len),
         75 => wire__crate__api__play__stream_plan_impl(port, ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__translate__translate_texts_impl(port, ptr, rust_vec_len, data_len),
-        77 => wire__crate__api__translate__translation_paused_until_impl(
+        76 => wire__crate__api__torrent__torrent_choices_impl(port, ptr, rust_vec_len, data_len),
+        77 => {
+            wire__crate__api__torrent__torrent_save_settings_impl(port, ptr, rust_vec_len, data_len)
+        }
+        78 => wire__crate__api__torrent__torrent_settings_impl(port, ptr, rust_vec_len, data_len),
+        79 => wire__crate__api__torrent__torrent_start_impl(port, ptr, rust_vec_len, data_len),
+        80 => wire__crate__api__torrent__torrent_status_impl(port, ptr, rust_vec_len, data_len),
+        81 => wire__crate__api__torrent__torrent_stop_impl(port, ptr, rust_vec_len, data_len),
+        82 => wire__crate__api__translate__translate_texts_impl(port, ptr, rust_vec_len, data_len),
+        83 => wire__crate__api__translate__translation_paused_until_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        78 => wire__crate__api__detail__units_impl(port, ptr, rust_vec_len, data_len),
-        79 => wire__crate__api__detail__units_stored_impl(port, ptr, rust_vec_len, data_len),
+        84 => wire__crate__api__detail__units_impl(port, ptr, rust_vec_len, data_len),
+        85 => wire__crate__api__detail__units_stored_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -5940,6 +6321,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::dto::credits::DateDto>
     for crate::dto::credits::DateDto
 {
     fn into_into_dart(self) -> crate::dto::credits::DateDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::dto::torrent::DecodersDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.h264.into_into_dart().into_dart(),
+            self.hevc.into_into_dart().into_dart(),
+            self.hevc_ten_bit.into_into_dart().into_dart(),
+            self.av1.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::dto::torrent::DecodersDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::dto::torrent::DecodersDto>
+    for crate::dto::torrent::DecodersDto
+{
+    fn into_into_dart(self) -> crate::dto::torrent::DecodersDto {
         self
     }
 }
@@ -7731,6 +8135,125 @@ impl flutter_rust_bridge::IntoIntoDart<crate::dto::translate::TextTranslationDto
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::dto::torrent::TorrentChoiceDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.index.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.info_hash.into_into_dart().into_dart(),
+            self.episode_bytes.into_into_dart().into_dart(),
+            self.seeders.into_into_dart().into_dart(),
+            self.resolution.into_into_dart().into_dart(),
+            self.best.into_into_dart().into_dart(),
+            self.dual_audio.into_into_dart().into_dart(),
+            self.file_path.into_into_dart().into_dart(),
+            self.trackers.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::dto::torrent::TorrentChoiceDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::dto::torrent::TorrentChoiceDto>
+    for crate::dto::torrent::TorrentChoiceDto
+{
+    fn into_into_dart(self) -> crate::dto::torrent::TorrentChoiceDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::dto::torrent::TorrentPlaybackDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.url.into_into_dart().into_dart(),
+            self.file_name.into_into_dart().into_dart(),
+            self.size_bytes.into_into_dart().into_dart(),
+            self.tracks.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::dto::torrent::TorrentPlaybackDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::dto::torrent::TorrentPlaybackDto>
+    for crate::dto::torrent::TorrentPlaybackDto
+{
+    fn into_into_dart(self) -> crate::dto::torrent::TorrentPlaybackDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::dto::torrent::TorrentSettingsDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.enabled.into_into_dart().into_dart(),
+            self.cache_mb.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::dto::torrent::TorrentSettingsDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::dto::torrent::TorrentSettingsDto>
+    for crate::dto::torrent::TorrentSettingsDto
+{
+    fn into_into_dart(self) -> crate::dto::torrent::TorrentSettingsDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::dto::torrent::TorrentStatusDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.peers.into_into_dart().into_dart(),
+            self.bytes_per_sec.into_into_dart().into_dart(),
+            self.downloaded_bytes.into_into_dart().into_dart(),
+            self.uploaded_bytes.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::dto::torrent::TorrentStatusDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::dto::torrent::TorrentStatusDto>
+    for crate::dto::torrent::TorrentStatusDto
+{
+    fn into_into_dart(self) -> crate::dto::torrent::TorrentStatusDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::dto::torrent::TorrentTrackDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.index.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.language.into_into_dart().into_dart(),
+            self.dialogue.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::dto::torrent::TorrentTrackDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::dto::torrent::TorrentTrackDto>
+    for crate::dto::torrent::TorrentTrackDto
+{
+    fn into_into_dart(self) -> crate::dto::torrent::TorrentTrackDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::dto::credits::TrailerDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -8086,6 +8609,16 @@ impl SseEncode for crate::dto::credits::DateDto {
         <Option<u16>>::sse_encode(self.year, serializer);
         <Option<u8>>::sse_encode(self.month, serializer);
         <Option<u8>>::sse_encode(self.day, serializer);
+    }
+}
+
+impl SseEncode for crate::dto::torrent::DecodersDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.h264, serializer);
+        <bool>::sse_encode(self.hevc, serializer);
+        <bool>::sse_encode(self.hevc_ten_bit, serializer);
+        <bool>::sse_encode(self.av1, serializer);
     }
 }
 
@@ -8733,6 +9266,26 @@ impl SseEncode for Vec<crate::dto::stream_extras::SubtitleDto> {
     }
 }
 
+impl SseEncode for Vec<crate::dto::torrent::TorrentChoiceDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::dto::torrent::TorrentChoiceDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::dto::torrent::TorrentTrackDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::dto::torrent::TorrentTrackDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::dto::sources::UnitDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -9075,6 +9628,16 @@ impl SseEncode for Option<crate::dto::sources::SiteDetailDto> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::dto::sources::SiteDetailDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::dto::torrent::TorrentStatusDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::dto::torrent::TorrentStatusDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -9732,6 +10295,60 @@ impl SseEncode for crate::dto::translate::TextTranslationDto {
     }
 }
 
+impl SseEncode for crate::dto::torrent::TorrentChoiceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.index, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <String>::sse_encode(self.info_hash, serializer);
+        <u64>::sse_encode(self.episode_bytes, serializer);
+        <Option<u32>>::sse_encode(self.seeders, serializer);
+        <Option<u32>>::sse_encode(self.resolution, serializer);
+        <bool>::sse_encode(self.best, serializer);
+        <bool>::sse_encode(self.dual_audio, serializer);
+        <Option<String>>::sse_encode(self.file_path, serializer);
+        <Vec<String>>::sse_encode(self.trackers, serializer);
+    }
+}
+
+impl SseEncode for crate::dto::torrent::TorrentPlaybackDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.url, serializer);
+        <String>::sse_encode(self.file_name, serializer);
+        <u64>::sse_encode(self.size_bytes, serializer);
+        <Vec<crate::dto::torrent::TorrentTrackDto>>::sse_encode(self.tracks, serializer);
+    }
+}
+
+impl SseEncode for crate::dto::torrent::TorrentSettingsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.enabled, serializer);
+        <u32>::sse_encode(self.cache_mb, serializer);
+    }
+}
+
+impl SseEncode for crate::dto::torrent::TorrentStatusDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.peers, serializer);
+        <u64>::sse_encode(self.bytes_per_sec, serializer);
+        <u64>::sse_encode(self.downloaded_bytes, serializer);
+        <u64>::sse_encode(self.uploaded_bytes, serializer);
+    }
+}
+
+impl SseEncode for crate::dto::torrent::TorrentTrackDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.index, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <Option<String>>::sse_encode(self.language, serializer);
+        <bool>::sse_encode(self.dialogue, serializer);
+    }
+}
+
 impl SseEncode for crate::dto::credits::TrailerDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -9895,7 +10512,7 @@ mod io {
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
-    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate
@@ -9919,7 +10536,7 @@ mod web {
     };
     use flutter_rust_bridge::for_generated::wasm_bindgen;
     use flutter_rust_bridge::for_generated::wasm_bindgen::prelude::*;
-    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate

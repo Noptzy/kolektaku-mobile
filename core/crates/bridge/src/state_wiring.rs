@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use application::ports::{MetadataCatalog, SourceProvider, TranslationHealth, Translator};
+use application::ports::{
+    MetadataCatalog, SourceProvider, TorrentEngine, TorrentIndex, TranslationHealth, Translator,
+};
 use application::sources::ResolveSources;
 use domain::media::MediaKind;
 use infrastructure::config::SourceSettings;
@@ -26,6 +28,16 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
 
     pub fn with_source_sites(mut self, sites: Vec<SourceSettings>) -> Self {
         self.source_sites = Arc::new(sites);
+        self
+    }
+
+    pub fn with_torrent(
+        mut self,
+        indexes: Vec<Arc<dyn TorrentIndex>>,
+        engine: Arc<dyn TorrentEngine>,
+    ) -> Self {
+        self.torrent_indexes = Arc::new(indexes);
+        self.torrent = engine;
         self
     }
 

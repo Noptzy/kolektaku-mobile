@@ -2,7 +2,9 @@ use std::path::Path;
 use std::sync::Arc;
 
 use application::downloads::{DownloadQueue, DownloadSettingsStore};
-use application::ports::{Clock, MetadataCatalog, TranslationHealth, Translator};
+use application::ports::{
+    Clock, MetadataCatalog, TorrentEngine, TorrentIndex, TranslationHealth, Translator,
+};
 use application::settings::AppSettingsStore;
 use application::sources::{SourceDirectory, SourceHealth, SourceSwitches};
 use infrastructure::config::SourceSettings;
@@ -15,6 +17,7 @@ use infrastructure::storage::{
     SqliteHomeSnapshots, SqliteLibraryRepository, SqliteOfflineItems, SqliteSourceLinkStore,
     SqliteUpdateLedger,
 };
+use infrastructure::torrent::RqbitEngine;
 
 use crate::error::BridgeError;
 use crate::service::home_locks::HomeLocks;
@@ -48,6 +51,8 @@ pub struct AppState<C: MetadataCatalog> {
     pub downloader: Arc<EpisodeDownloader>,
     pub offline_items: Arc<SqliteOfflineItems>,
     pub network: Arc<NetworkGate>,
+    pub torrent_indexes: Arc<Vec<Arc<dyn TorrentIndex>>>,
+    pub torrent: Arc<dyn TorrentEngine>,
 }
 
 impl<C: MetadataCatalog + 'static> AppState<C> {
@@ -143,9 +148,13 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             downloader,
             offline_items,
             network,
+            torrent_indexes: Arc::default(),
+            torrent: Arc::new(RqbitEngine::new(
+                std::env::temp_dir().join("kolektaku-torrent"),
+            )),
         })
     }
 }
 
 pub use crate::production::{build_production, global, install};
-use crate::production::{open_database, translation_service};
+use crate::production_support::{open_database, translation_service};
