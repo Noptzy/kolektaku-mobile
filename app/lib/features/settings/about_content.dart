@@ -1,12 +1,11 @@
 const aboutNotes = (
-  version: '0.6.0',
+  version: '0.7.0',
   lines: [
-    'Tampilan baru: dock navigasi melayang berbahan kaca, kartu Lanjutkan yang lebih informatif, dan bintang skor di baris info kartu.',
-    'Top 10 kini satu rail dengan sakelar Anime dan Komik, dan hero memakai tombol ikon untuk Simpan dan Trailer.',
-    'Sambutan lima halaman untuk pemasangan baru; bisa dilihat lagi dari Pengaturan > Tentang.',
-    'Toast Urungkan di Koleksi bisa digeser untuk ditutup, dan riwayat bergetar ringan saat digeser untuk dihapus.',
-    'Pemuat bergambar garis tipis untuk persiapan stream, pencarian dari gambar, dan daftar genre.',
-    'Mengetuk Beranda saat sudah di Beranda menggulir ke atas, dan Pengaturan dikelompokkan ulang.',
+    'Beranda dan detail tampil dalam hitungan detik, langsung dari simpanan terakhir.',
+    'Torrent hadir sebagai cadangan sampai 4K di Ganti server. Nyalakan di Pengaturan › Torrent; HP tidak pernah mengunggah.',
+    'Unduhan bisa ditonton di aplikasi lengkap dengan subtitle, juga saat offline lewat Tontonan offline.',
+    'Logo tiap sumber tampil, dan situs yang diblokir DNS dijangkau lewat DNS over HTTPS.',
+    'Halaman Tonton lebih ringkas: episode sebelumnya dan berikutnya ada di pemutar, sumber dan server satu tombol.',
   ],
 );
 
