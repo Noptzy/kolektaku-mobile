@@ -121,7 +121,16 @@ LoadedEpisode torrentEpisode({
       source: torrentSource,
       item: choice.infoHash,
       unit: unit,
-      servers: const [ServerDto(id: torrentSource, label: torrentName)],
+      servers: [
+        ServerDto(
+          id: torrentSource,
+          label: [
+            torrentName,
+            if (choice.resolution != null) '${choice.resolution}p',
+            megabytes(choice.episodeBytes),
+          ].join(' · '),
+        ),
+      ],
       audioOptions: const [],
     ),
     stream: ResolvedStream(set: set, headers: const {}),

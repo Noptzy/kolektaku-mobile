@@ -3,6 +3,7 @@ import 'episode_loader.dart';
 import 'episodes_sheet.dart';
 import 'server_choice.dart';
 import 'watch_request.dart';
+import 'torrent_offer.dart';
 
 String watchTitle(WatchRequest request, double current) {
   final tag = episodeTag(request.kind, current);
@@ -28,6 +29,9 @@ String? playingLabel(LoadedEpisode? loaded, Map<String, String> sources) {
   if (loaded == null) return null;
   final servers = loaded.playback.servers;
   final at = servers.indexWhere((server) => server.id == loaded.serverId);
+  if (loaded.playback.source == torrentSource && at >= 0) {
+    return servers[at].label;
+  }
   final parts = [
     sources[loaded.playback.source],
     if (at >= 0) serverLabel(servers, at),

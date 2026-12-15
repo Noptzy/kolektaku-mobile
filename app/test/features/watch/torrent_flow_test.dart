@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/watch/torrent_offer.dart';
 import 'package:kolektaku/features/watch/watch_controller.dart';
+import 'package:kolektaku/features/watch/watch_labels.dart';
 import 'package:kolektaku/features/watch/watch_request.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/sources.dart';
@@ -66,6 +67,7 @@ void main() {
       expect(episode.stream.set.subtitles.single.url, 'torrent://0');
       expect(episode.stream.set.subtitles.single.variant, 'forced');
       expect(episode.release, isNotNull);
+      expect(playingLabel(episode, const {}), 'Torrent · 1080p · 1,4 GB');
     },
   );
 
