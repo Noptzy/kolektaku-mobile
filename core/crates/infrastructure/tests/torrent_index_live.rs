@@ -24,7 +24,12 @@ async fn both_indexes_answer_for_a_known_title() {
         };
         let started = std::time::Instant::now();
         let found = index.releases(query).await.unwrap();
-        println!("{} {} rilis dalam {:.1}s", index.id(), found.len(), started.elapsed().as_secs_f64());
+        println!(
+            "{} {} rilis dalam {:.1}s",
+            index.id(),
+            found.len(),
+            started.elapsed().as_secs_f64()
+        );
         assert!(!found.is_empty());
     }
 }

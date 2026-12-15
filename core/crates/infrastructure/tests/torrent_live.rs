@@ -87,8 +87,19 @@ async fn a_release_streams_without_uploading_and_closes_quickly() {
     tokio::time::sleep(std::time::Duration::from_secs(10)).await;
     println!("trek {:?}", playback.tracks);
     for subtitle in engine.subtitles() {
-        let sample = subtitle.cues.iter().take(2).map(|cue| cue.text.clone()).collect::<Vec<_>>();
-        println!("cue {} {:?}: {} {:?}", subtitle.track.name, subtitle.track.language, subtitle.cues.len(), sample);
+        let sample = subtitle
+            .cues
+            .iter()
+            .take(2)
+            .map(|cue| cue.text.clone())
+            .collect::<Vec<_>>();
+        println!(
+            "cue {} {:?}: {} {:?}",
+            subtitle.track.name,
+            subtitle.track.language,
+            subtitle.cues.len(),
+            sample
+        );
     }
     assert!(!playback.tracks.is_empty());
     let status = engine.status().unwrap();
