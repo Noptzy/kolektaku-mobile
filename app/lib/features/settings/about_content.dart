@@ -1,11 +1,11 @@
 const aboutNotes = (
-  version: '0.7.0',
+  version: '0.7.1',
   lines: [
-    'Beranda dan detail tampil dalam hitungan detik, langsung dari simpanan terakhir.',
-    'Torrent hadir sebagai cadangan sampai 4K di Ganti server. Nyalakan di Pengaturan › Torrent; HP tidak pernah mengunggah.',
-    'Unduhan bisa ditonton di aplikasi lengkap dengan subtitle, juga saat offline lewat Tontonan offline.',
-    'Logo tiap sumber tampil, dan situs yang diblokir DNS dijangkau lewat DNS over HTTPS.',
-    'Halaman Tonton lebih ringkas: episode sebelumnya dan berikutnya ada di pemutar, sumber dan server satu tombol.',
+    'Pemasangan baru langsung menampilkan Beranda, dan Beranda kini ikut disiapkan server supaya selalu segar.',
+    'Setiap episode punya foto adegannya sendiri.',
+    'Seek pada torrent lanjut dalam beberapa detik dan tidak mengunduh bagian yang dilewati.',
+    'Indeks torrent ketiga dan tracker tambahan supaya rilis lebih cepat menemukan peer.',
+    'Subtitle tidak lagi menimpa tombol pemutar, dan APK lebih kecil.',
   ],
 );
 
