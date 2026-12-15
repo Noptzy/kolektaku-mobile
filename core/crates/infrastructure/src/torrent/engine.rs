@@ -1,28 +1,24 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use application::ports::{
-    BoxFuture, TorrentEngine, TorrentPlayback, TorrentRequest, TorrentStatus,
+    BoxFuture, TorrentEngine, TorrentPlayback, TorrentRequest, TorrentStatus, TorrentSubtitle,
 };
 use domain::error::SourceError;
 use librqbit::{AddTorrent, AddTorrentOptions, ManagedTorrent, Session, SessionOptions};
-use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use tokio::task::JoinHandle;
 
 use super::cache_limit::{DEFAULT_CACHE_BYTES, trim_cache};
 use super::engine_files::{files_of, mime_of, name_of};
-use super::local_stream::{LocalStream, MediaReader, OpenMedia, Served};
+use super::engine_steps::{PREPARE_WAIT, failed, opener, prebuffer, watch, within};
+use super::local_stream::{LocalStream, Served};
 use super::magnet::{choose_file, magnet};
-use super::read_ahead::{Pace, READ_AHEAD_BYTES, pace};
+use super::subtitle_feed::{Subtitles, follow};
 
-const PREPARE_WAIT: Duration = Duration::from_secs(120);
 const STOP_WAIT: Duration = Duration::from_secs(2);
-const WATCH_EVERY: Duration = Duration::from_secs(2);
-const START_BYTES: u64 = 4 * 1024 * 1024;
-const END_BYTES: u64 = 2 * 1024 * 1024;
 const MEGABIT_BYTES: f64 = 1_048_576.0;
 
 struct Active {
@@ -30,6 +26,7 @@ struct Active {
     handle: Arc<ManagedTorrent>,
     stream: LocalStream,
     watcher: JoinHandle<()>,
+    stop: Arc<AtomicBool>,
 }
 
 pub struct RqbitEngine {
@@ -37,67 +34,7 @@ pub struct RqbitEngine {
     cache_bytes: AtomicU64,
     active: tokio::sync::Mutex<Option<Active>>,
     current: Arc<Mutex<Option<Arc<ManagedTorrent>>>>,
-}
-
-fn failed(detail: impl std::fmt::Display) -> SourceError {
-    SourceError::Unavailable(format!("torrent: {detail}"))
-}
-
-async fn within<T>(
-    wait: Duration,
-    work: impl Future<Output = anyhow::Result<T>>,
-) -> Result<T, SourceError> {
-    tokio::time::timeout(wait, work)
-        .await
-        .map_err(|_| SourceError::Network("not enough peers answered in time".into()))?
-        .map_err(failed)
-}
-
-async fn prebuffer(handle: &Arc<ManagedTorrent>, index: usize) -> anyhow::Result<()> {
-    let mut stream = handle.clone().stream(index).await?;
-    let len = stream.len();
-    let mut start = vec![0u8; START_BYTES.min(len) as usize];
-    stream.read_exact(&mut start).await?;
-    let tail = END_BYTES.min(len);
-    stream.seek(std::io::SeekFrom::Start(len - tail)).await?;
-    let mut end = vec![0u8; tail as usize];
-    stream.read_exact(&mut end).await?;
-    Ok(())
-}
-
-fn opener(handle: &Arc<ManagedTorrent>, index: usize) -> OpenMedia {
-    let handle = handle.clone();
-    Arc::new(move || {
-        let handle = handle.clone();
-        Box::pin(async move {
-            let stream = handle.stream(index).await.map_err(std::io::Error::other)?;
-            Ok(Box::new(stream) as Box<dyn MediaReader>)
-        })
-    })
-}
-
-fn watch(
-    session: Arc<Session>,
-    handle: Arc<ManagedTorrent>,
-    read_at: Arc<AtomicU64>,
-) -> JoinHandle<()> {
-    tokio::spawn(async move {
-        let mut paused = false;
-        loop {
-            tokio::time::sleep(WATCH_EVERY).await;
-            let downloaded = handle.stats().progress_bytes;
-            match pace(
-                downloaded,
-                read_at.load(Ordering::SeqCst),
-                paused,
-                READ_AHEAD_BYTES,
-            ) {
-                Pace::Pause => paused = session.pause(&handle).await.is_ok(),
-                Pace::Resume => paused = session.unpause(&handle).await.is_err(),
-                Pace::Keep => {}
-            }
-        }
-    })
+    subtitles: Subtitles,
 }
 
 impl RqbitEngine {
@@ -107,6 +44,7 @@ impl RqbitEngine {
             cache_bytes: AtomicU64::new(DEFAULT_CACHE_BYTES),
             active: tokio::sync::Mutex::new(None),
             current: Arc::new(Mutex::new(None)),
+            subtitles: Arc::default(),
         }
     }
 
@@ -173,10 +111,18 @@ impl RqbitEngine {
         };
         let read_at = served.read_at.clone();
         let stream = LocalStream::serve(served, &name).await.map_err(failed)?;
+        let stop = Arc::new(AtomicBool::new(false));
+        let tracks = if name.to_lowercase().ends_with(".mkv") {
+            let store = self.subtitles.clone();
+            follow(&handle, index, read_at.clone(), stop.clone(), store).await
+        } else {
+            Vec::new()
+        };
         let playback = TorrentPlayback {
             url: stream.url(),
             file_name: name,
             size_bytes: files[index].size_bytes,
+            tracks,
         };
         let watcher = watch(session.clone(), handle.clone(), read_at);
         *self.current.lock().unwrap() = Some(handle.clone());
@@ -185,6 +131,7 @@ impl RqbitEngine {
             handle,
             stream,
             watcher,
+            stop,
         });
         Ok(playback)
     }
@@ -194,6 +141,7 @@ impl RqbitEngine {
         let Some(active) = self.active.lock().await.take() else {
             return;
         };
+        active.stop.store(true, Ordering::SeqCst);
         active.watcher.abort();
         active.stream.close();
         let id = active.handle.id();
@@ -224,6 +172,10 @@ impl TorrentEngine for RqbitEngine {
             downloaded_bytes: stats.progress_bytes,
             uploaded_bytes: stats.uploaded_bytes,
         })
+    }
+
+    fn subtitles(&self) -> Vec<TorrentSubtitle> {
+        self.subtitles.lock().unwrap().clone()
     }
 
     fn stop(&self) -> BoxFuture<'_, ()> {

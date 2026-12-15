@@ -1,5 +1,7 @@
 use domain::error::SourceError;
 
+use crate::streaming::Cue;
+
 use super::BoxFuture;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -11,10 +13,24 @@ pub struct TorrentRequest {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TorrentTrack {
+    pub name: String,
+    pub language: Option<String>,
+    pub dialogue: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TorrentSubtitle {
+    pub track: TorrentTrack,
+    pub cues: Vec<Cue>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TorrentPlayback {
     pub url: String,
     pub file_name: String,
     pub size_bytes: u64,
+    pub tracks: Vec<TorrentTrack>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -30,6 +46,8 @@ pub trait TorrentEngine: Send + Sync {
     -> BoxFuture<'_, Result<TorrentPlayback, SourceError>>;
 
     fn status(&self) -> Option<TorrentStatus>;
+
+    fn subtitles(&self) -> Vec<TorrentSubtitle>;
 
     fn stop(&self) -> BoxFuture<'_, ()>;
 

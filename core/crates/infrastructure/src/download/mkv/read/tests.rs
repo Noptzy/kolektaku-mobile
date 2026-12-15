@@ -2,8 +2,8 @@ use std::io::Cursor;
 
 use application::streaming::Cue;
 
-use super::read_subtitles;
 use super::text_cues::{ass_dialogue, plain_text};
+use super::{read_subtitles, read_subtitles_live};
 use crate::download::mkv::ebml::{element, id_bytes, text_element, uint_element};
 use crate::download::mkv::{MkvWriter, TrackKind, TrackSpec, ids};
 
@@ -167,4 +167,16 @@ fn plain_text_loses_its_tags() {
         Some("Miring\nTebal")
     );
     assert_eq!(plain_text("<i></i>"), None);
+}
+
+#[test]
+fn tracks_and_cues_are_reported_while_the_file_is_still_being_read() {
+    let mut updates: Vec<Vec<usize>> = Vec::new();
+    let tracks = read_subtitles_live(Cursor::new(downloaded_episode()), 1, &mut |tracks| {
+        updates.push(tracks.iter().map(|track| track.cues.len()).collect());
+    })
+    .unwrap();
+    assert_eq!(updates.first(), Some(&vec![0, 0]));
+    assert!(updates.len() >= 2);
+    assert_eq!(tracks[0].cues.len(), 2);
 }

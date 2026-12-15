@@ -23,7 +23,9 @@ pub use page_source::PageSource;
 pub use scene_search::SceneSearch;
 pub use source_provider::SourceProvider;
 pub use text_source::TextSource;
-pub use torrent_engine::{TorrentEngine, TorrentPlayback, TorrentRequest, TorrentStatus};
+pub use torrent_engine::{
+    TorrentEngine, TorrentPlayback, TorrentRequest, TorrentStatus, TorrentSubtitle, TorrentTrack,
+};
 pub use torrent_index::{TorrentIndex, TorrentQuery};
 pub use translation_health::TranslationHealth;
 pub use translator::Translator;

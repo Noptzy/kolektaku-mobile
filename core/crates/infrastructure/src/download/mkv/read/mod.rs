@@ -62,7 +62,11 @@ struct Found {
     blocks: Vec<TextBlock>,
 }
 
-fn walk<R: Read + Seek>(walker: &mut Walker<R>, found: &mut Found) -> io::Result<()> {
+fn walk<R: Read + Seek>(
+    walker: &mut Walker<R>,
+    found: &mut Found,
+    observe: &mut dyn FnMut(&Found),
+) -> io::Result<()> {
     let ebml = walker.header()?;
     if ebml.id != ids::EBML {
         return Err(invalid("not a Matroska file"));
@@ -92,6 +96,7 @@ fn walk<R: Read + Seek>(walker: &mut Walker<R>, found: &mut Found) -> io::Result
                     .filter(|track| track.is_text())
                     .map(|track| track.number)
                     .collect();
+                observe(found);
             }
             ids::CLUSTER => {
                 let scan = ClusterScan {
@@ -99,6 +104,7 @@ fn walk<R: Read + Seek>(walker: &mut Walker<R>, found: &mut Found) -> io::Result
                     scale_ns: found.scale_ns,
                 };
                 pending = scan.scan(walker, &header, &mut found.blocks)?;
+                observe(found);
             }
             _ if header.end().is_some() => walker.skip(&header)?,
             _ => return Ok(()),
@@ -106,19 +112,8 @@ fn walk<R: Read + Seek>(walker: &mut Walker<R>, found: &mut Found) -> io::Result
     }
 }
 
-pub fn read_subtitles<R: Read + Seek>(reader: R) -> io::Result<Vec<SubtitleTrack>> {
-    let mut walker = Walker::new(reader)?;
-    let mut found = Found {
-        scale_ns: DEFAULT_SCALE_NS,
-        tracks: Vec::new(),
-        blocks: Vec::new(),
-    };
-    match walk(&mut walker, &mut found) {
-        Err(error) if !is_end_of_file(&error) => return Err(error),
-        _ if found.tracks.is_empty() => return Err(invalid("no tracks")),
-        _ => {}
-    }
-    Ok(found
+fn tracks_of(found: &Found) -> Vec<SubtitleTrack> {
+    found
         .tracks
         .iter()
         .filter(|track| track.is_text())
@@ -129,7 +124,37 @@ pub fn read_subtitles<R: Read + Seek>(reader: R) -> io::Result<Vec<SubtitleTrack
             default: track.default,
             cues: text_cues::cues_for(track, &found.blocks),
         })
-        .collect())
+        .collect()
+}
+
+pub fn read_subtitles_live<R: Read + Seek>(
+    reader: R,
+    every_clusters: usize,
+    on_update: &mut dyn FnMut(Vec<SubtitleTrack>),
+) -> io::Result<Vec<SubtitleTrack>> {
+    let mut walker = Walker::new(reader)?;
+    let mut found = Found {
+        scale_ns: DEFAULT_SCALE_NS,
+        tracks: Vec::new(),
+        blocks: Vec::new(),
+    };
+    let mut seen = 0usize;
+    let mut observe = |found: &Found| {
+        if seen.is_multiple_of(every_clusters.max(1)) {
+            on_update(tracks_of(found));
+        }
+        seen += 1;
+    };
+    match walk(&mut walker, &mut found, &mut observe) {
+        Err(error) if !is_end_of_file(&error) => return Err(error),
+        _ if found.tracks.is_empty() => return Err(invalid("no tracks")),
+        _ => {}
+    }
+    Ok(tracks_of(&found))
+}
+
+pub fn read_subtitles<R: Read + Seek>(reader: R) -> io::Result<Vec<SubtitleTrack>> {
+    read_subtitles_live(reader, usize::MAX, &mut |_| {})
 }
 
 #[cfg(test)]
