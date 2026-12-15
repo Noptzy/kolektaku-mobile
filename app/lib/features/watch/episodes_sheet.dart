@@ -12,13 +12,6 @@ String episodeTag(MediaKindDto kind, double number) {
   return '$name ${numberBadge(number)}';
 }
 
-const _sheetChrome = 130.0;
-
-double sheetListHeight(double screenHeight) {
-  final room = screenHeight - _sheetChrome;
-  return room < 200 ? 200 : room;
-}
-
 double sheetOffsetFor(int index) {
   final wanted = (index - 1) * episodeRowHeight;
   return wanted < 0 ? 0 : wanted;
@@ -35,35 +28,32 @@ Future<void> showEpisodesSheet(
 }) {
   final sorted = sortedUnits(units, descending: false);
   final at = indexOfNumber(sorted, current) ?? 0;
-  final height = sheetListHeight(MediaQuery.sizeOf(context).height);
   return showShadSheet<void>(
     context: context,
     side: ShadSheetSide.right,
     builder: (sheetContext) => ShadSheet(
       title: Text(kind == MediaKindDto.anime ? 'Episode' : 'Chapter'),
       constraints: const BoxConstraints(maxWidth: 460),
-      child: SizedBox(
-        height: height,
-        child: ListView.builder(
-          key: const Key('episodes-list'),
-          controller: ScrollController(initialScrollOffset: sheetOffsetFor(at)),
-          itemExtent: episodeRowHeight,
-          itemCount: sorted.length,
-          itemBuilder: (context, index) {
-            final unit = sorted[index];
-            return EpisodeRow(
-              art: art,
-              unit: unit,
-              kind: kind,
-              info: infos[unit.number],
-              nowPlaying: unit.number == current,
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                onPick(unit);
-              },
-            );
-          },
-        ),
+      scrollable: false,
+      child: ListView.builder(
+        key: const Key('episodes-list'),
+        controller: ScrollController(initialScrollOffset: sheetOffsetFor(at)),
+        itemExtent: episodeRowHeight,
+        itemCount: sorted.length,
+        itemBuilder: (context, index) {
+          final unit = sorted[index];
+          return EpisodeRow(
+            art: art,
+            unit: unit,
+            kind: kind,
+            info: infos[unit.number],
+            nowPlaying: unit.number == current,
+            onTap: () {
+              Navigator.of(sheetContext).pop();
+              onPick(unit);
+            },
+          );
+        },
       ),
     ),
   );

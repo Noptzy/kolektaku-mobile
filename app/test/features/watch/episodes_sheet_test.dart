@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:kolektaku/features/detail/episode_row.dart';
 import 'package:kolektaku/features/watch/episodes_sheet.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
@@ -26,10 +27,21 @@ void main() {
     });
   });
 
-  test('the sheet list fills the screen but never gets tiny', () {
-    expect(sheetListHeight(634), 504);
-    expect(sheetListHeight(1280), 1150);
-    expect(sheetListHeight(200), 200);
+  testWidgets('in landscape the list reaches the bottom of the sheet', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(2400, 1080);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final harness = WatchHarness(unitCount: 12);
+    await harness.open(tester);
+    await tester.tap(find.byKey(const Key('fullscreen')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('episodes')));
+    await tester.pumpAndSettle();
+    final list = tester.getRect(find.byKey(const Key('episodes-list')));
+    final sheet = tester.getRect(find.byType(ShadSheet));
+    expect(sheet.bottom - list.bottom, lessThan(32));
   });
 
   testWidgets('in portrait the list below replaces the episodes button', (
