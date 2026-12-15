@@ -1,6 +1,7 @@
 use url::Url;
 
 use super::registry::REGISTRATIONS;
+use super::torrent_indexes::torrent_defaults;
 use crate::config::SourceSettings;
 
 fn host_of(address: &str) -> Option<String> {
@@ -12,8 +13,10 @@ pub fn doh_hosts(settings: &[SourceSettings]) -> Vec<String> {
     for setting in settings.iter().filter(|setting| setting.doh) {
         let allowed = REGISTRATIONS
             .iter()
-            .find(|registration| registration.defaults.id == setting.id)
-            .map(|registration| registration.defaults.allowed_hosts)
+            .map(|registration| registration.defaults)
+            .chain(torrent_defaults())
+            .find(|defaults| defaults.id == setting.id)
+            .map(|defaults| defaults.allowed_hosts)
             .unwrap_or_default();
         hosts.extend(allowed.iter().map(|host| host.to_string()));
         hosts.extend(host_of(&setting.base_url));

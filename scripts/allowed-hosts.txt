@@ -39,3 +39,8 @@ android.com
 apache.org
 
 translate.googleapis.com
+cloudflare-dns.com
+releases.moe
+seadex.moe
+nyaa.si
+nyaa.tracker.wf
