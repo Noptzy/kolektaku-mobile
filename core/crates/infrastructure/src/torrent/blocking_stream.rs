@@ -37,12 +37,19 @@ impl<S> BlockingStream<S> {
 
     fn stopped(&self) -> io::Result<()> {
         if self.stop.load(Ordering::SeqCst) {
-            return Err(io::Error::new(
-                io::ErrorKind::UnexpectedEof,
-                "the torrent was closed",
-            ));
+            return Err(closed_error());
         }
         Ok(())
+    }
+}
+
+fn closed_error() -> io::Error {
+    io::Error::new(io::ErrorKind::UnexpectedEof, "the torrent was closed")
+}
+
+async fn closed(stop: Arc<AtomicBool>) {
+    while !stop.load(Ordering::SeqCst) {
+        tokio::time::sleep(WAIT_STEP).await;
     }
 }
 
@@ -53,7 +60,13 @@ impl<S: AsyncRead + Unpin> Read for BlockingStream<S> {
             std::thread::sleep(WAIT_STEP);
         }
         self.stopped()?;
-        let read = self.runtime.block_on(self.inner.read(buffer))?;
+        let (inner, stop) = (&mut self.inner, self.stop.clone());
+        let read = self.runtime.block_on(async move {
+            tokio::select! {
+                read = inner.read(buffer) => read,
+                () = closed(stop) => Err(closed_error()),
+            }
+        })?;
         self.position += read as u64;
         Ok(read)
     }
@@ -111,5 +124,22 @@ mod tests {
             stream.read(&mut [0u8; 2])
         });
         assert!(closed.await.unwrap().is_err());
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_read_waiting_for_missing_data_ends_when_closed() {
+        let (_writer, waiting) = tokio::io::duplex(64);
+        let stop = Arc::new(AtomicBool::new(false));
+        let runtime = tokio::runtime::Handle::current();
+        let closing = stop.clone();
+        let reading = tokio::task::spawn_blocking(move || {
+            let player = Arc::new(AtomicU64::new(0));
+            let mut stream = BlockingStream::new(runtime, waiting, player, 1 << 20, closing);
+            stream.read(&mut [0u8; 8])
+        });
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        stop.store(true, Ordering::SeqCst);
+        let finished = tokio::time::timeout(std::time::Duration::from_secs(3), reading).await;
+        assert!(finished.expect("the read ends").unwrap().is_err());
     }
 }
