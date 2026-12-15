@@ -2,6 +2,25 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.7.1] — 2026-12-15
+
+Beranda langsung tampil di pemasangan baru, foto per episode, indeks torrent ketiga, dan seek torrent yang cepat.
+
+### Ditambahkan
+- Beranda ikut dibawa di dalam aplikasi, jadi pemasangan baru langsung menampilkan hero, Top 10, dan Episode baru, lalu disegarkan di latar.
+- Beranda yang disiapkan server dan diperbarui otomatis tiap 20 menit. Aplikasi mengambilnya paling sering tiap 5 menit dan hanya memakai bagian yang lebih baru dari miliknya.
+- Foto adegan untuk setiap episode di halaman detail dan daftar episode, tidak lagi gambar judul yang berulang.
+- Indeks torrent ketiga yang dicari lewat ID Kitsu. Hasilnya sudah menunjuk file episode, ukuran, seeder, dan tracker-nya sendiri.
+
+### Diubah
+- Magnet torrent kini memakai tiga tracker publik tambahan supaya peer lebih cepat ditemukan.
+
+### Diperbaiki
+- Seek pada torrent ke bagian yang belum terunduh kini lanjut dalam beberapa detik. Unduhan yang jauh di depan pemutar hanya diperlambat, tidak dijeda, sehingga koneksi peer tetap hidup.
+- Pembaca subtitle torrent ikut melompat saat seek, sehingga bagian yang dilewati tidak ikut diunduh dan kuota tidak terbuang.
+- Subtitle tidak lagi menimpa tombol episode sebelumnya, putar, dan berikutnya saat kontrol tampil di layar tegak.
+- APK 0.7.0 membawa sisa inti Rust untuk x86_64 tanpa mesin Flutter-nya: unduhan 7 MB lebih besar dan aplikasi gagal dibuka di perangkat x86_64. APK kini hanya berisi ARM.
+
 ## [0.7.0] — 2026-12-15
 
 Beranda dan detail jauh lebih cepat, unduhan bisa ditonton di aplikasi tanpa internet, dan torrent hadir sebagai cadangan sampai 4K.
