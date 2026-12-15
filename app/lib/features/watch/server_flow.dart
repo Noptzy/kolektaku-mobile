@@ -81,11 +81,10 @@ Future<void> changeServer(
   required Map<String, String> sourceSummaries,
 }) async {
   final loaded = controller.loaded;
-  if (loaded == null) return;
   final choice = await showServerSheet(
     context,
-    servers: loaded.playback.servers,
-    current: loaded.serverId,
+    servers: loaded?.playback.servers ?? const [],
+    current: loaded?.serverId,
     source: _currentOf(
       controller,
       sourceNames: sourceNames,

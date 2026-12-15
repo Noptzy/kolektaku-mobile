@@ -129,3 +129,16 @@ LoadedEpisode torrentEpisode({
     release: release,
   );
 }
+
+UnitDto torrentUnit(List<UnitDto> units, double episode) {
+  final known = units.where((unit) => unit.number == episode).firstOrNull;
+  if (known != null) return known;
+  final number = episode == episode.roundToDouble()
+      ? episode.toInt().toString()
+      : '$episode';
+  return UnitDto(
+    id: 'torrent-$number',
+    number: episode,
+    label: 'Episode $number',
+  );
+}

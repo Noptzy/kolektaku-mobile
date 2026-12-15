@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -153,4 +155,40 @@ void main() {
     await tester.pump();
     expect(gateway.stops, 1);
   });
+
+  test('a torrent knows its episode even before the list loads', () {
+    const known = UnitDto(id: 'u3', number: 3, label: 'Pulang');
+    expect(torrentUnit([known], 3), same(known));
+    expect(torrentUnit(const [], 4).label, 'Episode 4');
+    expect(torrentUnit(const [], 12.5).label, 'Episode 12.5');
+  });
+
+  testWidgets('a torrent still plays when no ordinary server opened', (
+    tester,
+  ) async {
+    final harness = WatchHarness(failToLoad: true);
+    final controller = controllerOf(harness);
+    await controller.load();
+    await tester.pump();
+    expect(controller.loaded, isNull);
+    await controller.useTorrent(torrentChoice());
+    await tester.pump();
+    expect(controller.error, isNull);
+    expect(controller.loaded!.playback.source, torrentSource);
+    expect(controller.loaded!.playback.unit.number, 1);
+    controller.dispose();
+    await tester.pump();
+  });
+
+  testWidgets(
+    'the server sheet offers torrents when no ordinary server opened',
+    (tester) async {
+      final harness = WatchHarness(failToLoad: true);
+      await harness.open(tester);
+      await tester.tap(find.byKey(const Key('change-server')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ganti server'), findsWidgets);
+      expect(find.byKey(const Key('torrent-option-abc')), findsOneWidget);
+    },
+  );
 }

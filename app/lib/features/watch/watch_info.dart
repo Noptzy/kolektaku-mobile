@@ -80,7 +80,7 @@ class WatchInfo extends StatelessWidget {
               key: const Key('change-server'),
               label: 'Server',
               icon: LucideIcons.server,
-              onPressed: loaded == null ? null : onChangeServer,
+              onPressed: onChangeServer,
             ),
           ),
           if (downloadTarget != null)

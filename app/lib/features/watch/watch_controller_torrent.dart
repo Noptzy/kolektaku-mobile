@@ -12,8 +12,7 @@ Future<void> _releaseTorrent(TorrentGateway gateway, Object owner) async {
 
 extension WatchTorrent on WatchController {
   Future<void> useTorrent(TorrentChoiceDto choice) async {
-    final current = loaded;
-    if (current == null) return;
+    final unit = loaded?.playback.unit ?? torrentUnit(units, request.episode);
     final position = session?.engine.snapshot.value.position;
     final generation = ++_generation;
     final gateway = torrentOffer.gateway;
@@ -39,7 +38,7 @@ extension WatchTorrent on WatchController {
       final next = torrentEpisode(
         playback: playback,
         choice: choice,
-        unit: current.playback.unit,
+        unit: unit,
         release: () => _releaseTorrent(gateway, owner),
       );
       await _teardown();
