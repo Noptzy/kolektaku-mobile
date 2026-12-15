@@ -5,6 +5,7 @@ pub mod downloads;
 pub mod follow;
 pub mod highlights;
 pub mod home;
+pub mod home_feed;
 pub mod home_locks;
 pub mod home_warmup;
 pub mod library;

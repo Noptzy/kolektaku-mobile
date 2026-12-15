@@ -1,0 +1,35 @@
+name: Home feed
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: home-feed
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+      - name: Build the home screen
+        working-directory: core
+        run: cargo run --release -p bridge --example seed_home -- "$RUNNER_TEMP/home.json"
+      - name: Publish the home feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view home-feed >/dev/null 2>&1; then
+            gh release create home-feed --title "Home feed" --notes "Home screen built on a schedule for the app. Not an app release." --prerelease --latest=false
+          fi
+          gh release upload home-feed "$RUNNER_TEMP/home.json" --clobber

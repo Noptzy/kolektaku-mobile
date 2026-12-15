@@ -17,5 +17,6 @@ pub use source_links::JsonSourceLinkStore;
 pub use sqlite::{
     CacheStore, Database, ImportReport, LARGEST_COVER_BYTES, OfflineTitle, SqliteDetailSnapshots,
     SqliteDownloadLedger, SqliteHighlightStore, SqliteHomeSnapshots, SqliteLibraryRepository,
-    SqliteOfflineItems, SqliteSourceLinkStore, SqliteUpdateLedger, StoredSubtitle, import_legacy,
+    SqliteOfflineItems, SqliteSourceLinkStore, SqliteUpdateLedger, StoredSubtitle,
+    export_home_seed, import_legacy, plant_home_seed,
 };

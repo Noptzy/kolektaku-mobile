@@ -5,6 +5,7 @@ use domain::media::MediaKind;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::database::Database;
+use super::home_seed::adopt_home_feed;
 use super::rows::encode;
 
 pub struct SqliteHomeSnapshots {
@@ -14,6 +15,10 @@ pub struct SqliteHomeSnapshots {
 impl SqliteHomeSnapshots {
     pub fn new(database: Database) -> Self {
         Self { database }
+    }
+
+    pub async fn adopt(&self, feed: &str) -> Result<usize, StorageError> {
+        adopt_home_feed(&self.database, feed).await
     }
 }
 

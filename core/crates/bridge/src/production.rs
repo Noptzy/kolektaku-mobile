@@ -21,6 +21,8 @@ use crate::error::BridgeError;
 use crate::production_support::{anilist, open_database, saved_offline_mode};
 use crate::service::home_warmup::warm_home;
 use crate::state::AppState;
+use infrastructure::config::HOME_SEED;
+use infrastructure::storage::plant_home_seed;
 
 const CACHE_CAPACITY: usize = 400;
 const PAGE_CACHE_CAPACITY: usize = 600;
@@ -57,6 +59,7 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     let background: Arc<dyn HttpClient> =
         Arc::new(LanedClient::new(rate_limited, Lane::Background));
     let database = open_database(data_dir).await?;
+    let _ = plant_home_seed(&database, HOME_SEED).await;
     network.set_offline(saved_offline_mode(&database, &clock).await);
     let store = Arc::new(FileConfigStore::new(data_dir.join("config.json")));
     let loader = Arc::new(ConfigLoader::new(plain.clone(), store, RELEASE_CONFIG_URL));

@@ -4,6 +4,7 @@ use application::catalog::HomeParts;
 use application::ports::MetadataCatalog;
 use infrastructure::storage::SqliteHomeSnapshots;
 
+use super::home_feed::sync_feed;
 use crate::dto::home::{HomePartDto, HomePartOutcomeDto};
 use crate::dto::media::MediaKindDto;
 use crate::error::BridgeError;
@@ -70,6 +71,7 @@ pub async fn refresh_for<C: MetadataCatalog + 'static>(
     force: bool,
     asker: Asker,
 ) -> Result<HomePartOutcomeDto, BridgeError> {
+    sync_feed(state).await;
     let _turn = state.home_locks.hold(kind.into(), part.into()).await;
     let outcome = parts_for(state, kind, force, asker)
         .refresh(kind.into(), part.into(), force)

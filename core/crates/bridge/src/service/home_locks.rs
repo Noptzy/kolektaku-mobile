@@ -3,13 +3,14 @@ use std::sync::{Arc, Mutex};
 
 use application::catalog::HomePart;
 use domain::media::MediaKind;
-use tokio::sync::{Mutex as AsyncMutex, OwnedMutexGuard};
+use tokio::sync::{Mutex as AsyncMutex, MutexGuard, OwnedMutexGuard};
 
 type PartLock = Arc<AsyncMutex<()>>;
 
 #[derive(Default)]
 pub struct HomeLocks {
     locks: Mutex<HashMap<(MediaKind, HomePart), PartLock>>,
+    feed: AsyncMutex<u64>,
 }
 
 impl HomeLocks {
@@ -22,5 +23,9 @@ impl HomeLocks {
             .or_default()
             .clone();
         lock.lock_owned().await
+    }
+
+    pub async fn feed_turn(&self) -> MutexGuard<'_, u64> {
+        self.feed.lock().await
     }
 }
