@@ -14,6 +14,8 @@ reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 webpki-roots = "1"
 url = "2.5.8"
+anyhow = "1.0.100"
+librqbit = { version = "9.1.0", default-features = false, features = ["rust-tls", "disable-upload"] }
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 
 [dev-dependencies]

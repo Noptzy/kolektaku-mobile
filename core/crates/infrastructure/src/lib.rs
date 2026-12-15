@@ -7,6 +7,7 @@ pub mod logos;
 pub mod scene;
 pub mod sources;
 pub mod storage;
+pub mod torrent;
 pub mod translate;
 
 #[cfg(test)]
