@@ -8,7 +8,7 @@ use application::ports::{
     BoxFuture, TorrentEngine, TorrentPlayback, TorrentRequest, TorrentStatus, TorrentSubtitle,
 };
 use domain::error::SourceError;
-use librqbit::{AddTorrent, AddTorrentOptions, ManagedTorrent, Session, SessionOptions};
+use librqbit::{AddTorrent, AddTorrentOptions, ManagedTorrent, Session};
 use tokio::task::JoinHandle;
 
 use super::cache_limit::{DEFAULT_CACHE_BYTES, trim_cache};
@@ -16,6 +16,7 @@ use super::engine_files::{files_of, mime_of, name_of};
 use super::engine_steps::{PREPARE_WAIT, failed, opener, prebuffer, watch, within};
 use super::local_stream::{LocalStream, Served};
 use super::magnet::{choose_file, magnet};
+use super::session_options::session_options;
 use super::subtitle_feed::{Subtitles, follow};
 
 const STOP_WAIT: Duration = Duration::from_secs(2);
@@ -53,15 +54,7 @@ impl RqbitEngine {
     }
 
     async fn session(&self) -> Result<Arc<Session>, SourceError> {
-        let options = SessionOptions {
-            listen: None,
-            disable_upload: true,
-            disable_local_service_discovery: true,
-            persistence: None,
-            fastresume: false,
-            ..Default::default()
-        };
-        Session::new_with_opts(self.folder.clone(), options)
+        Session::new_with_opts(self.folder.clone(), session_options())
             .await
             .map_err(failed)
     }

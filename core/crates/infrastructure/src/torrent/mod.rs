@@ -7,6 +7,7 @@ mod local_stream;
 mod magnet;
 mod range_header;
 mod read_ahead;
+mod session_options;
 mod subtitle_feed;
 
 pub use cache_limit::{DEFAULT_CACHE_BYTES, trim_cache};
