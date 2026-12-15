@@ -49,3 +49,6 @@ open.stealth.si
 exodus.desync.com
 api.ani.zip
 torrentio.strem.fun
+tracker.torrent.eu.org
+explodie.org
+open.demonii.com

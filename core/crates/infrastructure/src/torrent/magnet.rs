@@ -2,10 +2,13 @@ use application::torrent::{episode_file, is_video};
 use domain::torrent::TorrentFile;
 use url::form_urlencoded::byte_serialize;
 
-pub const OPEN_TRACKERS: [&str; 4] = [
+pub const OPEN_TRACKERS: [&str; 7] = [
     "udp://tracker.opentrackr.org:1337/announce",
     "udp://open.stealth.si:80/announce",
     "udp://exodus.desync.com:6969/announce",
+    "udp://tracker.torrent.eu.org:451/announce",
+    "udp://explodie.org:6969/announce",
+    "udp://open.demonii.com:1337/announce",
     "http://nyaa.tracker.wf:7777/announce",
 ];
 
