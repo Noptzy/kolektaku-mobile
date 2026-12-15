@@ -2,6 +2,7 @@ mod blocking_stream;
 mod cache_limit;
 mod engine;
 mod engine_files;
+mod engine_prepare;
 mod engine_steps;
 mod local_stream;
 mod magnet;

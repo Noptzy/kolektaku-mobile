@@ -30,14 +30,22 @@ pub async fn within<T>(
 }
 
 pub async fn prebuffer(handle: &Arc<ManagedTorrent>, index: usize) -> anyhow::Result<()> {
-    let mut stream = handle.clone().stream(index).await?;
-    let len = stream.len();
-    let mut start = vec![0u8; START_BYTES.min(len) as usize];
-    stream.read_exact(&mut start).await?;
-    let tail = END_BYTES.min(len);
-    stream.seek(std::io::SeekFrom::Start(len - tail)).await?;
-    let mut end = vec![0u8; tail as usize];
-    stream.read_exact(&mut end).await?;
+    let head = async {
+        let mut stream = handle.clone().stream(index).await?;
+        let mut start = vec![0u8; START_BYTES.min(stream.len()) as usize];
+        stream.read_exact(&mut start).await?;
+        anyhow::Ok(())
+    };
+    let tail = async {
+        let mut stream = handle.clone().stream(index).await?;
+        let len = stream.len();
+        let tail = END_BYTES.min(len);
+        stream.seek(std::io::SeekFrom::Start(len - tail)).await?;
+        let mut end = vec![0u8; tail as usize];
+        stream.read_exact(&mut end).await?;
+        anyhow::Ok(())
+    };
+    tokio::try_join!(head, tail)?;
     Ok(())
 }
 
