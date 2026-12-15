@@ -23,6 +23,7 @@ use super::queries::{detail_query, discover_query, list_query, search_query};
 use super::schema::{RawDetailResponse, RawSummary};
 use super::search_request::search_variables;
 use super::title_cache::match_remembered;
+use crate::catalog::anizip::{merge_pictures, pictured_episodes};
 use crate::catalog::mal::titled_episodes;
 use crate::http::{HttpClient, ResponseCache};
 
@@ -88,7 +89,11 @@ impl MetadataCatalog for AniListCatalog {
         if detail.summary.kind != MediaKind::Anime {
             return detail.episodes.clone();
         }
-        titled_episodes(self.pages.as_ref(), detail).await
+        let (titled, pictured) = tokio::join!(
+            titled_episodes(self.pages.as_ref(), detail),
+            pictured_episodes(self.pages.as_ref(), detail.summary.id.get()),
+        );
+        merge_pictures(titled, pictured)
     }
 
     async fn list(

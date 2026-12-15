@@ -1,0 +1,45 @@
+{
+ "episodeCount": 28,
+ "episodes": {
+  "1": {
+   "episode": "1",
+   "title": {
+    "en": "The Journey`s End",
+    "x-jat": "Bouken no Owari"
+   },
+   "image": "https://artworks.thetvdb.com/banners/v4/episode/9350138/screencap/6516db4c3a389.jpg",
+   "overview": "The world celebrates the Demon King's defeat at the hands of the Hero and his companions. Now that their great adventure is over, what will Frieren the mage do next?"
+  },
+  "2": {
+   "episode": "2",
+   "title": {
+    "en": "It Didn`t Have to Be Magic...",
+    "x-jat": "Betsu ni Mahou ja Nakutatte..."
+   },
+   "image": "",
+   "overview": "Frieren instructs Fern in the use of magic while deciphering a grimoire for Heiter."
+  },
+  "3": {
+   "episode": "3",
+   "title": {
+    "en": "Killing Magic",
+    "x-jat": "Hito o Korosu Mahou"
+   },
+   "image": "https://artworks.thetvdb.com/banners/v4/episode/9993738/screencap/6516dbf654876.jpg",
+   "overview": "While retracing the path she took on her adventure with her former traveling companions, Frieren confronts an old enemy."
+  },
+  "S1": {
+   "episode": "S1",
+   "title": {
+    "en": "Magic Episode 1: Magic to Say What You Are Thinking",
+    "x-jat": "Marumaru no Mahou Dai 1 Kai: Kangaete Iru Koto o Itte Shimau Mahou"
+   },
+   "image": "https://artworks.thetvdb.com/banners/v4/episode/10117637/screencap/6555d83a87b95.jpg",
+   "overview": "Frieren, Heiter, and Eisen test the spell that causes the user to say whatever they are thinking on Himmel, who begins to wax-poetic about his looks aloud. The three of them agree that it would be unbearable to listen to it long term."
+  }
+ },
+ "mappings": {
+  "anilist_id": 154587,
+  "kitsu_id": 46474
+ }
+}
