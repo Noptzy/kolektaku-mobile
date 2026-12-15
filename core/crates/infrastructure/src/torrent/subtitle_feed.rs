@@ -13,6 +13,9 @@ const CLUSTERS_PER_UPDATE: usize = 20;
 const TRACKS_WAIT: Duration = Duration::from_secs(5);
 const POLL: Duration = Duration::from_millis(100);
 const NOT_DIALOGUE: [&str; 3] = ["sign", "song", "forced"];
+const JUMP_GAP: u64 = 16 * 1024 * 1024;
+const JUMP_BACK: u64 = 8 * 1024 * 1024;
+const INDEX_TAIL: u64 = 8 * 1024 * 1024;
 
 pub type Subtitles = Arc<Mutex<Vec<TorrentSubtitle>>>;
 
@@ -33,6 +36,12 @@ pub fn subtitle_of(track: SubtitleTrack) -> TorrentSubtitle {
     }
 }
 
+pub fn jump_target(reader_at: u64, player_at: u64, file_len: u64) -> Option<u64> {
+    let far = player_at > reader_at + JUMP_GAP;
+    let reading_index = player_at + INDEX_TAIL >= file_len;
+    (far && !reading_index).then(|| player_at.saturating_sub(JUMP_BACK).max(reader_at))
+}
+
 pub async fn follow(
     handle: &Arc<ManagedTorrent>,
     index: usize,
@@ -47,13 +56,17 @@ pub async fn follow(
     let known = Arc::new(AtomicBool::new(false));
     let (seen, kept) = (known.clone(), store.clone());
     let runtime = tokio::runtime::Handle::current();
+    let file_len = stream.len();
+    let player = player_at.clone();
     tokio::task::spawn_blocking(move || {
         let lead = READ_AHEAD_BYTES / 2;
         let reader = BlockingStream::new(runtime, stream, player_at, lead, stop);
-        let _ = read_subtitles_live(reader, CLUSTERS_PER_UPDATE, &mut |tracks| {
+        let mut note = |tracks: Vec<SubtitleTrack>| {
             *kept.lock().unwrap() = tracks.into_iter().map(subtitle_of).collect();
             seen.store(true, Ordering::SeqCst);
-        });
+        };
+        let mut jump = |at: u64| jump_target(at, player.load(Ordering::SeqCst), file_len);
+        let _ = read_subtitles_live(reader, CLUSTERS_PER_UPDATE, &mut note, &mut jump);
     });
     let waited = tokio::time::timeout(TRACKS_WAIT, async {
         while !known.load(Ordering::SeqCst) {
@@ -110,5 +123,15 @@ mod tests {
         let plain = subtitle_of(track(None, Some("und")));
         assert_eq!(plain.track.name, "Subtitle 3");
         assert_eq!(plain.track.language, None);
+    }
+
+    #[test]
+    fn the_reader_follows_a_far_seek_but_not_the_index_read() {
+        const MB: u64 = 1024 * 1024;
+        let len = 1500 * MB;
+        assert_eq!(super::jump_target(10 * MB, 20 * MB, len), None);
+        assert_eq!(super::jump_target(10 * MB, 600 * MB, len), Some(592 * MB));
+        assert_eq!(super::jump_target(10 * MB, len - MB, len), None);
+        assert_eq!(super::jump_target(590 * MB, 400 * MB, len), None);
     }
 }

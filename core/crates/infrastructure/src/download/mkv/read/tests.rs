@@ -172,8 +172,11 @@ fn plain_text_loses_its_tags() {
 #[test]
 fn tracks_and_cues_are_reported_while_the_file_is_still_being_read() {
     let mut updates: Vec<Vec<usize>> = Vec::new();
-    let tracks = read_subtitles_live(Cursor::new(downloaded_episode()), 1, &mut |tracks| {
+    let mut note = |tracks: Vec<super::SubtitleTrack>| {
         updates.push(tracks.iter().map(|track| track.cues.len()).collect());
+    };
+    let tracks = read_subtitles_live(Cursor::new(downloaded_episode()), 1, &mut note, &mut |_| {
+        None
     })
     .unwrap();
     assert_eq!(updates.first(), Some(&vec![0, 0]));

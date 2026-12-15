@@ -62,10 +62,13 @@ struct Found {
     blocks: Vec<TextBlock>,
 }
 
+pub type Jump<'a> = &'a mut dyn FnMut(u64) -> Option<u64>;
+
 fn walk<R: Read + Seek>(
     walker: &mut Walker<R>,
     found: &mut Found,
     observe: &mut dyn FnMut(&Found),
+    jump: Jump<'_>,
 ) -> io::Result<()> {
     let ebml = walker.header()?;
     if ebml.id != ids::EBML {
@@ -81,6 +84,12 @@ fn walk<R: Read + Seek>(
     loop {
         if segment.end().is_some_and(|end| walker.position() >= end) {
             return Ok(());
+        }
+        if pending.is_none()
+            && !found.tracks.is_empty()
+            && let Some(target) = jump(walker.position())
+        {
+            walker.find_element(target, ids::CLUSTER, ids::TIMESTAMP)?;
         }
         let header = match pending.take() {
             Some(header) => header,
@@ -131,6 +140,7 @@ pub fn read_subtitles_live<R: Read + Seek>(
     reader: R,
     every_clusters: usize,
     on_update: &mut dyn FnMut(Vec<SubtitleTrack>),
+    jump: Jump<'_>,
 ) -> io::Result<Vec<SubtitleTrack>> {
     let mut walker = Walker::new(reader)?;
     let mut found = Found {
@@ -145,7 +155,7 @@ pub fn read_subtitles_live<R: Read + Seek>(
         }
         seen += 1;
     };
-    match walk(&mut walker, &mut found, &mut observe) {
+    match walk(&mut walker, &mut found, &mut observe, jump) {
         Err(error) if !is_end_of_file(&error) => return Err(error),
         _ if found.tracks.is_empty() => return Err(invalid("no tracks")),
         _ => {}
@@ -154,8 +164,10 @@ pub fn read_subtitles_live<R: Read + Seek>(
 }
 
 pub fn read_subtitles<R: Read + Seek>(reader: R) -> io::Result<Vec<SubtitleTrack>> {
-    read_subtitles_live(reader, usize::MAX, &mut |_| {})
+    read_subtitles_live(reader, usize::MAX, &mut |_| {}, &mut |_| None)
 }
 
+#[cfg(test)]
+mod jump_tests;
 #[cfg(test)]
 mod tests;

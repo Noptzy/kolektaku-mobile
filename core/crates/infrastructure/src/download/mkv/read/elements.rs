@@ -93,6 +93,35 @@ impl<R: Read + Seek> Walker<R> {
     pub fn uint(&mut self, header: &Header) -> io::Result<u64> {
         Ok(uint_of(&self.body(header, 8)?))
     }
+
+    fn starts_with(&mut self, start: u64, id: u32, first_child: u32) -> io::Result<bool> {
+        self.seek_to(start)?;
+        let fits = self.header()?.id == id && self.header()?.id == first_child;
+        self.seek_to(start)?;
+        Ok(fits)
+    }
+
+    pub fn find_element(&mut self, from: u64, id: u32, first_child: u32) -> io::Result<()> {
+        self.seek_to(from)?;
+        let wanted = id.to_be_bytes();
+        let mut window = [0u8; 4];
+        let mut seen = 0usize;
+        loop {
+            window.rotate_left(1);
+            window[3] = self.byte()?;
+            seen += 1;
+            if seen < window.len() || window != wanted {
+                continue;
+            }
+            let start = self.at - window.len() as u64;
+            if self.starts_with(start, id, first_child)? {
+                return Ok(());
+            }
+            self.seek_to(start + 1)?;
+            window = [0u8; 4];
+            seen = 0;
+        }
+    }
 }
 
 fn varint_length(first: u8, longest: usize) -> io::Result<usize> {
