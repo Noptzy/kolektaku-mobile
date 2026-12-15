@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use domain::torrent::{EpisodeSpan, ReleaseTitle, TorrentFile, TorrentRelease, VideoCodec};
 
 use super::episode_file::episode_file;
@@ -128,7 +130,8 @@ pub fn pick_releases(releases: Vec<TorrentRelease>, rules: &PickRules) -> Vec<Pi
                     .cmp(&a.release.seeders.unwrap_or(0)),
             )
     });
-    picked.dedup_by(|later, earlier| later.release.info_hash == earlier.release.info_hash);
+    let mut seen = HashSet::new();
+    picked.retain(|choice| seen.insert(choice.release.info_hash.to_ascii_lowercase()));
     picked.truncate(MAX_CHOICES);
     picked
 }

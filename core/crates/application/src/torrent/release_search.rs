@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use domain::error::SourceError;
+use tokio::task::JoinSet;
 
 use super::pick_release::{PickRules, PickedRelease, pick_releases};
 use crate::ports::{TorrentIndex, TorrentQuery};
@@ -10,23 +11,27 @@ pub async fn find_releases(
     query: &TorrentQuery,
     rules: &PickRules,
 ) -> Result<Vec<PickedRelease>, SourceError> {
+    let mut tasks = JoinSet::new();
+    for (position, index) in indexes.iter().cloned().enumerate() {
+        let query = query.clone();
+        tasks.spawn(async move { (position, index.releases(query).await) });
+    }
+    let mut answers = tasks.join_all().await;
+    answers.sort_by_key(|(position, _)| *position);
     let mut failure = None;
-    for index in indexes {
-        match index.releases(query.clone()).await {
-            Ok(releases) => {
-                let picked = pick_releases(releases, rules);
-                if !picked.is_empty() {
-                    return Ok(picked);
-                }
-            }
+    let mut releases = Vec::new();
+    for (_, answer) in answers {
+        match answer {
+            Ok(found) => releases.extend(found),
             Err(error) => {
                 failure.get_or_insert(error);
             }
         }
     }
+    let picked = pick_releases(releases, rules);
     match failure {
-        Some(error) => Err(error),
-        None => Ok(Vec::new()),
+        Some(error) if picked.is_empty() => Err(error),
+        _ => Ok(picked),
     }
 }
 
@@ -104,17 +109,26 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_general_index_is_only_asked_when_the_best_one_has_nothing() {
-        let best = index("best", Ok(vec![release("[A] Show - 03 (1080p)")]));
-        let general = index("general", Ok(vec![release("[B] Show - 03 (720p)")]));
+    async fn every_index_is_asked_and_the_best_releases_come_first() {
+        let mut remux = release("[A] Show - 03 (BD Remux 1080p)");
+        remux.best = true;
+        remux.seeders = None;
+        let best = index("best", Ok(vec![remux]));
+        let mut small = release("[B] Show - 03 (1080p)");
+        small.info_hash = "d9e15763f722f23e98a29decdfae341b98d53056".into();
+        let general = index("general", Ok(vec![small, release("[A] Show - 03 (1080p)")]));
         let indexes: Vec<Arc<dyn TorrentIndex>> = vec![best.clone(), general.clone()];
         let found = find_releases(&indexes, &query(), &rules()).await.unwrap();
-        assert_eq!(found[0].release.title, "[A] Show - 03 (1080p)");
-        assert_eq!(*general.asked.lock().unwrap(), 0);
-        let empty = index("best", Ok(vec![release("[A] Show - 04 (1080p)")]));
-        let indexes: Vec<Arc<dyn TorrentIndex>> = vec![empty, general.clone()];
-        let found = find_releases(&indexes, &query(), &rules()).await.unwrap();
-        assert_eq!(found[0].release.title, "[B] Show - 03 (720p)");
+        let titles: Vec<&str> = found
+            .iter()
+            .map(|picked| picked.release.title.as_str())
+            .collect();
+        assert_eq!(
+            titles,
+            ["[A] Show - 03 (BD Remux 1080p)", "[B] Show - 03 (1080p)"]
+        );
+        assert_eq!(*best.asked.lock().unwrap(), 1);
+        assert_eq!(*general.asked.lock().unwrap(), 1);
     }
 
     #[tokio::test]
