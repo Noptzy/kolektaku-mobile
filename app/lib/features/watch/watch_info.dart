@@ -8,6 +8,8 @@ import 'episode_loader.dart';
 import 'watch_heading.dart';
 import 'watch_labels.dart';
 
+const sourceButtonHeight = 52.0;
+
 class WatchInfo extends StatelessWidget {
   const WatchInfo({
     super.key,
@@ -47,22 +49,25 @@ class WatchInfo extends StatelessWidget {
             episodeLine: episodeLine,
             synopsis: synopsis,
           ),
-          Row(
-            spacing: Spacing.sm,
-            children: [
-              Expanded(
-                child: SourceButton(
-                  source: playing.source ?? playing.server ?? 'Pilih server',
-                  server: playing.source == null ? null : playing.server,
-                  onPressed: onChangeServer,
+          IntrinsicHeight(
+            child: Row(
+              spacing: Spacing.sm,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: SourceButton(
+                    source: playing.source ?? playing.server ?? 'Pilih server',
+                    server: playing.source == null ? null : playing.server,
+                    onPressed: onChangeServer,
+                  ),
                 ),
-              ),
-              if (downloadTarget != null)
-                DownloadPlayingButton(
-                  target: downloadTarget!,
-                  stream: loaded?.stream,
-                ),
-            ],
+                if (downloadTarget != null)
+                  DownloadPlayingButton(
+                    target: downloadTarget!,
+                    stream: loaded?.stream,
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -91,7 +96,7 @@ class SourceButton extends StatelessWidget {
       key: const Key('change-server'),
       onPressed: onPressed,
       width: double.infinity,
-      height: 52,
+      height: sourceButtonHeight,
       mainAxisAlignment: MainAxisAlignment.start,
       padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
       gap: Spacing.sm,

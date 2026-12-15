@@ -54,6 +54,17 @@ void main() {
     expect(find.text('Server'), findsNothing);
   });
 
+  testWidgets('the source button and download sit on one even row', (
+    tester,
+  ) async {
+    final harness = WatchHarness();
+    await harness.open(tester);
+    final source = tester.getRect(find.byKey(const Key('change-server')));
+    final download = tester.getRect(find.byKey(const Key('download-playing')));
+    expect(download.height, source.height);
+    expect(download.top, source.top);
+  });
+
   testWidgets('a single episode shows no previous or next', (tester) async {
     final harness = WatchHarness(unitCount: 1);
     await harness.open(tester);
