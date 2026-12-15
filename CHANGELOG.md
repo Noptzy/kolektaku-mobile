@@ -2,6 +2,34 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.7.0] — 2026-12-15
+
+Beranda dan detail jauh lebih cepat, unduhan bisa ditonton di aplikasi tanpa internet, dan torrent hadir sebagai cadangan sampai 4K.
+
+### Ditambahkan
+- Torrent sebagai cadangan di Ganti server, sampai 4K. Rilis dari indeks rilis terbaik dan indeks umum tampil dengan logo, resolusi, ukuran, dan jumlah seeder. Hanya rilis yang bisa diputar HP ini yang ditampilkan, dan rilis dari musim lain disaring. Torrent tidak pernah dipilih otomatis.
+- HP tidak pernah mengunggah saat memutar torrent. Unduhan berhenti sendiri bila sudah jauh di depan pemutar, cache dipangkas sesuai batas, dan torrent berhenti begitu pemutar ditutup atau server diganti.
+- Subtitle di dalam file torrent tampil bertahap selama video berjalan, dan ikut diterjemahkan.
+- Pengaturan › Torrent: sakelar (mati bawaan) dengan penjelasan sekali, dan batas cache 1, 2, atau 4 GB. Memakai data seluler selalu ditanya dulu beserta ukurannya.
+- Unduhan bisa diputar langsung di pemutar aplikasi, lengkap dengan subtitle terjemahan dan teks asli. Pilih yang tampil duluan di Pengaturan. Subtitle unduhan sebelum 0.7.0 dibaca sekali dari filenya.
+- Mode offline: aplikasi tahu saat HP tidak terhubung, dan bisa dinyalakan manual di Pengaturan › Data. Beranda berganti menjadi Tontonan offline; kartu yang butuh internet diredupkan.
+- Logo tiap sumber tampil di tempat namanya muncul.
+- Situs yang diblokir DNS penyedia internet dijangkau lewat DNS over HTTPS.
+- Satu tugas latar menyiapkan Beranda dan detail yang mungkin dibuka, sekaligus memeriksa judul yang diikuti.
+
+### Diubah
+- Beranda langsung tampil dari simpanan terakhir lalu disegarkan per bagian. "Episode baru" tidak lagi menunggu situs yang paling lambat.
+- Detail tampil dari simpanan dulu; episode baru diperiksa sesudahnya tanpa menunggu judul episode.
+- Halaman Tonton: tombol episode sebelumnya dan berikutnya pindah ke dalam pemutar di samping tombol putar. Sumber dan server kini satu tombol di samping Unduh.
+- Ganti server tetap bisa dibuka saat server biasa masih memuat atau gagal semua, jadi torrent dan sumber lain selalu terjangkau.
+
+### Diperbaiki
+- Beranda dan detail di Android bisa butuh beberapa menit karena setiap paket jaringan dicatat ke log sistem. Kini Beranda tampil dalam hitungan detik.
+- Sheet bawah (misalnya Filter) tidak lagi tertutup dock.
+- Unduhan dari sumber yang menyatukan suara di dalam stream video kini tetap bersuara.
+- Sampul judul di Tontonan offline dan riwayat setelah menonton unduhan kini selalu terbaru.
+- Daftar episode di layar penuh landscape kini mengisi panelnya, tanpa kotak kosong di bawah.
+
 ## [0.6.0] — 2026-11-22
 
 Redesain tampilan. Tidak ada perubahan di inti Rust.
