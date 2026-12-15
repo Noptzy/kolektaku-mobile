@@ -38,6 +38,8 @@ $noCore = New-Apk "nocore.apk" @("lib/arm64-v8a/libbridge.so", "classes.dex")
 $limits = @("-MinBytes", "100", "-MaxBytes", "1000000", "-SkipPermissions", "-SkipResources")
 Test-Case "APK baik" $good $true $limits
 Test-Case "tanpa inti Rust untuk satu ABI" $noCore $false $limits
+$stray = New-Apk "stray.apk" @("lib/arm64-v8a/libbridge.so", "lib/armeabi-v7a/libbridge.so", "lib/x86_64/libbridge.so", "classes.dex")
+Test-Case "sisa ABI lain dari build lama" $stray $false $limits
 Test-Case "terlalu besar" $good $false @("-MinBytes", "100", "-MaxBytes", "300", "-SkipPermissions", "-SkipResources")
 Test-Case "terlalu kecil" $good $false @("-MinBytes", "10000000", "-MaxBytes", "20000000", "-SkipPermissions", "-SkipResources")
 $permissions = Join-Path $temp "permissions.txt"
