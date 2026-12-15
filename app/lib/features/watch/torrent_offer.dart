@@ -125,7 +125,6 @@ LoadedEpisode torrentEpisode({
         ServerDto(
           id: torrentSource,
           label: [
-            torrentName,
             if (choice.resolution != null) '${choice.resolution}p',
             megabytes(choice.episodeBytes),
           ].join(' · '),

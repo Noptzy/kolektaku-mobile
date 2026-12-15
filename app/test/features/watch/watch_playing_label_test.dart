@@ -77,28 +77,34 @@ void main() {
     });
   });
 
-  group('playingLabel', () {
+  group('playingParts', () {
     const names = {'a': 'Sumber anime 1', 'b': 'Sumber anime 2'};
 
     test('names the source and the server being played', () {
-      expect(playingLabel(loaded(), names), 'Sumber anime 1  ·  Server 1');
-      expect(
-        playingLabel(loaded(source: 'b', serverId: 'srv2'), names),
-        'Sumber anime 2  ·  Server 2',
-      );
+      expect(playingParts(loaded(), names), (
+        source: 'Sumber anime 1',
+        server: 'Server 1',
+      ));
+      expect(playingParts(loaded(source: 'b', serverId: 'srv2'), names), (
+        source: 'Sumber anime 2',
+        server: 'Server 2',
+      ));
     });
 
     test('says sub or dub when the source tells them apart', () {
       final dub = loaded(variants: true, servers: 4, serverId: 'srv3');
-      expect(playingLabel(dub, names), 'Sumber anime 1  ·  Server 1 · Dub');
+      expect(playingParts(dub, names).server, 'Server 1 · Dub');
     });
 
     test('an unknown source leaves just the server', () {
-      expect(playingLabel(loaded(source: 'zzz'), names), 'Server 1');
+      expect(playingParts(loaded(source: 'zzz'), names), (
+        source: null,
+        server: 'Server 1',
+      ));
     });
 
     test('nothing is said before an episode is loaded', () {
-      expect(playingLabel(null, names), isNull);
+      expect(playingParts(null, names), (source: null, server: null));
     });
   });
 
@@ -109,8 +115,11 @@ void main() {
       final harness = WatchHarness();
       await harness.open(tester);
       final label = tester.widget<Text>(find.byKey(const Key('playing-label')));
-      expect(label.data, contains('Sumber anime 1'));
-      expect(label.data, contains('Server 1'));
+      final server = tester.widget<Text>(
+        find.byKey(const Key('playing-server')),
+      );
+      expect(label.data, 'Sumber anime 1');
+      expect(server.data, 'Server 1');
     });
 
     testWidgets('a dub server is named as a dub in the label and the sheet', (
@@ -126,8 +135,10 @@ void main() {
       await tester.tap(find.byKey(const Key('server-option-srv3')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      final label = tester.widget<Text>(find.byKey(const Key('playing-label')));
-      expect(label.data, contains('Dub'));
+      final server = tester.widget<Text>(
+        find.byKey(const Key('playing-server')),
+      );
+      expect(server.data, contains('Dub'));
     });
 
     testWidgets('a source that does not tell sub from dub keeps it simple', (

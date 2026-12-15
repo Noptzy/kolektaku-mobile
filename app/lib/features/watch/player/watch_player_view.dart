@@ -29,6 +29,9 @@ class WatchPlayerView extends StatelessWidget {
     this.audioPage,
     this.audioLabel,
     this.showChrome = true,
+    this.skips = false,
+    this.onPrevious,
+    this.onNext,
     this.settings = defaultSettings,
   });
 
@@ -45,6 +48,9 @@ class WatchPlayerView extends StatelessWidget {
   final SettingPage? audioPage;
   final String? audioLabel;
   final bool showChrome;
+  final bool skips;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
   final SettingsDto settings;
 
   @override
@@ -100,6 +106,9 @@ class WatchPlayerView extends StatelessWidget {
             onEpisodes: onEpisodes,
             audioPage: audioPage,
             audioLabel: audioLabel,
+            skips: skips,
+            onPrevious: onPrevious,
+            onNext: onNext,
           ),
         ),
       ),

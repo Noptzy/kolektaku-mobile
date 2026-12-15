@@ -25,18 +25,19 @@ String watchEpisodeLine(
   return name == null ? tag : '$tag  ·  $name';
 }
 
-String? playingLabel(LoadedEpisode? loaded, Map<String, String> sources) {
-  if (loaded == null) return null;
+typedef PlayingParts = ({String? source, String? server});
+
+PlayingParts playingParts(LoadedEpisode? loaded, Map<String, String> sources) {
+  if (loaded == null) return (source: null, server: null);
   final servers = loaded.playback.servers;
   final at = servers.indexWhere((server) => server.id == loaded.serverId);
-  if (loaded.playback.source == torrentSource && at >= 0) {
-    return servers[at].label;
+  if (loaded.playback.source == torrentSource) {
+    return (source: torrentName, server: at < 0 ? null : servers[at].label);
   }
-  final parts = [
-    sources[loaded.playback.source],
-    if (at >= 0) serverLabel(servers, at),
-  ].whereType<String>().toList();
-  return parts.isEmpty ? null : parts.join('  ·  ');
+  return (
+    source: sources[loaded.playback.source],
+    server: at < 0 ? null : serverLabel(servers, at),
+  );
 }
 
 String? watchBackdrop(

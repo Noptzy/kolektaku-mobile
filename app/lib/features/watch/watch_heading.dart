@@ -13,13 +13,11 @@ class WatchHeading extends StatelessWidget {
     required this.title,
     required this.episodeLine,
     this.synopsis,
-    this.playing,
   });
 
   final String title;
   final String episodeLine;
   final String? synopsis;
-  final String? playing;
 
   @override
   Widget build(BuildContext context) {
@@ -45,31 +43,6 @@ class WatchHeading extends StatelessWidget {
             color: theme.colorScheme.primary,
           ),
         ),
-        if (playing != null)
-          Padding(
-            padding: const EdgeInsets.only(top: Spacing.xs),
-            child: Row(
-              spacing: Spacing.xs,
-              children: [
-                Icon(
-                  LucideIcons.radio,
-                  size: 14,
-                  color: theme.colorScheme.mutedForeground,
-                ),
-                Flexible(
-                  child: Text(
-                    playing!,
-                    key: const Key('playing-label'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.cardMeta.copyWith(
-                      color: theme.colorScheme.mutedForeground,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
         if (text.isNotEmpty) _Synopsis(text: text, title: title),
       ],
     );

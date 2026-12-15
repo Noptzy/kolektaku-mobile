@@ -67,7 +67,10 @@ void main() {
       expect(episode.stream.set.subtitles.single.url, 'torrent://0');
       expect(episode.stream.set.subtitles.single.variant, 'forced');
       expect(episode.release, isNotNull);
-      expect(playingLabel(episode, const {}), 'Torrent · 1080p · 1,4 GB');
+      expect(playingParts(episode, const {}), (
+        source: 'Torrent',
+        server: '1080p · 1,4 GB',
+      ));
     },
   );
 
