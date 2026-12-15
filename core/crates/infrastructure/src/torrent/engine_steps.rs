@@ -1,3 +1,4 @@
+use std::num::NonZeroU32;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -11,7 +12,8 @@ use super::local_stream::{MediaReader, OpenMedia};
 use super::read_ahead::{Pace, READ_AHEAD_BYTES, pace};
 
 pub const PREPARE_WAIT: Duration = Duration::from_secs(120);
-const WATCH_EVERY: Duration = Duration::from_secs(2);
+const WATCH_EVERY: Duration = Duration::from_secs(1);
+const TRICKLE_BPS: u32 = 32 * 1024;
 const START_BYTES: u64 = 4 * 1024 * 1024;
 const END_BYTES: u64 = 2 * 1024 * 1024;
 
@@ -66,14 +68,22 @@ pub fn watch(
     read_at: Arc<AtomicU64>,
 ) -> JoinHandle<()> {
     tokio::spawn(async move {
-        let mut paused = false;
+        let mut slowed = false;
         loop {
             tokio::time::sleep(WATCH_EVERY).await;
             let downloaded = handle.stats().progress_bytes;
             let player = read_at.load(Ordering::SeqCst);
-            match pace(downloaded, player, paused, READ_AHEAD_BYTES) {
-                Pace::Pause => paused = session.pause(&handle).await.is_ok(),
-                Pace::Resume => paused = session.unpause(&handle).await.is_err(),
+            match pace(downloaded, player, slowed, READ_AHEAD_BYTES) {
+                Pace::Pause => {
+                    session
+                        .ratelimits
+                        .set_download_bps(NonZeroU32::new(TRICKLE_BPS));
+                    slowed = true;
+                }
+                Pace::Resume => {
+                    session.ratelimits.set_download_bps(None);
+                    slowed = false;
+                }
                 Pace::Keep => {}
             }
         }
