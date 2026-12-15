@@ -1,6 +1,7 @@
 mod episode_file;
 mod pick_release;
 mod release_search;
+mod release_season;
 mod release_title;
 mod release_words;
 

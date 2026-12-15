@@ -4,6 +4,7 @@ use domain::error::SourceError;
 use tokio::task::JoinSet;
 
 use super::pick_release::{PickRules, PickedRelease, pick_releases};
+use super::release_season::{same_season, wanted_season};
 use crate::ports::{TorrentIndex, TorrentQuery};
 
 pub async fn find_releases(
@@ -28,6 +29,8 @@ pub async fn find_releases(
             }
         }
     }
+    let season = wanted_season(&query.titles);
+    releases.retain(|release| same_season(&release.title, season));
     let picked = pick_releases(releases, rules);
     match failure {
         Some(error) if picked.is_empty() => Err(error),
