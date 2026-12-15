@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../src/rust/dto/cues.dart';
@@ -6,6 +8,9 @@ import '../../../src/rust/dto/stream.dart';
 import '../../../src/rust/dto/stream_extras.dart';
 import 'cue_loading.dart';
 import 'translation_logic.dart';
+
+const growingScheme = 'torrent://';
+const growingEvery = Duration(seconds: 15);
 
 class SubtitleCues {
   SubtitleCues({
@@ -31,6 +36,7 @@ class SubtitleCues {
   List<HeaderDto> _headers = const [];
   int _request = 0;
   bool _closed = false;
+  Timer? _growing;
 
   bool get canToggleOriginal => status.value == TranslationStatus.translated;
 
@@ -46,6 +52,8 @@ class SubtitleCues {
   }
 
   void clear() {
+    _growing?.cancel();
+    _growing = null;
     _request++;
     _track = null;
     _original = const [];
@@ -71,6 +79,9 @@ class SubtitleCues {
       if (!_isCurrent(request)) return;
       _original = plain.cues;
       _publish();
+      if (track.url.startsWith(growingScheme)) {
+        _growing = Timer.periodic(growingEvery, (_) => _grow(request));
+      }
       if (translate) await _translate(request);
     } on Object {
       if (_isCurrent(request)) clear();
@@ -84,6 +95,24 @@ class SubtitleCues {
       await _translate(request);
     } on Object {
       if (_isCurrent(request)) status.value = TranslationStatus.none;
+    }
+  }
+
+  Future<void> _grow(int request) async {
+    final track = _track;
+    if (track == null || !_isCurrent(request)) return;
+    try {
+      final plain = await loader(_ask(track, _headers, translate: false));
+      if (!_isCurrent(request)) return;
+      _original = plain.cues;
+      if (status.value == TranslationStatus.translated) {
+        final plan = await loader(_ask(track, _headers, translate: true));
+        if (!_isCurrent(request)) return;
+        if (plan.translated) _translated = plan.cues;
+      }
+      _publish();
+    } on Object {
+      return;
     }
   }
 
@@ -145,6 +174,7 @@ class SubtitleCues {
 
   void dispose() {
     _closed = true;
+    _growing?.cancel();
     cues.dispose();
     status.dispose();
     showingOriginal.dispose();

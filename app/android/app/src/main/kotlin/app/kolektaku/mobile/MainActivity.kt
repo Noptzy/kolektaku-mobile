@@ -23,6 +23,7 @@ class MainActivity : FlutterActivity() {
             MethodChannel(messenger, ScreenAwakePlugin.CHANNEL_NAME),
         )
         DownloadPlugin(this, MethodChannel(messenger, DownloadPlugin.CHANNEL_NAME))
+        CodecPlugin(this, MethodChannel(messenger, CodecPlugin.CHANNEL_NAME))
         connectivity = ConnectivityPlugin(
             this,
             EventChannel(messenger, ConnectivityPlugin.CHANNEL_NAME),

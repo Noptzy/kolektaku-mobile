@@ -7,6 +7,7 @@ import '../../platform/pip.dart';
 import '../../src/rust/dto/settings.dart';
 import '../../src/rust/dto/sources.dart';
 import '../detail/episode_window.dart';
+import '../../src/rust/dto/torrent.dart';
 import 'auto_next.dart';
 import 'episode_loader.dart';
 import 'player/end_watcher.dart';
@@ -14,12 +15,14 @@ import 'player/playback_engine.dart';
 import 'player/player_extras.dart';
 import 'player/player_session.dart';
 import 'player/watch_pip.dart';
+import 'torrent_offer.dart';
 import 'resume_gate.dart';
 import 'watch_progress.dart';
 import 'watch_request.dart';
 import 'watch_units.dart';
 
 part 'watch_controller_switching.dart';
+part 'watch_controller_torrent.dart';
 
 class WatchController extends ChangeNotifier {
   WatchController({
@@ -51,6 +54,7 @@ class WatchController extends ChangeNotifier {
   late final EndWatcher endWatcher;
   late final WatchUnits _units = WatchUnits(loader: loader, onChange: _notify);
   final ResumeGate _gate = ResumeGate();
+  final ValueNotifier<String?> notice = ValueNotifier(null);
 
   WatchRequest request;
   PlayerSession? session;
@@ -62,14 +66,6 @@ class WatchController extends ChangeNotifier {
   bool _disposed = false;
 
   double get current => loaded?.playback.unit.number ?? request.episode;
-
-  Duration? get resumePrompt => _gate.waitingFor;
-
-  List<UnitDto> get units => _units.list;
-
-  UnitDto? get next => unitAfter(units, current);
-
-  UnitDto? get previous => unitBefore(units, current);
 
   Future<void> load({
     List<String> exclude = const [],
@@ -112,12 +108,6 @@ class WatchController extends ChangeNotifier {
     }
   }
 
-  Future<void> goTo(UnitDto unit) async {
-    autoNext.cancel();
-    request = request.copyWith(episode: unit.number, clearStart: true);
-    await load();
-  }
-
   Future<void> _begin(
     LoadedEpisode episode,
     Duration startAt,
@@ -130,6 +120,8 @@ class WatchController extends ChangeNotifier {
       settings: settings,
       cueLoader: cueLoader,
       refetch: () => loader.refresh(episode),
+      keepTrying: episode.release != null,
+      release: episode.release,
       onProgress: (position, length) =>
           progress.save(watched, position, length).catchError((Object _) {}),
     );
@@ -161,11 +153,6 @@ class WatchController extends ChangeNotifier {
     if (snapshot != null) endWatcher.feed(snapshot);
   }
 
-  void _playNext() {
-    final target = next;
-    if (target != null) goTo(target);
-  }
-
   Future<void> _teardown() async {
     final old = session;
     session = null;
@@ -188,6 +175,7 @@ class WatchController extends ChangeNotifier {
     _gate.clear();
     _generation++;
     autoNext.dispose();
+    notice.dispose();
     session?.engine.snapshot.removeListener(_onSnapshot);
     _watchPip?.dispose();
     session?.close();

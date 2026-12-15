@@ -16,6 +16,7 @@ import 'settings_logic.dart';
 import 'settings_pages.dart';
 import 'settings_row.dart';
 import 'settings_summary.dart';
+import 'torrent_section.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -97,6 +98,13 @@ class SettingsScreen extends ConsumerWidget {
                         SettingsPage.downloads,
                         downloadSummary(
                           ref.watch(downloadSettingsProvider).value,
+                        ),
+                      ),
+                      _row(
+                        context,
+                        SettingsPage.torrent,
+                        torrentSummary(
+                          ref.watch(torrentSettingsProvider).value,
                         ),
                       ),
                     ],

@@ -4,6 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../widgets/sheet_scroll.dart';
 import 'server_choice.dart';
+import 'torrent_offer.dart';
 import 'server_options.dart';
 import 'server_sheet.dart';
 import 'watch_controller.dart';
@@ -47,6 +48,11 @@ List<OtherSource> _othersOf(
   );
 }
 
+Future<TorrentChoices>? torrentsFor(WatchController controller) {
+  if (controller.request.fromDownload) return null;
+  return torrentOffer.choicesFor(controller.request, controller.current);
+}
+
 Future<void> applyServerChoice(
   WatchController controller,
   ServerChoice? choice,
@@ -60,6 +66,8 @@ Future<void> applyServerChoice(
       await controller.useAudio(label);
     case TryOtherSource():
       await controller.tryOtherSource();
+    case UseTorrent(:final choice):
+      await controller.useTorrent(choice);
     case null:
       return;
   }
@@ -89,6 +97,7 @@ Future<void> changeServer(
       sourceNames: sourceNames,
       sourceSummaries: sourceSummaries,
     ),
+    torrents: torrentsFor(controller),
   );
   await applyServerChoice(controller, choice);
 }

@@ -14,6 +14,7 @@ import 'video_quality.dart';
 
 typedef Refetch = Future<ResolvedStream> Function();
 const holdSpeed = 2.0;
+const retryWait = Duration(seconds: 3);
 
 typedef ProgressSink = void Function(Duration position, Duration length);
 
@@ -25,6 +26,8 @@ class PlayerSession {
     this._onProgress,
     this.skipStep = const Duration(seconds: 10),
     this.settings = defaultSettings,
+    this.keepTrying = false,
+    this._release,
     CueLoader? cueLoader,
   }) {
     extras = PlayerExtras(
@@ -41,6 +44,9 @@ class PlayerSession {
   late final PlayerExtras extras;
   final ValueNotifier<int> quality = ValueNotifier(0);
   final ValueNotifier<String?> failure = ValueNotifier(null);
+  final ValueNotifier<bool> waiting = ValueNotifier(false);
+  final bool keepTrying;
+  final Future<void> Function()? _release;
 
   ResolvedStream _stream;
   final Refetch _refetch;
@@ -86,12 +92,14 @@ class PlayerSession {
 
   Future<void> _recover(String reason) async {
     if (_recovering || _closed) return;
-    if (_refetched) {
+    if (_refetched && !keepTrying) {
       failure.value = reason;
       return;
     }
     _recovering = true;
     _refetched = true;
+    waiting.value = keepTrying;
+    if (keepTrying) await Future<void>.delayed(retryWait);
     final resumeAt = _resume.resolve(engine.snapshot.value.position);
     try {
       _stream = await _refetch();
@@ -103,6 +111,7 @@ class PlayerSession {
       failure.value = error.toString();
     } finally {
       _recovering = false;
+      if (!_closed) waiting.value = false;
     }
   }
 
@@ -170,5 +179,7 @@ class PlayerSession {
     extras.dispose();
     quality.dispose();
     failure.dispose();
+    waiting.dispose();
+    await _release?.call();
   }
 }

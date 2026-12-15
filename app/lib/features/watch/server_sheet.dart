@@ -7,6 +7,7 @@ import '../../widgets/sheet_scroll.dart';
 import '../../widgets/swipe_sheet.dart';
 import 'server_choice.dart';
 import 'server_options.dart';
+import 'torrent_offer.dart';
 
 Future<ServerChoice?> showServerSheet(
   BuildContext context, {
@@ -14,6 +15,7 @@ Future<ServerChoice?> showServerSheet(
   required String? current,
   CurrentSource? source,
   List<OtherSource> others = const [],
+  Future<TorrentChoices>? torrents,
 }) {
   return showSwipeSheet<ServerChoice>(
     context: context,
@@ -28,6 +30,7 @@ Future<ServerChoice?> showServerSheet(
             current: current,
             source: source,
             others: others,
+            torrents: torrents,
             onChoice: (choice) => Navigator.of(sheetContext).pop(choice),
           ),
         ),

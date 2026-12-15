@@ -19,6 +19,7 @@ import 'subtitle_preview.dart';
 import 'subtitle_section.dart';
 import 'translation_section.dart';
 import 'update_panel_section.dart';
+import 'torrent_section.dart';
 
 class SettingsPageScreen extends ConsumerWidget {
   const SettingsPageScreen({super.key, required this.page});
@@ -35,6 +36,7 @@ class SettingsPageScreen extends ConsumerWidget {
     SettingsPage.reader => const ReaderSection(),
     SettingsPage.downloads => const DownloadSection(),
     SettingsPage.background => const BackgroundSection(),
+    SettingsPage.torrent => const TorrentSection(),
     SettingsPage.notifications => const NotificationSection(),
     SettingsPage.sources => const SourceStatusSection(),
     SettingsPage.update => const UpdatePanelSection(),

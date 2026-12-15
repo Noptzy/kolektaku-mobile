@@ -7,6 +7,7 @@ import 'controls_visibility.dart';
 import 'player/standby_panel.dart';
 import 'player/watch_player_view.dart';
 import 'server_flow.dart';
+import 'torrent_notice.dart';
 import 'watch_controller.dart';
 import 'watch_failure.dart';
 import 'watch_labels.dart';
@@ -82,6 +83,8 @@ class WatchStage extends StatelessWidget {
           audioLabel: currentAudioLabel(controller),
           settings: settings,
         ),
+        if (!controller.inPip)
+          TorrentNotice(notice: controller.notice, session: session),
         if (controller.next != null && !controller.inPip)
           AutoNextBanner(
             autoNext: controller.autoNext,

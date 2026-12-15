@@ -25,6 +25,7 @@ import 'fake_source_gateway.dart';
 import 'fake_translation_gateway.dart';
 import 'fake_network_gateway.dart';
 import 'fake_offline_gateway.dart';
+import 'fake_torrent_gateway.dart';
 
 class Visit {
   const Visit(this.path, this.extra);
@@ -58,6 +59,7 @@ class ScreenHarness {
   final FakeDownloadDevice device = FakeDownloadDevice();
   final FakeNetworkGateway network = FakeNetworkGateway();
   final FakeOfflineGateway offline = FakeOfflineGateway();
+  final FakeTorrentGateway torrent = FakeTorrentGateway();
   final StreamController<bool> online = StreamController<bool>.broadcast();
   final List<Visit> visits = [];
 
@@ -89,6 +91,7 @@ class ScreenHarness {
     downloadDeviceProvider.overrideWithValue(device),
     networkGatewayProvider.overrideWithValue(network),
     offlineGatewayProvider.overrideWithValue(offline),
+    torrentGatewayProvider.overrideWithValue(torrent),
     connectivityProvider.overrideWithValue(FakeConnectivity(online.stream)),
   ];
 

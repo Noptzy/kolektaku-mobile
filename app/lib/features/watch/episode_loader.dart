@@ -31,12 +31,14 @@ class LoadedEpisode {
     required this.stream,
     required this.serverId,
     this.switchedFrom,
+    this.release,
   });
 
   final PlaybackDto playback;
   final ResolvedStream stream;
   final String serverId;
   final String? switchedFrom;
+  final Future<void> Function()? release;
 }
 
 class EpisodeLoader {
@@ -155,12 +157,15 @@ class EpisodeLoader {
     );
   }
 
-  Future<ResolvedStream> refresh(LoadedEpisode loaded) => _resolved(
-    loaded.playback.source,
-    loaded.playback.unit.id,
-    loaded.serverId,
-    fresh: true,
-  );
+  Future<ResolvedStream> refresh(LoadedEpisode loaded) async {
+    if (loaded.release != null) return loaded.stream;
+    return _resolved(
+      loaded.playback.source,
+      loaded.playback.unit.id,
+      loaded.serverId,
+      fresh: true,
+    );
+  }
 
   Future<({String server, ResolvedStream stream})?> _firstWorkingServer(
     PlaybackDto playback,
