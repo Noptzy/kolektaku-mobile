@@ -106,4 +106,51 @@ void main() {
       expect(gateway.stops, 1);
     },
   );
+
+  WatchController controllerOf(WatchHarness harness) => WatchController(
+    request: WatchRequest(
+      reference: reference,
+      kind: MediaKindDto.anime,
+      title: 'Judul',
+      episode: 1,
+    ),
+    loader: harness.loader,
+    engineFactory: () => harness.engine,
+    progress: harness.progress,
+    pip: harness.pip,
+  );
+
+  testWidgets('closing the player while the torrent prepares stops it', (
+    tester,
+  ) async {
+    final controller = controllerOf(WatchHarness());
+    await controller.load();
+    await tester.pump();
+    gateway.gate = Completer<void>();
+    final switching = controller.useTorrent(torrentChoice());
+    await tester.pump();
+    controller.dispose();
+    await tester.pump(const Duration(seconds: 1));
+    expect(gateway.stops, 1);
+    gateway.gate!.complete();
+    await switching;
+    expect(gateway.stops, 1);
+  });
+
+  testWidgets('moving to another torrent does not stop the new one', (
+    tester,
+  ) async {
+    final controller = controllerOf(WatchHarness());
+    await controller.load();
+    await tester.pump();
+    await controller.useTorrent(torrentChoice(hash: 'first'));
+    await tester.pump();
+    await controller.useTorrent(torrentChoice(hash: 'second'));
+    await tester.pump();
+    expect(gateway.stops, 0);
+    expect(controller.loaded!.playback.source, torrentSource);
+    controller.dispose();
+    await tester.pump();
+    expect(gateway.stops, 1);
+  });
 }

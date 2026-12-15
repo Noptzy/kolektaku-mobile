@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../data/gateways/torrent_gateway.dart';
 import '../../data/providers/settings_providers.dart';
 import '../../platform/pip.dart';
 import '../../src/rust/dto/settings.dart';
