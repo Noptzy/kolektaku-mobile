@@ -1,5 +1,5 @@
 use application::detail::{ListUnits, MediaViewer};
-use application::ports::MetadataCatalog;
+use application::ports::{DetailSnapshots, MetadataCatalog, StoredView};
 use domain::media::MediaKind;
 use domain::source::{ItemId, SourceId};
 
@@ -13,10 +13,28 @@ pub async fn media_detail<C: MetadataCatalog + 'static>(
     kind: MediaKindDto,
     target: &MediaRefDto,
 ) -> Result<DetailViewDto, BridgeError> {
+    media_detail_from(state, state.catalog.clone(), kind, target).await
+}
+
+pub async fn media_detail_from<C: MetadataCatalog + 'static>(
+    state: &AppState<C>,
+    catalog: std::sync::Arc<C>,
+    kind: MediaKindDto,
+    target: &MediaRefDto,
+) -> Result<DetailViewDto, BridgeError> {
     let kind: MediaKind = kind.into();
     let resolver = std::sync::Arc::new(state.resolver(kind));
-    let viewer = MediaViewer::new(state.catalog.clone(), resolver, state.directory.clone());
-    let view = viewer.execute(kind, &target.require()?).await?;
+    let viewer = MediaViewer::new(catalog, resolver, state.directory.clone());
+    let reference = target.require()?;
+    let view = viewer.execute(kind, &reference).await?;
+    let stored = StoredView {
+        view: view.clone(),
+        fetched_at_secs: state.clock.now_secs(),
+    };
+    let _ = state
+        .detail_snapshots
+        .write_view(kind, &reference, stored)
+        .await;
     Ok(view_dto(&view, &state.directory))
 }
 
@@ -31,7 +49,12 @@ pub async fn units<C: MetadataCatalog>(
         state.health.clone(),
     );
     let source = source.map(SourceId::new);
-    let view = list.execute(&target.require()?, source.as_ref()).await?;
+    let reference = target.require()?;
+    let view = list.execute(&reference, source.as_ref()).await?;
+    let _ = state
+        .detail_snapshots
+        .write_units(&reference, view.clone())
+        .await;
     Ok(UnitsDto::from(&view))
 }
 

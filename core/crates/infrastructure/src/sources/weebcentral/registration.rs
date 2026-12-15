@@ -14,6 +14,7 @@ pub const REGISTRATION: Registration = Registration {
         api_url: None,
         priority: 9,
         allowed_hosts: &["weebcentral.com", "*.weebcentral.com"],
+        doh: false,
     },
     build,
     #[cfg(test)]

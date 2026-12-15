@@ -21,6 +21,7 @@ pub struct FakeSource {
     pub(super) text: Option<FakeText>,
     pub(super) recorder: CallRecorder,
     pub(super) genres: Option<FakeGenres>,
+    pub(super) latest_delay: Option<std::time::Duration>,
 }
 
 impl FakeSource {
@@ -44,6 +45,7 @@ impl FakeSource {
             text: None,
             recorder: CallRecorder::default(),
             genres: None,
+            latest_delay: None,
         }
     }
 
@@ -63,6 +65,9 @@ impl SourceProvider for FakeSource {
 
     fn latest(&self, page: u32) -> BoxFuture<'_, Result<SourcePage, SourceError>> {
         Box::pin(async move {
+            if let Some(delay) = self.latest_delay {
+                tokio::time::sleep(delay).await;
+            }
             self.enter(format!("latest {page}"))?;
             Ok(SourcePage {
                 items: self.latest.clone(),

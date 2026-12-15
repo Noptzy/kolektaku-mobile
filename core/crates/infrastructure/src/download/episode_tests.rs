@@ -15,19 +15,19 @@ use super::fake_bytes::FakeBytes;
 use super::sample_media::{audio_ts, video_ts};
 use crate::http::{FakeHttp, HttpResponse};
 
-const MASTER: &str = "#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",NAME=\"Japanese\",DEFAULT=YES,URI=\"aud/index.m3u8\"\n\
+pub const MASTER: &str = "#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",NAME=\"Japanese\",DEFAULT=YES,URI=\"aud/index.m3u8\"\n\
 #EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=640x360,AUDIO=\"aud\"\n360/index.m3u8\n";
-const VIDEO: &str = "#EXTM3U\n#EXTINF:3.0,\nv0.ts\n";
-const AUDIO: &str = "#EXTM3U\n#EXTINF:3.0,\na0.ts\n";
+pub const VIDEO: &str = "#EXTM3U\n#EXTINF:3.0,\nv0.ts\n";
+pub const AUDIO: &str = "#EXTM3U\n#EXTINF:3.0,\na0.ts\n";
 
-fn folder(name: &str) -> PathBuf {
+pub fn folder(name: &str) -> PathBuf {
     let path =
         std::env::temp_dir().join(format!("kolektaku-episode-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&path);
     path
 }
 
-fn order(kind: StreamKind, url: &str) -> DownloadOrder {
+pub fn order(kind: StreamKind, url: &str) -> DownloadOrder {
     let target = DownloadTarget {
         media: MediaRef::catalog(MediaId::new(3).unwrap()),
         kind: MediaKind::Anime,

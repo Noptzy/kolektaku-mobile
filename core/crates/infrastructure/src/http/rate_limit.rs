@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use application::ports::BoxFuture;
 use domain::error::SourceError;
 
-use super::{HttpClient, HttpRequest, HttpResponse, Pause};
+use super::{BudgetSettings, HttpClient, HttpRequest, HttpResponse, Lane, Pause, RequestBudget};
 
 const MAX_WAIT_MILLIS: u64 = 65_000;
 const DEFAULT_RETRY_AFTER_SECS: u64 = 60;
@@ -24,10 +24,18 @@ impl Default for RateLimitSettings {
     }
 }
 
+pub type CostPolicy = fn(&HttpRequest) -> u32;
+
+fn one_per_request(_: &HttpRequest) -> u32 {
+    1
+}
+
 pub struct RateLimitedClient {
     inner: Arc<dyn HttpClient>,
+    cost_of: CostPolicy,
     pause: Arc<dyn Pause>,
     settings: RateLimitSettings,
+    budget: Arc<RequestBudget>,
     blocked_until: Mutex<u64>,
 }
 
@@ -37,12 +45,25 @@ impl RateLimitedClient {
         pause: Arc<dyn Pause>,
         settings: RateLimitSettings,
     ) -> Self {
+        let budget = Arc::new(RequestBudget::new(pause.clone(), BudgetSettings::default()));
         Self {
             inner,
+            cost_of: one_per_request,
             pause,
             settings,
+            budget,
             blocked_until: Mutex::new(0),
         }
+    }
+
+    pub fn with_budget(mut self, budget: Arc<RequestBudget>) -> Self {
+        self.budget = budget;
+        self
+    }
+
+    pub fn with_cost(mut self, cost_of: CostPolicy) -> Self {
+        self.cost_of = cost_of;
+        self
     }
 
     async fn wait_for_window(&self) {
@@ -68,6 +89,7 @@ impl RateLimitedClient {
         let Some(remaining) = response.header_number("x-ratelimit-remaining") else {
             return;
         };
+        self.budget.sync_with_server(remaining);
         if remaining >= self.settings.min_remaining {
             return;
         }
@@ -83,13 +105,20 @@ impl RateLimitedClient {
         *until = (*until).max(time.min(limit));
     }
 
-    async fn send_with_retries(&self, request: HttpRequest) -> Result<HttpResponse, SourceError> {
+    pub async fn send_in(
+        &self,
+        request: HttpRequest,
+        lane: Lane,
+    ) -> Result<HttpResponse, SourceError> {
+        let cost = (self.cost_of)(&request);
+        self.budget.take_cost(lane, cost).await;
         self.wait_for_window().await;
         let mut response = self.inner.send(request.clone()).await?;
         self.observe(&response);
         let mut retries = 0;
         while response.status == 429 && retries < self.settings.max_retries {
             retries += 1;
+            self.budget.take_cost(lane, cost).await;
             self.wait_for_window().await;
             response = self.inner.send(request.clone()).await?;
             self.observe(&response);
@@ -100,6 +129,6 @@ impl RateLimitedClient {
 
 impl HttpClient for RateLimitedClient {
     fn send(&self, request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, SourceError>> {
-        Box::pin(self.send_with_retries(request))
+        Box::pin(self.send_in(request, Lane::Screen))
     }
 }

@@ -5,6 +5,7 @@ import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/sources.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/swipe_sheet.dart';
+import '../../widgets/source_logo.dart';
 import 'source_names.dart';
 
 String linkSubtitle(SourceLinkDto link) {
@@ -77,6 +78,8 @@ class _Row extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
         child: Row(
           children: [
+            SourceLogo(sourceId: link.source, label: label),
+            const SizedBox(width: Spacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

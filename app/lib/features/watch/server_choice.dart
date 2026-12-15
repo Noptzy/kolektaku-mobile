@@ -1,4 +1,5 @@
 import '../../src/rust/dto/stream.dart';
+import '../../src/rust/dto/torrent.dart';
 
 sealed class ServerChoice {
   const ServerChoice();
@@ -20,6 +21,12 @@ class TryOtherSource extends ServerChoice {
   const TryOtherSource();
 }
 
+class UseTorrent extends ServerChoice {
+  const UseTorrent(this.choice);
+
+  final TorrentChoiceDto choice;
+}
+
 class UseSource extends ServerChoice {
   const UseSource(this.id);
 
@@ -31,12 +38,14 @@ typedef OtherSource = ({String id, String label, String? summary});
 class CurrentSource {
   const CurrentSource({
     required this.label,
+    this.id,
     this.summary,
     this.audioOptions = const [],
     this.audio,
   });
 
   final String label;
+  final String? id;
   final String? summary;
   final List<String> audioOptions;
   final String? audio;

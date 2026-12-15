@@ -53,12 +53,13 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('only the server button waits for the stream', (tester) async {
+  testWidgets('while the stream loads the source and episodes stay usable', (
+    tester,
+  ) async {
     final hold = Completer<void>();
     await opening(tester, WatchHarness(hold: hold, unitCount: 8));
-    expect(find.byKey(const Key('previous-episode')), findsOneWidget);
-    expect(find.byKey(const Key('next-episode')), findsOneWidget);
-    expect(find.byKey(const Key('change-server')), findsOneWidget);
+    expect(find.text('Pilih server'), findsOneWidget);
+    expect(find.text('Semua episode'), findsOneWidget);
     hold.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

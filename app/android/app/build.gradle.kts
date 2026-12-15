@@ -10,6 +10,17 @@ val keystoreProperties = Properties().apply {
     if (propertiesFile.exists()) propertiesFile.inputStream().use { load(it) }
 }
 
+val platformAbis = mapOf(
+    "android-arm" to "armeabi-v7a",
+    "android-arm64" to "arm64-v8a",
+    "android-x64" to "x86_64",
+    "android-x86" to "x86",
+)
+val requestedAbis = (project.findProperty("target-platform") as String?)
+    ?.split(",")
+    ?.mapNotNull { platformAbis[it.trim()] }
+    .orEmpty()
+
 android {
     namespace = "app.kolektaku.mobile"
     compileSdk = flutter.compileSdkVersion
@@ -31,6 +42,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        if (requestedAbis.isNotEmpty()) {
+            ndk {
+                abiFilters.clear()
+                abiFilters.addAll(requestedAbis)
+            }
+        }
     }
 
     signingConfigs {

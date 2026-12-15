@@ -14,6 +14,7 @@ pub const REGISTRATION: Registration = Registration {
         api_url: None,
         priority: 1,
         allowed_hosts: &["kuramanime.ing", "*.kuramanime.ing"],
+        doh: true,
     },
     build,
     #[cfg(test)]

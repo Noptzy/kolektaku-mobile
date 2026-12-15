@@ -1,5 +1,10 @@
+mod doh_hosts;
+pub mod nyaa;
 pub mod registry;
+pub mod seadex;
 pub(crate) mod support;
+mod torrent_indexes;
+pub mod torrentio;
 
 #[cfg(test)]
 mod contract;
@@ -10,5 +15,7 @@ mod contract_tests;
 #[cfg(test)]
 mod registry_tests;
 
+pub use doh_hosts::doh_hosts;
 pub use registry::{gogoanime, hianime, komikindo, komiku, kuramanime};
 pub use support::share_page_cache;
+pub use torrent_indexes::{torrent_defaults, torrent_indexes};

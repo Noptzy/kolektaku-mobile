@@ -14,6 +14,7 @@ pub const REGISTRATION: Registration = Registration {
         api_url: Some("https://api.komiku.org"),
         priority: 5,
         allowed_hosts: &["komiku.org", "*.komiku.org"],
+        doh: false,
     },
     build,
     #[cfg(test)]

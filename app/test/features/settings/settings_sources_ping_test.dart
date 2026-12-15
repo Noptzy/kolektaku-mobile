@@ -117,6 +117,13 @@ void main() {
       },
     );
 
+    testWidgets('every source row carries its logo', (tester) async {
+      final harness = await open(tester, [status('a'), status('b')]);
+      expect(find.byKey(const Key('source-logo-a')), findsOneWidget);
+      expect(find.byKey(const Key('source-logo-b')), findsOneWidget);
+      expect(harness.sources.logoAsks, containsAll(['a', 'b']));
+    });
+
     testWidgets('a source that is off is never checked or labelled', (
       tester,
     ) async {

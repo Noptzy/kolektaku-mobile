@@ -18,6 +18,8 @@ import 'history_launch.dart';
 import 'collection_actions.dart';
 import 'collection_sections.dart';
 import 'highlights_section.dart';
+import '../../data/providers/connectivity_providers.dart';
+import '../offline/offline_titles.dart';
 
 class CollectionScreen extends ConsumerStatefulWidget {
   const CollectionScreen({super.key});
@@ -29,7 +31,20 @@ class CollectionScreen extends ConsumerStatefulWidget {
 class _CollectionScreenState extends ConsumerState<CollectionScreen> {
   MediaKindDto _kind = MediaKindDto.anime;
 
+  bool _needsNetwork(MediaRefDto reference) =>
+      ref.read(offlineProvider) &&
+      !ref.read(downloadedTitlesProvider).contains((
+        kind: _kind,
+        reference: reference,
+      ));
+
   Future<void> _open(MediaRefDto reference) async {
+    if (_needsNetwork(reference)) {
+      ShadToaster.of(context).show(
+        const ShadToast(description: Text('$needsInternet untuk membukanya.')),
+      );
+      return;
+    }
     await context.push(
       Routes.detail,
       extra: DetailRequest(kind: _kind, reference: reference),
@@ -63,6 +78,9 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
     final resume = ref.watch(continueProvider(_kind));
     final favorites = ref.watch(favoritesProvider(_kind));
     final history = ref.watch(historyProvider(_kind));
+    final offline = ref.watch(offlineProvider);
+    ref.watch(downloadedTitlesProvider);
+    final needsNetwork = offline ? _needsNetwork : null;
     return RefreshOnVisible(
       onVisible: _refresh,
       child: CustomScrollView(
@@ -75,8 +93,12 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
             ),
           ),
           ...resume.when(
-            data: (items) =>
-                continueSection(_kind, items, (item) => _open(item.reference)),
+            data: (items) => continueSection(
+              _kind,
+              items,
+              (item) => _open(item.reference),
+              needsNetwork: needsNetwork,
+            ),
             loading: () => const [],
             error: (error, stack) => const [],
           ),
@@ -104,6 +126,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
               items,
               (item) => _open(item.reference),
               actions.removeFavorite,
+              needsNetwork: needsNetwork,
             ),
             loading: () => const [SliverToBoxAdapter(child: SectionLoading())],
             error: (error, stack) => [

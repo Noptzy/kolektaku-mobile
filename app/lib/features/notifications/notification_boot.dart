@@ -7,7 +7,6 @@ import '../../core/routes.dart';
 import '../../platform/background_checks.dart';
 import '../../platform/notifier.dart';
 import 'notice_texts.dart';
-import 'notification_prefs.dart';
 
 void openFromPayload(String? payload) {
   final request = requestFromPayload(payload);
@@ -29,9 +28,7 @@ Future<void> setUpNotifications({Notifier? notifier}) async {
         () => openFromPayload(launched),
       );
     }
-    if (await NotificationPrefs.enabled()) {
-      await scheduleChecks(await NotificationPrefs.hours());
-    }
+    await scheduleBackground();
   } on Object {
     debugPrint('notifications are not available');
   }

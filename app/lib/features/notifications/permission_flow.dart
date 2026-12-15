@@ -44,7 +44,7 @@ Future<void> turnOnNotifications(Notifier notifier) async {
   await notifier.init();
   final granted = await notifier.requestPermission();
   await NotificationPrefs.setEnabled(granted);
-  if (granted) await scheduleChecks(await NotificationPrefs.hours());
+  if (granted) await scheduleBackground();
 }
 
 Future<void> askOnFirstFavorite(BuildContext context, Notifier notifier) async {

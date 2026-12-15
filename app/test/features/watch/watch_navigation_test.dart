@@ -12,15 +12,7 @@ Future<void> settle(WidgetTester tester) async {
 }
 
 bool enabled(WidgetTester tester, String key) =>
-    tester
-        .widget<ShadButton>(
-          find.descendant(
-            of: find.byKey(Key(key)),
-            matching: find.byType(ShadButton),
-          ),
-        )
-        .onPressed !=
-    null;
+    tester.widget<ShadIconButton>(find.byKey(Key(key))).onPressed != null;
 
 void main() {
   testWidgets('no site or server name is ever shown', (tester) async {
@@ -45,6 +37,39 @@ void main() {
     await harness.open(tester);
     expect(enabled(tester, 'previous-episode'), isFalse);
     expect(enabled(tester, 'next-episode'), isTrue);
+  });
+
+  testWidgets('previous and next sit in the player, not under the title', (
+    tester,
+  ) async {
+    final harness = WatchHarness(episode: 5);
+    await harness.open(tester);
+    final play = tester.getCenter(find.byKey(const Key('play-pause')));
+    final before = tester.getCenter(find.byKey(const Key('previous-episode')));
+    final after = tester.getCenter(find.byKey(const Key('next-episode')));
+    expect(before.dy, play.dy);
+    expect(before.dx < play.dx && play.dx < after.dx, isTrue);
+    expect(find.text('Sebelum'), findsNothing);
+    expect(find.text('Berikutnya'), findsNothing);
+    expect(find.text('Server'), findsNothing);
+  });
+
+  testWidgets('the source button and download sit on one even row', (
+    tester,
+  ) async {
+    final harness = WatchHarness();
+    await harness.open(tester);
+    final source = tester.getRect(find.byKey(const Key('change-server')));
+    final download = tester.getRect(find.byKey(const Key('download-playing')));
+    expect(download.height, source.height);
+    expect(download.top, source.top);
+  });
+
+  testWidgets('a single episode shows no previous or next', (tester) async {
+    final harness = WatchHarness(unitCount: 1);
+    await harness.open(tester);
+    expect(find.byKey(const Key('play-pause')), findsOneWidget);
+    expect(find.byKey(const Key('next-episode')), findsNothing);
   });
 
   testWidgets('the last episode has no next', (tester) async {
@@ -94,8 +119,15 @@ void main() {
     await tester.tap(find.byKey(const Key('change-server')));
     await tester.pumpAndSettle();
     expect(find.text('Ganti server'), findsWidgets);
-    expect(find.text('Server 1'), findsOneWidget);
-    expect(find.text('Server 2'), findsOneWidget);
+    final sheet = find.byType(ShadSheet);
+    expect(
+      find.descendant(of: sheet, matching: find.text('Server 1')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Server 2')),
+      findsOneWidget,
+    );
     expect(find.textContaining('Srv'), findsNothing);
   });
 

@@ -65,6 +65,8 @@ fn unknown_sites_and_bad_addresses_become_problems_not_panics() {
         api_url: None,
         enabled: true,
         priority: 1,
+        logo: None,
+        doh: false,
     });
     let registry = SourceRegistry::build(&quiet_env(), &settings);
     let problems: Vec<&str> = registry
@@ -117,6 +119,8 @@ fn a_remote_priority_change_reorders_the_sources() {
             api_url: None,
             enabled: None,
             priority: Some(1),
+            logo: None,
+            doh: None,
         }],
     };
     let settings = merge(&all_defaults(), Some(&remote)).settings;
@@ -137,6 +141,8 @@ async fn a_remote_address_change_is_what_the_source_actually_calls() {
             api_url: None,
             enabled: None,
             priority: None,
+            logo: None,
+            doh: None,
         }],
     };
     let http = Arc::new(FakeHttp::always(HttpResponse::new(200, "")));

@@ -15,6 +15,7 @@ Future<T?> showSwipeSheet<T>({
   return showShadSheet<T>(
     context: context,
     side: ShadSheetSide.bottom,
+    useRootNavigator: true,
     builder: (sheetContext) => SwipeDismiss(child: builder(sheetContext)),
   );
 }

@@ -16,6 +16,7 @@ import 'settings_logic.dart';
 import 'settings_pages.dart';
 import 'settings_row.dart';
 import 'settings_summary.dart';
+import 'torrent_section.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -99,11 +100,23 @@ class SettingsScreen extends ConsumerWidget {
                           ref.watch(downloadSettingsProvider).value,
                         ),
                       ),
+                      _row(
+                        context,
+                        SettingsPage.torrent,
+                        torrentSummary(
+                          ref.watch(torrentSettingsProvider).value,
+                        ),
+                      ),
                     ],
                   ),
                   SettingsGroup(
                     title: 'Sistem',
                     children: [
+                      _row(
+                        context,
+                        SettingsPage.background,
+                        'Beranda dan detail siap lebih dulu',
+                      ),
                       _row(
                         context,
                         SettingsPage.notifications,

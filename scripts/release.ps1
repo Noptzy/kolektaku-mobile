@@ -50,6 +50,9 @@ New-Item -ItemType Directory -Path $dist | Out-Null
 
 Invoke-Step "verify" { & "$PSScriptRoot\verify.ps1" }
 
+$staleLibs = Join-Path $app "build\bridge\jniLibs"
+if (Test-Path -LiteralPath $staleLibs) { Remove-Item -Recurse -Force -LiteralPath $staleLibs }
+
 Invoke-Step "build APK rilis" {
     Push-Location $app
     try { flutter build apk --release --target-platform android-arm,android-arm64 --obfuscate --split-debug-info=build\symbols } finally { Pop-Location }

@@ -6,7 +6,8 @@ use super::compose::SiteItems;
 use super::compose_feed::compose_feed;
 use crate::ports::MetadataCatalog;
 
-const TITLES_PER_SITE: usize = 20;
+pub const TITLES_PER_SITE: usize = 20;
+pub const HOME_TITLES_PER_SITE: usize = 12;
 
 fn unique_media(found: Vec<Vec<MediaSummary>>) -> Vec<MediaSummary> {
     let mut unique: Vec<MediaSummary> = Vec::new();
@@ -23,9 +24,10 @@ pub async fn cards_for_sites<C: MetadataCatalog>(
     kind: MediaKind,
     mut sites: Vec<SiteItems>,
     now_secs: u64,
+    per_site: usize,
 ) -> (Vec<MediaCard>, Option<SourceError>) {
     for site in &mut sites {
-        site.items.truncate(TITLES_PER_SITE);
+        site.items.truncate(per_site);
     }
     let titles: Vec<String> = sites
         .iter()
@@ -36,4 +38,15 @@ pub async fn cards_for_sites<C: MetadataCatalog>(
         Err(error) => (Vec::new(), Some(error)),
     };
     (compose_feed(candidates, &sites, now_secs), failure)
+}
+
+pub fn site_only_cards(
+    mut sites: Vec<SiteItems>,
+    now_secs: u64,
+    per_site: usize,
+) -> Vec<MediaCard> {
+    for site in &mut sites {
+        site.items.truncate(per_site);
+    }
+    compose_feed(Vec::new(), &sites, now_secs)
 }

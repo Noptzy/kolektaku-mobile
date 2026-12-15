@@ -18,6 +18,7 @@ import 'detail_cta_bar.dart';
 import 'detail_info.dart';
 import 'detail_providers.dart';
 import 'detail_request.dart';
+import 'detail_units.dart';
 import 'detail_skeleton.dart';
 import 'detail_tabs.dart';
 import 'maybe_match.dart';
@@ -118,9 +119,12 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
       info: info,
     );
     final links = view.catalog?.sources ?? const <SourceLinkDto>[];
-    final units = ref.watch(
-      unitsProvider((request: _request, source: _source)),
+    final args = (request: _request, source: _source);
+    final shown = shownUnits(
+      ref.watch(unitsProvider(args)),
+      ref.watch(storedUnitsProvider(args)).value,
     );
+    final units = shown.units;
     final last = ref.watch(lastProgressProvider(_request)).value;
     final favorite = ref.watch(isFavoriteProvider(_request)).value ?? false;
     final order = ref.watch(unitOrderProvider(_request)).value;
@@ -169,6 +173,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                 guarded(() => actions.play(unit, source: current)),
           ),
         ),
+        if (shown.checking) const UnitsCheckingNote(),
         DetailCtaBar(
           plan: plan,
           isFavorite: favorite,

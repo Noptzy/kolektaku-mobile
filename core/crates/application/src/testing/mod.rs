@@ -14,6 +14,7 @@ mod fake_source_tests;
 mod fake_text;
 mod fake_translator;
 mod fake_video;
+mod memory_home_snapshots;
 mod memory_library;
 #[cfg(test)]
 mod memory_library_tests;
@@ -32,6 +33,7 @@ pub use fake_source::FakeSource;
 pub use fake_text::FakeText;
 pub use fake_translator::FakeTranslator;
 pub use fake_video::FakeVideo;
+pub use memory_home_snapshots::MemoryHomeSnapshots;
 pub use memory_library::MemoryLibrary;
 pub use memory_link_store::MemoryLinkStore;
 pub use memory_update_ledger::MemoryUpdateLedger;

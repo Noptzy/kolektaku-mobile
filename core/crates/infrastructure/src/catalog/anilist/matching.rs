@@ -10,7 +10,7 @@ use super::mapper::visible_summaries;
 use super::queries::batch_match_query;
 use super::schema::RawBatchPage;
 
-pub const MATCH_CHUNK: usize = 15;
+pub const MATCH_CHUNK: usize = 5;
 
 async fn match_chunk(
     graphql: &GraphQl,

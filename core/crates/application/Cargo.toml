@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 domain = { path = "../domain" }
 tokio = { version = "1.54.1", features = ["rt", "sync", "macros", "time"] }
+serde = { version = "1.0.229", features = ["derive"] }
 unicode-normalization = "0.1.26"
 
 [features]

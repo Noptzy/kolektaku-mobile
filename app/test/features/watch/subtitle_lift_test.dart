@@ -21,4 +21,9 @@ void main() {
       24,
     );
   });
+
+  test('a short portrait player hides the subtitle while controls show', () {
+    expect(subtitleFitsAboveControls(231), isFalse);
+    expect(subtitleFitsAboveControls(411), isTrue);
+  });
 }

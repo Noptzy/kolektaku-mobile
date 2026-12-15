@@ -119,6 +119,10 @@ try {
 foreach ($abi in $RequiredAbis) {
     if (-not $present.ContainsKey("lib/$abi/libbridge.so")) { $problems += "lib/$abi/libbridge.so tidak ada di APK" }
 }
+$strayAbis = @($present.Keys | Where-Object { $_ -like "lib/*/*" } | ForEach-Object { $_.Split("/")[1] } | Sort-Object -Unique | Where-Object { $RequiredAbis -notcontains $_ })
+foreach ($abi in $strayAbis) {
+    $problems += "lib/$abi ada di APK padahal bukan ABI rilis; hapus app/build/bridge/jniLibs lalu build ulang"
+}
 
 if (-not $SkipResources) {
     $resourceLines = @(Get-ResourceDump (Resolve-Path -LiteralPath $Apk) $ResourceDump)

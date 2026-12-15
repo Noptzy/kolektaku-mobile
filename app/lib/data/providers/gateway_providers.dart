@@ -5,9 +5,12 @@ import '../gateways/bridge_library_gateway.dart';
 import '../gateways/catalog_gateway.dart';
 import '../gateways/highlight_gateway.dart';
 import '../gateways/library_gateway.dart';
+import '../gateways/network_gateway.dart';
+import '../gateways/offline_gateway.dart';
 import '../gateways/scene_gateway.dart';
 import '../gateways/settings_gateway.dart';
 import '../gateways/source_gateway.dart';
+import '../gateways/torrent_gateway.dart';
 import '../gateways/translation_gateway.dart';
 
 final catalogGatewayProvider = Provider<CatalogGateway>(
@@ -20,6 +23,18 @@ final libraryGatewayProvider = Provider<LibraryGateway>(
 
 final sourceGatewayProvider = Provider<SourceGateway>(
   (ref) => const BridgeSourceGateway(),
+);
+
+final networkGatewayProvider = Provider<NetworkGateway>(
+  (ref) => const BridgeNetworkGateway(),
+);
+
+final torrentGatewayProvider = Provider<TorrentGateway>(
+  (ref) => const BridgeTorrentGateway(),
+);
+
+final offlineGatewayProvider = Provider<OfflineGateway>(
+  (ref) => const BridgeOfflineGateway(),
 );
 
 final sceneGatewayProvider = Provider<SceneGateway>(

@@ -14,6 +14,7 @@ pub const REGISTRATION: Registration = Registration {
         api_url: None,
         priority: 5,
         allowed_hosts: &["meionovels.com", "*.meionovels.com"],
+        doh: false,
     },
     build,
     #[cfg(test)]

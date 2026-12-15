@@ -68,7 +68,7 @@ async fn a_low_quota_without_a_reset_header_waits_ten_seconds() {
         .send(HttpRequest::get("https://x.test/2"))
         .await
         .unwrap();
-    assert_eq!(pause.sleeps(), vec![10_000]);
+    assert_eq!(pause.sleeps().iter().sum::<u64>(), 10_000);
 }
 
 #[tokio::test]

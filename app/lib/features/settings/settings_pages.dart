@@ -66,6 +66,22 @@ enum SettingsPage {
         'Simpan episode ke HP untuk ditonton tanpa internet. Pilih kualitas '
         'dan subtitle yang ikut disimpan di dalam file.',
   ),
+  torrent(
+    slug: 'torrent',
+    title: 'Torrent',
+    icon: LucideIcons.magnet,
+    intro:
+        'Cadangan saat server biasa bermasalah atau saat ingin resolusi '
+        'lebih tinggi, sampai 4K. Torrent tidak pernah dipilih otomatis.',
+  ),
+  background(
+    slug: 'data-latar',
+    title: 'Data di latar',
+    icon: LucideIcons.refreshCw,
+    intro:
+        'Kolektaku bisa menyiapkan Beranda dan detail di latar belakang, '
+        'jadi semuanya sudah tampil saat aplikasi dibuka.',
+  ),
   notifications(
     slug: 'notifikasi',
     title: 'Notifikasi',

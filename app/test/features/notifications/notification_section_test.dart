@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/notifications/notification_prefs.dart';
 import 'package:kolektaku/platform/background_checks.dart';
+import 'package:kolektaku/platform/background_prefs.dart';
 import 'package:kolektaku/features/settings/notification_section.dart';
 import 'package:kolektaku/src/rust/dto/follow.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
@@ -14,10 +15,14 @@ late MemoryPrefsStore prefs;
 
 class FakeScheduler implements ChecksScheduler {
   final List<int> scheduled = [];
+  final List<bool> cellular = [];
   int cancels = 0;
 
   @override
-  Future<void> schedule(int hours) async => scheduled.add(hours);
+  Future<void> schedule(int hours, {required bool cellular}) async {
+    scheduled.add(hours);
+    this.cellular.add(cellular);
+  }
 
   @override
   Future<void> cancel() async => cancels++;
@@ -72,7 +77,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(notifier.permissionAsks, 1);
     expect(prefs.values[enabledKey], '1');
-    expect(scheduler.scheduled, [2]);
+    expect(scheduler.scheduled, [defaultBackgroundHours]);
   });
 
   testWidgets('a refused permission leaves it off', (tester) async {
@@ -164,20 +169,33 @@ void main() {
     );
   });
 
-  testWidgets(
-    'a new interval replaces the schedule and turning off cancels it',
-    (tester) async {
-      await open(tester, permitted: false);
-      await tester.tap(find.text('Kabari episode dan chapter baru'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('6 jam'));
-      await tester.pumpAndSettle();
-      expect(scheduler.scheduled, [2, 6]);
-      expect(prefs.values[hoursKey], '6');
-      await tester.tap(find.text('Kabari episode dan chapter baru'));
-      await tester.pumpAndSettle();
-      expect(scheduler.cancels, 1);
-      expect(prefs.values[enabledKey], '0');
-    },
-  );
+  testWidgets('turning it off keeps the schedule while data is prepared', (
+    tester,
+  ) async {
+    await open(tester, permitted: false);
+    await tester.tap(find.text('Kabari episode dan chapter baru'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kabari episode dan chapter baru'));
+    await tester.pumpAndSettle();
+    expect(prefs.values[enabledKey], '0');
+    expect(scheduler.scheduled.length, 2);
+    expect(scheduler.cancels, 0);
+  });
+
+  testWidgets('with data preparing off, turning it off cancels the schedule', (
+    tester,
+  ) async {
+    await open(tester, permitted: false);
+    prefs.values[prepareKey] = '0';
+    await tester.tap(find.text('Kabari episode dan chapter baru'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kabari episode dan chapter baru'));
+    await tester.pumpAndSettle();
+    expect(scheduler.cancels, 1);
+  });
+
+  testWidgets('the interval no longer lives on this page', (tester) async {
+    await open(tester);
+    expect(find.text('6 jam'), findsNothing);
+  });
 }

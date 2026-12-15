@@ -14,6 +14,7 @@ class DownloadRow extends StatelessWidget {
     required this.onRetry,
     required this.onOpen,
     required this.onRemove,
+    this.onPlay,
   });
 
   final DownloadDto job;
@@ -21,6 +22,7 @@ class DownloadRow extends StatelessWidget {
   final VoidCallback onRetry;
   final VoidCallback onOpen;
   final VoidCallback onRemove;
+  final VoidCallback? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -93,8 +95,10 @@ class DownloadRow extends StatelessWidget {
       if (isActive(job)) button('download-cancel', LucideIcons.x, onCancel),
       if (canRetry(job))
         button('download-retry', LucideIcons.rotateCw, onRetry),
-      if (job.phase == DownloadPhaseDto.done)
-        button('download-open', LucideIcons.play, onOpen),
+      if (job.phase == DownloadPhaseDto.done) ...[
+        button('download-play', LucideIcons.play, onPlay ?? onOpen),
+        button('download-open', LucideIcons.externalLink, onOpen),
+      ],
       if (!isActive(job))
         button('download-remove', LucideIcons.trash2, onRemove),
     ];

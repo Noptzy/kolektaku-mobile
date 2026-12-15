@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
@@ -7,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kolektaku/app_scope.dart';
 import 'package:kolektaku/core/routes.dart';
 import 'package:kolektaku/core/theme/kolektaku_theme.dart';
+import 'package:kolektaku/data/providers/connectivity_providers.dart';
 import 'package:kolektaku/data/providers/download_providers.dart';
 import 'package:kolektaku/widgets/swipe_toast_host.dart';
 import 'package:kolektaku/data/providers/gateway_providers.dart';
@@ -20,6 +23,9 @@ import 'fake_library_gateway.dart';
 import 'fake_settings_gateway.dart';
 import 'fake_source_gateway.dart';
 import 'fake_translation_gateway.dart';
+import 'fake_network_gateway.dart';
+import 'fake_offline_gateway.dart';
+import 'fake_torrent_gateway.dart';
 
 class Visit {
   const Visit(this.path, this.extra);
@@ -51,6 +57,10 @@ class ScreenHarness {
   final FakeHighlightGateway highlights;
   final FakeDownloadGateway downloads = FakeDownloadGateway();
   final FakeDownloadDevice device = FakeDownloadDevice();
+  final FakeNetworkGateway network = FakeNetworkGateway();
+  final FakeOfflineGateway offline = FakeOfflineGateway();
+  final FakeTorrentGateway torrent = FakeTorrentGateway();
+  final StreamController<bool> online = StreamController<bool>.broadcast();
   final List<Visit> visits = [];
 
   static const _stubs = [
@@ -79,6 +89,10 @@ class ScreenHarness {
     heroAutoPlayProvider.overrideWithValue(null),
     downloadGatewayProvider.overrideWithValue(downloads),
     downloadDeviceProvider.overrideWithValue(device),
+    networkGatewayProvider.overrideWithValue(network),
+    offlineGatewayProvider.overrideWithValue(offline),
+    torrentGatewayProvider.overrideWithValue(torrent),
+    connectivityProvider.overrideWithValue(FakeConnectivity(online.stream)),
   ];
 
   ProviderContainer container() => ProviderContainer(overrides: overrides);

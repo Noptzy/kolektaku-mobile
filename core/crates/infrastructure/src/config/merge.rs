@@ -8,6 +8,7 @@ pub struct Defaults {
     pub api_url: Option<&'static str>,
     pub priority: u8,
     pub allowed_hosts: &'static [&'static str],
+    pub doh: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -30,6 +31,8 @@ impl Defaults {
             api_url: self.api_url.map(str::to_string),
             enabled: true,
             priority: self.priority,
+            logo: None,
+            doh: self.doh,
         }
     }
 }
@@ -58,6 +61,10 @@ fn apply(
 ) {
     settings.enabled = remote.enabled.unwrap_or(settings.enabled);
     settings.priority = remote.priority.unwrap_or(settings.priority);
+    settings.doh = remote.doh.unwrap_or(settings.doh);
+    if let Some(logo) = accepted_address(defaults, &remote.logo, rejected) {
+        settings.logo = Some(logo);
+    }
     if let Some(address) = accepted_address(defaults, &remote.base_url, rejected) {
         settings.base_url = address;
     }

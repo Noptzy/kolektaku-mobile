@@ -42,12 +42,6 @@ pub async fn home<C: MetadataCatalog + 'static>(
     Ok(HomeDto::from(&feed.execute(kind).await?))
 }
 
-pub async fn clear_catalog_cache<C: MetadataCatalog + 'static>(state: &AppState<C>) {
-    if let Some(cache) = &state.response_cache {
-        cache.clear().await;
-    }
-}
-
 pub async fn search<C: MetadataCatalog + 'static>(
     state: &AppState<C>,
     kind: MediaKindDto,
@@ -100,7 +94,7 @@ pub async fn genre_covers<C: MetadataCatalog + 'static>(
     kind: MediaKindDto,
     genres: &[String],
 ) -> Result<Vec<GenreCoverDto>, BridgeError> {
-    let covers = GenreCovers::new(state.catalog.clone())
+    let covers = GenreCovers::new(state.background_catalog.clone())
         .execute(kind.into(), genres)
         .await?;
     Ok(covers.iter().map(Into::into).collect())

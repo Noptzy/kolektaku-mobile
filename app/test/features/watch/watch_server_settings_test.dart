@@ -23,9 +23,16 @@ void main() {
       await harness.open(tester);
       await openAudio(tester);
       expect(find.byKey(const Key('player-settings-back')), findsOneWidget);
-      expect(find.text('Server 1'), findsOneWidget);
-      expect(find.text('Server 2'), findsOneWidget);
-      expect(find.byType(ShadSheet), findsOneWidget);
+      final sheet = find.byType(ShadSheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.text('Server 1')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.text('Server 2')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('picking a server closes the sheet and reopens the video', (

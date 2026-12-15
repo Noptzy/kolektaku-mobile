@@ -4,10 +4,11 @@ use application::ports::Translator;
 use application::streaming::{Cue, parse_vtt};
 use application::translation::TranslateCues;
 use domain::error::SourceError;
+use domain::stream::SubtitleTrack;
 use domain::translation::LanguageRoute;
 
 use super::mux::SubtitleInput;
-use super::subtitle_plan::{SubtitlePlan, language_name};
+use super::subtitle_plan::{Preferred, SubtitlePlan, language_name};
 use crate::http::{HttpClient, HttpRequest};
 
 pub struct SubtitleFetch {
@@ -34,113 +35,77 @@ impl SubtitleFetch {
         Ok(parse_vtt(&response.body))
     }
 
-    pub async fn inputs(&self, plan: &SubtitlePlan) -> Vec<SubtitleInput> {
-        let Ok(cues) = self.cues(&plan.track.url).await else {
-            return Vec::new();
-        };
-        if cues.is_empty() {
-            return Vec::new();
-        }
-        let language = plan.track.language.clone();
-        let original = SubtitleInput {
-            name: language_name(language.as_deref(), &plan.track.label),
-            language: language.clone(),
-            default: true,
-            cues: cues.clone(),
-        };
-        let Some(target) = plan.translate_to else {
-            return vec![original];
-        };
-        let Some(route) = LanguageRoute::new(language.as_deref(), target) else {
-            return vec![original];
-        };
+    async fn usable_cues(&self, track: Option<&SubtitleTrack>) -> Option<Vec<Cue>> {
+        let cues = self.cues(&track?.url).await.ok()?;
+        (!cues.is_empty()).then_some(cues)
+    }
+
+    async fn translated(&self, plan: &SubtitlePlan, cues: &[Cue]) -> Option<SubtitleInput> {
+        let target = plan.translate_to?;
+        let language = plan.original.as_ref()?.language.clone();
+        let route = LanguageRoute::new(language.as_deref(), target)?;
         let outcome = TranslateCues::new(self.translator.clone())
-            .execute(cues, &route, 0)
+            .execute(cues.to_vec(), &route, 0)
             .await;
         if !outcome.translated {
-            return vec![original];
+            return None;
         }
         let code = route.target_code().to_string();
-        let translated = SubtitleInput {
+        Some(SubtitleInput {
             name: format!(
                 "{} (terjemahan otomatis)",
                 language_name(Some(&code), &code)
             ),
             language: Some(code),
-            default: true,
+            default: false,
             cues: outcome.cues,
-        };
-        vec![
-            translated,
-            SubtitleInput {
-                default: false,
-                ..original
-            },
-        ]
+        })
     }
+
+    pub async fn inputs(&self, plan: &SubtitlePlan) -> Vec<SubtitleInput> {
+        let original_cues = self.usable_cues(plan.original.as_ref()).await;
+        let target = match (&plan.own, &original_cues) {
+            (Some(own), _) => self
+                .usable_cues(Some(own))
+                .await
+                .map(|cues| input_of(own, cues)),
+            (None, Some(cues)) => self.translated(plan, cues).await,
+            (None, None) => None,
+        };
+        let original = plan
+            .original
+            .as_ref()
+            .zip(original_cues)
+            .map(|(track, cues)| input_of(track, cues));
+        with_default(target, original, plan.preferred)
+    }
+}
+
+fn input_of(track: &SubtitleTrack, cues: Vec<Cue>) -> SubtitleInput {
+    SubtitleInput {
+        name: language_name(track.language.as_deref(), &track.label),
+        language: track.language.clone(),
+        default: false,
+        cues,
+    }
+}
+
+fn with_default(
+    target: Option<SubtitleInput>,
+    original: Option<SubtitleInput>,
+    preferred: Preferred,
+) -> Vec<SubtitleInput> {
+    let mut inputs: Vec<SubtitleInput> = target.into_iter().chain(original).collect();
+    let chosen = match preferred {
+        Preferred::Neither => None,
+        Preferred::Original => inputs.len().checked_sub(1),
+        Preferred::Target => Some(0),
+    };
+    if let Some(input) = chosen.and_then(|index| inputs.get_mut(index)) {
+        input.default = true;
+    }
+    inputs
 }
 
 #[cfg(test)]
-mod tests {
-    use application::testing::FakeTranslator;
-    use domain::settings::TranslationLanguage;
-    use domain::stream::{SubtitleTrack, SubtitleVariant};
-
-    use super::*;
-    use crate::http::{FakeHttp, HttpResponse};
-
-    const VTT: &str = "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello\n";
-
-    fn plan(translate: bool) -> SubtitlePlan {
-        SubtitlePlan {
-            track: SubtitleTrack {
-                label: "English".into(),
-                language: Some("en".into()),
-                variant: SubtitleVariant::Full,
-                url: "https://subs.test/en.vtt".into(),
-                is_default: true,
-            },
-            translate_to: translate.then_some(TranslationLanguage::Indonesian),
-        }
-    }
-
-    fn fetch(response: HttpResponse, translator: FakeTranslator) -> SubtitleFetch {
-        SubtitleFetch {
-            http: Arc::new(FakeHttp::always(response)),
-            translator: Arc::new(translator),
-            headers: vec![("referer".into(), "https://site.test/".into())],
-        }
-    }
-
-    #[tokio::test]
-    async fn a_translated_track_comes_first_and_the_original_is_kept_behind_it() {
-        let translator = FakeTranslator::prefixing("ID:");
-        let inputs = fetch(HttpResponse::new(200, VTT), translator)
-            .inputs(&plan(true))
-            .await;
-        assert_eq!(inputs.len(), 2);
-        assert_eq!(inputs[0].name, "Indonesia (terjemahan otomatis)");
-        assert_eq!(inputs[0].cues[0].text, "ID:Hello");
-        assert!(inputs[0].default && !inputs[1].default);
-        assert_eq!(inputs[1].cues[0].text, "Hello");
-    }
-
-    #[tokio::test]
-    async fn without_translation_only_the_original_is_kept() {
-        let translator = FakeTranslator::prefixing("ID:");
-        let inputs = fetch(HttpResponse::new(200, VTT), translator)
-            .inputs(&plan(false))
-            .await;
-        assert_eq!(inputs.len(), 1);
-        assert_eq!(inputs[0].name, "Inggris");
-    }
-
-    #[tokio::test]
-    async fn a_subtitle_that_cannot_be_fetched_is_simply_left_out() {
-        let translator = FakeTranslator::prefixing("ID:");
-        let inputs = fetch(HttpResponse::new(404, ""), translator)
-            .inputs(&plan(true))
-            .await;
-        assert!(inputs.is_empty());
-    }
-}
+mod tests;

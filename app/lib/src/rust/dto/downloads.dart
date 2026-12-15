@@ -8,6 +8,8 @@ import 'media.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+import 'stream_extras.dart';
+
 class DownloadDto {
   final PlatformInt64 id;
   final DownloadTargetDto target;
@@ -17,6 +19,7 @@ class DownloadDto {
   final String? filePath;
   final String? error;
   final bool interrupted;
+  final List<SkipDto> skips;
 
   const DownloadDto({
     required this.id,
@@ -27,6 +30,7 @@ class DownloadDto {
     this.filePath,
     this.error,
     required this.interrupted,
+    required this.skips,
   });
 
   @override
@@ -38,7 +42,8 @@ class DownloadDto {
       bytes.hashCode ^
       filePath.hashCode ^
       error.hashCode ^
-      interrupted.hashCode;
+      interrupted.hashCode ^
+      skips.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -52,7 +57,8 @@ class DownloadDto {
           bytes == other.bytes &&
           filePath == other.filePath &&
           error == other.error &&
-          interrupted == other.interrupted;
+          interrupted == other.interrupted &&
+          skips == other.skips;
 }
 
 enum DownloadPhaseDto {

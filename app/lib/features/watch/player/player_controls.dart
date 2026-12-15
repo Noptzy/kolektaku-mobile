@@ -22,6 +22,9 @@ class PlayerControls extends StatelessWidget {
     this.onEpisodes,
     this.audioPage,
     this.audioLabel,
+    this.skips = false,
+    this.onPrevious,
+    this.onNext,
   });
 
   final PlayerSession session;
@@ -34,6 +37,9 @@ class PlayerControls extends StatelessWidget {
   final VoidCallback? onEpisodes;
   final SettingPage? audioPage;
   final String? audioLabel;
+  final bool skips;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +68,9 @@ class PlayerControls extends StatelessWidget {
             session.togglePlay();
             onInteract();
           },
+          skips: skips,
+          onPrevious: onPrevious,
+          onNext: onNext,
         ),
         Padding(
           padding: const EdgeInsets.all(8),

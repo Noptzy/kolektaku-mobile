@@ -21,3 +21,6 @@ Future<void> setSourceEnabled({required String id, required bool enabled}) =>
       id: id,
       enabled: enabled,
     );
+
+Future<String?> sourceLogo({required String id}) =>
+    RustLib.instance.api.crateApiSourcesSourceLogo(id: id);

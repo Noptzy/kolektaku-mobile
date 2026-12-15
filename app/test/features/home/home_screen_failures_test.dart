@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kolektaku/src/rust/dto/home.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/error.dart';
 import 'package:kolektaku/widgets/hero_carousel.dart';
@@ -15,8 +16,10 @@ void main() {
       tester,
       prepare: (harness) => harness.catalog.homeError = unavailable(),
     );
+    final first = harness.catalog.homeCalls;
     await tester.pump(const Duration(seconds: 30));
-    expect(harness.catalog.homeCalls, 3);
+    expect(harness.catalog.homeCalls, first);
+    expect(first, 2);
   });
 
   testWidgets('when both kinds fail the page offers a retry', (tester) async {
@@ -52,7 +55,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(harness.catalog.homeCalls, 6);
-    expect(harness.catalog.cacheClears, 1);
+    final forced = harness.catalog.partAsks.where((ask) => ask.$3);
+    expect(
+      forced.length,
+      MediaKindDto.values.length * HomePartDto.values.length,
+    );
   });
 
   testWidgets('a small phone still keeps the hero within 55 percent', (

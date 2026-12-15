@@ -9,6 +9,11 @@ import 'subtitle_logic.dart';
 
 const _restingLift = 36.0;
 const _aboveControls = 108.0;
+const _centerHalf = 28.0;
+const _lineRoom = 48.0;
+
+bool subtitleFitsAboveControls(double playerHeight) =>
+    playerHeight / 2 + _centerHalf + _lineRoom <= playerHeight - _aboveControls;
 
 double subtitleBottomPadding({
   required bool lifted,
@@ -30,20 +35,31 @@ class SubtitleOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: ValueListenableBuilder<List<CueDto>>(
-        valueListenable: session.extras.cues,
-        builder: (context, cues, child) {
-          if (cues.isEmpty) return const SizedBox.shrink();
-          return ValueListenableBuilder<PlaybackSnapshot>(
-            valueListenable: session.engine.snapshot,
-            builder: (context, snapshot, child) {
-              final cue = cueAt(cues, snapshot.position);
-              if (cue == null) return const SizedBox.shrink();
-              return _Line(text: cue.text, settings: settings, lifted: lifted);
-            },
-          );
+      child: LayoutBuilder(
+        builder: (context, box) {
+          if (lifted && !subtitleFitsAboveControls(box.maxHeight)) {
+            return const SizedBox.shrink();
+          }
+          return _cues();
         },
       ),
+    );
+  }
+
+  Widget _cues() {
+    return ValueListenableBuilder<List<CueDto>>(
+      valueListenable: session.extras.cues,
+      builder: (context, cues, child) {
+        if (cues.isEmpty) return const SizedBox.shrink();
+        return ValueListenableBuilder<PlaybackSnapshot>(
+          valueListenable: session.engine.snapshot,
+          builder: (context, snapshot, child) {
+            final cue = cueAt(cues, snapshot.position);
+            if (cue == null) return const SizedBox.shrink();
+            return _Line(text: cue.text, settings: settings, lifted: lifted);
+          },
+        );
+      },
     );
   }
 }

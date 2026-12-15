@@ -100,6 +100,11 @@ class DownloadBoard extends Notifier<List<DownloadDto>> {
     await refresh();
   }
 
+  Future<bool> fileExists(DownloadDto job) async {
+    final path = job.filePath;
+    return path != null && await device.exists(path);
+  }
+
   Future<bool> open(DownloadDto job) {
     final path = job.filePath;
     if (path == null) return Future.value(false);

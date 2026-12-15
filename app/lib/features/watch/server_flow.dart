@@ -4,6 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../widgets/sheet_scroll.dart';
 import 'server_choice.dart';
+import 'torrent_offer.dart';
 import 'server_options.dart';
 import 'server_sheet.dart';
 import 'watch_controller.dart';
@@ -26,6 +27,7 @@ CurrentSource? _currentOf(
   if (playback == null || label == null) return null;
   return CurrentSource(
     label: label,
+    id: playback.source,
     summary: sourceSummaries[playback.source],
     audioOptions: playback.audioOptions,
     audio: playback.audio,
@@ -46,6 +48,11 @@ List<OtherSource> _othersOf(
   );
 }
 
+Future<TorrentChoices>? torrentsFor(WatchController controller) {
+  if (controller.request.fromDownload) return null;
+  return torrentOffer.choicesFor(controller.request, controller.current);
+}
+
 Future<void> applyServerChoice(
   WatchController controller,
   ServerChoice? choice,
@@ -59,6 +66,8 @@ Future<void> applyServerChoice(
       await controller.useAudio(label);
     case TryOtherSource():
       await controller.tryOtherSource();
+    case UseTorrent(:final choice):
+      await controller.useTorrent(choice);
     case null:
       return;
   }
@@ -72,11 +81,10 @@ Future<void> changeServer(
   required Map<String, String> sourceSummaries,
 }) async {
   final loaded = controller.loaded;
-  if (loaded == null) return;
   final choice = await showServerSheet(
     context,
-    servers: loaded.playback.servers,
-    current: loaded.serverId,
+    servers: loaded?.playback.servers ?? const [],
+    current: loaded?.serverId,
     source: _currentOf(
       controller,
       sourceNames: sourceNames,
@@ -88,6 +96,7 @@ Future<void> changeServer(
       sourceNames: sourceNames,
       sourceSummaries: sourceSummaries,
     ),
+    torrents: torrentsFor(controller),
   );
   await applyServerChoice(controller, choice);
 }

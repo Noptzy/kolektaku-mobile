@@ -36,9 +36,13 @@ class FakeLibraryGateway implements LibraryGateway {
     return !exists;
   }
 
+  int historyCalls = 0;
+
   @override
-  Future<List<ProgressDto>> history(MediaKindDto kind) async =>
-      historyResult.where((item) => item.kind == kind).toList();
+  Future<List<ProgressDto>> history(MediaKindDto kind) async {
+    historyCalls++;
+    return historyResult.where((item) => item.kind == kind).toList();
+  }
 
   @override
   Future<List<ProgressDto>> continueList(MediaKindDto kind) async =>

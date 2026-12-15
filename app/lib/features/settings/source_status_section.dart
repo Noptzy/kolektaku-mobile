@@ -106,6 +106,7 @@ class _SourceStatusSectionState extends ConsumerState<SourceStatusSection> {
       for (final entry in entries)
         SourceTile(
           key: Key('source-${entry.status.id}'),
+          sourceId: entry.status.id,
           label: sourceLabel(kind, entry.number),
           hint: sourceHint(entry.status),
           enabled: entry.status.enabled,

@@ -6,7 +6,7 @@ use domain::source::{ItemId, SourceId, SourceLinkStore, Unit};
 
 use crate::sources::{SourceDirectory, SourceHealth, candidate_links};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct UnitsView {
     pub source: SourceId,
     pub item: ItemId,

@@ -14,6 +14,7 @@ pub const REGISTRATION: Registration = Registration {
         api_url: None,
         priority: 9,
         allowed_hosts: &["example.test"],
+        doh: false,
     },
     build,
     #[cfg(test)]

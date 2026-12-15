@@ -14,6 +14,7 @@ const SITE: Defaults = Defaults {
     api_url: None,
     priority: 1,
     allowed_hosts: &["*.site.example"],
+    doh: false,
 };
 
 const URL: &str = "https://downloads.example/config.json";

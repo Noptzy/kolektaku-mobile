@@ -1,20 +1,32 @@
 pub mod browse;
 pub mod detail;
+pub mod detail_stored;
 pub mod downloads;
 pub mod follow;
 pub mod highlights;
+pub mod home;
+pub mod home_feed;
+pub mod home_locks;
+pub mod home_warmup;
 pub mod library;
+pub mod logos;
+pub mod network_state;
+pub mod offline;
+pub mod offline_title;
 pub mod people;
 pub mod play;
+pub mod prepare;
+pub mod prepare_targets;
 pub mod scene;
 pub mod settings;
 pub mod sources;
 pub mod subtitle;
+pub mod torrent;
 pub mod translate;
 pub mod update;
 
 #[cfg(test)]
-mod cache_tests;
+mod detail_stored_tests;
 #[cfg(test)]
 mod downloads_tests;
 #[cfg(test)]
@@ -22,7 +34,19 @@ mod follow_tests;
 #[cfg(test)]
 mod highlights_tests;
 #[cfg(test)]
+mod home_tests;
+#[cfg(test)]
+mod logos_tests;
+#[cfg(test)]
+mod network_state_tests;
+#[cfg(test)]
+mod offline_cues_tests;
+#[cfg(test)]
+mod offline_title_tests;
+#[cfg(test)]
 mod people_search_tests;
+#[cfg(test)]
+mod prepare_tests;
 #[cfg(test)]
 mod scene_tests;
 #[cfg(test)]
@@ -43,6 +67,8 @@ mod sources_ping_tests;
 mod subtitle_tests;
 #[cfg(test)]
 mod subtitle_translation_tests;
+#[cfg(test)]
+mod torrent_tests;
 #[cfg(test)]
 mod translate_tests;
 #[cfg(test)]

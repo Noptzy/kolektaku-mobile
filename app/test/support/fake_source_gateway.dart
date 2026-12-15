@@ -10,6 +10,14 @@ class FakeSourceGateway implements SourceGateway {
   Map<String, PingVerdictDto> verdicts = const {};
   Set<String> throwing = const {};
   Map<String, Completer<void>> gates = const {};
+  Map<String, String> logos = const {};
+  final List<String> logoAsks = [];
+
+  @override
+  Future<String?> logo(String id) async {
+    logoAsks.add(id);
+    return logos[id];
+  }
 
   @override
   Future<List<SourceStatusDto>> status() async => statuses;

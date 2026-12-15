@@ -8,6 +8,7 @@ import '../../src/rust/dto/downloads.dart';
 import '../../widgets/screen_header.dart';
 import '../../widgets/state_view.dart';
 import '../collection/confirm_sheet.dart';
+import 'download_play.dart';
 import 'download_row.dart';
 import 'download_starter.dart';
 
@@ -98,6 +99,7 @@ class DownloadsScreen extends ConsumerWidget {
                               ref.read(downloadsProvider.notifier).cancel(job),
                           onRetry: () => _retry(context, ref, job),
                           onOpen: () => _open(context, ref, job),
+                          onPlay: () => playDownload(context, ref, job),
                           onRemove: () => _remove(context, ref, job),
                         );
                       },

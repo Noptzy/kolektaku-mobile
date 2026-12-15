@@ -20,6 +20,7 @@ pub struct FakeCatalog {
     pub(super) people: HashMap<(ProfileKind, String), Vec<ProfileSummary>>,
     pub(super) discovered: Vec<MediaSummary>,
     pub(super) titles: HashMap<MediaId, Vec<EpisodeInfo>>,
+    pub(super) titles_delay: Option<std::time::Duration>,
     pub(super) formats: HashMap<MediaId, MediaFormat>,
     pub(super) recorder: CallRecorder,
 }
@@ -27,6 +28,9 @@ pub struct FakeCatalog {
 impl MetadataCatalog for FakeCatalog {
     async fn episode_titles(&self, detail: &MediaDetail) -> Vec<EpisodeInfo> {
         let _ = self.enter(format!("titles {}", detail.summary.id.get()));
+        if let Some(delay) = self.titles_delay {
+            tokio::time::sleep(delay).await;
+        }
         self.titles
             .get(&detail.summary.id)
             .cloned()

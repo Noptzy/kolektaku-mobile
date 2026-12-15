@@ -8,16 +8,19 @@ use domain::error::SourceError;
 
 use super::bytes::ByteFetcher;
 use super::files::{unique_path, work_folder};
-use super::hls_save::{HlsPieces, save_hls};
+use super::hls_save::{HlsPieces, planned_subtitles, save_hls};
 use super::media_plan::{MediaPlan, plan_media};
+use super::mux::SubtitleInput;
 use super::session::{Session, folder_error};
 use crate::http::HttpClient;
+use crate::storage::{SqliteOfflineItems, StoredSubtitle};
 
 pub struct EpisodeDownloader {
     pub http: Arc<dyn HttpClient>,
     pub bytes: Arc<dyn ByteFetcher>,
     pub translator: Arc<dyn Translator>,
     output: RwLock<PathBuf>,
+    offline: Option<Arc<SqliteOfflineItems>>,
 }
 
 impl EpisodeDownloader {
@@ -32,7 +35,29 @@ impl EpisodeDownloader {
             bytes,
             translator,
             output: RwLock::new(output),
+            offline: None,
         }
+    }
+
+    pub fn with_offline(mut self, offline: Arc<SqliteOfflineItems>) -> Self {
+        self.offline = Some(offline);
+        self
+    }
+
+    pub async fn keep_cues(&self, id: i64, inputs: &[SubtitleInput]) {
+        let Some(offline) = &self.offline else {
+            return;
+        };
+        let tracks = inputs
+            .iter()
+            .map(|input| StoredSubtitle {
+                name: input.name.clone(),
+                language: input.language.clone(),
+                default: input.default,
+                cues: input.cues.clone(),
+            })
+            .collect();
+        let _ = offline.save_subtitles(id, tracks).await;
     }
 
     pub fn set_output(&self, folder: PathBuf) {
@@ -90,7 +115,12 @@ impl EpisodeDownloader {
         )
         .await?
         {
-            MediaPlan::File { url } => self.save_file(&session, &url).await,
+            MediaPlan::File { url } => {
+                let path = self.save_file(&session, &url).await?;
+                let inputs = planned_subtitles(self, &session).await;
+                self.keep_cues(order.job.id, &inputs).await;
+                Ok(path)
+            }
             MediaPlan::Hls {
                 video,
                 audio,

@@ -6,22 +6,26 @@ use domain::media::{
     Discover, EpisodeInfo, MediaDetail, MediaFormat, MediaId, MediaKind, MediaListKind, MediaPage,
     MediaSummary, Profile, ProfileKind, ProfileSummary,
 };
-use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
+use super::catalog_support::{fetch_page, keep_all};
+pub(super) use super::catalog_support::{media_type, parse};
 use super::covers::fetch_covers;
 use super::discover::discover_variables;
 use super::format_lookup::fetch_comic_formats;
 use super::graphql::GraphQl;
+use super::grouped_lists::fetch_grouped;
 use super::list_request::list_request;
-use super::mapper::{map_detail, visible_summaries};
+use super::mapper::map_detail;
 use super::matching::match_all;
 use super::profile_fetch::{fetch_people, fetch_profile};
 use super::queries::{detail_query, discover_query, list_query, search_query};
-use super::schema::{RawDetailResponse, RawListResponse, RawSummary};
+use super::schema::{RawDetailResponse, RawSummary};
 use super::search_request::search_variables;
+use super::title_cache::match_remembered;
+use crate::catalog::anizip::{merge_pictures, pictured_episodes};
 use crate::catalog::mal::titled_episodes;
-use crate::http::HttpClient;
+use crate::http::{HttpClient, ResponseCache};
 
 const ENDPOINT: &str = "https://graphql.anilist.co";
 const PAGE_SIZE: u32 = 20;
@@ -29,61 +33,39 @@ const ANIME_COUNTRY: &str = "JP";
 
 pub struct AniListCatalog {
     graphql: GraphQl,
-    http: Arc<dyn HttpClient>,
+    pages: Arc<dyn HttpClient>,
     clock: Arc<dyn Clock>,
+    titles: Option<Arc<ResponseCache>>,
 }
 
 impl AniListCatalog {
     pub fn new(http: Arc<dyn HttpClient>, clock: Arc<dyn Clock>) -> Self {
         Self {
             graphql: GraphQl::new(http.clone(), ENDPOINT),
-            http,
+            pages: http,
             clock,
+            titles: None,
         }
+    }
+
+    pub fn with_page_client(mut self, pages: Arc<dyn HttpClient>) -> Self {
+        self.pages = pages;
+        self
+    }
+
+    pub fn with_title_cache(mut self, titles: Arc<ResponseCache>) -> Self {
+        self.titles = Some(titles);
+        self
     }
 
     async fn page(
         &self,
         query: String,
         variables: Value,
-        requested: u32,
+        page: u32,
     ) -> Result<MediaPage, SourceError> {
-        self.page_where(query, variables, requested, |_| true).await
+        fetch_page(&self.graphql, query, variables, page, keep_all).await
     }
-
-    async fn page_where(
-        &self,
-        query: String,
-        variables: Value,
-        requested: u32,
-        keep: fn(&RawSummary) -> bool,
-    ) -> Result<MediaPage, SourceError> {
-        let data = self.graphql.run(&query, variables).await?;
-        let mut response: RawListResponse = parse(data, "list")?;
-        response.page.media.retain(keep);
-        let info = response.page.page_info;
-        Ok(MediaPage {
-            items: visible_summaries(response.page.media),
-            page: info
-                .as_ref()
-                .and_then(|info| info.current_page)
-                .unwrap_or(requested),
-            has_next_page: info.and_then(|info| info.has_next_page).unwrap_or(false),
-        })
-    }
-}
-
-pub(super) fn media_type(kind: MediaKind) -> &'static str {
-    match kind {
-        MediaKind::Anime => "ANIME",
-        MediaKind::Manga | MediaKind::Novel => "MANGA",
-    }
-}
-
-pub(super) fn parse<T: DeserializeOwned>(data: Value, what: &str) -> Result<T, SourceError> {
-    serde_json::from_value(data).map_err(|error| {
-        SourceError::MarkupChanged(format!("catalog {what} data is invalid: {error}"))
-    })
 }
 
 impl MetadataCatalog for AniListCatalog {
@@ -107,7 +89,11 @@ impl MetadataCatalog for AniListCatalog {
         if detail.summary.kind != MediaKind::Anime {
             return detail.episodes.clone();
         }
-        titled_episodes(self.http.as_ref(), detail).await
+        let (titled, pictured) = tokio::join!(
+            titled_episodes(self.pages.as_ref(), detail),
+            pictured_episodes(self.pages.as_ref(), detail.summary.id.get()),
+        );
+        merge_pictures(titled, pictured)
     }
 
     async fn list(
@@ -124,11 +110,18 @@ impl MetadataCatalog for AniListCatalog {
         let request = list_request(kind, list, page, self.clock.now_secs(), media_type(kind));
         let query = list_query(request.rich, request.prequels);
         if request.prequels {
-            return self
-                .page_where(query, request.variables, page, RawSummary::has_prequel)
-                .await;
+            let keep = RawSummary::has_prequel;
+            return fetch_page(&self.graphql, query, request.variables, page, keep).await;
         }
         self.page(query, request.variables, page).await
+    }
+
+    async fn lists(
+        &self,
+        kind: MediaKind,
+        lists: &[MediaListKind],
+    ) -> Result<Vec<MediaPage>, SourceError> {
+        fetch_grouped(&self.graphql, kind, lists, self.clock.now_secs()).await
     }
 
     async fn search(
@@ -146,7 +139,10 @@ impl MetadataCatalog for AniListCatalog {
         kind: MediaKind,
         titles: &[String],
     ) -> Result<Vec<Vec<MediaSummary>>, SourceError> {
-        match_all(&self.graphql, kind, titles).await
+        match &self.titles {
+            Some(cache) => match_remembered(&self.graphql, cache, kind, titles).await,
+            None => match_all(&self.graphql, kind, titles).await,
+        }
     }
 
     async fn genre_covers(

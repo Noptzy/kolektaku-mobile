@@ -20,6 +20,11 @@ impl FakeSource {
         self
     }
 
+    pub fn with_latest_delay(mut self, delay: std::time::Duration) -> Self {
+        self.latest_delay = Some(delay);
+        self
+    }
+
     pub fn with_detail(mut self, detail: SourceDetail) -> Self {
         self.details.insert(detail.item.item_id.clone(), detail);
         self

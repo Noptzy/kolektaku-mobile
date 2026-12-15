@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import '../../src/rust/dto/stream.dart';
 import 'server_choice.dart';
 import 'server_group.dart';
+import 'torrent_offer.dart';
+import 'torrent_row.dart';
 
 class ServerOptions extends StatelessWidget {
   const ServerOptions({
@@ -12,12 +14,14 @@ class ServerOptions extends StatelessWidget {
     required this.onChoice,
     this.source,
     this.others = const [],
+    this.torrents,
   });
 
   final List<ServerDto> servers;
   final String? current;
   final CurrentSource? source;
   final List<OtherSource> others;
+  final Future<TorrentChoices>? torrents;
   final ValueChanged<ServerChoice> onChoice;
 
   @override
@@ -30,6 +34,7 @@ class ServerOptions extends StatelessWidget {
         if (here != null)
           GroupHeading(
             title: here.label,
+            sourceId: here.id,
             note: here.summary,
             badge: others.isEmpty ? null : 'Sedang dipakai',
           ),
@@ -43,7 +48,11 @@ class ServerOptions extends StatelessWidget {
             onTap: () => onChoice(PickServer(servers[i].id)),
           ),
         for (final other in others) ...[
-          GroupHeading(title: other.label, note: other.summary),
+          GroupHeading(
+            title: other.label,
+            sourceId: other.id,
+            note: other.summary,
+          ),
           OptionRow(
             key: Key('source-option-${other.id}'),
             label: 'Putar dari sumber ini',
@@ -58,6 +67,8 @@ class ServerOptions extends StatelessWidget {
             hint: 'Dipakai bila semua server bermasalah',
             onTap: () => onChoice(const TryOtherSource()),
           ),
+        if (torrents != null)
+          TorrentOptions(offer: torrents!, onChoice: onChoice),
       ],
     );
   }

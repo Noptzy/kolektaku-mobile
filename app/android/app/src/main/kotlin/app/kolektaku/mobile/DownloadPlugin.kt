@@ -6,7 +6,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.ParcelFileDescriptor
 import io.flutter.plugin.common.MethodCall
+import java.io.File
 import io.flutter.plugin.common.MethodChannel
 
 class DownloadPlugin(
@@ -30,6 +32,12 @@ class DownloadPlugin(
             }
             "delete" -> inBackground(result) {
                 MediaExport.delete(activity, call.argument<String>("target") ?: "")
+            }
+            "exists" -> inBackground(result) {
+                exists(call.argument<String>("target") ?: "")
+            }
+            "openFd" -> inBackground(result) {
+                openForReading(call.argument<String>("target") ?: "")
             }
             "open" -> result.success(
                 open(call.argument<String>("target") ?: "", call.argument<String>("name") ?: ""),
@@ -68,6 +76,22 @@ class DownloadPlugin(
                 activity.startService(intent)
             }
         }
+    }
+
+    private fun exists(target: String): Boolean {
+        if (!target.startsWith("content://")) return File(target).exists()
+        return runCatching {
+            activity.contentResolver.openFileDescriptor(Uri.parse(target), "r")?.use { true } ?: false
+        }.getOrDefault(false)
+    }
+
+    private fun openForReading(target: String): Int {
+        val descriptor = if (target.startsWith("content://")) {
+            activity.contentResolver.openFileDescriptor(Uri.parse(target), "r")
+        } else {
+            ParcelFileDescriptor.open(File(target), ParcelFileDescriptor.MODE_READ_ONLY)
+        }
+        return descriptor?.detachFd() ?: -1
     }
 
     private fun open(target: String, name: String): Boolean {

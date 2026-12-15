@@ -7,6 +7,8 @@ abstract interface class SourceGateway {
   Future<void> setEnabled(String id, bool enabled);
 
   Future<SourcePingDto> ping(String id);
+
+  Future<String?> logo(String id);
 }
 
 class BridgeSourceGateway implements SourceGateway {
@@ -21,4 +23,7 @@ class BridgeSourceGateway implements SourceGateway {
 
   @override
   Future<SourcePingDto> ping(String id) => api.pingSource(id: id);
+
+  @override
+  Future<String?> logo(String id) => api.sourceLogo(id: id);
 }

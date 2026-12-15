@@ -1,6 +1,25 @@
 part of 'watch_controller.dart';
 
 extension WatchSwitching on WatchController {
+  Duration? get resumePrompt => _gate.waitingFor;
+
+  List<UnitDto> get units => _units.list;
+
+  UnitDto? get next => unitAfter(units, current);
+
+  UnitDto? get previous => unitBefore(units, current);
+
+  Future<void> goTo(UnitDto unit) async {
+    autoNext.cancel();
+    request = request.copyWith(episode: unit.number, clearStart: true);
+    await load();
+  }
+
+  void _playNext() {
+    final target = next;
+    if (target != null) goTo(target);
+  }
+
   Future<void> chooseResume({required bool resume}) => _gate.settle(
     resume: resume,
     begin: _begin,

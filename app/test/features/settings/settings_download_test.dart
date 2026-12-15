@@ -37,13 +37,13 @@ void main() {
           quality: 'odd',
         ),
       ),
-      '720p · tanpa subtitle',
+      '720p · subtitle mati',
     );
   });
 
   testWidgets('choosing subtitles and quality saves both', (tester) async {
     final harness = await open(tester);
-    await tester.tap(find.widgetWithText(OptionChip, 'Teks asli saja'));
+    await tester.tap(find.widgetWithText(OptionChip, 'Teks asli'));
     await tester.pumpAndSettle();
     expect(harness.downloads.saved.subtitles, DownloadSubtitlesDto.original);
     await tester.tap(find.widgetWithText(OptionChip, '480p'));

@@ -12,6 +12,8 @@ import 'search_filters.dart';
 import 'search_notifier.dart';
 import 'search_seed.dart';
 import 'search_tab_header.dart';
+import '../../data/providers/connectivity_providers.dart';
+import '../offline/offline_search_note.dart';
 
 const searchPlaceholder = 'Cari anime, komik, novel, karakter, studio';
 
@@ -116,11 +118,13 @@ class _SearchTabScreenState extends ConsumerState<SearchTabScreen> {
               filterCount: _activeCount(),
             ),
             Expanded(
-              child: MediaSearchBody(
-                key: ValueKey(_kind),
-                kind: _kind,
-                controller: _controller,
-              ),
+              child: ref.watch(offlineProvider)
+                  ? const OfflineSearchNote()
+                  : MediaSearchBody(
+                      key: ValueKey(_kind),
+                      kind: _kind,
+                      controller: _controller,
+                    ),
             ),
           ],
         ),

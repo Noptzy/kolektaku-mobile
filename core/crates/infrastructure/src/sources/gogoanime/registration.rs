@@ -23,6 +23,7 @@ pub const REGISTRATION: Registration = Registration {
             "vidwish.live",
             "*.vidwish.live",
         ],
+        doh: false,
     },
     build,
     #[cfg(test)]

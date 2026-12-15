@@ -14,6 +14,7 @@ pub const REGISTRATION: Registration = Registration {
         api_url: Some("https://animehot.cc/api"),
         priority: 2,
         allowed_hosts: &["hianimes.se", "*.hianimes.se", "animehot.cc", "*.animehot.cc"],
+        doh: false,
     },
     build,
     #[cfg(test)]

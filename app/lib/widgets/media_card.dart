@@ -13,6 +13,8 @@ import 'remove_dot.dart';
 import 'score_meta.dart';
 import 'tag_badge.dart';
 
+const dimmedOpacity = 0.4;
+
 class MediaCard extends StatelessWidget {
   const MediaCard({
     super.key,
@@ -24,6 +26,7 @@ class MediaCard extends StatelessWidget {
     this.tag,
     this.tagDot = false,
     this.onRemove,
+    this.dimmed = false,
   });
 
   final MediaCardDto card;
@@ -34,6 +37,7 @@ class MediaCard extends StatelessWidget {
   final String? tag;
   final bool tagDot;
   final VoidCallback? onRemove;
+  final bool dimmed;
 
   @override
   Widget build(BuildContext context) {
@@ -41,46 +45,51 @@ class MediaCard extends StatelessWidget {
     final meta = mediaMeta(card, unitLabel: unitLabel);
     return Pressable(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Poster(url: card.coverUrl, overlays: _overlays()),
-          const SizedBox(height: Spacing.sm),
-          Text(
-            card.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.cardTitle,
-          ),
-          if (card.score != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: ScoreMeta(
-                score: card.score!,
-                rest: unitsMeta(card, unitLabel: unitLabel),
-              ),
-            )
-          else if (meta.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                meta,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.cardMeta.copyWith(
-                  color: theme.colorScheme.mutedForeground,
+      child: _dim(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Poster(url: card.coverUrl, overlays: _overlays()),
+            const SizedBox(height: Spacing.sm),
+            Text(
+              card.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.cardTitle,
+            ),
+            if (card.score != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: ScoreMeta(
+                  score: card.score!,
+                  rest: unitsMeta(card, unitLabel: unitLabel),
+                ),
+              )
+            else if (meta.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.cardMeta.copyWith(
+                    color: theme.colorScheme.mutedForeground,
+                  ),
                 ),
               ),
-            ),
-          if (card.limited)
-            const Padding(
-              padding: EdgeInsets.only(top: 2),
-              child: LimitedDataLabel(),
-            ),
-        ],
+            if (card.limited)
+              const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: LimitedDataLabel(),
+              ),
+          ],
+        ),
       ),
     );
   }
+
+  Widget _dim(Widget child) =>
+      dimmed ? Opacity(opacity: dimmedOpacity, child: child) : child;
 
   List<Widget> _overlays() {
     final fraction = progress;
