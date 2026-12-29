@@ -88,13 +88,10 @@ void main() {
 
   testWidgets('search is its own tab, without scope buttons', (tester) async {
     await open(tester);
-    expect(find.text('Cari anime, film, komik, novel, karakter'), findsNothing);
+    expect(find.text('Cari judul atau karakter'), findsNothing);
     await tester.tap(bar('Cari'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Cari anime, film, komik, novel, karakter'),
-      findsOneWidget,
-    );
+    expect(find.text('Cari judul atau karakter'), findsOneWidget);
     for (final scope in ['Komik', 'Karakter', 'Staf', 'Studio']) {
       expect(find.widgetWithText(OptionChip, scope), findsNothing);
     }
@@ -106,7 +103,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pengaturan'), findsWidgets);
     expect(find.byKey(const Key('settings-row-beranda')), findsOneWidget);
-    expect(find.text('Lebih banyak anime'), findsOneWidget);
+    expect(find.text('Utama: Anime'), findsOneWidget);
   });
 
   testWidgets('system back from another tab returns to the home page first', (

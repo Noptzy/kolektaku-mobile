@@ -178,7 +178,7 @@ void main() {
       await open(tester);
       await type(tester, 'berserk');
       expect(find.byKey(const Key('manga-matches')), findsNothing);
-      expect(find.text('Anime'), findsNothing);
+      expect(find.text('Anime'), findsOneWidget);
     });
 
     testWidgets('the Anime heading shows only when something sits above', (
@@ -191,7 +191,7 @@ void main() {
         ],
       );
       await type(tester, 'ghibli');
-      expect(find.text('Anime'), findsOneWidget);
+      expect(find.text('Anime'), findsNWidgets(2));
     });
 
     testWidgets('a short text does not ask for people or manga', (

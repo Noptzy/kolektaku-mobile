@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/routes.dart';
-import '../../data/providers/home_providers.dart';
+import '../../core/title_kind.dart';
 import '../../data/providers/library_providers.dart';
 import '../../src/rust/dto/cards.dart';
 import '../../src/rust/dto/media.dart';
@@ -21,6 +21,7 @@ import 'search_filter_menu.dart';
 import 'search_idle.dart';
 import 'search_notifier.dart';
 import 'search_state.dart';
+import 'search_suggestions.dart';
 import 'search_matches.dart';
 
 class MediaSearchBody extends ConsumerStatefulWidget {
@@ -28,10 +29,12 @@ class MediaSearchBody extends ConsumerStatefulWidget {
     super.key,
     required this.kind,
     required this.controller,
+    this.withMatches = false,
   });
 
   final MediaKindDto kind;
   final TextEditingController controller;
+  final bool withMatches;
 
   @override
   ConsumerState<MediaSearchBody> createState() => _MediaSearchBodyState();
@@ -56,11 +59,9 @@ class _MediaSearchBodyState extends ConsumerState<MediaSearchBody> {
     );
   }
 
-  List<String> _suggestions() {
-    final home = ref.watch(homeProvider(_kind)).value;
-    if (home == null) return const [];
-    return [for (final card in cardsOf(home, 'trending').take(5)) card.title];
-  }
+  List<String> _suggestions() => widget.withMatches
+      ? ref.watch(mixedSuggestionsProvider)
+      : ref.watch(kindSuggestionsProvider(titleKindOf(_kind)));
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +83,7 @@ class _MediaSearchBodyState extends ConsumerState<MediaSearchBody> {
                 active: activeSearchFilters(state, _notifier),
               ),
             ),
-          if (_kind == MediaKindDto.anime && !state.isIdle && !state.hasFacets)
+          if (widget.withMatches && !state.isIdle && !state.hasFacets)
             SliverToBoxAdapter(child: SearchMatches(query: state.ranQuery)),
           ..._body(state),
           const SliverToBoxAdapter(child: DockSpace()),
