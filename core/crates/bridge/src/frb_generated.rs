@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -371199588;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -583618875;
 
 // Section: executor
 
@@ -80,6 +80,41 @@ fn wire__crate__api__browse__by_genre_impl(
                         let output_ok =
                             crate::api::browse::by_genre(api_kind, api_slug, api_page, api_order)
                                 .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__catalog_keys__catalog_keys_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "catalog_keys",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::error::BridgeError>(
+                    (move || async move {
+                        let output_ok = crate::api::catalog_keys::catalog_keys().await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -2489,6 +2524,84 @@ fn wire__crate__api__people__profile_impl(
         },
     )
 }
+fn wire__crate__api__catalog_keys__remove_catalog_key_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "remove_catalog_key",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_service =
+                <crate::dto::catalog_keys::CatalogServiceDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::error::BridgeError>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::catalog_keys::remove_catalog_key(api_service).await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__catalog_keys__save_catalog_key_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "save_catalog_key",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_service =
+                <crate::dto::catalog_keys::CatalogServiceDto>::sse_decode(&mut deserializer);
+            let api_key = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::error::BridgeError>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::catalog_keys::save_catalog_key(api_service, api_key)
+                                .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__settings__save_settings_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -3395,6 +3508,30 @@ impl SseDecode for crate::dto::sources::CatalogDetailDto {
     }
 }
 
+impl SseDecode for crate::dto::catalog_keys::CatalogKeysDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_tmdb = <bool>::sse_decode(deserializer);
+        let mut var_mal = <bool>::sse_decode(deserializer);
+        return crate::dto::catalog_keys::CatalogKeysDto {
+            tmdb: var_tmdb,
+            mal: var_mal,
+        };
+    }
+}
+
+impl SseDecode for crate::dto::catalog_keys::CatalogServiceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::dto::catalog_keys::CatalogServiceDto::Tmdb,
+            1 => crate::dto::catalog_keys::CatalogServiceDto::Mal,
+            _ => unreachable!("Invalid variant for CatalogServiceDto: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for crate::dto::stream::ChapterViewDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3887,6 +4024,19 @@ impl SseDecode for i64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         deserializer.cursor.read_i64::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for crate::dto::catalog_keys::KeyVerdictDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::dto::catalog_keys::KeyVerdictDto::Accepted,
+            1 => crate::dto::catalog_keys::KeyVerdictDto::Rejected,
+            2 => crate::dto::catalog_keys::KeyVerdictDto::Unchecked,
+            _ => unreachable!("Invalid variant for KeyVerdictDto: {}", inner),
+        };
     }
 }
 
@@ -5933,164 +6083,174 @@ fn pde_ffi_dispatcher_primary_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         1 => wire__crate__api__browse__by_genre_impl(port, ptr, rust_vec_len, data_len),
-        2 => {
+        2 => wire__crate__api__catalog_keys__catalog_keys_impl(port, ptr, rust_vec_len, data_len),
+        3 => {
             wire__crate__api__follow__check_followed_updates_impl(port, ptr, rust_vec_len, data_len)
         }
-        3 => wire__crate__api__update__check_update_impl(port, ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__browse__discover_impl(port, ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__update__download_update_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__downloads__downloads_cancel_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__downloads__downloads_enqueue_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__downloads__downloads_list_impl(port, ptr, rust_vec_len, data_len),
-        9 => {
+        4 => wire__crate__api__update__check_update_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__browse__discover_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__update__download_update_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__downloads__downloads_cancel_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__downloads__downloads_enqueue_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__downloads__downloads_list_impl(port, ptr, rust_vec_len, data_len),
+        10 => {
             wire__crate__api__downloads__downloads_relocate_impl(port, ptr, rust_vec_len, data_len)
         }
-        10 => wire__crate__api__downloads__downloads_remove_impl(port, ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__downloads__downloads_retry_impl(port, ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__downloads__downloads_save_settings_impl(
+        11 => wire__crate__api__downloads__downloads_remove_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__downloads__downloads_retry_impl(port, ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__downloads__downloads_save_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        13 => {
+        14 => {
             wire__crate__api__downloads__downloads_settings_impl(port, ptr, rust_vec_len, data_len)
         }
-        14 => wire__crate__api__downloads__downloads_use_folder_impl(
+        15 => wire__crate__api__downloads__downloads_use_folder_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => wire__crate__api__subtitle__fetch_cues_impl(port, ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__scene__find_scene_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__detail__forget_match_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__browse__genre_covers_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__browse__genres_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__settings__get_settings_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__highlights__highlight_add_impl(port, ptr, rust_vec_len, data_len),
-        23 => {
+        16 => wire__crate__api__subtitle__fetch_cues_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__scene__find_scene_impl(port, ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__detail__forget_match_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__browse__genre_covers_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__browse__genres_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__settings__get_settings_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__highlights__highlight_add_impl(port, ptr, rust_vec_len, data_len),
+        24 => {
             wire__crate__api__highlights__highlight_remove_impl(port, ptr, rust_vec_len, data_len)
         }
-        24 => wire__crate__api__highlights__highlights_all_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__highlights__highlights_of_chapter_impl(
+        25 => wire__crate__api__highlights__highlights_all_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__highlights__highlights_of_chapter_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__browse__home_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__home__home_part_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__home__home_quick_latest_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__home__home_stored_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__session__init_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__foundation__init_app_impl(port, ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__library__library_add_search_impl(port, ptr, rust_vec_len, data_len),
-        33 => {
+        27 => wire__crate__api__browse__home_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__home__home_part_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__home__home_quick_latest_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__home__home_stored_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__session__init_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__foundation__init_app_impl(port, ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__library__library_add_search_impl(port, ptr, rust_vec_len, data_len),
+        34 => {
             wire__crate__api__library__library_clear_history_impl(port, ptr, rust_vec_len, data_len)
         }
-        34 => wire__crate__api__library__library_clear_searches_impl(
+        35 => wire__crate__api__library__library_clear_searches_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__library__library_continue_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__library__library_favorites_impl(port, ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__library__library_history_impl(port, ptr, rust_vec_len, data_len),
-        38 => {
+        36 => wire__crate__api__library__library_continue_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__library__library_favorites_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__library__library_history_impl(port, ptr, rust_vec_len, data_len),
+        39 => {
             wire__crate__api__library__library_is_favorite_impl(port, ptr, rust_vec_len, data_len)
         }
-        39 => {
+        40 => {
             wire__crate__api__library__library_last_progress_impl(port, ptr, rust_vec_len, data_len)
         }
-        40 => wire__crate__api__library__library_preference_impl(port, ptr, rust_vec_len, data_len),
-        41 => {
+        41 => wire__crate__api__library__library_preference_impl(port, ptr, rust_vec_len, data_len),
+        42 => {
             wire__crate__api__library__library_progress_for_impl(port, ptr, rust_vec_len, data_len)
         }
-        42 => wire__crate__api__library__library_remove_progress_impl(
+        43 => wire__crate__api__library__library_remove_progress_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => {
+        44 => {
             wire__crate__api__library__library_save_progress_impl(port, ptr, rust_vec_len, data_len)
         }
-        44 => wire__crate__api__library__library_searches_impl(port, ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__library__library_set_preference_impl(
+        45 => wire__crate__api__library__library_searches_impl(port, ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__library__library_set_preference_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__library__library_set_unit_order_impl(
+        47 => wire__crate__api__library__library_set_unit_order_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__library__library_toggle_favorite_impl(
+        48 => wire__crate__api__library__library_toggle_favorite_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__library__library_unit_order_impl(port, ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__detail__media_detail_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__detail__media_detail_stored_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__network__network_state_impl(port, ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__offline__offline_subtitles_impl(port, ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__offline__offline_subtitles_from_fd_impl(
+        49 => wire__crate__api__library__library_unit_order_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__detail__media_detail_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__detail__media_detail_stored_impl(port, ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__network__network_state_impl(port, ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__offline__offline_subtitles_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__offline__offline_subtitles_from_fd_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        54 => wire__crate__api__offline__offline_subtitles_from_path_impl(
+        55 => wire__crate__api__offline__offline_subtitles_from_path_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => wire__crate__api__offline__offline_title_impl(port, ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__play__open_chapter_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__play__open_episode_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__play__open_novel_chapter_impl(port, ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__scene__open_scene_impl(port, ptr, rust_vec_len, data_len),
-        60 => wire__crate__api__play__parse_stream_payload_impl(port, ptr, rust_vec_len, data_len),
-        61 => wire__crate__api__sources__ping_source_impl(port, ptr, rust_vec_len, data_len),
-        62 => wire__crate__api__play__preload_novel_chapter_impl(port, ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__prepare__prepare_ahead_impl(port, ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__people__profile_impl(port, ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__settings__save_settings_impl(port, ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__scene__scene_quota_impl(port, ptr, rust_vec_len, data_len),
-        67 => wire__crate__api__browse__search_impl(port, ptr, rust_vec_len, data_len),
-        68 => wire__crate__api__people__search_people_impl(port, ptr, rust_vec_len, data_len),
-        69 => wire__crate__api__detail__select_source_impl(port, ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__network__set_offline_mode_impl(port, ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__sources__set_source_enabled_impl(port, ptr, rust_vec_len, data_len),
-        72 => wire__crate__api__browse__source_candidates_impl(port, ptr, rust_vec_len, data_len),
-        73 => wire__crate__api__sources__source_logo_impl(port, ptr, rust_vec_len, data_len),
-        74 => wire__crate__api__sources__sources_status_impl(port, ptr, rust_vec_len, data_len),
-        75 => wire__crate__api__play__stream_plan_impl(port, ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__torrent__torrent_choices_impl(port, ptr, rust_vec_len, data_len),
-        77 => {
+        56 => wire__crate__api__offline__offline_title_impl(port, ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__play__open_chapter_impl(port, ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__play__open_episode_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__play__open_novel_chapter_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__scene__open_scene_impl(port, ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__play__parse_stream_payload_impl(port, ptr, rust_vec_len, data_len),
+        62 => wire__crate__api__sources__ping_source_impl(port, ptr, rust_vec_len, data_len),
+        63 => wire__crate__api__play__preload_novel_chapter_impl(port, ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__prepare__prepare_ahead_impl(port, ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__people__profile_impl(port, ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__catalog_keys__remove_catalog_key_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        67 => {
+            wire__crate__api__catalog_keys__save_catalog_key_impl(port, ptr, rust_vec_len, data_len)
+        }
+        68 => wire__crate__api__settings__save_settings_impl(port, ptr, rust_vec_len, data_len),
+        69 => wire__crate__api__scene__scene_quota_impl(port, ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__browse__search_impl(port, ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__people__search_people_impl(port, ptr, rust_vec_len, data_len),
+        72 => wire__crate__api__detail__select_source_impl(port, ptr, rust_vec_len, data_len),
+        73 => wire__crate__api__network__set_offline_mode_impl(port, ptr, rust_vec_len, data_len),
+        74 => wire__crate__api__sources__set_source_enabled_impl(port, ptr, rust_vec_len, data_len),
+        75 => wire__crate__api__browse__source_candidates_impl(port, ptr, rust_vec_len, data_len),
+        76 => wire__crate__api__sources__source_logo_impl(port, ptr, rust_vec_len, data_len),
+        77 => wire__crate__api__sources__sources_status_impl(port, ptr, rust_vec_len, data_len),
+        78 => wire__crate__api__play__stream_plan_impl(port, ptr, rust_vec_len, data_len),
+        79 => wire__crate__api__torrent__torrent_choices_impl(port, ptr, rust_vec_len, data_len),
+        80 => {
             wire__crate__api__torrent__torrent_save_settings_impl(port, ptr, rust_vec_len, data_len)
         }
-        78 => wire__crate__api__torrent__torrent_settings_impl(port, ptr, rust_vec_len, data_len),
-        79 => wire__crate__api__torrent__torrent_start_impl(port, ptr, rust_vec_len, data_len),
-        80 => wire__crate__api__torrent__torrent_status_impl(port, ptr, rust_vec_len, data_len),
-        81 => wire__crate__api__torrent__torrent_stop_impl(port, ptr, rust_vec_len, data_len),
-        82 => wire__crate__api__translate__translate_texts_impl(port, ptr, rust_vec_len, data_len),
-        83 => wire__crate__api__translate__translation_paused_until_impl(
+        81 => wire__crate__api__torrent__torrent_settings_impl(port, ptr, rust_vec_len, data_len),
+        82 => wire__crate__api__torrent__torrent_start_impl(port, ptr, rust_vec_len, data_len),
+        83 => wire__crate__api__torrent__torrent_status_impl(port, ptr, rust_vec_len, data_len),
+        84 => wire__crate__api__torrent__torrent_stop_impl(port, ptr, rust_vec_len, data_len),
+        85 => wire__crate__api__translate__translate_texts_impl(port, ptr, rust_vec_len, data_len),
+        86 => wire__crate__api__translate__translation_paused_until_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        84 => wire__crate__api__detail__units_impl(port, ptr, rust_vec_len, data_len),
-        85 => wire__crate__api__detail__units_stored_impl(port, ptr, rust_vec_len, data_len),
+        87 => wire__crate__api__detail__units_impl(port, ptr, rust_vec_len, data_len),
+        88 => wire__crate__api__detail__units_stored_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -6103,7 +6263,7 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        21 => wire__crate__api__foundation__halo_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__foundation__halo_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -6217,6 +6377,48 @@ impl flutter_rust_bridge::IntoIntoDart<crate::dto::sources::CatalogDetailDto>
     for crate::dto::sources::CatalogDetailDto
 {
     fn into_into_dart(self) -> crate::dto::sources::CatalogDetailDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::dto::catalog_keys::CatalogKeysDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.tmdb.into_into_dart().into_dart(),
+            self.mal.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::dto::catalog_keys::CatalogKeysDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::dto::catalog_keys::CatalogKeysDto>
+    for crate::dto::catalog_keys::CatalogKeysDto
+{
+    fn into_into_dart(self) -> crate::dto::catalog_keys::CatalogKeysDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::dto::catalog_keys::CatalogServiceDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Tmdb => 0.into_dart(),
+            Self::Mal => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::dto::catalog_keys::CatalogServiceDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::dto::catalog_keys::CatalogServiceDto>
+    for crate::dto::catalog_keys::CatalogServiceDto
+{
+    fn into_into_dart(self) -> crate::dto::catalog_keys::CatalogServiceDto {
         self
     }
 }
@@ -6854,6 +7056,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::dto::cards::HomeSectionDto>
     for crate::dto::cards::HomeSectionDto
 {
     fn into_into_dart(self) -> crate::dto::cards::HomeSectionDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::dto::catalog_keys::KeyVerdictDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Accepted => 0.into_dart(),
+            Self::Rejected => 1.into_dart(),
+            Self::Unchecked => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::dto::catalog_keys::KeyVerdictDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::dto::catalog_keys::KeyVerdictDto>
+    for crate::dto::catalog_keys::KeyVerdictDto
+{
+    fn into_into_dart(self) -> crate::dto::catalog_keys::KeyVerdictDto {
         self
     }
 }
@@ -8562,6 +8786,30 @@ impl SseEncode for crate::dto::sources::CatalogDetailDto {
     }
 }
 
+impl SseEncode for crate::dto::catalog_keys::CatalogKeysDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.tmdb, serializer);
+        <bool>::sse_encode(self.mal, serializer);
+    }
+}
+
+impl SseEncode for crate::dto::catalog_keys::CatalogServiceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::dto::catalog_keys::CatalogServiceDto::Tmdb => 0,
+                crate::dto::catalog_keys::CatalogServiceDto::Mal => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for crate::dto::stream::ChapterViewDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -8933,6 +9181,23 @@ impl SseEncode for i64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         serializer.cursor.write_i64::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for crate::dto::catalog_keys::KeyVerdictDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::dto::catalog_keys::KeyVerdictDto::Accepted => 0,
+                crate::dto::catalog_keys::KeyVerdictDto::Rejected => 1,
+                crate::dto::catalog_keys::KeyVerdictDto::Unchecked => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 

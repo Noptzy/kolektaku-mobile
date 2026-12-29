@@ -5,6 +5,7 @@ use application::ports::{
 };
 use application::sources::ResolveSources;
 use domain::media::MediaKind;
+use infrastructure::catalog::access::CatalogAccess;
 use infrastructure::config::SourceSettings;
 use infrastructure::storage::SqliteSourceLinkStore;
 
@@ -38,6 +39,11 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
     ) -> Self {
         self.torrent_indexes = Arc::new(indexes);
         self.torrent = engine;
+        self
+    }
+
+    pub fn with_catalog_access(mut self, access: CatalogAccess) -> Self {
+        self.catalog_access = access;
         self
     }
 

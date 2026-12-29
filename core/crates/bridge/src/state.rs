@@ -7,6 +7,7 @@ use application::ports::{
 };
 use application::settings::AppSettingsStore;
 use application::sources::{SourceDirectory, SourceHealth, SourceSwitches};
+use infrastructure::catalog::access::CatalogAccess;
 use infrastructure::config::SourceSettings;
 use infrastructure::download::{EpisodeDownloader, GatedBytes};
 use infrastructure::http::{HttpClient, NetworkGate, ReqwestClient, ResponseCache};
@@ -53,6 +54,7 @@ pub struct AppState<C: MetadataCatalog> {
     pub network: Arc<NetworkGate>,
     pub torrent_indexes: Arc<Vec<Arc<dyn TorrentIndex>>>,
     pub torrent: Arc<dyn TorrentEngine>,
+    pub catalog_access: CatalogAccess,
 }
 
 impl<C: MetadataCatalog + 'static> AppState<C> {
@@ -143,6 +145,7 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             scene,
             translator: translation.clone(),
             translation_health: translation,
+            catalog_access: CatalogAccess::new(http.clone(), http.clone(), &[]),
             http,
             downloads,
             downloader,
