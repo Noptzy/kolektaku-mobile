@@ -1,10 +1,10 @@
 const aboutNotes = (
-  version: '0.8.2',
+  version: '0.8.3',
   lines: [
-    'Film dan series sekarang memakai pemutar Kolektaku penuh, jadi tombolnya tidak lagi bertabrakan.',
-    'Subtitle Indonesia yang berhenti di tengah video diganti otomatis dengan terjemahan dari Inggris.',
-    'Film dan series ikut muncul di halaman Cari.',
-    'Resolusi film, tampilan subtitle, dan waktu subtitle bisa diatur langsung dari pemutar.',
+    'Anime memakai sumber cepat sebagai pilihan pertama, jadi episode mulai jauh lebih cepat.',
+    'Film dan series terus dicoba ulang dan punya sumber cadangan.',
+    'Koleksi menampilkan semua jenis jadi satu, lengkap dengan filter.',
+    'Halaman film dan series punya pemeran, info, judul terkait, dan sinopsis tiap episode.',
   ],
 );
 
