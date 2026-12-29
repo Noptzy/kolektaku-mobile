@@ -1,10 +1,16 @@
 import '../../../src/rust/dto/cues.dart';
+import '../../../src/rust/dto/settings.dart';
 import '../../../src/rust/dto/stream_extras.dart';
+import 'translation_logic.dart';
 
 const _shortestVideo = Duration(minutes: 10);
 const _enough = 0.7;
 const incompleteSubtitleNotice =
     'Subtitle Indonesia video ini tidak lengkap, jadi dipakai terjemahan '
+    'dari Inggris.';
+
+const missingSubtitleNotice =
+    'Subtitle Indonesia video ini gagal dimuat, jadi dipakai terjemahan '
     'dari Inggris.';
 
 Duration lastLineOf(List<CueDto> cues) => cues.isEmpty
@@ -19,3 +25,14 @@ bool stopsEarly(List<CueDto> cues, Duration length) {
 SubtitleDto? fullEnglish(List<SubtitleDto> tracks) => tracks
     .where((track) => track.language == 'en' && track.variant == 'full')
     .firstOrNull;
+
+SubtitleDto? englishInstead(
+  List<SubtitleDto> tracks,
+  SubtitleDto track,
+  TranslationLanguageDto translation,
+) {
+  final own = trackLanguageOf(translation);
+  final english = fullEnglish(tracks);
+  final replaceable = own != null && own != 'en' && track.language == own;
+  return replaceable ? english : null;
+}
