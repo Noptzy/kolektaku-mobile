@@ -4,6 +4,9 @@ import '../../src/rust/dto/settings.dart';
 import '../detail/episode_info_map.dart';
 import 'auto_next_banner.dart';
 import 'controls_visibility.dart';
+import 'player/own_controls_view.dart';
+import 'player/playback_engine.dart';
+import 'player/player_session.dart';
 import 'player/standby_panel.dart';
 import 'player/watch_player_view.dart';
 import 'server_flow.dart';
@@ -48,7 +51,7 @@ class WatchStage extends StatelessWidget {
     return StandbyPanel(
       title: watchTitle(request, controller.current),
       imageUrl: watchBackdrop(request, infos, controller.current),
-      onBack: onBack,
+      onBack: request.isFilm && !fullscreen ? null : onBack,
       message: message,
       detail: detail,
       onRetry: onRetry,
@@ -69,27 +72,7 @@ class WatchStage extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        WatchPlayerView(
-          session: session,
-          title: request.title,
-          episodeLine: watchEpisodeLine(request, infos, controller.current),
-          onEpisodes: controller.units.isEmpty || !fullscreen
-              ? null
-              : onEpisodes,
-          fullscreen: fullscreen,
-          showChrome: !controller.inPip,
-          controlsVisible: controls.visible,
-          onToggleControls: controls.toggle,
-          onInteract: controls.interacted,
-          onFullscreen: onFullscreen,
-          onBack: onBack,
-          audioPage: audioPage,
-          audioLabel: currentAudioLabel(controller),
-          settings: settings,
-          skips: controller.units.length > 1,
-          onPrevious: _goTo(controller.previous),
-          onNext: _goTo(controller.next),
-        ),
+        _player(session),
         if (!controller.inPip)
           TorrentNotice(notice: controller.notice, session: session),
         if (controller.next != null && !controller.inPip)
@@ -98,6 +81,36 @@ class WatchStage extends StatelessWidget {
             label: 'Episode berikutnya',
           ),
       ],
+    );
+  }
+
+  Widget _player(PlayerSession session) {
+    if (session.engine case final OwnControlsEngine engine) {
+      return OwnControlsView(
+        session: session,
+        engine: engine,
+        settings: settings,
+        onFullscreen: onFullscreen,
+      );
+    }
+    return WatchPlayerView(
+      session: session,
+      title: request.title,
+      episodeLine: watchEpisodeLine(request, infos, controller.current),
+      onEpisodes: controller.units.isEmpty || !fullscreen ? null : onEpisodes,
+      fullscreen: fullscreen,
+      showChrome: !controller.inPip,
+      controlsVisible: controls.visible,
+      onToggleControls: controls.toggle,
+      onInteract: controls.interacted,
+      onFullscreen: onFullscreen,
+      onBack: onBack,
+      audioPage: audioPage,
+      audioLabel: currentAudioLabel(controller),
+      settings: settings,
+      skips: controller.units.length > 1,
+      onPrevious: _goTo(controller.previous),
+      onNext: _goTo(controller.next),
     );
   }
 }

@@ -66,21 +66,22 @@ List<SettingChoice> settingChoices({
         value: audioLabel ?? 'Server',
         page: audioPage,
       ),
-    (
-      id: 'speed',
-      icon: LucideIcons.gauge,
-      label: 'Kecepatan',
-      title: 'Kecepatan',
-      value: speedLabel(speed),
-      page: (close) => speedOptions(
-        current: speed,
-        onPicked: (next) {
-          session.setSpeed(next);
-          onInteract();
-          close();
-        },
+    if (session.hasSpeeds)
+      (
+        id: 'speed',
+        icon: LucideIcons.gauge,
+        label: 'Kecepatan',
+        title: 'Kecepatan',
+        value: speedLabel(speed),
+        page: (close) => speedOptions(
+          current: speed,
+          onPicked: (next) {
+            session.setSpeed(next);
+            onInteract();
+            close();
+          },
+        ),
       ),
-    ),
   ];
 }
 

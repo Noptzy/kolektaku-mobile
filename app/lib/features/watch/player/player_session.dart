@@ -144,6 +144,8 @@ class PlayerSession {
     return _seek(clamped);
   }
 
+  bool get hasSpeeds => engine is! OwnControlsEngine;
+
   Future<void> setSpeed(double speed) => engine.setSpeed(speed);
 
   double? _speedBeforeHold;

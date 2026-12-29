@@ -1,0 +1,153 @@
+use domain::film::{FilmDetail, FilmEpisode, FilmPlayback, FilmProgress, FilmSeason, FilmTarget};
+
+use super::credits::TrailerDto;
+use super::films::{FilmCardDto, FilmTargetDto};
+use super::stream_extras::SubtitleDto;
+use crate::error::BridgeError;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FilmSeasonDto {
+    pub number: u32,
+    pub name: String,
+    pub episode_count: u32,
+}
+
+impl From<&FilmSeason> for FilmSeasonDto {
+    fn from(season: &FilmSeason) -> Self {
+        Self {
+            number: season.number,
+            name: season.name.clone(),
+            episode_count: season.episode_count,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FilmEpisodeDto {
+    pub number: u32,
+    pub title: Option<String>,
+    pub thumbnail_url: Option<String>,
+}
+
+impl From<&FilmEpisode> for FilmEpisodeDto {
+    fn from(episode: &FilmEpisode) -> Self {
+        Self {
+            number: episode.number,
+            title: episode.title.clone(),
+            thumbnail_url: episode.thumbnail_url.clone(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FilmDetailDto {
+    pub card: FilmCardDto,
+    pub original_title: Option<String>,
+    pub backdrop_url: Option<String>,
+    pub overview: String,
+    pub genres: Vec<String>,
+    pub minutes: Option<u32>,
+    pub trailer: Option<TrailerDto>,
+    pub seasons: Vec<FilmSeasonDto>,
+}
+
+impl From<&FilmDetail> for FilmDetailDto {
+    fn from(detail: &FilmDetail) -> Self {
+        Self {
+            card: (&detail.card).into(),
+            original_title: detail.original_title.clone(),
+            backdrop_url: detail.backdrop_url.clone(),
+            overview: detail.overview.clone(),
+            genres: detail.genres.clone(),
+            minutes: detail.minutes,
+            trailer: detail.trailer.as_ref().map(Into::into),
+            seasons: detail.seasons.iter().map(Into::into).collect(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FilmPlaybackDto {
+    pub html: String,
+    pub allowed_host: String,
+    pub subtitles: Vec<SubtitleDto>,
+}
+
+impl From<&FilmPlayback> for FilmPlaybackDto {
+    fn from(playback: &FilmPlayback) -> Self {
+        Self {
+            html: playback.page.html.clone(),
+            allowed_host: playback.page.allowed_host.clone(),
+            subtitles: playback.subtitles.iter().map(Into::into).collect(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FilmProgressDto {
+    pub target: FilmTargetDto,
+    pub title: String,
+    pub poster_url: Option<String>,
+    pub position_secs: f64,
+    pub length_secs: f64,
+    pub finished: bool,
+}
+
+impl From<&FilmProgress> for FilmProgressDto {
+    fn from(progress: &FilmProgress) -> Self {
+        Self {
+            target: progress.target.into(),
+            title: progress.title.clone(),
+            poster_url: progress.poster_url.clone(),
+            position_secs: progress.position_secs,
+            length_secs: progress.length_secs,
+            finished: progress.is_finished(),
+        }
+    }
+}
+
+impl FilmProgressDto {
+    pub(crate) fn at(self, now_secs: u64) -> Result<FilmProgress, BridgeError> {
+        Ok(FilmProgress {
+            target: FilmTarget::try_from(self.target)?,
+            title: self.title,
+            poster_url: self.poster_url,
+            position_secs: self.position_secs,
+            length_secs: self.length_secs,
+            updated_at_secs: now_secs,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use domain::film::{FilmCard, FilmRef};
+
+    use super::*;
+
+    #[test]
+    fn a_detail_carries_its_seasons() {
+        let mut detail = FilmDetail::new(FilmCard::new(FilmRef::series(1), "A"));
+        detail.seasons.push(FilmSeason {
+            number: 1,
+            name: "Musim 1".into(),
+            episode_count: 7,
+        });
+        assert_eq!(FilmDetailDto::from(&detail).seasons[0].episode_count, 7);
+    }
+
+    #[test]
+    fn progress_is_stamped_when_it_comes_in() {
+        let inside = FilmProgress {
+            target: FilmTarget::new(FilmRef::movie(1), None).unwrap(),
+            title: "A".into(),
+            poster_url: None,
+            position_secs: 99.0,
+            length_secs: 100.0,
+            updated_at_secs: 5,
+        };
+        let dto = FilmProgressDto::from(&inside);
+        assert!(dto.finished);
+        assert_eq!(dto.at(5).unwrap(), inside);
+    }
+}

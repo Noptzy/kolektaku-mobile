@@ -1,10 +1,10 @@
 const aboutNotes = (
-  version: '0.8.0',
+  version: '0.8.1',
   lines: [
-    'Halaman baru Data judul di Pengaturan untuk mengisi kunci TMDB dan MyAnimeList milikmu sendiri.',
-    'Dengan kunci TMDB, thumbnail dan judul episode diambil dari TMDB, sinopsis tampil dalam bahasa Indonesia bila tersedia, dan layanan resmi di Indonesia ikut ditampilkan.',
-    'Dengan kunci MyAnimeList, sinopsis dan data anime yang kosong ikut dilengkapi.',
-    'Tanpa kunci, aplikasi tetap berjalan seperti biasa.',
+    'Halaman baru Film & series, dibuka dari Beranda. Daftarnya memakai kunci TMDB di Pengaturan > Data judul.',
+    'Film dan series diputar langsung di aplikasi dan bisa dilanjutkan dari posisi terakhir.',
+    'Subtitle berbahasa Inggris diterjemahkan otomatis bila subtitle Indonesia belum ada.',
+    'Film belum bisa diunduh atau dijadikan favorit.',
   ],
 );
 
@@ -13,6 +13,7 @@ const aboutLines = [
   'Judul episode dan sinopsis dari MyAnimeList.',
   'Thumbnail episode, judul episode, dan sinopsis Indonesia dari TMDB bila '
       'kuncinya diisi.',
+  'Daftar film dan series dari TMDB.',
   'Pencarian dari gambar oleh trace.moe.',
   'Video, komik, dan novel diambil dari situs pihak ketiga yang bisa '
       'dimatikan di Kelola sumber.',

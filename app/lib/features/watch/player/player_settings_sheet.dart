@@ -49,6 +49,8 @@ class _PlayerSettingsSheetState extends State<PlayerSettingsSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.choices.isEmpty)
+          const Text('Belum ada yang bisa diatur untuk video ini.'),
         for (final choice in widget.choices)
           SettingRow(
             choice: choice,

@@ -9,6 +9,9 @@ import '../features/collection/collection_screen.dart';
 import '../features/detail/detail_request.dart';
 import '../features/detail/detail_screen.dart';
 import '../features/downloads/downloads_screen.dart';
+import '../features/films/film_detail_screen.dart';
+import '../features/films/film_watch_route.dart';
+import '../features/films/films_screen.dart';
 import '../features/genre/genre_list_screen.dart';
 import '../features/genre/genre_titles_screen.dart';
 import '../features/home/home_screen.dart';
@@ -33,6 +36,7 @@ import '../widgets/app_shell.dart';
 import '../widgets/fade_branches.dart';
 import 'page_transitions.dart';
 import 'routes.dart';
+import '../src/rust/dto/films.dart';
 import '../src/rust/dto/media.dart';
 
 const startRoute = String.fromEnvironment(
@@ -109,6 +113,16 @@ GoRouter createRouter({
       _route(
         Routes.detail,
         (state) => DetailScreen(request: state.extra! as DetailRequest),
+      ),
+      _route(Routes.films, (state) => const FilmsScreen()),
+      _route(
+        Routes.film,
+        (state) => FilmDetailScreen(film: state.extra! as FilmRefDto),
+      ),
+      _route(
+        Routes.filmWatch,
+        (state) => FilmWatchRoute(request: state.extra! as WatchRequest),
+        motion: PageMotion.fade,
       ),
       _route(
         Routes.profile,

@@ -9,6 +9,7 @@ import '../../widgets/swipe_sheet.dart';
 import '../home/resume_card.dart';
 import 'player/clock_format.dart';
 import 'watch_controller.dart';
+import 'watch_labels.dart';
 
 const _thumbWidth = 112.0;
 const _thumbAspect = 16 / 9;
@@ -21,11 +22,13 @@ class ResumeSheetInfo {
     required this.title,
     required this.coverUrl,
     required this.episode,
+    this.unit,
   });
 
   final String title;
   final String? coverUrl;
   final double episode;
+  final String? unit;
 }
 
 String resumeSummary(
@@ -33,7 +36,7 @@ String resumeSummary(
   Duration position,
   Duration? length,
 ) {
-  final unit = resumeMeta(MediaKindDto.anime, info.episode);
+  final unit = info.unit ?? resumeMeta(MediaKindDto.anime, info.episode);
   final spot = formatClock(position);
   if (length == null) return '$unit · $spot';
   return '$unit · $spot dari ${formatClock(length)}';
@@ -174,6 +177,9 @@ class ResumeAsker {
           title: controller.request.title,
           coverUrl: controller.request.coverUrl,
           episode: controller.current,
+          unit: controller.request.isFilm
+              ? unitTag(controller.request, controller.current)
+              : null,
         ),
       );
       _asking = false;

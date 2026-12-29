@@ -10,7 +10,7 @@ Duration parseClock(String text) {
 }
 
 Duration? shownPosition(WidgetTester tester) {
-  final finder = find.textContaining(' / ');
+  final finder = find.textContaining(RegExp(r'^\d+:\d.* / \d+:\d'));
   if (finder.evaluate().isEmpty) return null;
   final text = tester.widget<Text>(finder.first).data!;
   return parseClock(text.split(' / ').first);

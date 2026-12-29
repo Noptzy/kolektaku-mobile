@@ -20,6 +20,7 @@ class WatchInfo extends StatelessWidget {
     this.playing = (source: null, server: null),
     this.onChangeServer,
     this.downloadTarget,
+    this.showSource = true,
   });
 
   final LoadedEpisode? loaded;
@@ -29,6 +30,7 @@ class WatchInfo extends StatelessWidget {
   final PlayingParts playing;
   final VoidCallback? onChangeServer;
   final DownloadTargetDto? downloadTarget;
+  final bool showSource;
 
   @override
   Widget build(BuildContext context) {
@@ -49,26 +51,28 @@ class WatchInfo extends StatelessWidget {
             episodeLine: episodeLine,
             synopsis: synopsis,
           ),
-          IntrinsicHeight(
-            child: Row(
-              spacing: Spacing.sm,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: SourceButton(
-                    source: playing.source ?? playing.server ?? 'Pilih server',
-                    server: playing.source == null ? null : playing.server,
-                    onPressed: onChangeServer,
+          if (showSource)
+            IntrinsicHeight(
+              child: Row(
+                spacing: Spacing.sm,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: SourceButton(
+                      source:
+                          playing.source ?? playing.server ?? 'Pilih server',
+                      server: playing.source == null ? null : playing.server,
+                      onPressed: onChangeServer,
+                    ),
                   ),
-                ),
-                if (downloadTarget != null)
-                  DownloadPlayingButton(
-                    target: downloadTarget!,
-                    stream: loaded?.stream,
-                  ),
-              ],
+                  if (downloadTarget != null)
+                    DownloadPlayingButton(
+                      target: downloadTarget!,
+                      stream: loaded?.stream,
+                    ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

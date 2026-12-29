@@ -20,7 +20,7 @@ fn rank(video: &RawVideo) -> Option<u8> {
     Some(kind + u8::from(video.official != Some(true)))
 }
 
-fn pick_trailer(videos: Vec<RawVideo>) -> Option<Trailer> {
+pub fn pick_trailer(videos: Vec<RawVideo>) -> Option<Trailer> {
     videos
         .into_iter()
         .filter(|video| video.site.as_deref() == Some("YouTube"))

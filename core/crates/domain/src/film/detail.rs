@@ -1,0 +1,58 @@
+use super::FilmCard;
+use crate::media::Trailer;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FilmSeason {
+    pub number: u32,
+    pub name: String,
+    pub episode_count: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FilmEpisode {
+    pub number: u32,
+    pub title: Option<String>,
+    pub thumbnail_url: Option<String>,
+    pub air_day: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FilmDetail {
+    pub card: FilmCard,
+    pub original_title: Option<String>,
+    pub backdrop_url: Option<String>,
+    pub overview: String,
+    pub genres: Vec<String>,
+    pub minutes: Option<u32>,
+    pub trailer: Option<Trailer>,
+    pub seasons: Vec<FilmSeason>,
+}
+
+impl FilmDetail {
+    pub fn new(card: FilmCard) -> Self {
+        Self {
+            card,
+            original_title: None,
+            backdrop_url: None,
+            overview: String::new(),
+            genres: Vec::new(),
+            minutes: None,
+            trailer: None,
+            seasons: Vec::new(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::film::FilmRef;
+
+    #[test]
+    fn a_new_detail_wraps_its_card() {
+        let card = FilmCard::new(FilmRef::series(1396), "Breaking Bad");
+        let detail = FilmDetail::new(card.clone());
+        assert_eq!(detail.card, card);
+        assert!(detail.seasons.is_empty() && detail.overview.is_empty());
+    }
+}

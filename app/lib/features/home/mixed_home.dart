@@ -9,6 +9,7 @@ import '../../src/rust/dto/sources.dart';
 import '../../widgets/hero_slide.dart';
 import '../../widgets/media_rail.dart';
 import '../../widgets/top10_rail.dart';
+import '../films/home_films.dart';
 import 'genre_grid.dart';
 import 'home_actions.dart';
 import 'home_mix.dart';
@@ -155,6 +156,7 @@ class MixedHome extends StatelessWidget {
         if (resume.isNotEmpty) ResumeRail(items: resume, actions: actions),
         _top(favored, other),
         _rail(favored, 'latest', fresh: true),
+        const HomeFilms(),
         _genres(favored),
         _rail(favored, 'seasonal', skip: _alreadyShown(hero, favored, other)),
         _rail(other, 'latest', fresh: true),

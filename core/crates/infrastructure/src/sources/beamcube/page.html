@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<iframe id="player" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+<script>
+(() => {
+const address = "{{address}}";
+const origin = "{{origin}}";
+const frame = document.getElementById("player");
+const tell = (name, data) => window.flutter_inappwebview.callHandler("embed", name, data.time || 0, data.duration || 0);
+const send = (command, extra) => frame.contentWindow.postMessage({ player: "beamcube", command, ...extra }, origin);
+window.addEventListener("message", (event) => {
+const data = event.data;
+if (event.source !== frame.contentWindow || event.origin !== origin) return;
+if (!data || data.player !== "beamcube") return;
+if (data.event === "ready" || data.event === "play") send("unmute");
+tell(data.event, data);
+});
+let asked = 0;
+document.addEventListener("fullscreenchange", () => {
+if (document.fullscreenElement) return document.exitFullscreen();
+if (Date.now() - asked < 3000) return;
+asked = Date.now();
+tell("fullscreen", {});
+});
+window.embed = {
+open: (seconds) => { frame.src = address + "&start=" + Math.max(0, Math.floor(seconds)); },
+play: () => send("play"),
+pause: () => send("pause"),
+seek: (seconds) => send("seek", { time: seconds }),
+};
+})();
+</script>
+</body>
+</html>

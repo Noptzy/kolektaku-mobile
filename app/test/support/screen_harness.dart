@@ -19,6 +19,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import 'fake_catalog_gateway.dart';
 import 'fake_catalog_key_gateway.dart';
 import 'fake_download_gateway.dart';
+import 'fake_film_gateway.dart';
 import 'fake_highlight_gateway.dart';
 import 'fake_library_gateway.dart';
 import 'fake_settings_gateway.dart';
@@ -61,6 +62,7 @@ class ScreenHarness {
   final FakeNetworkGateway network = FakeNetworkGateway();
   final FakeOfflineGateway offline = FakeOfflineGateway();
   final FakeTorrentGateway torrent = FakeTorrentGateway();
+  final FakeFilmGateway films = FakeFilmGateway();
   final FakeCatalogKeyGateway catalogKeys = FakeCatalogKeyGateway();
   final StreamController<bool> online = StreamController<bool>.broadcast();
   final List<Visit> visits = [];
@@ -71,6 +73,9 @@ class ScreenHarness {
     Routes.detail,
     Routes.profile,
     Routes.watch,
+    Routes.films,
+    Routes.film,
+    Routes.filmWatch,
     Routes.read,
     Routes.novel,
     Routes.settings,
@@ -95,6 +100,7 @@ class ScreenHarness {
     offlineGatewayProvider.overrideWithValue(offline),
     torrentGatewayProvider.overrideWithValue(torrent),
     catalogKeyGatewayProvider.overrideWithValue(catalogKeys),
+    filmGatewayProvider.overrideWithValue(films),
     connectivityProvider.overrideWithValue(FakeConnectivity(online.stream)),
   ];
 

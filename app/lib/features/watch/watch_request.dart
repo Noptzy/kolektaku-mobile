@@ -1,4 +1,7 @@
+import '../../src/rust/dto/films.dart';
 import '../../src/rust/dto/media.dart';
+
+typedef FilmPlace = ({FilmRefDto reference, int season});
 
 class SceneEstimate {
   const SceneEstimate({required this.at, this.sourceLength});
@@ -21,6 +24,7 @@ class WatchRequest {
     this.scene,
     this.synopsis,
     this.downloadId,
+    this.film,
   });
 
   final MediaRefDto reference;
@@ -35,8 +39,11 @@ class WatchRequest {
   final SceneEstimate? scene;
   final String? synopsis;
   final int? downloadId;
+  final FilmPlace? film;
 
   bool get fromDownload => downloadId != null;
+
+  bool get isFilm => film != null;
 
   WatchRequest copyWith({
     double? episode,
@@ -59,6 +66,7 @@ class WatchRequest {
       scene: clearStart ? null : scene,
       synopsis: synopsis,
       downloadId: downloadId,
+      film: film,
     );
   }
 }

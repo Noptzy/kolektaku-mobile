@@ -1,6 +1,7 @@
 pub mod app_info;
 pub mod download;
 pub mod error;
+pub mod film;
 pub mod highlight;
 pub mod library;
 pub mod matching;

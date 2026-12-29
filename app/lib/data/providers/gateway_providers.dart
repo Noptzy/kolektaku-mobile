@@ -4,6 +4,7 @@ import '../gateways/bridge_catalog_gateway.dart';
 import '../gateways/bridge_library_gateway.dart';
 import '../gateways/catalog_gateway.dart';
 import '../gateways/catalog_key_gateway.dart';
+import '../gateways/film_gateway.dart';
 import '../gateways/highlight_gateway.dart';
 import '../gateways/library_gateway.dart';
 import '../gateways/network_gateway.dart';
@@ -20,6 +21,10 @@ final catalogGatewayProvider = Provider<CatalogGateway>(
 
 final catalogKeyGatewayProvider = Provider<CatalogKeyGateway>(
   (ref) => const BridgeCatalogKeyGateway(),
+);
+
+final filmGatewayProvider = Provider<FilmGateway>(
+  (ref) => const BridgeFilmGateway(),
 );
 
 final libraryGatewayProvider = Provider<LibraryGateway>(

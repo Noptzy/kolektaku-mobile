@@ -1,0 +1,103 @@
+use domain::film::{FilmCard, FilmDetail, FilmRef, FilmSeason};
+use serde::Deserialize;
+
+use super::listing::{poster_url, score_of, year_of};
+use crate::catalog::tmdb::schema::RawVideos;
+use crate::catalog::tmdb::title::{pick_trailer, written};
+use crate::catalog::tmdb::url::backdrop_url;
+
+#[derive(Debug, Deserialize)]
+pub struct RawDetail {
+    #[serde(alias = "name")]
+    pub title: Option<String>,
+    #[serde(alias = "original_name")]
+    pub original_title: Option<String>,
+    pub overview: Option<String>,
+    pub poster_path: Option<String>,
+    pub backdrop_path: Option<String>,
+    #[serde(alias = "first_air_date")]
+    pub release_date: Option<String>,
+    pub vote_average: Option<f32>,
+    pub runtime: Option<u32>,
+    #[serde(default)]
+    pub genres: Vec<RawGenre>,
+    #[serde(default)]
+    pub seasons: Vec<RawFilmSeason>,
+    pub videos: Option<RawVideos>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct RawGenre {
+    pub name: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct RawFilmSeason {
+    pub season_number: u32,
+    pub name: Option<String>,
+    #[serde(default)]
+    pub episode_count: u32,
+}
+
+fn seasons_of(raw: Vec<RawFilmSeason>) -> Vec<FilmSeason> {
+    raw.into_iter()
+        .filter(|season| season.season_number > 0 && season.episode_count > 0)
+        .map(|season| FilmSeason {
+            number: season.season_number,
+            name: written(season.name)
+                .unwrap_or_else(|| format!("Season {}", season.season_number)),
+            episode_count: season.episode_count,
+        })
+        .collect()
+}
+
+pub fn map_detail(raw: RawDetail, reference: FilmRef) -> Option<FilmDetail> {
+    let title = written(raw.title)?;
+    let mut card = FilmCard::new(reference, title.clone());
+    card.poster_url = poster_url(raw.poster_path.as_deref());
+    card.year = year_of(raw.release_date.as_deref());
+    card.score = score_of(raw.vote_average);
+    let mut detail = FilmDetail::new(card);
+    detail.original_title = written(raw.original_title).filter(|original| *original != title);
+    detail.backdrop_url = backdrop_url(raw.backdrop_path.as_deref());
+    detail.overview = written(raw.overview).unwrap_or_default();
+    detail.genres = raw.genres.into_iter().map(|genre| genre.name).collect();
+    detail.minutes = raw.runtime.filter(|minutes| *minutes > 0);
+    detail.trailer = raw.videos.and_then(|videos| pick_trailer(videos.results));
+    detail.seasons = seasons_of(raw.seasons);
+    Some(detail)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fixtures;
+
+    fn read(json: &str, reference: FilmRef) -> Option<FilmDetail> {
+        map_detail(serde_json::from_str(json).unwrap(), reference)
+    }
+
+    #[test]
+    fn a_movie_keeps_its_length_genres_and_trailer() {
+        let film = read(&fixtures::tmdb("film.json"), FilmRef::movie(693_134)).unwrap();
+        assert_eq!(film.card.title, "Dune: Bagian Dua");
+        assert_eq!(film.original_title.as_deref(), Some("Dune: Part Two"));
+        assert_eq!(film.minutes, Some(167));
+        assert_eq!(film.genres, vec!["Cerita Fiksi", "Petualangan"]);
+        assert_eq!(film.trailer.unwrap().video_id, "uji-trailer");
+        assert!(film.seasons.is_empty());
+    }
+
+    #[test]
+    fn a_series_lists_its_regular_seasons() {
+        let show = read(&fixtures::tmdb("show.json"), FilmRef::series(1399)).unwrap();
+        assert_eq!(show.seasons.len(), 8);
+        assert_eq!(show.seasons[0].number, 1);
+        assert_eq!(show.seasons[0].episode_count, 10);
+    }
+
+    #[test]
+    fn a_film_without_a_title_is_not_shown() {
+        assert!(read(r#"{"title":" "}"#, FilmRef::movie(1)).is_none());
+    }
+}

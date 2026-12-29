@@ -47,7 +47,7 @@ pub fn key_check_url(base: &str) -> String {
     format!("{base}/3/authentication")
 }
 
-fn image_url(size: &str, path: Option<&str>) -> Option<String> {
+pub fn image_url(size: &str, path: Option<&str>) -> Option<String> {
     let path = path?.trim();
     (path.starts_with('/') && path.len() > 1).then(|| format!("{IMAGES}/{size}{path}"))
 }

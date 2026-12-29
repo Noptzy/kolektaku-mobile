@@ -14,6 +14,7 @@ import '../../widgets/dock_inset.dart';
 import '../../widgets/refresh_on_visible.dart';
 import '../../widgets/scroll_to_top_host.dart';
 import '../detail/detail_request.dart';
+import '../films/home_films.dart';
 import 'hero_auto_play.dart';
 import 'home_actions.dart';
 import 'home_first_paint.dart';
@@ -35,6 +36,7 @@ class HomeScreen extends ConsumerWidget {
 
   Future<void> _refresh(WidgetRef ref) async {
     _refreshLibrary(ref);
+    ref.invalidate(homeFilmsProvider);
     for (final kind in _kinds) {
       ref.invalidate(genresProvider(kind));
     }

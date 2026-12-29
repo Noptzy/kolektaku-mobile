@@ -1,5 +1,6 @@
 mod availability;
 mod client;
+mod films;
 mod model;
 mod schema;
 mod search;

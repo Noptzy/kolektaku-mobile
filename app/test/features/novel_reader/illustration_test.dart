@@ -47,7 +47,15 @@ void main() {
     await tester.pumpWidget(
       host(const NovelBlockDto(isImage: true, text: 'https://cdn.test/a.jpg')),
     );
-    await tester.pump();
+    final picture = find.byType(Image).first;
+    await tester.runAsync(
+      () => precacheImage(
+        tester.widget<Image>(picture).image,
+        tester.element(picture),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getSize(picture).height, greaterThan(0));
     await tester.tap(find.byKey(const Key('illustration')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('illustration-large')), findsOneWidget);

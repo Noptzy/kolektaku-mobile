@@ -143,6 +143,7 @@ class _WatchDetailsState extends State<WatchDetails> {
             playing: playingParts(_controller.loaded, widget.sourceNames),
             onChangeServer: _changeServer,
             downloadTarget: playingTarget(_controller.request),
+            showSource: !_controller.request.isFilm,
           ),
           ShortFilmGuard(controller: _controller),
           Expanded(

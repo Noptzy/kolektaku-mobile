@@ -61,6 +61,10 @@ pub fn tmdb(name: &str) -> String {
     read("tmdb", name)
 }
 
+pub fn beamcube(name: &str) -> String {
+    read("beamcube", name)
+}
+
 pub fn mal_api(name: &str) -> String {
     read("mal_api", name)
 }

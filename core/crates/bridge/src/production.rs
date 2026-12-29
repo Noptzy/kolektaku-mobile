@@ -13,7 +13,9 @@ use infrastructure::http::{
 };
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::{SourceEnv, SourceRegistry, all_defaults};
-use infrastructure::sources::{doh_hosts, share_page_cache, torrent_defaults, torrent_indexes};
+use infrastructure::sources::{
+    doh_hosts, film_defaults, film_player, share_page_cache, torrent_defaults, torrent_indexes,
+};
 use infrastructure::torrent::RqbitEngine;
 
 use crate::error::BridgeError;
@@ -68,6 +70,7 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<BlendedCatalog
     let torrent_sites = merge(&torrent_defaults(), cached.as_ref()).settings;
     let every_site: Vec<_> = settings.iter().chain(&torrent_sites).cloned().collect();
     doh.set_hosts(doh_hosts(&every_site));
+    let films = film_player(&plain, &merge(&film_defaults(), cached.as_ref()).settings);
     let env = SourceEnv {
         http: plain.clone(),
         clock: clock.clone(),
@@ -129,6 +132,7 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<BlendedCatalog
         .with_fresh_catalog(fresh_catalog)
         .with_background_catalog(background_catalog)
         .with_catalog_access(kit.access)
+        .with_film_player(films)
         .with_source_sites(every_site)
         .with_torrent(
             torrents,
