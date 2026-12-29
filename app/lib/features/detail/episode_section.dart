@@ -22,6 +22,7 @@ class EpisodeSection extends StatefulWidget {
     required this.onOpen,
     this.focus,
     this.infos = const {},
+    this.notes = const {},
     this.art,
   });
 
@@ -33,6 +34,7 @@ class EpisodeSection extends StatefulWidget {
   final ValueChanged<UnitDto> onOpen;
   final double? focus;
   final EpisodeInfos infos;
+  final EpisodeNotes notes;
   final String? art;
 
   @override
@@ -97,6 +99,7 @@ class _EpisodeSectionState extends State<EpisodeSection> {
               unit: unit,
               kind: widget.kind,
               info: widget.infos[unit.number],
+              note: widget.notes[unit.number],
               progress: widget.progress[unit.number],
               highlighted: unit.number == _highlight,
               onTap: () => widget.onOpen(unit),

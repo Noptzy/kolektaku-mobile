@@ -100,11 +100,13 @@ SourceLinkDto link(
 DetailViewDto catalogView({
   MediaDetailDto? head,
   List<SourceLinkDto>? sources,
+  bool matching = false,
 }) {
   return DetailViewDto(
     catalog: CatalogDetailDto(
       detail: head ?? detail(),
       sources: sources ?? [link('kura', name: 'Kuramanime')],
+      matching: matching,
     ),
   );
 }

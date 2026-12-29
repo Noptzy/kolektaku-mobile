@@ -7,7 +7,7 @@ import 'package:kolektaku/features/watch/player/playback_engine.dart';
 
 const _page = (
   html: '<html></html>',
-  allowedHost: 'player.test',
+  allowedHosts: ['player.test'],
   frameScript: '',
 );
 const _source = PlayableSource(url: 'film:1');
@@ -95,7 +95,7 @@ void main() {
   testWidgets('says so when nothing plays in time', (tester) async {
     final stage = _Stage();
     await stage.open(tester);
-    await tester.pump(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 26));
     expect(stage.now.failure, embedFailure);
     await stage.engine.dispose();
   });

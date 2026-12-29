@@ -2,9 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
+import 'player/player_overlays.dart';
 import 'player/player_session.dart';
-
-const waitingNotice = 'Menunggu data torrent…';
 
 class TorrentNotice extends StatelessWidget {
   const TorrentNotice({super.key, required this.notice, this.session});
@@ -18,14 +17,20 @@ class TorrentNotice extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([notice, waiting]),
       builder: (context, _) {
-        final text = notice.value ?? (waiting.value ? waitingNotice : null);
+        final text =
+            notice.value ?? (waiting.value ? session?.plan.notice : null);
         if (text == null) return const SizedBox.shrink();
         final theme = ShadTheme.of(context);
         return Align(
           alignment: Alignment.topCenter,
           child: Container(
             key: const Key('torrent-notice'),
-            margin: const EdgeInsets.all(Spacing.md),
+            margin: const EdgeInsets.fromLTRB(
+              Spacing.md,
+              belowPlayerTitle,
+              Spacing.md,
+              0,
+            ),
             padding: const EdgeInsets.symmetric(
               horizontal: Spacing.md,
               vertical: Spacing.sm,

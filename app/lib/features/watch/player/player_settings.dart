@@ -24,6 +24,7 @@ Listenable settingChanges(PlayerSession session) => Listenable.merge([
   session.quality,
   session.extras.tracks,
   session.extras.trackId,
+  session.extras.offer.tracks,
   session.extras.subtitle,
   session.extras.subtitleShift,
   session.extras.subtitleCues.status,

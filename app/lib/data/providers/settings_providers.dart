@@ -4,7 +4,7 @@ import '../../src/rust/dto/settings.dart';
 import 'gateway_providers.dart';
 
 const defaultSettings = SettingsDto(
-  prefersAnime: true,
+  homeFocus: HomeFocusDto.anime,
   subtitleLanguage: SubtitleLanguageDto.indonesian,
   subtitleSize: SubtitleSizeDto.medium,
   subtitleColor: SubtitleColorDto.white,

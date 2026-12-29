@@ -1,17 +1,18 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/library.dart';
 import '../../src/rust/dto/sources.dart';
 import '../downloads/download_launch.dart';
 import '../profile/profile_request.dart';
+import '../watch/quick/quick_source.dart';
 import 'characters_section.dart';
 import 'detail_actions.dart';
 import 'detail_extras.dart';
 import 'detail_header.dart';
 import 'detail_info.dart';
+import 'detail_notice.dart';
 import 'detail_providers.dart';
 import 'detail_request.dart';
 import 'detail_synopsis.dart';
@@ -34,6 +35,7 @@ class DetailBody extends ConsumerWidget {
     required this.request,
     required this.tab,
     required this.units,
+    required this.sourceCount,
     required this.descending,
     required this.focus,
     required this.actions,
@@ -52,6 +54,7 @@ class DetailBody extends ConsumerWidget {
   final DetailRequest request;
   final DetailTab tab;
   final AsyncValue<UnitsDto> units;
+  final int sourceCount;
   final bool descending;
   final double? focus;
   final DetailActions actions;
@@ -71,21 +74,8 @@ class DetailBody extends ConsumerWidget {
       slivers: [
         SliverToBoxAdapter(child: DetailHeader(info: info)),
         const SliverToBoxAdapter(child: SizedBox(height: Spacing.lg)),
-        if (request.notice != null)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.screenGutter,
-                0,
-                Spacing.screenGutter,
-                Spacing.lg,
-              ),
-              child: ShadAlert(
-                key: const Key('detail-notice'),
-                description: Text(request.notice!),
-              ),
-            ),
-          ),
+        if (request.notice case final notice?)
+          SliverToBoxAdapter(child: DetailNotice(text: notice)),
         SliverToBoxAdapter(
           child: DetailSynopsis(
             info: info,
@@ -106,7 +96,7 @@ class DetailBody extends ConsumerWidget {
         ),
         SliverToBoxAdapter(
           child: SourceRow(
-            canPick: (view.catalog?.sources.length ?? 0) > 1,
+            canPick: sourceCount > 1,
             onPick: onPickSource,
             onWrong: onWrong,
           ),
@@ -124,8 +114,10 @@ class DetailBody extends ConsumerWidget {
             kind: request.kind,
             source: units.value?.source,
             loaded: units.value?.units.length,
-            expected: info.unitCount,
-            canSwitch: (view.catalog?.sources.length ?? 0) > 1,
+            expected: units.value?.source == quickSource
+                ? null
+                : info.unitCount,
+            canSwitch: sourceCount > 1,
           ),
         ),
         SliverToBoxAdapter(

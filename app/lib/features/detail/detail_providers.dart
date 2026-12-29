@@ -1,12 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/keep_for.dart';
+import '../../data/gateways/catalog_gateway.dart';
 import '../../data/providers/gateway_providers.dart';
 import '../../src/rust/dto/library.dart';
 import '../../src/rust/dto/sources.dart';
 import 'detail_request.dart';
 
 typedef UnitsArgs = ({DetailRequest request, String? source});
+
+Future<DetailViewDto?> _glance(
+  CatalogGateway gateway,
+  DetailRequest request,
+) async {
+  try {
+    return await gateway.detailGlance(request.kind, request.reference);
+  } on Object {
+    return null;
+  }
+}
 
 final detailProvider = StreamProvider.autoDispose
     .family<DetailViewDto, DetailRequest>((ref, request) async* {
@@ -18,6 +30,7 @@ final detailProvider = StreamProvider.autoDispose
       } on Object {
         stored = null;
       }
+      stored ??= await _glance(gateway, request);
       if (stored != null) yield stored;
       try {
         yield await gateway.detail(request.kind, request.reference);

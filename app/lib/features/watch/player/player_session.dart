@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart';
-
 import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 
 import '../../../data/providers/settings_providers.dart';
 import '../../../platform/stream_resolver.dart';
@@ -10,11 +10,14 @@ import 'playback_engine.dart';
 import 'player_extras.dart';
 import 'progress_throttle.dart';
 import 'resume_point.dart';
+import 'retry_plan.dart';
+import 'stream_recovery.dart';
 import 'video_quality.dart';
+
+export 'retry_plan.dart';
 
 typedef Refetch = Future<ResolvedStream> Function();
 const holdSpeed = 2.0;
-const retryWait = Duration(seconds: 3);
 
 typedef ProgressSink = void Function(Duration position, Duration length);
 
@@ -26,14 +29,15 @@ class PlayerSession {
     this._onProgress,
     this.skipStep = const Duration(seconds: 10),
     this.settings = defaultSettings,
-    this.keepTrying = false,
+    this.plan = RetryPlan.once,
+    this._onGiveUp,
     this._release,
     CueLoader? cueLoader,
   }) {
     extras = PlayerExtras(
       engine: engine,
       settings: settings,
-      cueLoader: cueLoader ?? loadCuesFromCore,
+      cueLoader: cueLoaderFor(engine, cueLoader ?? loadCuesFromCore),
       seek: _seek,
     );
   }
@@ -44,8 +48,8 @@ class PlayerSession {
   late final PlayerExtras extras;
   final ValueNotifier<int> quality = ValueNotifier(0);
   final ValueNotifier<String?> failure = ValueNotifier(null);
-  final ValueNotifier<bool> waiting = ValueNotifier(false);
-  final bool keepTrying;
+  final RetryPlan plan;
+  final VoidCallback? _onGiveUp;
   final Future<void> Function()? _release;
 
   ResolvedStream _stream;
@@ -53,9 +57,13 @@ class PlayerSession {
   final ProgressSink? _onProgress;
   final ProgressThrottle _throttle = ProgressThrottle();
   final ResumePoint _resume = ResumePoint();
-  bool _refetched = false;
-  bool _recovering = false;
+  late final StreamRecovery _recovery = StreamRecovery(
+    plan: plan,
+    reopen: _reopen,
+  );
   bool _closed = false;
+
+  ValueListenable<bool> get waiting => _recovery.waiting;
 
   List<StreamSourceDto> get sources => _stream.set.sources;
 
@@ -68,6 +76,7 @@ class PlayerSession {
   }
 
   Future<void> _open(Duration at) async {
+    _recovery.startFrom(at);
     final source = sources[quality.value.clamp(0, sources.length - 1)];
     await engine.open(
       PlayableSource(url: source.url, headers: _stream.headers),
@@ -82,6 +91,7 @@ class PlayerSession {
       _recover(snapshot.failure!);
       return;
     }
+    _recovery.observe(snapshot);
     _resume.observe(snapshot.position);
     unawaited(extras.onLength(snapshot.duration));
     if (snapshot.playing) extras.onPosition(snapshot.position);
@@ -91,34 +101,27 @@ class PlayerSession {
     }
   }
 
-  Future<void> _recover(String reason) async {
-    if (_recovering || _closed) return;
-    if (_refetched && !keepTrying) {
-      failure.value = reason;
-      return;
-    }
-    _recovering = true;
-    _refetched = true;
-    waiting.value = keepTrying;
-    if (keepTrying) await Future<void>.delayed(retryWait);
+  Future<void> _recover(String reason) => _recovery.run(
+    reason,
+    onGiveUp: (problem) {
+      final giveUp = _onGiveUp;
+      giveUp == null ? failure.value = problem : giveUp();
+    },
+  );
+
+  Future<void> _reopen() async {
     final resumeAt = _resume.resolve(engine.snapshot.value.position);
-    try {
-      _stream = await _refetch();
-      extras.load(_stream.set);
-      quality.value = quality.value.clamp(0, sources.length - 1);
-      failure.value = null;
-      await _open(resumeAt);
-    } on Object catch (error) {
-      failure.value = error.toString();
-    } finally {
-      _recovering = false;
-      if (!_closed) waiting.value = false;
-    }
+    _stream = await _refetch();
+    if (_closed) return;
+    extras.load(_stream.set);
+    quality.value = quality.value.clamp(0, sources.length - 1);
+    failure.value = null;
+    await _open(resumeAt);
   }
 
   Future<void> retry() async {
     failure.value = null;
-    _refetched = false;
+    _recovery.forgive();
     await _recover('retry');
   }
 
@@ -132,6 +135,7 @@ class PlayerSession {
 
   Future<void> _seek(Duration target) {
     _resume.aim(target);
+    _recovery.startFrom(target);
     return engine.seekTo(target);
   }
 
@@ -180,7 +184,7 @@ class PlayerSession {
     extras.dispose();
     quality.dispose();
     failure.dispose();
-    waiting.dispose();
+    _recovery.dispose();
     await _release?.call();
   }
 }

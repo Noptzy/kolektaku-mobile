@@ -4,6 +4,8 @@ import '../../src/rust/dto/sources.dart';
 import '../home/resume_card.dart';
 
 typedef EpisodeInfos = Map<double, EpisodeInfoDto>;
+typedef EpisodeNote = ({String meta, String summary});
+typedef EpisodeNotes = Map<double, EpisodeNote>;
 
 EpisodeInfos episodeInfosOf(DetailViewDto? view) {
   final episodes = view?.catalog?.detail.episodes ?? const <EpisodeInfoDto>[];

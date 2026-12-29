@@ -119,11 +119,8 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
       info: info,
     );
     final links = view.catalog?.sources ?? const <SourceLinkDto>[];
-    final args = (request: _request, source: _source);
-    final shown = shownUnits(
-      ref.watch(unitsProvider(args)),
-      ref.watch(storedUnitsProvider(args)).value,
-    );
+    final shown = watchUnits(ref, _request, view, _source);
+    final pickable = pickableLinks(ref, view, _request.kind);
     final units = shown.units;
     final last = ref.watch(lastProgressProvider(_request)).value;
     final favorite = ref.watch(isFavoriteProvider(_request)).value ?? false;
@@ -140,11 +137,10 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
             releaseLabel: releaseDateLabel(info.startDate),
           );
     final manual = links.any((link) => link.manual);
-    final doubt = doubtfulLink(
-      kind: _request.kind,
-      links: links,
-      current: current,
-    );
+    final doubt = shown.onQuick
+        ? null
+        : doubtfulLink(kind: _request.kind, links: links, current: current);
+    final playing = shown.onQuick ? _source : current;
     Future<void> guarded(Future<void> Function() play) async {
       if (doubt != null && !await actions.askBeforePlaying(doubt)) return;
       await play();
@@ -159,25 +155,30 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
             request: _request,
             tab: _tab,
             units: units,
+            sourceCount: pickable.length,
             descending: order == UnitOrderDto.desc,
             focus: last?.unitNumber,
             actions: actions,
             onTab: (tab) => setState(() => _tab = tab),
-            onPickSource: () => _pickSource(links, current),
-            onWrong: () => _fix(actions, current, manual),
+            onPickSource: () => _pickSource(pickable, current),
+            onWrong: () => _fix(
+              actions,
+              shown.onQuick ? links.firstOrNull?.source : current,
+              manual,
+            ),
             doubt: doubt,
             onConfirm: () => actions.confirmMatch(doubt!),
             onToggleOrder: () => _toggleOrder(order == UnitOrderDto.desc),
             onRetryUnits: () => ref.invalidate(unitsProvider),
             onPlay: (unit) =>
-                guarded(() => actions.play(unit, source: current)),
+                guarded(() => actions.play(unit, source: playing)),
           ),
         ),
         if (shown.checking) const UnitsCheckingNote(),
         DetailCtaBar(
           plan: plan,
           isFavorite: favorite,
-          onPlay: () => guarded(() => actions.playPlan(plan, source: current)),
+          onPlay: () => guarded(() => actions.playPlan(plan, source: playing)),
           onFavorite: actions.toggleFavorite,
         ),
       ],

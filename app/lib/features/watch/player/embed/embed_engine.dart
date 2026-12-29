@@ -3,32 +3,38 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../../src/rust/dto/cues.dart';
+import '../../../../src/rust/dto/stream_extras.dart';
 import '../playback_engine.dart';
 import '../video_quality.dart';
 import 'embed_clock.dart';
 import 'embed_event.dart';
-import 'embed_link.dart';
+import 'embed_frames.dart';
+import 'embed_subtitles.dart';
 import 'embed_web_view.dart';
 
 const embedFailure = 'Judul ini belum bisa diputar. Coba lagi sebentar lagi.';
 const _tick = Duration(milliseconds: 250);
 const _nearTarget = Duration(seconds: 3);
 
-typedef _Shown = ({EmbedPage page, EmbedLink link, GlobalKey key});
-
-class EmbedPlaybackEngine implements PlaybackEngine, LiveQualities {
+class EmbedPlaybackEngine
+    implements PlaybackEngine, LiveQualities, LiveSubtitles {
   EmbedPlaybackEngine({
     required this.pageOf,
-    this.surface = embedWebView,
-    this.patience = const Duration(seconds: 30),
+    EmbedSurface surface = embedWebView,
+    this.patience = const Duration(seconds: 25),
     DateTime Function()? now,
-  }) : _clock = EmbedClock(now: now);
+  }) : _clock = EmbedClock(now: now) {
+    _frames = EmbedFrames(surface: surface, onEvent: _hear, onBroken: _fail);
+  }
 
   final EmbedPage? Function(String url) pageOf;
-  final EmbedSurface surface;
   final Duration patience;
   final EmbedClock _clock;
-  final ValueNotifier<_Shown?> _shown = ValueNotifier(null);
+  late final EmbedFrames _frames;
+  late final EmbedSubtitles _subtitles = EmbedSubtitles(
+    ask: (label) => unawaited(_frames.link?.subtitle(label)),
+  );
   final ValueNotifier<PlaybackSnapshot> _snapshot = ValueNotifier(
     const PlaybackSnapshot(),
   );
@@ -48,17 +54,13 @@ class EmbedPlaybackEngine implements PlaybackEngine, LiveQualities {
   ValueListenable<List<VideoQuality>> get liveQualities => _qualities;
 
   @override
-  Widget get view => IgnorePointer(
-    child: ValueListenableBuilder<_Shown?>(
-      valueListenable: _shown,
-      builder: (context, shown, _) => shown == null
-          ? const SizedBox.shrink()
-          : KeyedSubtree(
-              key: shown.key,
-              child: surface(shown.page, shown.link),
-            ),
-    ),
-  );
+  ValueListenable<List<SubtitleDto>> get liveSubtitles => _subtitles.tracks;
+
+  @override
+  Future<List<CueDto>> linesOf(String url) => _subtitles.read(url);
+
+  @override
+  Widget get view => _frames.view;
 
   @override
   Future<void> open(
@@ -75,23 +77,10 @@ class EmbedPlaybackEngine implements PlaybackEngine, LiveQualities {
       ..hear(start);
     _deadline?.cancel();
     _deadline = Timer(patience, _fail);
-    final link = _newLink();
-    _shown.value = (page: page, link: link, key: GlobalKey());
+    _subtitles.reset();
+    final link = _frames.show(page);
     _publish();
     unawaited(link.open(start));
-  }
-
-  EmbedLink _newLink() {
-    late final EmbedLink link;
-    bool current() => !_disposed && _shown.value?.link == link;
-    return link = EmbedLink(
-      onEvent: (event) {
-        if (current()) _hear(event);
-      },
-      onBroken: () {
-        if (current()) _fail();
-      },
-    );
   }
 
   void _hear(EmbedEvent event) {
@@ -118,6 +107,12 @@ class EmbedPlaybackEngine implements PlaybackEngine, LiveQualities {
         _ticker?.cancel();
       case EmbedSignal.qualities:
         _qualities.value = qualitiesOfHeights(event.heights);
+      case EmbedSignal.tracks:
+        _subtitles.list(event.tracks);
+        return;
+      case EmbedSignal.lines:
+        _subtitles.hear(event.lines);
+        return;
       case EmbedSignal.error:
         return _fail();
     }
@@ -126,12 +121,14 @@ class EmbedPlaybackEngine implements PlaybackEngine, LiveQualities {
 
   void _begin() {
     _started = true;
-    if (_speed != 1) unawaited(_shown.value?.link.speed(_speed));
+    if (_speed != 1) unawaited(_frames.link?.speed(_speed));
     _deadline?.cancel();
     _clock.start();
     _ticker?.cancel();
-    _ticker = Timer.periodic(_tick, (_) => _publish());
+    _ticker = Timer.periodic(_tick, (_) => _beat());
   }
+
+  void _beat() => _clock.silentFor(patience) ? _fail() : _publish();
 
   bool _isStale(Duration at) =>
       _target != null && (at - _target!).abs() > _nearTarget;
@@ -161,16 +158,16 @@ class EmbedPlaybackEngine implements PlaybackEngine, LiveQualities {
   }
 
   @override
-  Future<void> play() async => _shown.value?.link.play();
+  Future<void> play() async => _frames.link?.play();
 
   @override
-  Future<void> pause() async => _shown.value?.link.pause();
+  Future<void> pause() async => _frames.link?.pause();
 
   @override
   Future<void> seekTo(Duration position) async {
     _target = position;
     _publish();
-    await _shown.value?.link.seek(position);
+    await _frames.link?.seek(position);
   }
 
   @override
@@ -178,22 +175,22 @@ class EmbedPlaybackEngine implements PlaybackEngine, LiveQualities {
     _speed = speed;
     _clock.run(speed);
     _publish();
-    if (_started) await _shown.value?.link.speed(speed);
+    if (_started) await _frames.link?.speed(speed);
   }
 
   @override
   Future<List<VideoQuality>> qualities() async => _qualities.value;
 
   @override
-  Future<void> selectQuality(String? id) async =>
-      _shown.value?.link.quality(id);
+  Future<void> selectQuality(String? id) async => _frames.link?.quality(id);
 
   @override
   Future<void> dispose() async {
     _disposed = true;
     _deadline?.cancel();
     _ticker?.cancel();
-    _shown.value = null;
+    _frames.close();
+    _subtitles.dispose();
     _snapshot.dispose();
     _qualities.dispose();
   }

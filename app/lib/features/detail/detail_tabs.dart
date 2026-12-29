@@ -1,9 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/media.dart';
-import '../../widgets/pressable.dart';
+import '../../widgets/tab_strip.dart';
 
 enum DetailTab { units, characters, info, related }
 
@@ -28,53 +26,10 @@ class DetailTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-    final scheme = theme.colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: scheme.border)),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
-        child: Row(
-          children: [
-            for (final tab in DetailTab.values)
-              Pressable(
-                onTap: () => onChanged(tab),
-                selected: tab == selected,
-                minSize: Sizes.touchTarget,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: tab == selected
-                            ? scheme.primary
-                            : const Color(0x00000000),
-                        width: 3,
-                      ),
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Spacing.md,
-                      vertical: Spacing.md,
-                    ),
-                    child: Text(
-                      tabLabel(tab, kind),
-                      style: theme.textTheme.small.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: tab == selected
-                            ? scheme.foreground
-                            : scheme.mutedForeground,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+    return TabStrip(
+      tabs: {for (final tab in DetailTab.values) tab: tabLabel(tab, kind)},
+      selected: selected,
+      onChanged: onChanged,
     );
   }
 }

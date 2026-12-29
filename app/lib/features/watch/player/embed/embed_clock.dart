@@ -26,6 +26,8 @@ class EmbedClock {
 
   bool get stalled => _running && _silence > _silenceLimit;
 
+  bool silentFor(Duration limit) => _running && _silence > limit;
+
   void run(double rate) {
     _known = position;
     if (_running) _heardAt = _now();

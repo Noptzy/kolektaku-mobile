@@ -1,10 +1,19 @@
 import 'package:kolektaku/data/gateways/film_gateway.dart';
+import 'package:kolektaku/src/rust/dto/embed.dart';
 import 'package:kolektaku/src/rust/dto/film_detail.dart';
+import 'package:kolektaku/src/rust/dto/film_facts.dart';
 import 'package:kolektaku/src/rust/dto/films.dart';
 import 'package:kolektaku/src/rust/dto/stream_extras.dart';
 
 const dune = FilmRefDto(kind: FilmKindDto.movie, id: 693134);
 const breakingBad = FilmRefDto(kind: FilmKindDto.series, id: 1396);
+
+const noFacts = FilmFactsDto(
+  makers: [],
+  networks: [],
+  studios: [],
+  countries: [],
+);
 
 FilmCardDto filmNamed(String title, FilmRefDto reference) =>
     FilmCardDto(reference: reference, title: title, year: 2024, score: 8.1);
@@ -15,12 +24,14 @@ FilmProgressDto watchedFilm(
   int episode = 0,
   double position = 600,
   bool finished = false,
+  int updated = 0,
 }) => FilmProgressDto(
   target: FilmTargetDto(reference: reference, season: season, episode: episode),
   title: 'Judul tersimpan',
   positionSecs: position,
   lengthSecs: 6000,
   finished: finished,
+  updatedAtSecs: BigInt.from(updated),
 );
 
 typedef BrowseCall = ({
@@ -38,10 +49,14 @@ class FakeFilmGateway implements FilmGateway {
   Object? openError;
   List<FilmSeasonDto> seasons = const [];
   List<FilmEpisodeDto> episodeList = const [];
+  FilmFactsDto facts = noFacts;
+  List<CastMemberDto> cast = const [];
+  List<FilmCardDto> related = const [];
   List<SubtitleDto> subtitles = const [];
   List<FilmProgressDto> watched = [];
   final List<BrowseCall> browsed = [];
   final List<FilmTargetDto> opened = [];
+  final List<int> attempts = [];
   final List<FilmProgressDto> saved = [];
   final List<FilmRefDto> forgotten = [];
   final List<int> seasonsAsked = [];
@@ -75,6 +90,9 @@ class FakeFilmGateway implements FilmGateway {
       genres: const ['Petualangan'],
       minutes: 167,
       seasons: seasons,
+      facts: facts,
+      cast: cast,
+      related: related,
     );
   }
 
@@ -85,13 +103,14 @@ class FakeFilmGateway implements FilmGateway {
   }
 
   @override
-  Future<FilmPlaybackDto> open(FilmTargetDto target) async {
+  Future<EmbedPlaybackDto> open(FilmTargetDto target, int attempt) async {
+    attempts.add(attempt);
     opened.add(target);
     final problem = openError;
     if (problem != null) throw problem;
-    return FilmPlaybackDto(
+    return EmbedPlaybackDto(
       html: '<html></html>',
-      allowedHost: 'player.test',
+      allowedHosts: const ['player.test'],
       frameScript: 'dress()',
       subtitles: subtitles,
     );
@@ -118,4 +137,16 @@ class FakeFilmGateway implements FilmGateway {
         if (entry.target.reference != reference) entry,
     ];
   }
+
+  @override
+  Future<List<FilmProgressDto>> history() async => watched;
+
+  @override
+  Future<void> remove(FilmTargetDto target) async => watched = [
+    for (final entry in watched)
+      if (entry.target != target) entry,
+  ];
+
+  @override
+  Future<void> clearHistory() async => watched = [];
 }
