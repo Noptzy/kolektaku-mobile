@@ -1,9 +1,11 @@
 const aboutNotes = (
   version: '0.8.4',
   lines: [
+    'Rating, sinopsis, dan pilihan musim juga ada saat menonton, untuk anime dan series.',
     'Film dan series yang dilanjutkan dari menit terakhir tidak lagi macet di "Memuat…".',
-    'Pemberitahuan coba lagi tidak lagi menimpa tulisan "Memuat…".',
-    'Episode anime dari sumber cepat mulai tepat dari posisi yang kamu tinggalkan.',
+    'Subtitle Indonesia yang gagal dimuat terus dicoba lagi sampai muncul.',
+    'Pilihan aktif terisi seperti tombol dan meluncur melar saat berpindah tab.',
+    'Kucing Kolektaku menemani saat video dimuat.',
   ],
 );
 
