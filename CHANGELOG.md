@@ -2,6 +2,20 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.8.0] — 2026-12-29
+
+Data anime lebih lengkap dari TMDB dan MyAnimeList, memakai kunci milikmu sendiri.
+
+### Ditambahkan
+- Halaman Data judul di Pengaturan untuk mengisi kunci TMDB dan MyAnimeList. Kunci diperiksa sebelum disimpan, hanya ada di HP, dan bisa dicabut kapan saja.
+- Dengan kunci TMDB: thumbnail dan judul episode dari TMDB, sinopsis bahasa Indonesia bila tersedia, trailer dan banner yang belum ada, serta daftar layanan resmi di Indonesia dari JustWatch.
+- Dengan kunci MyAnimeList: sinopsis, dan skor, durasi, tanggal, serta studio yang masih kosong.
+- Logo dan atribusi TMDB di halaman Tentang.
+
+### Diubah
+- Thumbnail dan judul episode memakai TMDB lebih dulu bila kuncinya diisi. Episode yang kosong diisi dari sumber sebelumnya. Tanpa kunci, aplikasi berjalan seperti versi 0.7.1.
+- Halaman detail yang tersimpan di HP dihapus setelah 150 hari.
+
 ## [0.7.1] — 2026-12-15
 
 Beranda langsung tampil di pemasangan baru, foto per episode, indeks torrent ketiga, dan seek torrent yang cepat.

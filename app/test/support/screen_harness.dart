@@ -17,6 +17,7 @@ import 'package:kolektaku/features/home/hero_auto_play.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import 'fake_catalog_gateway.dart';
+import 'fake_catalog_key_gateway.dart';
 import 'fake_download_gateway.dart';
 import 'fake_highlight_gateway.dart';
 import 'fake_library_gateway.dart';
@@ -60,6 +61,7 @@ class ScreenHarness {
   final FakeNetworkGateway network = FakeNetworkGateway();
   final FakeOfflineGateway offline = FakeOfflineGateway();
   final FakeTorrentGateway torrent = FakeTorrentGateway();
+  final FakeCatalogKeyGateway catalogKeys = FakeCatalogKeyGateway();
   final StreamController<bool> online = StreamController<bool>.broadcast();
   final List<Visit> visits = [];
 
@@ -92,6 +94,7 @@ class ScreenHarness {
     networkGatewayProvider.overrideWithValue(network),
     offlineGatewayProvider.overrideWithValue(offline),
     torrentGatewayProvider.overrideWithValue(torrent),
+    catalogKeyGatewayProvider.overrideWithValue(catalogKeys),
     connectivityProvider.overrideWithValue(FakeConnectivity(online.stream)),
   ];
 

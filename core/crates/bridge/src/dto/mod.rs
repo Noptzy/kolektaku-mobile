@@ -1,4 +1,5 @@
 pub mod cards;
+pub mod catalog_keys;
 pub mod covers;
 pub mod credits;
 pub mod cues;

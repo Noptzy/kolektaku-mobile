@@ -93,6 +93,12 @@ impl ResponseCache {
         }
     }
 
+    pub async fn expire(&self, longest_secs: u64) {
+        if let Some(store) = &self.database {
+            store.expire(longest_secs).await;
+        }
+    }
+
     pub async fn prune(&self) {
         if let Some(store) = &self.database {
             return store.prune().await;

@@ -34,6 +34,7 @@ void main() {
     final text = aboutLines.join(' ');
     expect(text, contains('AniList'));
     expect(text, contains('MyAnimeList'));
+    expect(text, contains('TMDB'));
     expect(text, contains('trace.moe'));
     expect(text, contains('GitHub'));
   });

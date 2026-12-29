@@ -1,4 +1,5 @@
 pub mod browse;
+pub mod catalog_keys;
 pub mod detail;
 pub mod detail_stored;
 pub mod downloads;
@@ -25,6 +26,8 @@ pub mod torrent;
 pub mod translate;
 pub mod update;
 
+#[cfg(test)]
+mod catalog_keys_tests;
 #[cfg(test)]
 mod detail_stored_tests;
 #[cfg(test)]
@@ -56,7 +59,7 @@ mod service_novel_chapter_tests;
 #[cfg(test)]
 mod service_novel_tests;
 #[cfg(test)]
-mod service_support;
+pub(crate) mod service_support;
 #[cfg(test)]
 mod service_tests;
 #[cfg(test)]

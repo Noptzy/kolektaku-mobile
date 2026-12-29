@@ -74,6 +74,20 @@ impl CacheStore {
             .await;
     }
 
+    pub async fn expire(&self, longest_secs: u64) {
+        let oldest = self.clock.now_secs().saturating_sub(longest_secs) as i64;
+        let group = self.group.clone();
+        let _ = self
+            .database
+            .run(move |connection| {
+                connection.execute(
+                    "DELETE FROM cache_entry WHERE grp = ?1 AND stored_at <= ?2",
+                    params![group, oldest],
+                )
+            })
+            .await;
+    }
+
     pub async fn prune(&self) {
         let (group, capacity) = (self.group.clone(), self.capacity as i64);
         let _ = self
@@ -155,5 +169,18 @@ mod tests {
         assert!(cache.lookup("b").await.is_none());
         assert!(cache.lookup("a").await.is_some());
         assert!(cache.lookup("c").await.is_some());
+    }
+
+    #[tokio::test]
+    async fn expire_drops_only_what_was_stored_too_long_ago() {
+        let clock = Arc::new(FakeClock::at(1_000));
+        let database = Database::in_memory().unwrap();
+        let cache = store(clock.clone(), "a", 10, &database);
+        cache.store("old", "1").await;
+        clock.advance(60);
+        cache.store("new", "2").await;
+        cache.expire(60).await;
+        assert!(cache.lookup("old").await.is_none());
+        assert!(cache.lookup("new").await.is_some());
     }
 }

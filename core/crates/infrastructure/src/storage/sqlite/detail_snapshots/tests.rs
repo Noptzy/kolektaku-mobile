@@ -89,3 +89,17 @@ async fn nothing_stored_reads_as_missing() {
         None
     );
 }
+
+#[tokio::test]
+async fn views_fetched_too_long_ago_are_forgotten() {
+    let store = store();
+    let media = frieren();
+    store
+        .write_view(MediaKind::Anime, &media, view("Frieren"))
+        .await
+        .unwrap();
+    assert_eq!(store.forget_before(500).await, Ok(0));
+    assert_eq!(store.forget_before(501).await, Ok(1));
+    let left = store.read_view(MediaKind::Anime, &media).await.unwrap();
+    assert!(left.is_none());
+}

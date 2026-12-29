@@ -57,3 +57,4 @@ mod title_cache_tests;
 pub use cache_policy::{catalog_refetch, catalog_ttl};
 pub use catalog::AniListCatalog;
 pub use request_cost::catalog_cost;
+pub(crate) use sanitize::sanitize_description;

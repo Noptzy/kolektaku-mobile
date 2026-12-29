@@ -3,7 +3,7 @@ use scraper::Html;
 
 use crate::sources::support::{collapse, selector, text_of};
 
-fn is_placeholder(title: &str) -> bool {
+pub fn is_placeholder(title: &str) -> bool {
     let lower = title.to_lowercase();
     let Some(rest) = lower.strip_prefix("episode ") else {
         return false;

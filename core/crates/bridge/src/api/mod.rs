@@ -1,4 +1,5 @@
 pub mod browse;
+pub mod catalog_keys;
 pub mod detail;
 pub mod downloads;
 pub mod follow;

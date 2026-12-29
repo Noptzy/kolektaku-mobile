@@ -4,6 +4,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/browse.dart';
+import 'api/catalog_keys.dart';
 import 'api/detail.dart';
 import 'api/downloads.dart';
 import 'api/follow.dart';
@@ -30,6 +31,7 @@ import 'dart:convert';
 import 'dart:ffi' as ffi;
 
 import 'dto/cards.dart';
+import 'dto/catalog_keys.dart';
 import 'dto/covers.dart';
 import 'dto/credits.dart';
 import 'dto/cues.dart';
@@ -198,6 +200,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CatalogDetailDto dco_decode_catalog_detail_dto(dynamic raw);
 
   @protected
+  CatalogKeysDto dco_decode_catalog_keys_dto(dynamic raw);
+
+  @protected
+  CatalogServiceDto dco_decode_catalog_service_dto(dynamic raw);
+
+  @protected
   ChapterViewDto dco_decode_chapter_view_dto(dynamic raw);
 
   @protected
@@ -292,6 +300,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
+  KeyVerdictDto dco_decode_key_verdict_dto(dynamic raw);
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
@@ -861,6 +872,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CatalogDetailDto sse_decode_catalog_detail_dto(SseDeserializer deserializer);
 
   @protected
+  CatalogKeysDto sse_decode_catalog_keys_dto(SseDeserializer deserializer);
+
+  @protected
+  CatalogServiceDto sse_decode_catalog_service_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ChapterViewDto sse_decode_chapter_view_dto(SseDeserializer deserializer);
 
   @protected
@@ -967,6 +986,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
+  KeyVerdictDto sse_decode_key_verdict_dto(SseDeserializer deserializer);
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
@@ -1685,6 +1707,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_catalog_keys_dto(
+    CatalogKeysDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_catalog_service_dto(
+    CatalogServiceDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_chapter_view_dto(
     ChapterViewDto self,
     SseSerializer serializer,
@@ -1818,6 +1852,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_key_verdict_dto(KeyVerdictDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);

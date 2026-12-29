@@ -98,6 +98,14 @@ enum SettingsPage {
         'Matikan sumber yang sedang bermasalah. Aplikasi akan memakai '
         'sumber lain yang masih aktif.',
   ),
+  catalogKeys(
+    slug: 'data-judul',
+    title: 'Data judul',
+    icon: LucideIcons.keyRound,
+    intro:
+        'Isi kuncimu sendiri supaya data anime lebih lengkap. Kunci hanya '
+        'disimpan di HP ini. Tanpa kunci, aplikasi tetap jalan seperti biasa.',
+  ),
   update(
     slug: 'pembaruan',
     title: 'Pembaruan',

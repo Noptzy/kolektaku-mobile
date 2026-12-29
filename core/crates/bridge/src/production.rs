@@ -3,9 +3,8 @@ use std::sync::Arc;
 
 use application::library::MigrateNovelEntries;
 use application::ports::Clock;
-use infrastructure::catalog::anilist::{
-    AniListCatalog, catalog_cost, catalog_refetch, catalog_ttl,
-};
+use infrastructure::catalog::anilist::{catalog_cost, catalog_refetch, catalog_ttl};
+use infrastructure::catalog::blended::BlendedCatalog;
 use infrastructure::clock::SystemClock;
 use infrastructure::config::{ConfigLoader, FileConfigStore, merge};
 use infrastructure::http::{
@@ -18,6 +17,7 @@ use infrastructure::sources::{doh_hosts, share_page_cache, torrent_defaults, tor
 use infrastructure::torrent::RqbitEngine;
 
 use crate::error::BridgeError;
+use crate::production_catalog::CatalogKit;
 use crate::production_support::{anilist, open_database, saved_offline_mode};
 use crate::service::home_warmup::warm_home;
 use crate::state::AppState;
@@ -31,7 +31,7 @@ const TITLE_CACHE_CAPACITY: usize = 3_000;
 const RELEASE_CONFIG_URL: &str =
     "https://github.com/Noptzy/kolektaku-mobile/releases/latest/download/config.json";
 
-pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog>, BridgeError> {
+pub async fn build_production(data_dir: &Path) -> Result<AppState<BlendedCatalog>, BridgeError> {
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let network = Arc::new(NetworkGate::new(clock.clone()));
     let doh = Arc::new(DohResolver::new(
@@ -112,10 +112,11 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     tokio::spawn(async move {
         pruned_titles.prune().await;
     });
-    let catalog = Arc::new(anilist(remembered, &plain, &clock).with_title_cache(titles.clone()));
-    let fresh_catalog =
-        Arc::new(anilist(refetching, &plain, &clock).with_title_cache(titles.clone()));
-    let background_catalog = Arc::new(anilist(patient, &plain, &clock).with_title_cache(titles));
+    let kit = CatalogKit::assemble(&database, &plain, &clock, cached.as_ref()).await;
+    let base = |http| anilist(http, &plain, &clock).with_title_cache(titles.clone());
+    let catalog = Arc::new(kit.blend(base(remembered)));
+    let fresh_catalog = Arc::new(kit.blend_refreshing(base(refetching)));
+    let background_catalog = Arc::new(kit.blend(base(patient)));
     let torrents = torrent_indexes(&plain, &torrent_sites);
     let state =
         AppState::assemble_in(database, catalog, registry, clock, scene, plain, network).await?;
@@ -127,6 +128,7 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
     Ok(state
         .with_fresh_catalog(fresh_catalog)
         .with_background_catalog(background_catalog)
+        .with_catalog_access(kit.access)
         .with_source_sites(every_site)
         .with_torrent(
             torrents,
@@ -134,9 +136,9 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<AniListCatalog
         ))
 }
 
-static GLOBAL: std::sync::OnceLock<AppState<AniListCatalog>> = std::sync::OnceLock::new();
+static GLOBAL: std::sync::OnceLock<AppState<BlendedCatalog>> = std::sync::OnceLock::new();
 
-pub fn global() -> Result<&'static AppState<AniListCatalog>, BridgeError> {
+pub fn global() -> Result<&'static AppState<BlendedCatalog>, BridgeError> {
     GLOBAL.get().ok_or_else(BridgeError::not_ready)
 }
 
