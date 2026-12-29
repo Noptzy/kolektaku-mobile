@@ -90,6 +90,7 @@ class _FilmEpisodesSliverState extends ConsumerState<FilmEpisodesSliver> {
       ],
       kind: MediaKindDto.anime,
       infos: filmInfos(episodes),
+      notes: filmNotes(episodes),
       art: widget.art,
       progress: seasonProgress(widget.watched, widget.season.season),
       focus: last?.season == widget.season.season

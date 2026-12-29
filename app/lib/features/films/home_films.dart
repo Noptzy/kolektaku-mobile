@@ -5,29 +5,26 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/routes.dart';
 import '../../core/theme/kolektaku_tokens.dart';
-import '../../data/providers/gateway_providers.dart';
-import '../../src/rust/dto/films.dart';
+import '../../src/rust/dto/cards.dart';
 import '../../widgets/media_rail.dart';
-import '../home/home_first_paint.dart';
+import '../home/home_sections.dart';
 import 'film_cards.dart';
-
-final homeFilmsProvider = FutureProvider<List<FilmCardDto>>((ref) async {
-  if (!ref.watch(homeFirstPaintProvider)) return const [];
-  final page = await ref
-      .watch(filmGatewayProvider)
-      .browse(FilmKindDto.movie, FilmShelfDto.trending, '', 1);
-  return page.cards;
-});
+import 'film_home.dart';
 
 class HomeFilms extends ConsumerWidget {
-  const HomeFilms({super.key});
+  const HomeFilms({super.key, this.buttonOnly = false});
+
+  final bool buttonOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final films = ref.watch(homeFilmsProvider).value ?? const [];
+    final home = ref.watch(filmHomeProvider).value;
+    final films = home == null || buttonOnly
+        ? const <MediaCardDto>[]
+        : cardsOf(home, 'trending');
     Future<void> openAll() async {
       await context.push(Routes.films);
-      if (films.isEmpty) ref.invalidate(homeFilmsProvider);
+      if (films.isEmpty && !buttonOnly) ref.invalidate(filmHomeProvider);
     }
 
     if (films.isEmpty) {
@@ -47,13 +44,11 @@ class HomeFilms extends ConsumerWidget {
         ),
       );
     }
-    final byCard = {
-      for (final film in films) filmReference(film.reference): film.reference,
-    };
     return MediaRail(
       title: 'Film sedang ramai',
-      cards: [for (final film in films) filmCard(film)],
-      onTap: (card) => context.push(Routes.film, extra: byCard[card.reference]),
+      cards: films,
+      onTap: (card) =>
+          context.push(Routes.film, extra: filmRefOf(card.reference)),
       trailing: ShadButton.ghost(
         key: const Key('open-films'),
         onPressed: openAll,

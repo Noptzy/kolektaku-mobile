@@ -24,6 +24,9 @@ FilmDetailDto _detail(
   overview: '',
   genres: const [],
   seasons: seasons,
+  facts: noFacts,
+  cast: const [],
+  related: const [],
 );
 
 WatchRequest _request(FilmRefDto film, {int season = 0, double episode = 1}) =>
@@ -109,8 +112,8 @@ void main() {
       final url = load.stream.set.sources.single.url;
       expect(gateway.opened.single.season, 2);
       expect(gateway.opened.single.episode, 5);
-      expect(films.pageOf(url)!.allowedHost, 'player.test');
-      expect(films.pageOf('lain'), isNull);
+      expect(films.pages.pageOf(url)!.allowedHosts, ['player.test']);
+      expect(films.pages.pageOf('lain'), isNull);
     });
 
     test('a title that cannot play is asked once', () async {

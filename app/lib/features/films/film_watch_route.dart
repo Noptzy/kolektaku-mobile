@@ -19,7 +19,7 @@ typedef FilmEngineFactory = PlaybackEngine Function(FilmLoader films);
 
 final filmEngineProvider = Provider<FilmEngineFactory>(
   (ref) =>
-      (films) => EmbedPlaybackEngine(pageOf: films.pageOf),
+      (films) => EmbedPlaybackEngine(pageOf: films.pages.pageOf),
 );
 
 EpisodeInfos filmInfos(List<FilmEpisodeDto> episodes) => {
