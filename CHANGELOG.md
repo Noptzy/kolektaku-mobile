@@ -2,6 +2,22 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.8.2] — 2026-12-29
+
+Film dan series memakai pemutar Kolektaku, dan bisa dicari dari halaman Cari.
+
+### Ditambahkan
+- Hasil film dan series di halaman Cari, dengan kunci TMDB terisi.
+- Resolusi film dari 480p sampai 4K, sesuai yang tersedia di tiap judul.
+- Kecepatan putar film dari pengaturan pemutar.
+- Tampilan subtitle (ukuran, warna, tepi, latar) langsung dari pemutar, untuk semua video.
+- Waktu subtitle bisa dimajukan atau dimundurkan, untuk semua video.
+
+### Diperbaiki
+- Tombol dan menu bawaan sumber film tidak lagi bertumpuk atau terpotong di mode berdiri.
+- Subtitle Indonesia yang ternyata berhenti di tengah video diganti otomatis dengan terjemahan dari Inggris.
+- Tombol pemutar kembali hilang sendiri setelah video yang lama dimuat mulai berjalan, jadi subtitle tidak tertahan di mode berdiri.
+
 ## [0.8.1] — 2026-12-29
 
 Film dan series sekarang bisa dicari dan ditonton di Kolektaku.
