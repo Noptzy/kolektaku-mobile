@@ -39,6 +39,7 @@ mod tests {
             air_day,
             overview: None,
             minutes: None,
+            score: None,
         }
     }
 

@@ -28,7 +28,7 @@ pub struct TmdbTitle {
     pub seasons: Vec<SeasonSpan>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TmdbEpisode {
     pub number: u32,
     pub day: Option<i64>,
@@ -38,9 +38,11 @@ pub struct TmdbEpisode {
     pub overview: Option<String>,
     #[serde(default)]
     pub minutes: Option<u32>,
+    #[serde(default)]
+    pub score: Option<f64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TmdbSeason {
     pub number: u32,
     pub overview: Option<String>,

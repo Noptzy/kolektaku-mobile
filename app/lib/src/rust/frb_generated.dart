@@ -4424,12 +4424,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   EpisodeInfoDto dco_decode_episode_info_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return EpisodeInfoDto(
       number: dco_decode_f_64(arr[0]),
       title: dco_decode_String(arr[1]),
       thumbnailUrl: dco_decode_opt_String(arr[2]),
+      overview: dco_decode_opt_String(arr[3]),
+      minutes: dco_decode_opt_box_autoadd_u_32(arr[4]),
+      airDay: dco_decode_opt_box_autoadd_i_32(arr[5]),
+      score: dco_decode_opt_box_autoadd_f_64(arr[6]),
     );
   }
 
@@ -4531,8 +4535,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   FilmEpisodeDto dco_decode_film_episode_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return FilmEpisodeDto(
       number: dco_decode_u_32(arr[0]),
       title: dco_decode_opt_String(arr[1]),
@@ -4540,6 +4544,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       overview: dco_decode_opt_String(arr[3]),
       minutes: dco_decode_opt_box_autoadd_u_32(arr[4]),
       airDay: dco_decode_opt_box_autoadd_i_32(arr[5]),
+      score: dco_decode_opt_box_autoadd_f_64(arr[6]),
     );
   }
 
@@ -4615,12 +4620,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   FilmSeasonDto dco_decode_film_season_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return FilmSeasonDto(
       number: dco_decode_u_32(arr[0]),
       name: dco_decode_String(arr[1]),
       episodeCount: dco_decode_u_32(arr[2]),
+      posterUrl: dco_decode_opt_String(arr[3]),
+      year: dco_decode_opt_box_autoadd_u_16(arr[4]),
     );
   }
 
@@ -6778,10 +6785,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_number = sse_decode_f_64(deserializer);
     var var_title = sse_decode_String(deserializer);
     var var_thumbnailUrl = sse_decode_opt_String(deserializer);
+    var var_overview = sse_decode_opt_String(deserializer);
+    var var_minutes = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_airDay = sse_decode_opt_box_autoadd_i_32(deserializer);
+    var var_score = sse_decode_opt_box_autoadd_f_64(deserializer);
     return EpisodeInfoDto(
       number: var_number,
       title: var_title,
       thumbnailUrl: var_thumbnailUrl,
+      overview: var_overview,
+      minutes: var_minutes,
+      airDay: var_airDay,
+      score: var_score,
     );
   }
 
@@ -6893,6 +6908,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_overview = sse_decode_opt_String(deserializer);
     var var_minutes = sse_decode_opt_box_autoadd_u_32(deserializer);
     var var_airDay = sse_decode_opt_box_autoadd_i_32(deserializer);
+    var var_score = sse_decode_opt_box_autoadd_f_64(deserializer);
     return FilmEpisodeDto(
       number: var_number,
       title: var_title,
@@ -6900,6 +6916,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       overview: var_overview,
       minutes: var_minutes,
       airDay: var_airDay,
+      score: var_score,
     );
   }
 
@@ -6984,10 +7001,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_number = sse_decode_u_32(deserializer);
     var var_name = sse_decode_String(deserializer);
     var var_episodeCount = sse_decode_u_32(deserializer);
+    var var_posterUrl = sse_decode_opt_String(deserializer);
+    var var_year = sse_decode_opt_box_autoadd_u_16(deserializer);
     return FilmSeasonDto(
       number: var_number,
       name: var_name,
       episodeCount: var_episodeCount,
+      posterUrl: var_posterUrl,
+      year: var_year,
     );
   }
 
@@ -9754,6 +9775,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_f_64(self.number, serializer);
     sse_encode_String(self.title, serializer);
     sse_encode_opt_String(self.thumbnailUrl, serializer);
+    sse_encode_opt_String(self.overview, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.minutes, serializer);
+    sse_encode_opt_box_autoadd_i_32(self.airDay, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.score, serializer);
   }
 
   @protected
@@ -9846,6 +9871,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.overview, serializer);
     sse_encode_opt_box_autoadd_u_32(self.minutes, serializer);
     sse_encode_opt_box_autoadd_i_32(self.airDay, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.score, serializer);
   }
 
   @protected
@@ -9908,6 +9934,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_32(self.number, serializer);
     sse_encode_String(self.name, serializer);
     sse_encode_u_32(self.episodeCount, serializer);
+    sse_encode_opt_String(self.posterUrl, serializer);
+    sse_encode_opt_box_autoadd_u_16(self.year, serializer);
   }
 
   @protected

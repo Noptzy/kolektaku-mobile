@@ -4353,10 +4353,18 @@ impl SseDecode for crate::dto::episodes::EpisodeInfoDto {
         let mut var_number = <f64>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_thumbnailUrl = <Option<String>>::sse_decode(deserializer);
+        let mut var_overview = <Option<String>>::sse_decode(deserializer);
+        let mut var_minutes = <Option<u32>>::sse_decode(deserializer);
+        let mut var_airDay = <Option<i32>>::sse_decode(deserializer);
+        let mut var_score = <Option<f64>>::sse_decode(deserializer);
         return crate::dto::episodes::EpisodeInfoDto {
             number: var_number,
             title: var_title,
             thumbnail_url: var_thumbnailUrl,
+            overview: var_overview,
+            minutes: var_minutes,
+            air_day: var_airDay,
+            score: var_score,
         };
     }
 }
@@ -4499,6 +4507,7 @@ impl SseDecode for crate::dto::film_detail::FilmEpisodeDto {
         let mut var_overview = <Option<String>>::sse_decode(deserializer);
         let mut var_minutes = <Option<u32>>::sse_decode(deserializer);
         let mut var_airDay = <Option<i32>>::sse_decode(deserializer);
+        let mut var_score = <Option<f64>>::sse_decode(deserializer);
         return crate::dto::film_detail::FilmEpisodeDto {
             number: var_number,
             title: var_title,
@@ -4506,6 +4515,7 @@ impl SseDecode for crate::dto::film_detail::FilmEpisodeDto {
             overview: var_overview,
             minutes: var_minutes,
             air_day: var_airDay,
+            score: var_score,
         };
     }
 }
@@ -4607,10 +4617,14 @@ impl SseDecode for crate::dto::film_detail::FilmSeasonDto {
         let mut var_number = <u32>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_episodeCount = <u32>::sse_decode(deserializer);
+        let mut var_posterUrl = <Option<String>>::sse_decode(deserializer);
+        let mut var_year = <Option<u16>>::sse_decode(deserializer);
         return crate::dto::film_detail::FilmSeasonDto {
             number: var_number,
             name: var_name,
             episode_count: var_episodeCount,
+            poster_url: var_posterUrl,
+            year: var_year,
         };
     }
 }
@@ -7775,6 +7789,10 @@ impl flutter_rust_bridge::IntoDart for crate::dto::episodes::EpisodeInfoDto {
             self.number.into_into_dart().into_dart(),
             self.title.into_into_dart().into_dart(),
             self.thumbnail_url.into_into_dart().into_dart(),
+            self.overview.into_into_dart().into_dart(),
+            self.minutes.into_into_dart().into_dart(),
+            self.air_day.into_into_dart().into_dart(),
+            self.score.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -7952,6 +7970,7 @@ impl flutter_rust_bridge::IntoDart for crate::dto::film_detail::FilmEpisodeDto {
             self.overview.into_into_dart().into_dart(),
             self.minutes.into_into_dart().into_dart(),
             self.air_day.into_into_dart().into_dart(),
+            self.score.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -8090,6 +8109,8 @@ impl flutter_rust_bridge::IntoDart for crate::dto::film_detail::FilmSeasonDto {
             self.number.into_into_dart().into_dart(),
             self.name.into_into_dart().into_dart(),
             self.episode_count.into_into_dart().into_dart(),
+            self.poster_url.into_into_dart().into_dart(),
+            self.year.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -10384,6 +10405,10 @@ impl SseEncode for crate::dto::episodes::EpisodeInfoDto {
         <f64>::sse_encode(self.number, serializer);
         <String>::sse_encode(self.title, serializer);
         <Option<String>>::sse_encode(self.thumbnail_url, serializer);
+        <Option<String>>::sse_encode(self.overview, serializer);
+        <Option<u32>>::sse_encode(self.minutes, serializer);
+        <Option<i32>>::sse_encode(self.air_day, serializer);
+        <Option<f64>>::sse_encode(self.score, serializer);
     }
 }
 
@@ -10492,6 +10517,7 @@ impl SseEncode for crate::dto::film_detail::FilmEpisodeDto {
         <Option<String>>::sse_encode(self.overview, serializer);
         <Option<u32>>::sse_encode(self.minutes, serializer);
         <Option<i32>>::sse_encode(self.air_day, serializer);
+        <Option<f64>>::sse_encode(self.score, serializer);
     }
 }
 
@@ -10563,6 +10589,8 @@ impl SseEncode for crate::dto::film_detail::FilmSeasonDto {
         <u32>::sse_encode(self.number, serializer);
         <String>::sse_encode(self.name, serializer);
         <u32>::sse_encode(self.episode_count, serializer);
+        <Option<String>>::sse_encode(self.poster_url, serializer);
+        <Option<u16>>::sse_encode(self.year, serializer);
     }
 }
 

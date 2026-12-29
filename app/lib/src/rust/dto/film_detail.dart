@@ -76,6 +76,7 @@ class FilmEpisodeDto {
   final String? overview;
   final int? minutes;
   final int? airDay;
+  final double? score;
 
   const FilmEpisodeDto({
     required this.number,
@@ -84,6 +85,7 @@ class FilmEpisodeDto {
     this.overview,
     this.minutes,
     this.airDay,
+    this.score,
   });
 
   @override
@@ -93,7 +95,8 @@ class FilmEpisodeDto {
       thumbnailUrl.hashCode ^
       overview.hashCode ^
       minutes.hashCode ^
-      airDay.hashCode;
+      airDay.hashCode ^
+      score.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -105,7 +108,8 @@ class FilmEpisodeDto {
           thumbnailUrl == other.thumbnailUrl &&
           overview == other.overview &&
           minutes == other.minutes &&
-          airDay == other.airDay;
+          airDay == other.airDay &&
+          score == other.score;
 }
 
 class FilmProgressDto {
@@ -155,15 +159,24 @@ class FilmSeasonDto {
   final int number;
   final String name;
   final int episodeCount;
+  final String? posterUrl;
+  final int? year;
 
   const FilmSeasonDto({
     required this.number,
     required this.name,
     required this.episodeCount,
+    this.posterUrl,
+    this.year,
   });
 
   @override
-  int get hashCode => number.hashCode ^ name.hashCode ^ episodeCount.hashCode;
+  int get hashCode =>
+      number.hashCode ^
+      name.hashCode ^
+      episodeCount.hashCode ^
+      posterUrl.hashCode ^
+      year.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -172,5 +185,7 @@ class FilmSeasonDto {
           runtimeType == other.runtimeType &&
           number == other.number &&
           name == other.name &&
-          episodeCount == other.episodeCount;
+          episodeCount == other.episodeCount &&
+          posterUrl == other.posterUrl &&
+          year == other.year;
 }

@@ -48,6 +48,8 @@ pub struct RawFilmSeason {
     pub name: Option<String>,
     #[serde(default)]
     pub episode_count: u32,
+    pub poster_path: Option<String>,
+    pub air_date: Option<String>,
 }
 
 fn seasons_of(raw: Vec<RawFilmSeason>) -> Vec<FilmSeason> {
@@ -58,6 +60,8 @@ fn seasons_of(raw: Vec<RawFilmSeason>) -> Vec<FilmSeason> {
             name: written(season.name)
                 .unwrap_or_else(|| format!("Season {}", season.season_number)),
             episode_count: season.episode_count,
+            poster_url: poster_url(season.poster_path.as_deref()),
+            year: year_of(season.air_date.as_deref()),
         })
         .collect()
 }
@@ -123,6 +127,8 @@ mod tests {
         assert_eq!(show.seasons.len(), 8);
         assert_eq!(show.seasons[0].number, 1);
         assert_eq!(show.seasons[0].episode_count, 10);
+        assert_eq!(show.seasons[0].year, Some(2011));
+        assert!(show.seasons[0].poster_url.is_some());
         assert_eq!(show.minutes, Some(80));
     }
 

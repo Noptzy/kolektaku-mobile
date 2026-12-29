@@ -1,9 +1,17 @@
 use super::model::{TmdbEpisode, TmdbSeason};
-use super::schema::RawSeason;
+use super::schema::{RawEpisode, RawSeason};
 use super::title::written;
 use super::url::still_url;
 use crate::catalog::day::day_number;
 use crate::catalog::mal::is_placeholder;
+
+const FEWEST_VOTES: u32 = 3;
+
+fn score_of(episode: &RawEpisode) -> Option<f64> {
+    episode
+        .vote_average
+        .filter(|score| *score > 0.0 && episode.vote_count >= FEWEST_VOTES)
+}
 
 pub fn map_season(raw: RawSeason) -> TmdbSeason {
     TmdbSeason {
@@ -13,6 +21,7 @@ pub fn map_season(raw: RawSeason) -> TmdbSeason {
             .episodes
             .into_iter()
             .map(|episode| TmdbEpisode {
+                score: score_of(&episode),
                 number: episode.episode_number,
                 day: episode.air_date.as_deref().and_then(day_number),
                 title: written(episode.name).filter(|name| !is_placeholder(name)),
@@ -81,6 +90,19 @@ mod tests {
             .collect();
         assert_eq!(titles, vec![Some("The Start"), Some("Pulang"), None]);
         assert_eq!(merged.overview, None);
+    }
+
+    #[test]
+    fn a_score_needs_a_few_votes_behind_it() {
+        let season = read(
+            r#"{"season_number":1,"episodes":[
+            {"episode_number":1,"vote_average":8.4,"vote_count":3},
+            {"episode_number":2,"vote_average":10.0,"vote_count":1},
+            {"episode_number":3,"vote_average":0.0,"vote_count":9},
+            {"episode_number":4}]}"#,
+        );
+        let scores: Vec<Option<f64>> = season.episodes.iter().map(|one| one.score).collect();
+        assert_eq!(scores, vec![Some(8.4), None, None, None]);
     }
 
     #[test]

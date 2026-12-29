@@ -1,4 +1,9 @@
 const DAYS_PER_ERA: i64 = 146_097;
+const UNIX_EPOCH_DAY: i64 = 719_468;
+
+pub fn since_epoch(day: i64) -> i64 {
+    day - UNIX_EPOCH_DAY
+}
 
 pub fn day_number(date: &str) -> Option<i64> {
     let mut parts = date.trim().splitn(3, '-');
@@ -31,6 +36,11 @@ mod tests {
         assert_eq!(between("2024-02-28", "2024-03-01"), 2);
         assert_eq!(between("2023-02-28", "2023-03-01"), 1);
         assert_eq!(between("1999-10-20", "2026-10-20"), 9862);
+    }
+
+    #[test]
+    fn the_epoch_is_day_zero() {
+        assert_eq!(day_number("1970-01-02").map(since_epoch), Some(1));
     }
 
     #[test]

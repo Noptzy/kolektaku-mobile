@@ -10,6 +10,8 @@ pub struct FilmSeasonDto {
     pub number: u32,
     pub name: String,
     pub episode_count: u32,
+    pub poster_url: Option<String>,
+    pub year: Option<u16>,
 }
 
 impl From<&FilmSeason> for FilmSeasonDto {
@@ -18,11 +20,13 @@ impl From<&FilmSeason> for FilmSeasonDto {
             number: season.number,
             name: season.name.clone(),
             episode_count: season.episode_count,
+            poster_url: season.poster_url.clone(),
+            year: season.year,
         }
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct FilmEpisodeDto {
     pub number: u32,
     pub title: Option<String>,
@@ -30,6 +34,7 @@ pub struct FilmEpisodeDto {
     pub overview: Option<String>,
     pub minutes: Option<u32>,
     pub air_day: Option<i32>,
+    pub score: Option<f64>,
 }
 
 impl From<&FilmEpisode> for FilmEpisodeDto {
@@ -41,6 +46,7 @@ impl From<&FilmEpisode> for FilmEpisodeDto {
             overview: episode.overview.clone(),
             minutes: episode.minutes,
             air_day: episode.air_day.map(day_dto),
+            score: episode.score,
         }
     }
 }
@@ -129,6 +135,8 @@ mod tests {
             number: 1,
             name: "Musim 1".into(),
             episode_count: 7,
+            poster_url: None,
+            year: Some(2011),
         });
         assert_eq!(FilmDetailDto::from(&detail).seasons[0].episode_count, 7);
     }

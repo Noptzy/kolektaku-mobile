@@ -1,10 +1,16 @@
 use domain::media::EpisodeInfo;
 
+use super::film_facts::day_dto;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct EpisodeInfoDto {
     pub number: f64,
     pub title: String,
     pub thumbnail_url: Option<String>,
+    pub overview: Option<String>,
+    pub minutes: Option<u32>,
+    pub air_day: Option<i32>,
+    pub score: Option<f64>,
 }
 
 impl From<&EpisodeInfo> for EpisodeInfoDto {
@@ -13,6 +19,10 @@ impl From<&EpisodeInfo> for EpisodeInfoDto {
             number: episode.number,
             title: episode.title.clone(),
             thumbnail_url: episode.thumbnail_url.clone(),
+            overview: episode.overview.clone(),
+            minutes: episode.minutes,
+            air_day: episode.air_day.map(day_dto),
+            score: episode.score,
         }
     }
 }
@@ -25,7 +35,11 @@ mod tests {
     fn an_episode_keeps_its_number_title_and_picture() {
         let mut episode = EpisodeInfo::new(5.0, "Cruelty");
         episode.thumbnail_url = Some("https://img.test/5.jpg".into());
+        episode.air_day = Some(19_000);
+        episode.score = Some(8.7);
         let dto = EpisodeInfoDto::from(&episode);
+        assert_eq!(dto.air_day, Some(19_000));
+        assert_eq!(dto.score, Some(8.7));
         assert_eq!(dto.number, 5.0);
         assert_eq!(dto.title, "Cruelty");
         assert_eq!(dto.thumbnail_url.as_deref(), Some("https://img.test/5.jpg"));

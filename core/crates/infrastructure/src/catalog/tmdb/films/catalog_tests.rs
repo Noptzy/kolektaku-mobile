@@ -66,6 +66,7 @@ async fn a_season_becomes_episodes_with_their_air_day() {
     assert_eq!(episodes[0].title.as_deref(), Some("Winter Is Coming"));
     assert_eq!(episodes[0].air_day, Some(15_081));
     assert_eq!(episodes[0].minutes, Some(62));
+    assert_eq!(episodes[0].score, Some(8.1));
     assert!(
         episodes[0]
             .overview
