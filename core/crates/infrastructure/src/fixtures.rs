@@ -56,3 +56,11 @@ pub fn mal(name: &str) -> String {
 pub fn translate(name: &str) -> String {
     read("translate", name)
 }
+
+pub fn tmdb(name: &str) -> String {
+    read("tmdb", name)
+}
+
+pub fn mal_api(name: &str) -> String {
+    read("mal_api", name)
+}

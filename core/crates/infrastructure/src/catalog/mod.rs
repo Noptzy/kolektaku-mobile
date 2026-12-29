@@ -1,3 +1,11 @@
+pub mod access;
 pub mod anilist;
 pub mod anizip;
+mod answer;
+pub mod blended;
+mod day;
 pub mod mal;
+pub mod mal_api;
+pub mod memory;
+pub mod title_links;
+pub mod tmdb;

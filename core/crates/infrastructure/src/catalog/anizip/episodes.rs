@@ -49,7 +49,7 @@ pub fn parse_kitsu_id(body: &str) -> Option<u64> {
         .as_u64()
 }
 
-async fn fetch(http: &dyn HttpClient, anilist_id: u64) -> Result<String, SourceError> {
+pub async fn fetch_mappings(http: &dyn HttpClient, anilist_id: u64) -> Result<String, SourceError> {
     let response = http
         .send(HttpRequest::get(mappings_url(anilist_id)))
         .await?;
@@ -63,14 +63,14 @@ async fn fetch(http: &dyn HttpClient, anilist_id: u64) -> Result<String, SourceE
 }
 
 pub async fn pictured_episodes(http: &dyn HttpClient, anilist_id: u64) -> Vec<EpisodeInfo> {
-    fetch(http, anilist_id)
+    fetch_mappings(http, anilist_id)
         .await
         .map(|body| parse_episode_pictures(&body))
         .unwrap_or_default()
 }
 
 pub async fn kitsu_id(http: &dyn HttpClient, anilist_id: u64) -> Result<Option<u64>, SourceError> {
-    Ok(parse_kitsu_id(&fetch(http, anilist_id).await?))
+    Ok(parse_kitsu_id(&fetch_mappings(http, anilist_id).await?))
 }
 
 #[cfg(test)]

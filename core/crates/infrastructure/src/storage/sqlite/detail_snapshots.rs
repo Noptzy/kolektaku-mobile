@@ -15,6 +15,17 @@ impl SqliteDetailSnapshots {
     pub fn new(database: Database) -> Self {
         Self { database }
     }
+
+    pub async fn forget_before(&self, oldest_secs: u64) -> Result<usize, StorageError> {
+        self.database
+            .run(move |connection| {
+                connection.execute(
+                    "DELETE FROM detail_snapshot WHERE fetched_at < ?1",
+                    [oldest_secs as i64],
+                )
+            })
+            .await
+    }
 }
 
 fn read_view(
