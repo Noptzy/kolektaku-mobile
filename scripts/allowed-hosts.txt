@@ -3,6 +3,12 @@ graphql.anilist.co
 s4.anilist.co
 myanimelist.net
 cdn.myanimelist.net
+api.myanimelist.net
+api.themoviedb.org
+image.tmdb.org
+www.themoviedb.org
+themoviedb.org
+i.ytimg.com
 api.trace.moe
 trace.moe
 github.com

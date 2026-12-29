@@ -8,6 +8,7 @@ import '../../core/theme/kolektaku_tokens.dart';
 import 'about_content.dart';
 import 'settings_logic.dart';
 import 'settings_widgets.dart';
+import 'tmdb_credit.dart';
 
 class AboutSection extends ConsumerWidget {
   const AboutSection({super.key});
@@ -35,6 +36,7 @@ class AboutSection extends ConsumerWidget {
         ),
         const SettingsHeading('Sumber data'),
         for (final line in aboutLines) SettingsNote(line),
+        const TmdbCredit(),
       ],
     );
   }

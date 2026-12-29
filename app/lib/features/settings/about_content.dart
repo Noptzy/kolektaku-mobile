@@ -11,7 +11,9 @@ const aboutNotes = (
 
 const aboutLines = [
   'Katalog, skor, dan data karakter dari AniList.',
-  'Judul episode dari MyAnimeList.',
+  'Judul episode dan sinopsis dari MyAnimeList.',
+  'Thumbnail episode, judul episode, dan sinopsis Indonesia dari TMDB bila '
+      'kuncinya diisi.',
   'Pencarian dari gambar oleh trace.moe.',
   'Video, komik, dan novel diambil dari situs pihak ketiga yang bisa '
       'dimatikan di Kelola sumber.',

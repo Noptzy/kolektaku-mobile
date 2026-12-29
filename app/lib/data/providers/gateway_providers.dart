@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gateways/bridge_catalog_gateway.dart';
 import '../gateways/bridge_library_gateway.dart';
 import '../gateways/catalog_gateway.dart';
+import '../gateways/catalog_key_gateway.dart';
 import '../gateways/highlight_gateway.dart';
 import '../gateways/library_gateway.dart';
 import '../gateways/network_gateway.dart';
@@ -15,6 +16,10 @@ import '../gateways/translation_gateway.dart';
 
 final catalogGatewayProvider = Provider<CatalogGateway>(
   (ref) => const BridgeCatalogGateway(),
+);
+
+final catalogKeyGatewayProvider = Provider<CatalogKeyGateway>(
+  (ref) => const BridgeCatalogKeyGateway(),
 );
 
 final libraryGatewayProvider = Provider<LibraryGateway>(

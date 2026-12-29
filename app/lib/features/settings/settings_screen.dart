@@ -11,6 +11,8 @@ import '../../widgets/dock_inset.dart';
 import '../../widgets/tab_title.dart';
 import '../update/update_controller.dart';
 import '../update/update_labels.dart';
+import 'catalog_key_labels.dart';
+import 'catalog_key_section.dart';
 import 'download_section.dart';
 import 'settings_logic.dart';
 import 'settings_pages.dart';
@@ -126,6 +128,11 @@ class SettingsScreen extends ConsumerWidget {
                         context,
                         SettingsPage.sources,
                         sourcesSummary(statuses),
+                      ),
+                      _row(
+                        context,
+                        SettingsPage.catalogKeys,
+                        catalogKeySummary(ref.watch(catalogKeysProvider).value),
                       ),
                       _row(
                         context,
