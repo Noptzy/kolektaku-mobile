@@ -2,6 +2,20 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.8.1] — 2026-12-29
+
+Film dan series sekarang bisa dicari dan ditonton di Kolektaku.
+
+### Ditambahkan
+- Halaman Film & series, dibuka dari Beranda. Isinya bisa diurutkan menurut yang sedang ramai, populer, skor tertinggi, atau terbaru, dan bisa dicari menurut judul. Daftarnya memakai kunci TMDB dari halaman Data judul.
+- Halaman detail film dan series dengan sinopsis, trailer, serta pilihan musim dan episode.
+- Film diputar langsung di aplikasi dengan tombol bawaan sumbernya, termasuk kecepatan, kualitas, dan layar penuh. Posisi terakhir disimpan dan muncul di rel Lanjut nonton.
+- Subtitle film berbahasa Inggris diterjemahkan otomatis bila subtitle Indonesia belum ada.
+
+### Catatan
+- Film belum bisa diunduh atau dijadikan favorit.
+- Tidak semua judul di daftar punya video yang bisa diputar.
+
 ## [0.8.0] — 2026-12-29
 
 Data anime lebih lengkap dari TMDB dan MyAnimeList, memakai kunci milikmu sendiri.
