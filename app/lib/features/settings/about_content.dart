@@ -1,10 +1,9 @@
 const aboutNotes = (
-  version: '0.8.3',
+  version: '0.8.4',
   lines: [
-    'Anime memakai sumber cepat sebagai pilihan pertama, jadi episode mulai jauh lebih cepat.',
-    'Film dan series terus dicoba ulang dan punya sumber cadangan.',
-    'Koleksi menampilkan semua jenis jadi satu, lengkap dengan filter.',
-    'Halaman film dan series punya pemeran, info, judul terkait, dan sinopsis tiap episode.',
+    'Film dan series yang dilanjutkan dari menit terakhir tidak lagi macet di "Memuat…".',
+    'Pemberitahuan coba lagi tidak lagi menimpa tulisan "Memuat…".',
+    'Episode anime dari sumber cepat mulai tepat dari posisi yang kamu tinggalkan.',
   ],
 );
 
