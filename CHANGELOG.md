@@ -2,6 +2,16 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.8.4] — 2026-12-30
+
+Perbaikan film dan series yang macet saat dilanjutkan.
+
+### Diperbaiki
+- Film dan series yang dilanjutkan dari menit terakhir tidak lagi macet di "Memuat…" lalu mengulang terus, padahal videonya sudah berputar.
+- Pemberitahuan "Sumber belum merespons" tidak lagi menimpa tulisan "Memuat…".
+- Posisi yang digeser saat video dijeda langsung tersimpan, jadi "Lanjut" kembali ke tempat yang benar.
+- Episode anime dari sumber cepat mulai dari posisi yang tersimpan di aplikasi, bukan dari posisi lama yang diingat sumbernya.
+
 ## [0.8.3] — 2026-12-29
 
 Anime mulai lebih cepat, film dan series lebih tahan gagal, dan Koleksi menampilkan semuanya jadi satu.
