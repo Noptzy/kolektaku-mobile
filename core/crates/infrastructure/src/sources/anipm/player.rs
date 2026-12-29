@@ -88,6 +88,13 @@ mod tests {
     }
 
     #[test]
+    fn the_wanted_start_beats_the_place_the_source_remembers() {
+        let html = open(false).page.html;
+        assert!(html.contains("wanted = Math.max(0, Math.floor(seconds))"));
+        assert!(html.contains(r#"if (off) return send("seek", { time: goal })"#));
+    }
+
+    #[test]
     fn a_switched_off_player_is_refused() {
         let mut settings = DEFAULTS.settings();
         settings.enabled = false;

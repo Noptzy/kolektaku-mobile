@@ -14,6 +14,7 @@ const origin = "{{origin}}";
 const names = { ready: "ready", playing: "play", pause: "pause", seeked: "seeked", timeupdate: "time", ended: "ended", error: "error" };
 const frame = document.getElementById("player");
 let heights = [];
+let wanted = null;
 const tell = (...values) => window.flutter_inappwebview.callHandler("embed", ...values);
 const send = (cmd, args) => frame.contentWindow.postMessage({ ns: "anipm.player", v: 1, cmd, args: args || {} }, origin);
 window.addEventListener("message", (event) => {
@@ -31,13 +32,20 @@ return tell("tracks", known.tracks.map((track) => ({ label: track.label, languag
 }
 if (data.event === "play" && known.status === "ready") return tell("play", known.currentTime || 0, known.duration || 0);
 const name = names[data.event];
+if (name === "seeked") wanted = null;
+if (name === "time" && wanted !== null) {
+const off = Math.abs((known.currentTime || 0) - wanted) > 8;
+const goal = wanted;
+wanted = null;
+if (off) return send("seek", { time: goal });
+}
 if (name) tell(name, known.currentTime || 0, known.duration || 0);
 });
 window.embed = {
-open: (seconds) => { frame.src = address + "&start=" + Math.max(0, Math.floor(seconds)); },
+open: (seconds) => { wanted = Math.max(0, Math.floor(seconds)); frame.src = address + "&start=" + wanted; },
 play: () => send("play"),
 pause: () => send("pause"),
-seek: (seconds) => send("seek", { time: seconds }),
+seek: (seconds) => { wanted = null; send("seek", { time: seconds }); },
 speed: (rate) => send("setPlaybackRate", { rate }),
 quality: (height) => { if (height || heights.length > 0) send("setQuality", { height: height || Math.max(...heights) }); },
 subtitle: (label) => send("setSubtitles", { enabled: true, label }),
