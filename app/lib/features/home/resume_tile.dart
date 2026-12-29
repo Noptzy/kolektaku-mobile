@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/kind_names.dart';
 import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/library.dart';
@@ -29,7 +28,7 @@ double resumeTileHeight(TextScaler scaler) {
 }
 
 String resumeDetail(ProgressDto progress) {
-  final unit = resumeMeta(progress.kind, progress.unitNumber);
+  final unit = progressMeta(progress);
   final left = remainingLabel(progress);
   return left == null ? unit : '$unit · $left';
 }
@@ -107,7 +106,7 @@ class _Info extends StatelessWidget {
         Row(
           spacing: Spacing.sm,
           children: [
-            _KindBadge(label: kindTitle(progress.kind)),
+            _KindBadge(label: progressKindLabel(progress)),
             Expanded(
               child: Text(
                 agoLabel(now ?? DateTime.now(), progress.updatedAtSecs),

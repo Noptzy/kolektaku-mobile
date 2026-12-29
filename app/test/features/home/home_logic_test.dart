@@ -39,11 +39,6 @@ void main() {
       expect(cardsOf(home(), 'popular').length, 3);
     });
 
-    test('the resume title follows the kind', () {
-      expect(resumeTitle(MediaKindDto.anime), 'Lanjut nonton');
-      expect(resumeTitle(MediaKindDto.manga), 'Lanjut baca');
-    });
-
     test('units are eps for anime and chapter for comics', () {
       expect(unitLabelFor(MediaKindDto.anime), 'eps');
       expect(unitLabelFor(MediaKindDto.manga), 'chapter');

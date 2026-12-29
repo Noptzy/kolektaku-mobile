@@ -56,14 +56,17 @@ void main() {
     testWidgets('choosing manga is saved', (tester) async {
       final harness = await open(tester);
       await tapChip(tester, 'Komik');
-      expect(harness.settings.saves.single.prefersAnime, isFalse);
+      expect(harness.settings.saves.single.homeFocus, HomeFocusDto.manga);
       expect(selected(tester, 'Komik'), isTrue);
     });
 
     testWidgets('a stored choice is shown when the screen opens', (
       tester,
     ) async {
-      await open(tester, stored: defaultSettings.copyWith(prefersAnime: false));
+      await open(
+        tester,
+        stored: defaultSettings.copyWith(homeFocus: HomeFocusDto.manga),
+      );
       expect(selected(tester, 'Komik'), isTrue);
       expect(selected(tester, 'Anime'), isFalse);
     });
@@ -127,11 +130,11 @@ void main() {
         tester,
         sources: sources,
         page: SettingsPage.sourceChoice,
-        stored: defaultSettings.copyWith(prefersAnime: false),
+        stored: defaultSettings.copyWith(homeFocus: HomeFocusDto.manga),
       );
       await tester.tap(find.byKey(const Key('source-choice-first')));
       await tester.pumpAndSettle();
-      expect(harness.settings.saves.last.prefersAnime, isFalse);
+      expect(harness.settings.saves.last.homeFocus, HomeFocusDto.manga);
       expect(harness.settings.saves.last.animeSource, 'first');
     });
 

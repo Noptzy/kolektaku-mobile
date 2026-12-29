@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../core/kind_names.dart';
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/title_kind.dart';
 import '../../src/rust/dto/cards.dart';
 import '../../src/rust/dto/library.dart';
 import '../../src/rust/dto/media.dart';
@@ -9,6 +11,7 @@ import '../../src/rust/dto/sources.dart';
 import '../../widgets/hero_slide.dart';
 import '../../widgets/media_rail.dart';
 import '../../widgets/top10_rail.dart';
+import '../films/film_home.dart';
 import '../films/home_films.dart';
 import 'genre_grid.dart';
 import 'home_actions.dart';
@@ -21,10 +24,8 @@ import 'translated_hero.dart';
 class MixedHome extends StatelessWidget {
   const MixedHome({
     super.key,
-    required this.anime,
-    required this.manga,
-    this.novel,
-    required this.prefersAnime,
+    required this.homes,
+    required this.focus,
     required this.resume,
     required this.genres,
     required this.covers,
@@ -32,78 +33,52 @@ class MixedHome extends StatelessWidget {
     this.heroAutoPlay,
   });
 
-  final HomeDto? anime;
-  final HomeDto? manga;
-  final HomeDto? novel;
-  final bool prefersAnime;
+  final Map<TitleKind, HomeDto?> homes;
+  final TitleKind focus;
   final List<ProgressDto> resume;
   final Map<MediaKindDto, List<GenreDto>> genres;
   final Map<MediaKindDto, Map<String, String>> covers;
   final HomeActions actions;
   final Duration? heroAutoPlay;
 
-  HomeDto? _home(MediaKindDto kind) => switch (kind) {
-    MediaKindDto.anime => anime,
-    MediaKindDto.manga => manga,
-    MediaKindDto.novel => novel,
-  };
-
-  List<MediaCardDto> _trending(MediaKindDto kind) {
-    final home = _home(kind);
-    return home == null ? const [] : cardsOf(home, 'trending');
-  }
-
-  Widget _top(MediaKindDto favored, MediaKindDto other) {
-    return Top10Section(
-      cards: {favored: _trending(favored), other: _trending(other)},
-      onTap: actions.onOpen,
-    );
-  }
-
-  String _key(MediaKindDto kind, MediaCardDto card) =>
-      '${kind.name}:${card.reference.id}';
-
-  Set<String> _alreadyShown(
-    List<HeroEntry> hero,
-    MediaKindDto favored,
-    MediaKindDto other,
-  ) {
-    return {
-      for (final item in hero) _key(item.kind, item.card),
-      for (final kind in [favored, other]) ...[
-        for (final card in _trending(kind).take(topTenCount)) _key(kind, card),
-        for (final card in _cards(kind, 'latest')) _key(kind, card),
-      ],
-    };
-  }
-
-  List<MediaCardDto> _cards(MediaKindDto kind, String id) {
-    final home = _home(kind);
+  List<MediaCardDto> _cards(TitleKind kind, String id) {
+    final home = homes[kind];
     return home == null ? const [] : cardsOf(home, id);
   }
 
+  List<MediaCardDto> _ranked(TitleKind kind) =>
+      _cards(kind, kind == TitleKind.novel ? 'popular' : 'trending');
+
+  Set<String> _alreadyShown(List<HeroEntry> hero) => {
+    for (final item in hero) cardKey(item.kind, item.card),
+    for (final kind in TitleKind.values) ...[
+      for (final card in _ranked(kind).take(topTenCount)) cardKey(kind, card),
+      for (final card in _cards(kind, 'latest')) cardKey(kind, card),
+    ],
+  };
+
   Widget _rail(
-    MediaKindDto kind,
+    TitleKind kind,
     String id, {
     bool fresh = false,
     Set<String> skip = const {},
   }) {
     final cards = [
       for (final card in _cards(kind, id))
-        if (!skip.contains(_key(kind, card))) card,
+        if (!skip.contains(cardKey(kind, card))) card,
     ];
     if (cards.isEmpty) return const SizedBox.shrink();
     return MediaRail(
       title: railTitle(kind, id),
       cards: cards,
-      unitLabel: unitLabelFor(kind),
+      unitLabel: unitLabelFor(kind.media ?? MediaKindDto.anime),
       newOnly: fresh,
       onTap: (card) => actions.onOpen(kind, card),
     );
   }
 
   Widget _genres(MediaKindDto kind) {
-    final home = _home(kind);
+    final home = homes[titleKindOf(kind)];
     if (home == null) return const SizedBox.shrink();
     return GenreGrid(
       genres: genres[kind] ?? const [],
@@ -116,25 +91,32 @@ class MixedHome extends StatelessWidget {
 
   Widget _otherGenres(MediaKindDto kind) {
     if ((genres[kind] ?? const []).isEmpty) return const SizedBox.shrink();
-    final label = kind == MediaKindDto.anime ? 'anime' : 'komik';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Spacing.screenGutter),
       child: ShadButton.outline(
         onPressed: () => actions.onAllGenres(kind),
-        child: Text('Jelajahi genre $label'),
+        child: Text('Jelajahi genre ${kindNoun(kind)}'),
       ),
     );
   }
 
+  List<Widget> _films() => focus == TitleKind.film
+      ? [
+          _rail(focus, seriesShelf),
+          _rail(focus, 'top_rated'),
+          const HomeFilms(buttonOnly: true),
+        ]
+      : const [HomeFilms()];
+
   @override
   Widget build(BuildContext context) {
-    final favored = favoredKind(prefersAnime: prefersAnime);
-    final other = otherKind(favored);
-    final hero = mixHero(
-      anime: anime,
-      manga: manga,
-      prefersAnime: prefersAnime,
-    );
+    final hero = mixHero(homes: homes, focus: focus);
+    final order = homeOrder(focus);
+    final media = focus.media;
+    final others = [
+      for (final kind in genres.keys)
+        if (kind != media) kind,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Spacing.xl,
@@ -154,16 +136,18 @@ class MixedHome extends StatelessWidget {
                 actions.onOpen(hero[index].kind, hero[index].card),
           ),
         if (resume.isNotEmpty) ResumeRail(items: resume, actions: actions),
-        _top(favored, other),
-        _rail(favored, 'latest', fresh: true),
-        const HomeFilms(),
-        _genres(favored),
-        _rail(favored, 'seasonal', skip: _alreadyShown(hero, favored, other)),
-        _rail(other, 'latest', fresh: true),
-        _rail(favored, 'popular'),
-        _rail(other, 'popular'),
-        _rail(MediaKindDto.novel, 'popular'),
-        _otherGenres(other),
+        Top10Section(
+          cards: {for (final kind in order) kind: _ranked(kind)},
+          onTap: actions.onOpen,
+        ),
+        _rail(focus, 'latest', fresh: media != null),
+        ..._films(),
+        if (media != null && genres.containsKey(media)) _genres(media),
+        _rail(focus, 'seasonal', skip: _alreadyShown(hero)),
+        for (final kind in others)
+          _rail(titleKindOf(kind), 'latest', fresh: true),
+        for (final kind in order) _rail(kind, 'popular'),
+        for (final kind in others) _otherGenres(kind),
         const SizedBox(height: Spacing.xl),
       ],
     );

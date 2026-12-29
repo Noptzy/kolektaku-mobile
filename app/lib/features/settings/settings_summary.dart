@@ -7,7 +7,7 @@ import 'settings_labels.dart';
 import 'settings_logic.dart';
 
 String preferenceSummary(SettingsDto settings) =>
-    settings.prefersAnime ? 'Lebih banyak anime' : 'Lebih banyak komik';
+    'Utama: ${labelOf(homeFocusOptions, settings.homeFocus)}';
 
 String appearanceSummary(SettingsDto settings) {
   for (final preset in accentPresets) {

@@ -13,9 +13,6 @@ List<MediaCardDto> cardsOf(HomeDto home, String sectionId) {
 String unitLabelFor(MediaKindDto kind) =>
     kind == MediaKindDto.anime ? 'eps' : 'chapter';
 
-String resumeTitle(MediaKindDto kind) =>
-    kind == MediaKindDto.anime ? 'Lanjut nonton' : 'Lanjut baca';
-
 String? genreImage(String genreName, HomeDto home) {
   final wanted = genreName.toLowerCase();
   for (final section in home.sections) {

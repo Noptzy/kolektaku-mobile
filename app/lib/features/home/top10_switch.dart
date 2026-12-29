@@ -2,8 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
-import '../../src/rust/dto/media.dart';
-import '../../widgets/kind_switch.dart';
+import '../../core/title_kind.dart';
 import '../../widgets/pressable.dart';
 
 const _segmentWidth = 64.0;
@@ -15,11 +14,20 @@ class Top10Switch extends StatelessWidget {
     required this.kinds,
     required this.selected,
     required this.onChanged,
+    this.stretched = false,
   });
 
-  final List<MediaKindDto> kinds;
-  final MediaKindDto selected;
-  final ValueChanged<MediaKindDto> onChanged;
+  final List<TitleKind> kinds;
+  final TitleKind selected;
+  final ValueChanged<TitleKind> onChanged;
+  final bool stretched;
+
+  Widget _segment(TitleKind kind) => _Segment(
+    key: Key('top10-switch-${kind.name}'),
+    label: titleKindLabel(kind),
+    selected: kind == selected,
+    onTap: () => onChanged(kind),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -31,15 +39,12 @@ class Top10Switch extends StatelessWidget {
         border: Border.all(color: scheme.border),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: stretched ? MainAxisSize.max : MainAxisSize.min,
         children: [
           for (final kind in kinds)
-            _Segment(
-              key: Key('top10-switch-${kind.name}'),
-              label: kindSwitchLabel(kind),
-              selected: kind == selected,
-              onTap: () => onChanged(kind),
-            ),
+            stretched
+                ? Expanded(child: _segment(kind))
+                : SizedBox(width: _segmentWidth, child: _segment(kind)),
         ],
       ),
     );
@@ -67,12 +72,11 @@ class _Segment extends StatelessWidget {
       selected: selected,
       label: label,
       minSize: Sizes.touchTarget,
-      child: SizedBox(
-        width: _segmentWidth,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
         child: Center(
           child: AnimatedContainer(
             duration: Motion.quick,
-            width: _segmentWidth - 6,
             height: _segmentHeight - 6,
             alignment: Alignment.center,
             decoration: BoxDecoration(

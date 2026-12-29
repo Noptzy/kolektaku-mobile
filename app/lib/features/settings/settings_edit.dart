@@ -2,7 +2,7 @@ import '../../src/rust/dto/settings.dart';
 
 extension SettingsEdit on SettingsDto {
   SettingsDto copyWith({
-    bool? prefersAnime,
+    HomeFocusDto? homeFocus,
     SubtitleLanguageDto? subtitleLanguage,
     SubtitleSizeDto? subtitleSize,
     SubtitleColorDto? subtitleColor,
@@ -19,7 +19,7 @@ extension SettingsEdit on SettingsDto {
     bool? continuousReading,
   }) {
     return _build(
-      prefersAnime: prefersAnime ?? this.prefersAnime,
+      homeFocus: homeFocus ?? this.homeFocus,
       animeSource: animeSource,
       subtitleLanguage: subtitleLanguage ?? this.subtitleLanguage,
       subtitleSize: subtitleSize ?? this.subtitleSize,
@@ -40,7 +40,7 @@ extension SettingsEdit on SettingsDto {
 
   SettingsDto withAnimeSource(String? source) {
     return _build(
-      prefersAnime: prefersAnime,
+      homeFocus: homeFocus,
       animeSource: source,
       subtitleLanguage: subtitleLanguage,
       subtitleSize: subtitleSize,
@@ -71,7 +71,7 @@ extension SettingsEdit on SettingsDto {
 }
 
 SettingsDto _build({
-  required bool prefersAnime,
+  required HomeFocusDto homeFocus,
   required String? animeSource,
   required SubtitleLanguageDto subtitleLanguage,
   required SubtitleSizeDto subtitleSize,
@@ -89,7 +89,7 @@ SettingsDto _build({
   required bool continuousReading,
 }) {
   return SettingsDto(
-    prefersAnime: prefersAnime,
+    homeFocus: homeFocus,
     animeSource: animeSource,
     subtitleLanguage: subtitleLanguage,
     subtitleSize: subtitleSize,

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kolektaku/core/title_kind.dart';
 import 'package:kolektaku/features/dev/gallery/sample_media.dart';
 import 'package:kolektaku/features/home/home_mix.dart';
 import 'package:kolektaku/src/rust/dto/cards.dart';
@@ -18,16 +19,15 @@ void main() {
       'each category of the favored kind gets a slide, then two of the other',
       () {
         final mixed = mixHero(
-          anime: homeOf('A'),
-          manga: homeOf('M'),
-          prefersAnime: true,
+          homes: {TitleKind.anime: homeOf('A'), TitleKind.manga: homeOf('M')},
+          focus: TitleKind.anime,
         );
         expect(
           titles(mixed),
           'A rating 1|A terbaru 1|A tamat 1|A comeback 1|A top 1|M rating 1|M terbaru 1',
         );
-        expect(mixed.first.kind, MediaKindDto.anime);
-        expect(mixed.last.kind, MediaKindDto.manga);
+        expect(mixed.first.kind, TitleKind.anime);
+        expect(mixed.last.kind, TitleKind.manga);
       },
     );
 
@@ -35,9 +35,8 @@ void main() {
       'every slide keeps its category label and the other kind is named',
       () {
         final mixed = mixHero(
-          anime: homeOf('A'),
-          manga: homeOf('M'),
-          prefersAnime: true,
+          homes: {TitleKind.anime: homeOf('A'), TitleKind.manga: homeOf('M')},
+          focus: TitleKind.anime,
         );
         expect(
           labels(mixed),
@@ -52,11 +51,10 @@ void main() {
       'preferring comics puts their categories first and names anime last',
       () {
         final mixed = mixHero(
-          anime: homeOf('A'),
-          manga: homeOf('M'),
-          prefersAnime: false,
+          homes: {TitleKind.anime: homeOf('A'), TitleKind.manga: homeOf('M')},
+          focus: TitleKind.manga,
         );
-        expect(mixed.first.kind, MediaKindDto.manga);
+        expect(mixed.first.kind, TitleKind.manga);
         expect(mixed.first.label, 'Rating tertinggi minggu ini');
         expect(mixed.last.label, 'Anime · Terbaru minggu ini');
       },
@@ -70,7 +68,10 @@ void main() {
         ],
         notices: const [],
       );
-      final mixed = mixHero(anime: home, manga: null, prefersAnime: true);
+      final mixed = mixHero(
+        homes: {TitleKind.anime: home, TitleKind.manga: null},
+        focus: TitleKind.anime,
+      );
       expect(labels(mixed), 'Sedang ramai minggu ini');
       expect(titles(mixed), 'A top 1');
     });
@@ -90,7 +91,10 @@ void main() {
         ],
         notices: const [],
       );
-      final mixed = mixHero(anime: home, manga: null, prefersAnime: true);
+      final mixed = mixHero(
+        homes: {TitleKind.anime: home, TitleKind.manga: null},
+        focus: TitleKind.anime,
+      );
       expect(titles(mixed), 'Dobel|Lain');
     });
 
@@ -98,11 +102,10 @@ void main() {
       'a missing favored kind is replaced by the other one without a prefix',
       () {
         final mixed = mixHero(
-          anime: homeOf('A'),
-          manga: null,
-          prefersAnime: false,
+          homes: {TitleKind.anime: homeOf('A'), TitleKind.manga: null},
+          focus: TitleKind.manga,
         );
-        expect(mixed.every((item) => item.kind == MediaKindDto.anime), isTrue);
+        expect(mixed.every((item) => item.kind == TitleKind.anime), isTrue);
         expect(mixed.first.label, 'Rating tertinggi minggu ini');
         expect(mixed.length, 5);
       },
@@ -110,15 +113,23 @@ void main() {
 
     test('a home with only trending still gets a slide', () {
       final mixed = mixHero(
-        anime: homeOf('A', weekly: false),
-        manga: null,
-        prefersAnime: true,
+        homes: {
+          TitleKind.anime: homeOf('A', weekly: false),
+          TitleKind.manga: null,
+        },
+        focus: TitleKind.anime,
       );
       expect(mixed.length, 1);
     });
 
     test('nothing loaded means no hero', () {
-      expect(mixHero(anime: null, manga: null, prefersAnime: true), isEmpty);
+      expect(
+        mixHero(
+          homes: {TitleKind.anime: null, TitleKind.manga: null},
+          focus: TitleKind.anime,
+        ),
+        isEmpty,
+      );
     });
   });
 
@@ -160,14 +171,13 @@ void main() {
   test(
     'rail titles name the kind and the verb on the hero button follows it',
     () {
-      expect(railTitle(MediaKindDto.anime, 'trending'), 'Top 10 anime');
-      expect(railTitle(MediaKindDto.manga, 'popular'), 'Komik populer');
-      expect(railTitle(MediaKindDto.novel, 'popular'), 'Novel populer');
-      expect(railTitle(MediaKindDto.anime, 'latest'), 'Episode baru');
-      expect(railTitle(MediaKindDto.manga, 'latest'), 'Chapter baru');
-      expect(actionLabelFor(MediaKindDto.anime), 'Tonton');
-      expect(actionLabelFor(MediaKindDto.manga), 'Baca');
-      expect(otherKind(MediaKindDto.anime), MediaKindDto.manga);
+      expect(railTitle(TitleKind.anime, 'trending'), 'Top 10 anime');
+      expect(railTitle(TitleKind.manga, 'popular'), 'Komik populer');
+      expect(railTitle(TitleKind.novel, 'popular'), 'Novel populer');
+      expect(railTitle(TitleKind.anime, 'latest'), 'Episode baru');
+      expect(railTitle(TitleKind.manga, 'latest'), 'Chapter baru');
+      expect(actionLabelFor(TitleKind.anime), 'Tonton');
+      expect(actionLabelFor(TitleKind.manga), 'Baca');
     },
   );
 }

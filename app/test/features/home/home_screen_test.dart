@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/routes.dart';
 import 'package:kolektaku/features/detail/detail_request.dart';
+import 'package:kolektaku/src/rust/dto/settings.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/cards.dart';
 
@@ -111,7 +112,7 @@ void main() {
   testWidgets('liking manga ranks manga first and puts its rails higher', (
     tester,
   ) async {
-    await openHome(tester, prefersAnime: false);
+    await openHome(tester, focus: HomeFocusDto.manga);
     expect(find.text('M top 1'), findsOneWidget);
     expect(find.text('A top 1'), findsNothing);
     final latestAnime = tester.getTopLeft(find.text('Episode baru')).dy;
@@ -168,7 +169,7 @@ void main() {
   testWidgets('liking manga offers the anime genres as the extra button', (
     tester,
   ) async {
-    await openHome(tester, prefersAnime: false);
+    await openHome(tester, focus: HomeFocusDto.manga);
     expect(find.text('Jelajahi genre anime'), findsOneWidget);
     expect(find.text('Jelajahi genre komik'), findsNothing);
   });

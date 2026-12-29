@@ -68,7 +68,7 @@ void main() {
 
   testWidgets('each row shows what is currently chosen', (tester) async {
     await open(tester, sources: [anime('a'), anime('b')]);
-    expect(find.text('Lebih banyak anime'), findsOneWidget);
+    expect(find.text('Utama: Anime'), findsOneWidget);
     expect(find.text('Otomatis'), findsOneWidget);
     expect(find.text('Indonesia · Sedang'), findsOneWidget);
     expect(
@@ -86,13 +86,13 @@ void main() {
       stored: defaultSettings
           .withAnimeSource('b')
           .copyWith(
-            prefersAnime: false,
+            homeFocus: HomeFocusDto.manga,
             subtitleLanguage: SubtitleLanguageDto.english,
             subtitleSize: SubtitleSizeDto.huge,
             autoSkip: true,
           ),
     );
-    expect(find.text('Lebih banyak komik'), findsOneWidget);
+    expect(find.text('Utama: Komik'), findsOneWidget);
     expect(find.text('Sumber anime 2'), findsOneWidget);
     expect(find.text('Inggris · Sangat besar'), findsOneWidget);
     expect(find.text('1 dari 2 sumber aktif'), findsOneWidget);

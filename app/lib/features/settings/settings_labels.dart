@@ -2,6 +2,13 @@ import '../../src/rust/dto/settings.dart';
 
 typedef Options<T> = List<(T, String)>;
 
+const Options<HomeFocusDto> homeFocusOptions = [
+  (HomeFocusDto.anime, 'Anime'),
+  (HomeFocusDto.film, 'Film'),
+  (HomeFocusDto.manga, 'Komik'),
+  (HomeFocusDto.novel, 'Novel'),
+];
+
 const Options<SubtitleLanguageDto> languageOptions = [
   (SubtitleLanguageDto.indonesian, 'Indonesia'),
   (SubtitleLanguageDto.english, 'Inggris'),
