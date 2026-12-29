@@ -114,7 +114,10 @@ GoRouter createRouter({
         Routes.detail,
         (state) => DetailScreen(request: state.extra! as DetailRequest),
       ),
-      _route(Routes.films, (state) => const FilmsScreen()),
+      _route(
+        Routes.films,
+        (state) => FilmsScreen(query: state.extra as String?),
+      ),
       _route(
         Routes.film,
         (state) => FilmDetailScreen(film: state.extra! as FilmRefDto),

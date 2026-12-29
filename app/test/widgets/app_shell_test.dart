@@ -88,14 +88,11 @@ void main() {
 
   testWidgets('search is its own tab, without scope buttons', (tester) async {
     await open(tester);
-    expect(
-      find.text('Cari anime, komik, novel, karakter, studio'),
-      findsNothing,
-    );
+    expect(find.text('Cari anime, film, komik, novel, karakter'), findsNothing);
     await tester.tap(bar('Cari'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Cari anime, komik, novel, karakter, studio'),
+      find.text('Cari anime, film, komik, novel, karakter'),
       findsOneWidget,
     );
     for (final scope in ['Komik', 'Karakter', 'Staf', 'Studio']) {

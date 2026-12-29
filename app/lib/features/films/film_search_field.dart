@@ -10,18 +10,31 @@ class FilmSearchField extends StatefulWidget {
     required this.placeholder,
     required this.onChanged,
     required this.onSubmitted,
+    this.initial,
   });
 
   final String placeholder;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
+  final String? initial;
 
   @override
   State<FilmSearchField> createState() => _FilmSearchFieldState();
 }
 
 class _FilmSearchFieldState extends State<FilmSearchField> {
-  final TextEditingController _text = TextEditingController();
+  late final TextEditingController _text = TextEditingController(
+    text: widget.initial,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (_text.text.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onSubmitted(_text.text);
+    });
+  }
 
   @override
   void dispose() {

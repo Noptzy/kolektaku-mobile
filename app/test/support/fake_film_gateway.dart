@@ -32,6 +32,7 @@ typedef BrowseCall = ({
 
 class FakeFilmGateway implements FilmGateway {
   List<FilmCardDto> cards = const [];
+  FilmKindDto? onlyKind;
   bool hasNext = false;
   Object? error;
   Object? openError;
@@ -59,6 +60,9 @@ class FakeFilmGateway implements FilmGateway {
   ) async {
     browsed.add((kind: kind, shelf: shelf, query: query, page: page));
     _check();
+    if (onlyKind != null && onlyKind != kind) {
+      return const FilmPageDto(cards: [], hasNext: false);
+    }
     return FilmPageDto(cards: cards, hasNext: hasNext);
   }
 
@@ -88,6 +92,7 @@ class FakeFilmGateway implements FilmGateway {
     return FilmPlaybackDto(
       html: '<html></html>',
       allowedHost: 'player.test',
+      frameScript: 'dress()',
       subtitles: subtitles,
     );
   }

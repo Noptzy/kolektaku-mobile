@@ -15,7 +15,7 @@ import 'search_tab_header.dart';
 import '../../data/providers/connectivity_providers.dart';
 import '../offline/offline_search_note.dart';
 
-const searchPlaceholder = 'Cari anime, komik, novel, karakter, studio';
+const searchPlaceholder = 'Cari anime, film, komik, novel, karakter';
 
 class SearchTabScreen extends ConsumerStatefulWidget {
   const SearchTabScreen({super.key});
