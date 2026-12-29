@@ -100,6 +100,8 @@ class EmbedPlaybackEngine
         if (_isStale(event.at)) return;
         _target = null;
         _clock.hear(event.at);
+        final moving = _frames.link?.motion.advances(event.at) ?? false;
+        if (moving && !_clock.running) _begin();
       case EmbedSignal.ended:
         _clock
           ..stop()
