@@ -70,6 +70,7 @@ impl From<&FilmDetail> for FilmDetailDto {
 pub struct FilmPlaybackDto {
     pub html: String,
     pub allowed_host: String,
+    pub frame_script: String,
     pub subtitles: Vec<SubtitleDto>,
 }
 
@@ -78,6 +79,7 @@ impl From<&FilmPlayback> for FilmPlaybackDto {
         Self {
             html: playback.page.html.clone(),
             allowed_host: playback.page.allowed_host.clone(),
+            frame_script: playback.page.frame_script.clone(),
             subtitles: playback.subtitles.iter().map(Into::into).collect(),
         }
     }

@@ -72,7 +72,7 @@ void main() {
         expect(find.widgetWithText(OptionChip, label), findsNothing);
       }
       expect(
-        find.text('Cari anime, komik, novel, karakter, studio'),
+        find.text('Cari anime, film, komik, novel, karakter'),
         findsOneWidget,
       );
     });

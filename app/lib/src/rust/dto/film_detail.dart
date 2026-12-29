@@ -81,16 +81,22 @@ class FilmEpisodeDto {
 class FilmPlaybackDto {
   final String html;
   final String allowedHost;
+  final String frameScript;
   final List<SubtitleDto> subtitles;
 
   const FilmPlaybackDto({
     required this.html,
     required this.allowedHost,
+    required this.frameScript,
     required this.subtitles,
   });
 
   @override
-  int get hashCode => html.hashCode ^ allowedHost.hashCode ^ subtitles.hashCode;
+  int get hashCode =>
+      html.hashCode ^
+      allowedHost.hashCode ^
+      frameScript.hashCode ^
+      subtitles.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -99,6 +105,7 @@ class FilmPlaybackDto {
           runtimeType == other.runtimeType &&
           html == other.html &&
           allowedHost == other.allowedHost &&
+          frameScript == other.frameScript &&
           subtitles == other.subtitles;
 }
 

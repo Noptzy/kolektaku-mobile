@@ -16,6 +16,7 @@ import '../profile/profile_request.dart';
 import 'people_search_providers.dart';
 import 'person_row.dart';
 import 'search_seed.dart';
+import '../films/film_matches.dart';
 
 const matchMinQuery = 3;
 
@@ -42,7 +43,9 @@ class SearchMatches extends ConsumerWidget {
     final staff = _people(ref, ProfileKindDto.staff, text);
     final manga = ref.watch(mangaMatchesProvider(text)).value ?? const [];
     final novels = ref.watch(novelMatchesProvider(text)).value ?? const [];
+    final films = ref.watch(filmMatchesProvider(text)).value ?? const [];
     final found =
+        films.isNotEmpty ||
         studios.isNotEmpty ||
         characters.isNotEmpty ||
         staff.isNotEmpty ||
@@ -55,6 +58,7 @@ class SearchMatches extends ConsumerWidget {
         _People(title: 'Studio', people: studios),
         _People(title: 'Karakter', people: characters),
         _People(title: 'Staf', people: staff),
+        FilmMatches(films: films, text: text),
         if (manga.isNotEmpty)
           _grid(context, ref, MediaKindDto.manga, 'Komik', manga, text),
         if (novels.isNotEmpty)

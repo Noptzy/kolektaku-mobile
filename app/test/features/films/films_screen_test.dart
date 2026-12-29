@@ -57,6 +57,13 @@ void main() {
     expect(harness.films.browsed.last.query, '');
   });
 
+  testWidgets('starts with the words it was opened with', (tester) async {
+    final harness = ScreenHarness();
+    await harness.pump(tester, const FilmsScreen(query: 'dune'));
+    expect(harness.films.browsed.last.query, 'dune');
+    expect(find.text('dune'), findsOneWidget);
+  });
+
   testWidgets('says when nothing is found', (tester) async {
     await _open(tester, (films) => films.cards = const []);
     expect(find.text('Judul tidak ditemukan'), findsOneWidget);

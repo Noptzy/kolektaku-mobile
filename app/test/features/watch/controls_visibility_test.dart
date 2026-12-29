@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/watch/controls_visibility.dart';
+import 'package:kolektaku/features/watch/player/playback_engine.dart';
 
 void main() {
   testWidgets('hide after three seconds while playing', (tester) async {
@@ -63,5 +65,18 @@ void main() {
     expect(heard, 1);
     controls.dispose();
     await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('hide once a slow video has started', (tester) async {
+    final source = ValueNotifier(const PlaybackSnapshot(buffering: true));
+    addTearDown(source.dispose);
+    final controls = ControlsVisibility(isPlaying: () => source.value.playing);
+    addTearDown(controls.dispose);
+    controls.follow(source);
+    await tester.pump(const Duration(seconds: 8));
+    expect(controls.visible, isTrue);
+    source.value = const PlaybackSnapshot(playing: true);
+    await tester.pump(const Duration(seconds: 3));
+    expect(controls.visible, isFalse);
   });
 }

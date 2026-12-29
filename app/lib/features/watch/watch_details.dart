@@ -130,6 +130,7 @@ class _WatchDetailsState extends State<WatchDetails> {
     return ColoredBox(
       color: theme.colorScheme.background,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           WatchInfo(
             loaded: _controller.loaded,

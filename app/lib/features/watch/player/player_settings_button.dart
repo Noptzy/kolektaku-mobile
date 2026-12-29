@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../../data/providers/settings_providers.dart';
 import '../../../widgets/swipe_sheet.dart';
 import 'player_session.dart';
 import 'player_settings.dart';
@@ -27,17 +29,24 @@ class PlayerSettingsButton extends StatelessWidget {
       icon: const Icon(LucideIcons.settings),
       onPressed: () {
         onInteract();
-        final choices = settingChoices(
-          session: session,
-          onInteract: onInteract,
-          audioPage: audioPage,
-          audioLabel: audioLabel,
-        );
+        final changes = settingChanges(session);
         showSwipeSheet<void>(
           context: context,
-          builder: (sheet) => PlayerSettingsSheet(
-            choices: choices,
-            close: () => Navigator.of(sheet).pop(),
+          builder: (sheet) => Consumer(
+            builder: (_, ref, _) {
+              final look = ref.watch(currentSettingsProvider);
+              return PlayerSettingsSheet(
+                changes: changes,
+                choices: () => settingChoices(
+                  session: session,
+                  onInteract: onInteract,
+                  audioPage: audioPage,
+                  audioLabel: audioLabel,
+                  look: look,
+                ),
+                close: () => Navigator.of(sheet).pop(),
+              );
+            },
           ),
         );
       },

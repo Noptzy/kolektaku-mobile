@@ -88,6 +88,9 @@ class SubtitleCues {
     }
   }
 
+  Future<List<CueDto>> peek(SubtitleDto track, List<HeaderDto> headers) async =>
+      (await loader(_ask(track, headers, translate: false))).cues;
+
   Future<void> translateNow() async {
     if (!canTranslate) return;
     final request = _request;

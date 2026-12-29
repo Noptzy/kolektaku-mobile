@@ -7,8 +7,6 @@ import 'package:kolektaku/core/router.dart';
 import 'package:kolektaku/core/routes.dart';
 import 'package:kolektaku/data/core_session.dart';
 import 'package:kolektaku/features/films/film_cards.dart';
-import 'package:kolektaku/features/watch/player/own_controls_view.dart';
-import 'package:kolektaku/features/watch/player/player_session.dart';
 import 'package:kolektaku/features/watch/watch_request.dart';
 import 'package:kolektaku/src/rust/api/films.dart' as films;
 import 'package:kolektaku/src/rust/dto/films.dart';
@@ -19,6 +17,16 @@ import 'support/watch_driver.dart';
 
 const _dune = FilmRefDto(kind: FilmKindDto.movie, id: 693134);
 
+Future<void> _set(WidgetTester tester, String row, String option) async {
+  await showControls(tester);
+  await tester.tap(find.byKey(const Key('player-settings')));
+  await tester.pump(const Duration(seconds: 1));
+  await tester.tap(find.byKey(Key('settings-row-$row')));
+  await tester.pump(const Duration(seconds: 1));
+  await tester.tap(find.byKey(Key(option)));
+  await tester.pump(const Duration(seconds: 1));
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -28,7 +36,7 @@ void main() {
     await films.filmsForget(reference: _dune);
   });
 
-  testWidgets('a film plays, seeks, pauses and saves its progress', (
+  testWidgets('a film plays, skips, changes quality and speed and is saved', (
     tester,
   ) async {
     await tester.pumpWidget(kolektakuScope(child: const KolektakuApp()));
@@ -44,36 +52,38 @@ void main() {
         film: (reference: _dune, season: 0),
       ),
     );
-    PlayerSession? session() {
-      final view = find.byType(OwnControlsView);
-      if (view.evaluate().isEmpty) return null;
-      return tester.widget<OwnControlsView>(view).session;
-    }
-
-    Duration position() =>
-        session()?.engine.snapshot.value.position ?? Duration.zero;
-
     final started = await waitFor(
       tester,
-      () => position() > const Duration(minutes: 10, seconds: 3),
+      () =>
+          (shownPosition(tester) ?? Duration.zero) >
+          const Duration(minutes: 10, seconds: 3),
       timeout: const Duration(seconds: 60),
     );
     expect(started, isTrue, reason: 'the film never started');
-    expect(find.byKey(const Key('controls-fade')), findsNothing);
 
-    final before = position();
-    await session()!.skip(const Duration(seconds: 30));
+    final before = shownPosition(tester)!;
+    await doubleTap(tester, const Key('zone-forward'));
     await tester.pump(const Duration(seconds: 5));
     expect(
-      position() - before,
-      greaterThanOrEqualTo(const Duration(seconds: 29)),
+      shownPosition(tester)! - before,
+      greaterThanOrEqualTo(const Duration(seconds: 9)),
     );
 
-    session()!.togglePlay();
+    await _set(tester, 'quality', 'option-480p');
+    await _set(tester, 'speed', 'option-1.5x');
+    final fast = shownPosition(tester)!;
+    await tester.pump(const Duration(seconds: 6));
+    expect(
+      shownPosition(tester)! - fast,
+      greaterThanOrEqualTo(const Duration(seconds: 8)),
+    );
+
+    await showControls(tester);
+    await tester.tap(find.byKey(const Key('play-pause')));
     await tester.pump(const Duration(seconds: 2));
-    final paused = position();
+    final paused = shownPosition(tester)!;
     await tester.pump(const Duration(seconds: 4));
-    expect(position(), paused);
+    expect(shownPosition(tester), paused);
 
     kolektakuRouter.pop();
     await tester.pump(const Duration(seconds: 2));

@@ -2,17 +2,19 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../core/theme/kolektaku_tokens.dart';
-import 'player_settings.dart';
+import 'setting_choice.dart';
 import 'setting_row.dart';
 
 class PlayerSettingsSheet extends StatefulWidget {
   const PlayerSettingsSheet({
     super.key,
     required this.choices,
+    required this.changes,
     required this.close,
   });
 
-  final List<SettingChoice> choices;
+  final List<SettingChoice> Function() choices;
+  final Listenable changes;
   final VoidCallback close;
 
   @override
@@ -20,13 +22,18 @@ class PlayerSettingsSheet extends StatefulWidget {
 }
 
 class _PlayerSettingsSheetState extends State<PlayerSettingsSheet> {
-  SettingChoice? _open;
+  String? _openId;
 
-  void _back() => setState(() => _open = null);
+  void _back() => setState(() => _openId = null);
 
   @override
-  Widget build(BuildContext context) {
-    final open = _open;
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.changes,
+    builder: (context, _) => _sheet(widget.choices()),
+  );
+
+  Widget _sheet(List<SettingChoice> choices) {
+    final open = choices.where((choice) => choice.id == _openId).firstOrNull;
     return PopScope(
       canPop: open == null,
       onPopInvokedWithResult: (didPop, result) {
@@ -38,23 +45,21 @@ class _PlayerSettingsSheetState extends State<PlayerSettingsSheet> {
             : _BackTitle(title: open.title, onBack: _back),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
-          child: open == null ? _hub() : open.page(widget.close),
+          child: open == null ? _hub(choices) : open.page(widget.close),
         ),
       ),
     );
   }
 
-  Widget _hub() {
+  Widget _hub(List<SettingChoice> choices) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.choices.isEmpty)
-          const Text('Belum ada yang bisa diatur untuk video ini.'),
-        for (final choice in widget.choices)
+        for (final choice in choices)
           SettingRow(
             choice: choice,
-            onTap: () => setState(() => _open = choice),
+            onTap: () => setState(() => _openId = choice.id),
           ),
       ],
     );

@@ -5,7 +5,11 @@ import 'package:kolektaku/features/watch/player/embed/embed_event.dart';
 import 'package:kolektaku/features/watch/player/embed/embed_link.dart';
 import 'package:kolektaku/features/watch/player/playback_engine.dart';
 
-const _page = (html: '<html></html>', allowedHost: 'player.test');
+const _page = (
+  html: '<html></html>',
+  allowedHost: 'player.test',
+  frameScript: '',
+);
 const _source = PlayableSource(url: 'film:1');
 
 class _Stage {
@@ -127,22 +131,45 @@ void main() {
     await stage.engine.dispose();
   });
 
-  testWidgets('passes on the wish to fill the screen', (tester) async {
+  testWidgets('a chosen speed reaches the page once it plays', (tester) async {
     final stage = _Stage();
     await stage.open(tester);
-    var asked = 0;
-    stage.engine.fullscreenAsks.listen((_) => asked++);
-    stage.say(EmbedSignal.fullscreen);
+    await stage.engine.setSpeed(1.5);
+    expect(stage.scripts, hasLength(1));
+    stage.say(EmbedSignal.play);
     await tester.pump();
-    expect(asked, 1);
-    expect(stage.now.failure, isNull);
+    expect(stage.scripts.last, 'window.embed.speed(1.5)');
+    expect(stage.now.speed, 1.5);
+    await stage.engine.setSpeed(1);
+    expect(stage.scripts.last, 'window.embed.speed(1.0)');
     await stage.engine.dispose();
   });
 
-  testWidgets('has one speed and no list of qualities', (tester) async {
+  testWidgets('offers the heights the page reports and drops them again', (
+    tester,
+  ) async {
     final stage = _Stage();
-    expect(stage.engine, isA<OwnControlsEngine>());
-    await stage.engine.setSpeed(2);
+    await stage.open(tester);
+    expect(await stage.engine.qualities(), isEmpty);
+    stage.link.onEvent(
+      const EmbedEvent(EmbedSignal.qualities, heights: [480, 2160, 1080]),
+    );
+    expect(stage.engine.liveQualities.value.map((one) => one.label), [
+      '2160p',
+      '1080p',
+      '480p',
+    ]);
+    await stage.engine.selectQuality('1080');
+    expect(stage.scripts.last, 'window.embed.quality(1080)');
+    await stage.engine.selectQuality(null);
+    expect(stage.scripts.last, 'window.embed.quality(null)');
+    await stage.engine.open(_source);
+    expect(stage.engine.liveQualities.value, isEmpty);
+    await stage.engine.dispose();
+  });
+
+  testWidgets('has no list of qualities before the page tells', (tester) async {
+    final stage = _Stage();
     await stage.engine.selectQuality('720');
     expect(await stage.engine.qualities(), isEmpty);
     await stage.engine.dispose();

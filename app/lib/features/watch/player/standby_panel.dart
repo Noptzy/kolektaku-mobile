@@ -14,7 +14,7 @@ class StandbyPanel extends StatelessWidget {
   const StandbyPanel({
     super.key,
     required this.title,
-    this.onBack,
+    required this.onBack,
     required this.message,
     this.imageUrl,
     this.detail,
@@ -22,7 +22,7 @@ class StandbyPanel extends StatelessWidget {
   });
 
   final String title;
-  final VoidCallback? onBack;
+  final VoidCallback onBack;
   final String message;
   final String? imageUrl;
   final String? detail;
@@ -42,7 +42,7 @@ class StandbyPanel extends StatelessWidget {
           onRetry: onRetry,
           busy: onRetry == null,
         ),
-        if (onBack != null) _Bar(title: title, onBack: onBack!),
+        _Bar(title: title, onBack: onBack),
       ],
     );
   }

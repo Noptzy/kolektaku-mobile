@@ -39,6 +39,10 @@ List<VideoQuality> qualityChoices(Iterable<RawTrack> tracks) {
   ];
 }
 
+List<VideoQuality> qualitiesOfHeights(Iterable<int> heights) => qualityChoices([
+  for (final height in heights) (id: '$height', height: height, bitrate: null),
+]);
+
 int? heightCap(QualityDto preference) => switch (preference) {
   QualityDto.auto => null,
   QualityDto.p1080 => 1080,

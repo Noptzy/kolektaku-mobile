@@ -1,9 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/subtitle_text.dart';
-import '../../../src/rust/dto/cues.dart';
 import '../../../src/rust/dto/settings.dart';
-import 'playback_engine.dart';
 import 'player_session.dart';
 import 'subtitle_logic.dart';
 
@@ -47,18 +45,18 @@ class SubtitleOverlay extends StatelessWidget {
   }
 
   Widget _cues() {
-    return ValueListenableBuilder<List<CueDto>>(
-      valueListenable: session.extras.cues,
-      builder: (context, cues, child) {
-        if (cues.isEmpty) return const SizedBox.shrink();
-        return ValueListenableBuilder<PlaybackSnapshot>(
-          valueListenable: session.engine.snapshot,
-          builder: (context, snapshot, child) {
-            final cue = cueAt(cues, snapshot.position);
-            if (cue == null) return const SizedBox.shrink();
-            return _Line(text: cue.text, settings: settings, lifted: lifted);
-          },
-        );
+    final extras = session.extras;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        extras.cues,
+        extras.subtitleShift,
+        session.engine.snapshot,
+      ]),
+      builder: (context, _) {
+        final at = session.engine.snapshot.value.position;
+        final cue = cueAt(extras.cues.value, at - extras.subtitleShift.value);
+        if (cue == null) return const SizedBox.shrink();
+        return _Line(text: cue.text, settings: settings, lifted: lifted);
       },
     );
   }

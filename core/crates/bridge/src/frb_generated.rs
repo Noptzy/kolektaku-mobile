@@ -4245,11 +4245,13 @@ impl SseDecode for crate::dto::film_detail::FilmPlaybackDto {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_html = <String>::sse_decode(deserializer);
         let mut var_allowedHost = <String>::sse_decode(deserializer);
+        let mut var_frameScript = <String>::sse_decode(deserializer);
         let mut var_subtitles =
             <Vec<crate::dto::stream_extras::SubtitleDto>>::sse_decode(deserializer);
         return crate::dto::film_detail::FilmPlaybackDto {
             html: var_html,
             allowed_host: var_allowedHost,
+            frame_script: var_frameScript,
             subtitles: var_subtitles,
         };
     }
@@ -7512,6 +7514,7 @@ impl flutter_rust_bridge::IntoDart for crate::dto::film_detail::FilmPlaybackDto 
         [
             self.html.into_into_dart().into_dart(),
             self.allowed_host.into_into_dart().into_dart(),
+            self.frame_script.into_into_dart().into_dart(),
             self.subtitles.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -9907,6 +9910,7 @@ impl SseEncode for crate::dto::film_detail::FilmPlaybackDto {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.html, serializer);
         <String>::sse_encode(self.allowed_host, serializer);
+        <String>::sse_encode(self.frame_script, serializer);
         <Vec<crate::dto::stream_extras::SubtitleDto>>::sse_encode(self.subtitles, serializer);
     }
 }

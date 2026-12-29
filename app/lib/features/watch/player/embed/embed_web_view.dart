@@ -1,5 +1,5 @@
-import 'package:flutter/foundation.dart' show Factory;
-import 'package:flutter/gestures.dart' show EagerGestureRecognizer;
+import 'dart:collection';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
@@ -9,7 +9,7 @@ import 'embed_link.dart';
 
 const embedOrigin = 'https://app.kolektaku.mobile';
 
-typedef EmbedPage = ({String html, String allowedHost});
+typedef EmbedPage = ({String html, String allowedHost, String frameScript});
 
 typedef EmbedSurface = Widget Function(EmbedPage page, EmbedLink link);
 
@@ -57,12 +57,19 @@ class _EmbedWebViewState extends State<EmbedWebView> {
   @override
   Widget build(BuildContext context) {
     return InAppWebView(
-      gestureRecognizers: {Factory(EagerGestureRecognizer.new)},
       initialData: InAppWebViewInitialData(
         data: widget.page.html,
         baseUrl: WebUri(embedOrigin),
         historyUrl: WebUri(embedOrigin),
       ),
+      initialUserScripts: UnmodifiableListView([
+        UserScript(
+          source: widget.page.frameScript,
+          injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+          forMainFrameOnly: false,
+          allowedOriginRules: {'https://${widget.page.allowedHost}'},
+        ),
+      ]),
       initialSettings: InAppWebViewSettings(
         javaScriptEnabled: true,
         domStorageEnabled: true,

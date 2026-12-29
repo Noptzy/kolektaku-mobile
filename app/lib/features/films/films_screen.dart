@@ -26,7 +26,9 @@ const _shelfKey = 'shelf';
 const _stateHeight = 360.0;
 
 class FilmsScreen extends ConsumerWidget {
-  const FilmsScreen({super.key});
+  const FilmsScreen({super.key, this.query});
+
+  final String? query;
 
   Future<void> _open(
     BuildContext context,
@@ -121,6 +123,7 @@ class FilmsScreen extends ConsumerWidget {
         children: [
           FilmKindSwitch(value: state.kind, onChanged: notifier.showKind),
           FilmSearchField(
+            initial: query,
             placeholder: state.kind == FilmKindDto.movie
                 ? 'Cari judul film'
                 : 'Cari judul series',

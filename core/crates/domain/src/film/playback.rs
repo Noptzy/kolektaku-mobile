@@ -4,6 +4,7 @@ use crate::stream::SubtitleTrack;
 pub struct EmbedPage {
     pub html: String,
     pub allowed_host: String,
+    pub frame_script: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

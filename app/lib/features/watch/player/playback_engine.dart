@@ -34,8 +34,8 @@ class PlaybackSnapshot {
   }
 }
 
-abstract interface class OwnControlsEngine {
-  Stream<void> get fullscreenAsks;
+abstract interface class LiveQualities {
+  ValueListenable<List<VideoQuality>> get liveQualities;
 }
 
 abstract class PlaybackEngine {

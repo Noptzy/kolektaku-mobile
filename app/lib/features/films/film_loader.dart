@@ -73,7 +73,11 @@ class FilmLoader {
       filmTarget(place, double.parse(episodeId)),
     );
     final url = '$filmSource:$episodeId';
-    _pages[url] = (html: playback.html, allowedHost: playback.allowedHost);
+    _pages[url] = (
+      html: playback.html,
+      allowedHost: playback.allowedHost,
+      frameScript: playback.frameScript,
+    );
     return ResolvedStream(
       set: StreamSetDto(
         sources: [
