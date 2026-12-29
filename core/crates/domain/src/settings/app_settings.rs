@@ -1,4 +1,5 @@
 use super::accent::AccentColor;
+use super::home_focus::HomeFocus;
 use super::quality::QualityPreference;
 use super::reading_look::{ReadingSize, ReadingSpacing};
 use super::subtitle::{
@@ -8,7 +9,8 @@ use super::subtitle::{
 use super::translation::TranslationLanguage;
 use crate::source::SourceId;
 
-const PREFERS_ANIME: &str = "setting.prefers_anime";
+const HOME_FOCUS: &str = "setting.home_focus";
+const OLD_PREFERS_ANIME: &str = "setting.prefers_anime";
 const ANIME_SOURCE: &str = "setting.anime_source";
 const SUBTITLE_LANGUAGE: &str = "setting.subtitle_language";
 const SUBTITLE_SIZE: &str = "setting.subtitle_size";
@@ -25,8 +27,9 @@ const READING_SIZE: &str = "setting.reading_size";
 const READING_SPACING: &str = "setting.reading_spacing";
 const CONTINUOUS_READING: &str = "setting.continuous_reading";
 
+pub const OLD_SETTING_KEYS: [&str; 1] = [OLD_PREFERS_ANIME];
 pub const SETTING_KEYS: [&str; 16] = [
-    PREFERS_ANIME,
+    HOME_FOCUS,
     ANIME_SOURCE,
     SUBTITLE_LANGUAGE,
     SUBTITLE_SIZE,
@@ -46,7 +49,7 @@ pub const SETTING_KEYS: [&str; 16] = [
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppSettings {
-    pub prefers_anime: bool,
+    pub home_focus: HomeFocus,
     pub anime_source: Option<SourceId>,
     pub subtitle_language: SubtitleLanguage,
     pub subtitle_size: SubtitleSize,
@@ -67,7 +70,7 @@ pub struct AppSettings {
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
-            prefers_anime: true,
+            home_focus: HomeFocus::default(),
             anime_source: None,
             subtitle_language: SubtitleLanguage::default(),
             subtitle_size: SubtitleSize::default(),
@@ -102,7 +105,7 @@ fn read_flag(text: Option<String>, fallback: bool) -> bool {
 impl AppSettings {
     pub fn entries(&self) -> Vec<(&'static str, String)> {
         vec![
-            (PREFERS_ANIME, flag(self.prefers_anime)),
+            (HOME_FOCUS, self.home_focus.key().to_string()),
             (
                 ANIME_SOURCE,
                 self.anime_source
@@ -140,7 +143,9 @@ impl AppSettings {
             .filter(|text| !text.is_empty())
             .map(SourceId::new);
         Self {
-            prefers_anime: read_flag(lookup(PREFERS_ANIME), fallback.prefers_anime),
+            home_focus: lookup(HOME_FOCUS)
+                .and_then(|text| HomeFocus::parse(&text))
+                .unwrap_or_else(|| HomeFocus::from_old_flag(lookup(OLD_PREFERS_ANIME).as_deref())),
             anime_source: source,
             subtitle_language: lookup(SUBTITLE_LANGUAGE)
                 .and_then(|text| SubtitleLanguage::parse(&text))

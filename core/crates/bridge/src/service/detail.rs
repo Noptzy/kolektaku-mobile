@@ -1,4 +1,4 @@
-use application::detail::{ListUnits, MediaViewer};
+use application::detail::{ListUnits, MediaView, MediaViewer};
 use application::ports::{DetailSnapshots, MetadataCatalog, StoredView};
 use domain::media::MediaKind;
 use domain::source::{ItemId, SourceId};
@@ -36,6 +36,24 @@ pub async fn media_detail_from<C: MetadataCatalog + 'static>(
         .write_view(kind, &reference, stored)
         .await;
     Ok(view_dto(&view, &state.directory))
+}
+
+pub async fn glance<C: MetadataCatalog + 'static>(
+    state: &AppState<C>,
+    kind: MediaKindDto,
+    target: &MediaRefDto,
+) -> Result<Option<DetailViewDto>, BridgeError> {
+    let kind: MediaKind = kind.into();
+    let resolver = std::sync::Arc::new(state.resolver(kind));
+    let viewer = MediaViewer::new(state.catalog.clone(), resolver, state.directory.clone());
+    let view = viewer.glance(kind, &target.require()?).await?;
+    Ok(view.map(|view| {
+        let mut shown = view_dto(&MediaView::Catalog(Box::new(view)), &state.directory);
+        if let Some(catalog) = &mut shown.catalog {
+            catalog.matching = true;
+        }
+        shown
+    }))
 }
 
 pub async fn units<C: MetadataCatalog>(

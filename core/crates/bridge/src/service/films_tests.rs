@@ -9,7 +9,6 @@ use super::films;
 use super::service_support::{Folder, ScriptedHttp, state_with};
 use crate::dto::film_detail::FilmProgressDto;
 use crate::dto::films::{FilmKindDto, FilmRefDto, FilmShelfDto, FilmTargetDto};
-use crate::error::BridgeErrorKind;
 use crate::state::AppState;
 
 const DUNE: FilmRefDto = FilmRefDto {
@@ -39,6 +38,7 @@ fn watched(reference: FilmRefDto, episode: u32, position_secs: f64) -> FilmProgr
         position_secs,
         length_secs: 100.0,
         finished: false,
+        updated_at_secs: 0,
     }
 }
 
@@ -75,13 +75,14 @@ async fn a_detail_and_a_season_are_read() {
 async fn a_film_opens_with_a_page_for_the_player() {
     let folder = Folder::new();
     let state = answering(&folder, r#"{"available":true,"quality":"4K"}"#).await;
-    let playback = films::open(&state, watched(DUNE, 0, 0.0).target)
-        .await
-        .unwrap();
-    assert!(playback.html.contains("<iframe"));
+    let target = watched(DUNE, 0, 0.0).target;
+    let first = films::open(&state, target, 0).await.unwrap();
+    assert!(first.html.contains("<iframe"));
+    let second = films::open(&state, target, 1).await.unwrap();
+    assert_ne!(first.allowed_hosts, second.allowed_hosts);
     let state = answering(&folder, r#"{"available":false}"#).await;
-    let refused = films::open(&state, watched(DUNE, 0, 0.0).target).await;
-    assert_eq!(refused.unwrap_err().kind, BridgeErrorKind::NotFound);
+    let spare = films::open(&state, target, 0).await.unwrap();
+    assert_eq!(spare.allowed_hosts, second.allowed_hosts);
 }
 
 #[tokio::test]
@@ -96,4 +97,18 @@ async fn what_was_watched_is_kept_until_it_is_forgotten() {
     assert_eq!(kept[0].position_secs, 40.0);
     films::forget(&state, DUNE).await.unwrap();
     assert!(films::waiting(&state).await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn the_history_lists_every_episode_and_can_be_emptied() {
+    let folder = Folder::new();
+    let state = answering(&folder, "{}").await;
+    let movie = watched(DUNE, 0, 40.0);
+    films::save_progress(&state, movie.clone()).await.unwrap();
+    assert_eq!(films::history(&state).await.unwrap().len(), 1);
+    films::remove(&state, movie.target).await.unwrap();
+    assert!(films::history(&state).await.unwrap().is_empty());
+    films::save_progress(&state, movie).await.unwrap();
+    films::clear_history(&state).await.unwrap();
+    assert!(films::history(&state).await.unwrap().is_empty());
 }

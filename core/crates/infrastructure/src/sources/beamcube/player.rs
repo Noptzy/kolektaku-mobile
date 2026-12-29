@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use application::ports::{BoxFuture, FilmPlayer};
 use domain::error::SourceError;
-use domain::film::{FilmPlayback, FilmTarget};
-use domain::stream::SubtitleTrack;
+use domain::film::FilmTarget;
+use domain::stream::{EmbedPlayback, SubtitleTrack};
 use serde::Deserialize;
 
 use super::page::embed_page;
@@ -58,7 +58,7 @@ impl BeamcubePlayer {
         }
     }
 
-    async fn playback(&self, target: FilmTarget) -> Result<FilmPlayback, SourceError> {
+    async fn playback(&self, target: FilmTarget) -> Result<EmbedPlayback, SourceError> {
         if !self.settings.enabled {
             return Err(SourceError::Unavailable("film player is off".into()));
         }
@@ -68,7 +68,7 @@ impl BeamcubePlayer {
         }
         let page = embed_page(self.base(), target)
             .ok_or_else(|| SourceError::Unavailable("film player address".into()))?;
-        Ok(FilmPlayback {
+        Ok(EmbedPlayback {
             page,
             subtitles: self.subtitles(target, known.imdb.as_deref()).await,
         })
@@ -76,7 +76,7 @@ impl BeamcubePlayer {
 }
 
 impl FilmPlayer for BeamcubePlayer {
-    fn open(&self, target: FilmTarget) -> BoxFuture<'_, Result<FilmPlayback, SourceError>> {
+    fn open(&self, target: FilmTarget) -> BoxFuture<'_, Result<EmbedPlayback, SourceError>> {
         Box::pin(self.playback(target))
     }
 }

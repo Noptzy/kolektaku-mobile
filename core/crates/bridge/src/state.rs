@@ -3,8 +3,8 @@ use std::sync::Arc;
 
 use application::downloads::{DownloadQueue, DownloadSettingsStore};
 use application::ports::{
-    Clock, FilmCatalog, FilmHistory, FilmPlayer, MetadataCatalog, TorrentEngine, TorrentIndex,
-    TranslationHealth, Translator,
+    AnimePlayer, Clock, FilmCatalog, FilmHistory, FilmPlayer, MetadataCatalog, TorrentEngine,
+    TorrentIndex, TranslationHealth, Translator,
 };
 use application::settings::AppSettingsStore;
 use application::sources::{SourceDirectory, SourceHealth, SourceSwitches};
@@ -13,8 +13,8 @@ use infrastructure::config::SourceSettings;
 use infrastructure::download::{EpisodeDownloader, GatedBytes};
 use infrastructure::http::{HttpClient, NetworkGate, ReqwestClient, ResponseCache};
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
-use infrastructure::sources::film_player;
 use infrastructure::sources::registry::SourceRegistry;
+use infrastructure::sources::{anime_player, film_players};
 use infrastructure::storage::{
     Database, SqliteDetailSnapshots, SqliteDownloadLedger, SqliteFilmHistory, SqliteHighlightStore,
     SqliteHomeSnapshots, SqliteLibraryRepository, SqliteOfflineItems, SqliteSourceLinkStore,
@@ -58,7 +58,8 @@ pub struct AppState<C: MetadataCatalog> {
     pub torrent: Arc<dyn TorrentEngine>,
     pub catalog_access: CatalogAccess,
     pub films: Arc<dyn FilmCatalog>,
-    pub film_player: Arc<dyn FilmPlayer>,
+    pub film_players: Vec<Arc<dyn FilmPlayer>>,
+    pub anime_player: Arc<dyn AnimePlayer>,
     pub film_history: Arc<dyn FilmHistory>,
 }
 
@@ -131,7 +132,8 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         let catalog_access = CatalogAccess::new(http.clone(), http.clone(), &[]);
         Ok(Self {
             films: catalog_access.tmdb.clone(),
-            film_player: film_player(&http, &[]),
+            film_players: film_players(&http, &[]),
+            anime_player: anime_player(&[]),
             film_history: Arc::new(SqliteFilmHistory::new(database.clone())),
             fresh_catalog: catalog.clone(),
             background_catalog: catalog.clone(),

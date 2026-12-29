@@ -1,3 +1,4 @@
+mod cue_text;
 mod open_episode;
 mod vtt;
 

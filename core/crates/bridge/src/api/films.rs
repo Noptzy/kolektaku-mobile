@@ -1,4 +1,5 @@
-use crate::dto::film_detail::{FilmDetailDto, FilmEpisodeDto, FilmPlaybackDto, FilmProgressDto};
+use crate::dto::embed::EmbedPlaybackDto;
+use crate::dto::film_detail::{FilmDetailDto, FilmEpisodeDto, FilmProgressDto};
 use crate::dto::films::{FilmKindDto, FilmPageDto, FilmRefDto, FilmShelfDto, FilmTargetDto};
 use crate::error::BridgeError;
 use crate::service::films;
@@ -21,8 +22,11 @@ pub async fn films_episodes(series: u32, season: u32) -> Result<Vec<FilmEpisodeD
     films::episodes(global()?, series, season).await
 }
 
-pub async fn films_open(target: FilmTargetDto) -> Result<FilmPlaybackDto, BridgeError> {
-    films::open(global()?, target).await
+pub async fn films_open(
+    target: FilmTargetDto,
+    attempt: u32,
+) -> Result<EmbedPlaybackDto, BridgeError> {
+    films::open(global()?, target, attempt).await
 }
 
 pub async fn films_save_progress(progress: FilmProgressDto) -> Result<(), BridgeError> {
@@ -39,4 +43,16 @@ pub async fn films_waiting() -> Result<Vec<FilmProgressDto>, BridgeError> {
 
 pub async fn films_forget(reference: FilmRefDto) -> Result<(), BridgeError> {
     films::forget(global()?, reference).await
+}
+
+pub async fn films_history() -> Result<Vec<FilmProgressDto>, BridgeError> {
+    films::history(global()?).await
+}
+
+pub async fn films_remove(target: FilmTargetDto) -> Result<(), BridgeError> {
+    films::remove(global()?, target).await
+}
+
+pub async fn films_clear_history() -> Result<(), BridgeError> {
+    films::clear_history(global()?).await
 }

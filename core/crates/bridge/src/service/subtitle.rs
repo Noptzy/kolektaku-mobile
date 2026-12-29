@@ -58,20 +58,37 @@ pub async fn cues<C: MetadataCatalog>(
     translate: bool,
 ) -> Result<CuePlanDto, BridgeError> {
     let original = download(state, url, headers).await?;
+    Ok(plan(state, original, language, position_ms, translate).await)
+}
+
+pub fn cleaned(lines: &[CueDto]) -> Vec<Cue> {
+    lines
+        .iter()
+        .filter_map(|line| Cue::written(line.start_ms, line.end_ms, &line.text))
+        .collect()
+}
+
+pub async fn plan<C: MetadataCatalog>(
+    state: &AppState<C>,
+    original: Vec<Cue>,
+    language: Option<&str>,
+    position_ms: u64,
+    translate: bool,
+) -> CuePlanDto {
     if !translate {
-        return Ok(CuePlanDto::plain(&original));
+        return CuePlanDto::plain(&original);
     }
     let target = state.settings.get().translation;
     let Some(route) = LanguageRoute::new(language, target) else {
-        return Ok(CuePlanDto::plain(&original));
+        return CuePlanDto::plain(&original);
     };
     if route.needs_no_translation() || original.is_empty() {
-        return Ok(CuePlanDto::plain(&original));
+        return CuePlanDto::plain(&original);
     }
     let outcome = TranslateCues::new(state.translator.clone())
         .execute(original, &route, position_ms)
         .await;
-    Ok(CuePlanDto {
+    CuePlanDto {
         cues: outcome.cues.iter().map(CueDto::from).collect(),
         translated: outcome.translated,
         failed: outcome.failed,
@@ -80,5 +97,5 @@ pub async fn cues<C: MetadataCatalog>(
         } else {
             None
         },
-    })
+    }
 }

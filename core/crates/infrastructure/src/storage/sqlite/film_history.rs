@@ -92,6 +92,29 @@ impl FilmHistory for SqliteFilmHistory {
         }))
     }
 
+    fn remove(&self, target: FilmTarget) -> BoxFuture<'_, Result<(), StorageError>> {
+        Box::pin(self.database.run(move |connection| {
+            connection.execute(
+                "DELETE FROM film_progress \
+                 WHERE kind = ?1 AND film_id = ?2 AND season = ?3 AND episode = ?4",
+                params![
+                    target.reference.kind.as_str(),
+                    target.reference.id as i64,
+                    target.spot.map_or(0, |spot| spot.season),
+                    target.spot.map_or(0, |spot| spot.episode),
+                ],
+            )?;
+            Ok(())
+        }))
+    }
+
+    fn clear(&self) -> BoxFuture<'_, Result<(), StorageError>> {
+        Box::pin(self.database.run(|connection| {
+            connection.execute("DELETE FROM film_progress", [])?;
+            Ok(())
+        }))
+    }
+
     fn forget(&self, reference: FilmRef) -> BoxFuture<'_, Result<(), StorageError>> {
         Box::pin(self.database.run(move |connection| {
             connection.execute(
@@ -145,6 +168,20 @@ mod tests {
         let series = history.of(FilmRef::series(7)).await.unwrap();
         assert_eq!(series, vec![second.clone(), first]);
         assert_eq!(history.recent(1).await.unwrap(), vec![second]);
+    }
+
+    #[tokio::test]
+    async fn one_episode_can_go_and_so_can_everything() {
+        let history = history();
+        let first = watched(FilmRef::series(7), Some(1), 1.0, 1);
+        let second = watched(FilmRef::series(7), Some(2), 1.0, 2);
+        for entry in [&first, &second] {
+            history.save(entry.clone()).await.unwrap();
+        }
+        history.remove(second.target).await.unwrap();
+        assert_eq!(history.recent(9).await.unwrap(), vec![first]);
+        history.clear().await.unwrap();
+        assert!(history.recent(9).await.unwrap().is_empty());
     }
 
     #[tokio::test]

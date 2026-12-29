@@ -7,6 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+enum HomeFocusDto { anime, manga, novel, film }
+
 enum QualityDto { auto, p1080, p720, p480, p360 }
 
 enum ReadingSizeDto { smallest, small, medium, large, largest }
@@ -14,7 +16,7 @@ enum ReadingSizeDto { smallest, small, medium, large, largest }
 enum ReadingSpacingDto { tight, normal, loose }
 
 class SettingsDto {
-  final bool prefersAnime;
+  final HomeFocusDto homeFocus;
   final String? animeSource;
   final SubtitleLanguageDto subtitleLanguage;
   final SubtitleSizeDto subtitleSize;
@@ -32,7 +34,7 @@ class SettingsDto {
   final bool continuousReading;
 
   const SettingsDto({
-    required this.prefersAnime,
+    required this.homeFocus,
     this.animeSource,
     required this.subtitleLanguage,
     required this.subtitleSize,
@@ -52,7 +54,7 @@ class SettingsDto {
 
   @override
   int get hashCode =>
-      prefersAnime.hashCode ^
+      homeFocus.hashCode ^
       animeSource.hashCode ^
       subtitleLanguage.hashCode ^
       subtitleSize.hashCode ^
@@ -74,7 +76,7 @@ class SettingsDto {
       identical(this, other) ||
       other is SettingsDto &&
           runtimeType == other.runtimeType &&
-          prefersAnime == other.prefersAnime &&
+          homeFocus == other.homeFocus &&
           animeSource == other.animeSource &&
           subtitleLanguage == other.subtitleLanguage &&
           subtitleSize == other.subtitleSize &&

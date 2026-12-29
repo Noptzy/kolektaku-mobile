@@ -179,6 +179,7 @@ pub struct CatalogDetailDto {
     pub detail: MediaDetailDto,
     pub sources: Vec<SourceLinkDto>,
     pub resolve_error: Option<BridgeError>,
+    pub matching: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -192,6 +193,7 @@ fn catalog_view_dto(view: &CatalogView, directory: &SourceDirectory) -> CatalogD
         detail: (&view.detail).into(),
         sources: links_dto(&view.sources, directory),
         resolve_error: view.resolve_error.clone().map(Into::into),
+        matching: false,
     }
 }
 

@@ -23,3 +23,15 @@ Future<CuePlanDto> fetchCues({
   positionMs: positionMs,
   translate: translate,
 );
+
+Future<CuePlanDto> arrangeCues({
+  required List<CueDto> lines,
+  String? language,
+  required BigInt positionMs,
+  required bool translate,
+}) => RustLib.instance.api.crateApiSubtitleArrangeCues(
+  lines: lines,
+  language: language,
+  positionMs: positionMs,
+  translate: translate,
+);

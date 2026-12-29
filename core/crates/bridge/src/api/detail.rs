@@ -11,6 +11,13 @@ pub async fn media_detail(
     detail::media_detail(global()?, kind, &reference).await
 }
 
+pub async fn media_detail_glance(
+    kind: MediaKindDto,
+    reference: MediaRefDto,
+) -> Result<Option<DetailViewDto>, BridgeError> {
+    detail::glance(global()?, kind, &reference).await
+}
+
 pub async fn media_detail_stored(
     kind: MediaKindDto,
     reference: MediaRefDto,

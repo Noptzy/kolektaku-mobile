@@ -1,3 +1,4 @@
+mod anime_player;
 mod box_future;
 mod catalog;
 mod clock;
@@ -17,6 +18,7 @@ mod translator;
 mod update_ledger;
 mod video_source;
 
+pub use anime_player::AnimePlayer;
 pub use box_future::BoxFuture;
 pub use catalog::MetadataCatalog;
 pub use clock::Clock;

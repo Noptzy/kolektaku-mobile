@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use super::accent::AccentColor;
 use super::app_settings::{AppSettings, SETTING_KEYS};
+use super::home_focus::HomeFocus;
 use super::quality::QualityPreference;
 use super::reading_look::{ReadingSize, ReadingSpacing};
 use super::subtitle::{
@@ -18,7 +19,7 @@ fn lookup_of(entries: Vec<(&'static str, String)>) -> impl Fn(&str) -> Option<St
 
 fn changed() -> AppSettings {
     AppSettings {
-        prefers_anime: false,
+        home_focus: HomeFocus::Film,
         anime_source: Some(SourceId::new("second")),
         subtitle_language: SubtitleLanguage::English,
         subtitle_size: SubtitleSize::Huge,
@@ -41,7 +42,7 @@ fn changed() -> AppSettings {
 fn nothing_stored_means_the_defaults() {
     let settings = AppSettings::from_lookup(|_| None);
     assert_eq!(settings, AppSettings::default());
-    assert!(settings.prefers_anime && settings.auto_next && !settings.auto_skip);
+    assert!(settings.home_focus == HomeFocus::Anime && settings.auto_next && !settings.auto_skip);
     assert!(settings.continuous_reading);
     assert_eq!(settings.anime_source, None);
 }
@@ -55,7 +56,7 @@ fn every_field_survives_a_round_trip() {
 #[test]
 fn broken_values_fall_back_one_by_one() {
     let restored = AppSettings::from_lookup(|key| match key {
-        "setting.prefers_anime" => Some("maybe".into()),
+        "setting.home_focus" => Some("maybe".into()),
         "setting.subtitle_language" => Some("klingon".into()),
         "setting.subtitle_color" => Some("purple".into()),
         "setting.subtitle_edge" => Some("glow".into()),
@@ -68,7 +69,7 @@ fn broken_values_fall_back_one_by_one() {
         "setting.reading_spacing" => Some("loose".into()),
         _ => None,
     });
-    assert!(restored.prefers_anime);
+    assert_eq!(restored.home_focus, HomeFocus::Anime);
     assert_eq!(restored.subtitle_language, SubtitleLanguage::Indonesian);
     assert_eq!(restored.subtitle_color, SubtitleColor::White);
     assert_eq!(restored.subtitle_edge, SubtitleEdge::Outline);
@@ -79,6 +80,15 @@ fn broken_values_fall_back_one_by_one() {
     assert_eq!(restored.translation, TranslationLanguage::Indonesian);
     assert_eq!(restored.reading_size, ReadingSize::Medium);
     assert_eq!(restored.reading_spacing, ReadingSpacing::Loose);
+}
+
+#[test]
+fn an_old_preference_for_comics_still_counts() {
+    let restored = AppSettings::from_lookup(|key| match key {
+        "setting.prefers_anime" => Some("0".into()),
+        _ => None,
+    });
+    assert_eq!(restored.home_focus, HomeFocus::Manga);
 }
 
 #[test]

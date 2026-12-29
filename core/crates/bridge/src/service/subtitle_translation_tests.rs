@@ -7,7 +7,8 @@ use domain::settings::{AppSettings, TranslationLanguage};
 use infrastructure::http::HttpResponse;
 
 use super::service_support::{Folder, ScriptedHttp, state_with};
-use super::subtitle::cues;
+use super::subtitle::{cleaned, cues, plan};
+use crate::dto::cues::CueDto;
 use crate::state::AppState;
 
 const FILE: &str = "WEBVTT\n\n00:01.000 --> 00:02.000\nHello\n\n00:03.000 --> 00:04.000\nWhat are you\ntalking about?\n\n00:05.000 --> 00:06.000\n\u{266a}\n";
@@ -163,4 +164,25 @@ async fn asking_without_translation_returns_the_original_and_sends_nothing() {
 talking about?"
     );
     assert!(fake.calls().is_empty());
+}
+
+#[tokio::test]
+async fn lines_from_the_player_are_cleaned_and_translated() {
+    let folder = Folder::new();
+    let fake = Arc::new(FakeTranslator::prefixing("ID:"));
+    let state = state_with_translator(&folder, fake, None).await;
+    let line = |text: &str| CueDto {
+        start_ms: 1,
+        end_ms: 2,
+        text: text.into(),
+    };
+    let lines = cleaned(&[line("{\\an8}<b>Hello</b>"), line(" ")]);
+    assert_eq!(lines.len(), 1);
+    let own = plan(&state, lines.clone(), Some("id"), 0, true).await;
+    assert_eq!(
+        (own.cues[0].text.as_str(), own.translated),
+        ("Hello", false)
+    );
+    let english = plan(&state, lines, Some("en"), 0, true).await;
+    assert_eq!(english.cues[0].text, "ID:Hello");
 }
