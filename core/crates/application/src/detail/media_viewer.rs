@@ -50,6 +50,21 @@ impl<C: MetadataCatalog + 'static, S: SourceLinkStore + 'static> MediaViewer<C, 
         }
     }
 
+    pub async fn glance(
+        &self,
+        kind: MediaKind,
+        reference: &MediaRef,
+    ) -> Result<Option<CatalogView>, SourceError> {
+        let MediaRef::Catalog { id } = reference else {
+            return Ok(None);
+        };
+        Ok(Some(CatalogView {
+            detail: self.catalog.detail_fast(kind, *id).await?,
+            sources: ResolvedSources { links: Vec::new() },
+            resolve_error: None,
+        }))
+    }
+
     pub async fn execute(
         &self,
         kind: MediaKind,

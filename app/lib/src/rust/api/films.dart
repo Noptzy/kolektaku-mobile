@@ -4,7 +4,9 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../dto/credits.dart';
+import '../dto/embed.dart';
 import '../dto/film_detail.dart';
+import '../dto/film_facts.dart';
 import '../dto/films.dart';
 import '../dto/stream_extras.dart';
 import '../error.dart';
@@ -35,8 +37,13 @@ Future<List<FilmEpisodeDto>> filmsEpisodes({
   season: season,
 );
 
-Future<FilmPlaybackDto> filmsOpen({required FilmTargetDto target}) =>
-    RustLib.instance.api.crateApiFilmsFilmsOpen(target: target);
+Future<EmbedPlaybackDto> filmsOpen({
+  required FilmTargetDto target,
+  required int attempt,
+}) => RustLib.instance.api.crateApiFilmsFilmsOpen(
+  target: target,
+  attempt: attempt,
+);
 
 Future<void> filmsSaveProgress({required FilmProgressDto progress}) =>
     RustLib.instance.api.crateApiFilmsFilmsSaveProgress(progress: progress);
@@ -50,3 +57,12 @@ Future<List<FilmProgressDto>> filmsWaiting() =>
 
 Future<void> filmsForget({required FilmRefDto reference}) =>
     RustLib.instance.api.crateApiFilmsFilmsForget(reference: reference);
+
+Future<List<FilmProgressDto>> filmsHistory() =>
+    RustLib.instance.api.crateApiFilmsFilmsHistory();
+
+Future<void> filmsRemove({required FilmTargetDto target}) =>
+    RustLib.instance.api.crateApiFilmsFilmsRemove(target: target);
+
+Future<void> filmsClearHistory() =>
+    RustLib.instance.api.crateApiFilmsFilmsClearHistory();

@@ -5,11 +5,10 @@
 
 import '../frb_generated.dart';
 import 'credits.dart';
+import 'film_facts.dart';
 import 'films.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-
-import 'stream_extras.dart';
 
 class FilmDetailDto {
   final FilmCardDto card;
@@ -20,6 +19,9 @@ class FilmDetailDto {
   final int? minutes;
   final TrailerDto? trailer;
   final List<FilmSeasonDto> seasons;
+  final FilmFactsDto facts;
+  final List<CastMemberDto> cast;
+  final List<FilmCardDto> related;
 
   const FilmDetailDto({
     required this.card,
@@ -30,6 +32,9 @@ class FilmDetailDto {
     this.minutes,
     this.trailer,
     required this.seasons,
+    required this.facts,
+    required this.cast,
+    required this.related,
   });
 
   @override
@@ -41,7 +46,10 @@ class FilmDetailDto {
       genres.hashCode ^
       minutes.hashCode ^
       trailer.hashCode ^
-      seasons.hashCode;
+      seasons.hashCode ^
+      facts.hashCode ^
+      cast.hashCode ^
+      related.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -55,18 +63,37 @@ class FilmDetailDto {
           genres == other.genres &&
           minutes == other.minutes &&
           trailer == other.trailer &&
-          seasons == other.seasons;
+          seasons == other.seasons &&
+          facts == other.facts &&
+          cast == other.cast &&
+          related == other.related;
 }
 
 class FilmEpisodeDto {
   final int number;
   final String? title;
   final String? thumbnailUrl;
+  final String? overview;
+  final int? minutes;
+  final int? airDay;
 
-  const FilmEpisodeDto({required this.number, this.title, this.thumbnailUrl});
+  const FilmEpisodeDto({
+    required this.number,
+    this.title,
+    this.thumbnailUrl,
+    this.overview,
+    this.minutes,
+    this.airDay,
+  });
 
   @override
-  int get hashCode => number.hashCode ^ title.hashCode ^ thumbnailUrl.hashCode;
+  int get hashCode =>
+      number.hashCode ^
+      title.hashCode ^
+      thumbnailUrl.hashCode ^
+      overview.hashCode ^
+      minutes.hashCode ^
+      airDay.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -75,38 +102,10 @@ class FilmEpisodeDto {
           runtimeType == other.runtimeType &&
           number == other.number &&
           title == other.title &&
-          thumbnailUrl == other.thumbnailUrl;
-}
-
-class FilmPlaybackDto {
-  final String html;
-  final String allowedHost;
-  final String frameScript;
-  final List<SubtitleDto> subtitles;
-
-  const FilmPlaybackDto({
-    required this.html,
-    required this.allowedHost,
-    required this.frameScript,
-    required this.subtitles,
-  });
-
-  @override
-  int get hashCode =>
-      html.hashCode ^
-      allowedHost.hashCode ^
-      frameScript.hashCode ^
-      subtitles.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is FilmPlaybackDto &&
-          runtimeType == other.runtimeType &&
-          html == other.html &&
-          allowedHost == other.allowedHost &&
-          frameScript == other.frameScript &&
-          subtitles == other.subtitles;
+          thumbnailUrl == other.thumbnailUrl &&
+          overview == other.overview &&
+          minutes == other.minutes &&
+          airDay == other.airDay;
 }
 
 class FilmProgressDto {
@@ -116,6 +115,7 @@ class FilmProgressDto {
   final double positionSecs;
   final double lengthSecs;
   final bool finished;
+  final BigInt updatedAtSecs;
 
   const FilmProgressDto({
     required this.target,
@@ -124,6 +124,7 @@ class FilmProgressDto {
     required this.positionSecs,
     required this.lengthSecs,
     required this.finished,
+    required this.updatedAtSecs,
   });
 
   @override
@@ -133,7 +134,8 @@ class FilmProgressDto {
       posterUrl.hashCode ^
       positionSecs.hashCode ^
       lengthSecs.hashCode ^
-      finished.hashCode;
+      finished.hashCode ^
+      updatedAtSecs.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -145,7 +147,8 @@ class FilmProgressDto {
           posterUrl == other.posterUrl &&
           positionSecs == other.positionSecs &&
           lengthSecs == other.lengthSecs &&
-          finished == other.finished;
+          finished == other.finished &&
+          updatedAtSecs == other.updatedAtSecs;
 }
 
 class FilmSeasonDto {

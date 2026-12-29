@@ -79,6 +79,8 @@ mod tests {
                     day: Some(*day),
                     title: Some(format!("Judul {number}")),
                     still_url: Some(format!("https://img.test/{number}.jpg")),
+                    overview: None,
+                    minutes: None,
                 })
                 .collect(),
         }

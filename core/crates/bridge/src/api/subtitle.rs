@@ -1,4 +1,4 @@
-use crate::dto::cues::CuePlanDto;
+use crate::dto::cues::{CueDto, CuePlanDto};
 use crate::dto::stream::HeaderDto;
 use crate::error::BridgeError;
 use crate::service::subtitle;
@@ -20,4 +20,21 @@ pub async fn fetch_cues(
         translate,
     )
     .await
+}
+
+pub async fn arrange_cues(
+    lines: Vec<CueDto>,
+    language: Option<String>,
+    position_ms: u64,
+    translate: bool,
+) -> Result<CuePlanDto, BridgeError> {
+    let lines = subtitle::cleaned(&lines);
+    Ok(subtitle::plan(
+        global()?,
+        lines,
+        language.as_deref(),
+        position_ms,
+        translate,
+    )
+    .await)
 }

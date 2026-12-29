@@ -3,55 +3,64 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/providers/settings_providers.dart';
 import '../../data/providers/source_providers.dart';
-import '../../src/rust/dto/media.dart';
-import '../../src/rust/dto/sources.dart';
 import '../detail/detail_providers.dart';
 import '../detail/detail_request.dart';
+import '../detail/detail_units.dart';
 import '../detail/episode_info_map.dart';
-import '../settings/settings_logic.dart';
+import '../detail/source_names.dart';
+import 'episode_loader.dart';
 import 'local_watch_route.dart';
+import 'quick/quick_episode_loader.dart';
+import 'quick/quick_source.dart';
 import 'watch_request.dart';
 import 'watch_screen.dart';
 
-Map<String, String> _namesOf(List<SourceStatusDto> statuses) {
-  return {
-    for (final entry in numberedSources(statuses, MediaKindDto.anime))
-      entry.status.id: sourceLabel(MediaKindDto.anime, entry.number),
-  };
-}
-
-Map<String, String> _summariesOf(List<SourceStatusDto> statuses) {
-  return {
-    for (final status in statuses)
-      if (status.summary.trim().isNotEmpty) status.id: status.summary.trim(),
-  };
-}
-
-class WatchRoute extends ConsumerWidget {
+class WatchRoute extends ConsumerStatefulWidget {
   const WatchRoute({super.key, required this.request});
 
   final WatchRequest request;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (request.fromDownload) return LocalWatchRoute(request: request);
-    final statuses = ref.watch(sourceStatusProvider).value ?? const [];
-    final detail = ref.watch(
-      detailProvider(
-        DetailRequest(kind: request.kind, reference: request.reference),
-      ),
+  ConsumerState<WatchRoute> createState() => _WatchRouteState();
+}
+
+class _WatchRouteState extends ConsumerState<WatchRoute> {
+  WatchRequest get _request => widget.request;
+
+  late final _detail = detailProvider(
+    DetailRequest(kind: _request.kind, reference: _request.reference),
+  );
+
+  late final EpisodeLoader _loader = QuickEpisodeLoader(
+    rest: EpisodeLoader(),
+    wanted: () =>
+        ref.read(quickAnimeProvider) &&
+        !hasManualSource(ref.read(_detail).value),
+    counted: () async =>
+        quickUnitsOf(await ref.read(_detail.future), _request.kind)?.units ??
+        const [],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    if (_request.fromDownload) return LocalWatchRoute(request: _request);
+    final names = sourceNamesOf(
+      ref.watch(sourceStatusProvider).value ?? const [],
+      _request.kind,
     );
+    final detail = ref.watch(_detail).value;
     return WatchScreen(
-      request: request,
-      episodeInfos: episodeInfosOf(detail.value),
-      episodeArt: artOf(detail.value),
+      request: _request,
+      loader: _loader,
+      episodeInfos: episodeInfosOf(detail),
+      episodeArt: artOf(detail),
       settings: ref.watch(currentSettingsProvider),
-      sourceNames: _namesOf(statuses),
-      sourceSummaries: _summariesOf(statuses),
+      sourceNames: names.labels,
+      sourceSummaries: names.summaries,
       linkedSources: [
-        for (final link
-            in detail.value?.catalog?.sources ?? const <SourceLinkDto>[])
-          link.source,
+        if (detail != null)
+          for (final link in pickableLinks(ref, detail, _request.kind))
+            link.source,
       ],
     );
   }

@@ -8,13 +8,9 @@ import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/films.dart';
 import '../../widgets/filter_bar.dart';
 import '../../widgets/filter_sheet.dart';
-import '../../widgets/infinite_footer.dart';
 import '../../widgets/infinite_scroll.dart';
-import '../../widgets/media_grid.dart';
 import '../../widgets/screen_header.dart';
-import '../../widgets/state_view.dart';
-import 'film_cards.dart';
-import 'film_failure.dart';
+import 'film_grid.dart';
 import 'film_kind_switch.dart';
 import 'film_providers.dart';
 import 'film_search_field.dart';
@@ -23,7 +19,6 @@ import 'films_state.dart';
 import 'waiting_films_rail.dart';
 
 const _shelfKey = 'shelf';
-const _stateHeight = 360.0;
 
 class FilmsScreen extends ConsumerWidget {
   const FilmsScreen({super.key, this.query});
@@ -102,7 +97,11 @@ class FilmsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-              ..._films(context, ref, state, notifier),
+              ...filmGridSlivers(
+                state: state,
+                notifier: notifier,
+                onOpen: (film) => _open(context, ref, film),
+              ),
             ],
           ),
         ),
@@ -133,51 +132,5 @@ class FilmsScreen extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  List<Widget> _films(
-    BuildContext context,
-    WidgetRef ref,
-    FilmsState state,
-    FilmsNotifier notifier,
-  ) {
-    if (state.status == FilmsStatus.loading) {
-      return const [MediaGridSkeletonSliver()];
-    }
-    if (state.films.isEmpty) {
-      final empty = state.status == FilmsStatus.failed
-          ? FilmFailure(error: state.error, onRetry: notifier.retry)
-          : const StateView.empty(
-              title: 'Judul tidak ditemukan',
-              message: 'Coba kata lain atau periksa ejaannya.',
-            );
-      return [
-        SliverToBoxAdapter(
-          child: SizedBox(height: _stateHeight, child: empty),
-        ),
-      ];
-    }
-    return [
-      MediaGridSliver(
-        cards: [for (final film in state.films) filmCard(film)],
-        onTap: (card) => _open(
-          context,
-          ref,
-          state.films
-              .firstWhere(
-                (film) => filmReference(film.reference) == card.reference,
-              )
-              .reference,
-        ),
-      ),
-      SliverToBoxAdapter(
-        child: InfiniteFooter(
-          hasMore: state.hasNext,
-          loading: state.status == FilmsStatus.loadingMore,
-          failed: state.status == FilmsStatus.failed,
-          onMore: notifier.loadMore,
-        ),
-      ),
-    ];
   }
 }

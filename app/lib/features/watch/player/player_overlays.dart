@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+const belowPlayerTitle = 52.0;
+
 class StatusPanel extends StatelessWidget {
   const StatusPanel({
     super.key,
@@ -61,7 +63,7 @@ class BufferingBadge extends StatelessWidget {
     return Align(
       alignment: Alignment.topCenter,
       child: Padding(
-        padding: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.only(top: belowPlayerTitle),
         child: ShadBadge.secondary(child: const Text('Memuat…')),
       ),
     );

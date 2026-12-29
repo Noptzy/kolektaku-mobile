@@ -1,13 +1,15 @@
-use application::film::{BrowseFilms, ContinueFilms, ListEpisodes};
+use application::film::{BrowseFilms, ContinueFilms, ListEpisodes, OpenFilm};
 use application::ports::MetadataCatalog;
 use domain::film::{FilmKind, FilmTarget};
 
-use crate::dto::film_detail::{FilmDetailDto, FilmEpisodeDto, FilmPlaybackDto, FilmProgressDto};
+use crate::dto::embed::EmbedPlaybackDto;
+use crate::dto::film_detail::{FilmDetailDto, FilmEpisodeDto, FilmProgressDto};
 use crate::dto::films::{FilmKindDto, FilmPageDto, FilmRefDto, FilmShelfDto, FilmTargetDto};
 use crate::error::BridgeError;
 use crate::state::AppState;
 
 const WAITING_FILMS: usize = 20;
+const HISTORY_LENGTH: u32 = 200;
 
 pub async fn browse<C: MetadataCatalog>(
     state: &AppState<C>,
@@ -43,9 +45,13 @@ pub async fn episodes<C: MetadataCatalog>(
 pub async fn open<C: MetadataCatalog>(
     state: &AppState<C>,
     target: FilmTargetDto,
-) -> Result<FilmPlaybackDto, BridgeError> {
+    attempt: u32,
+) -> Result<EmbedPlaybackDto, BridgeError> {
     let target = FilmTarget::try_from(target)?;
-    Ok((&state.film_player.open(target).await?).into())
+    let playback = OpenFilm::new(state.film_players.clone())
+        .execute(target, attempt)
+        .await?;
+    Ok((&playback).into())
 }
 
 pub async fn save_progress<C: MetadataCatalog>(
@@ -71,6 +77,24 @@ pub async fn waiting<C: MetadataCatalog>(
         .execute(WAITING_FILMS)
         .await?;
     Ok(found.iter().map(Into::into).collect())
+}
+
+pub async fn history<C: MetadataCatalog>(
+    state: &AppState<C>,
+) -> Result<Vec<FilmProgressDto>, BridgeError> {
+    let found = state.film_history.recent(HISTORY_LENGTH).await?;
+    Ok(found.iter().map(Into::into).collect())
+}
+
+pub async fn remove<C: MetadataCatalog>(
+    state: &AppState<C>,
+    target: FilmTargetDto,
+) -> Result<(), BridgeError> {
+    Ok(state.film_history.remove(target.try_into()?).await?)
+}
+
+pub async fn clear_history<C: MetadataCatalog>(state: &AppState<C>) -> Result<(), BridgeError> {
+    Ok(state.film_history.clear().await?)
 }
 
 pub async fn forget<C: MetadataCatalog>(

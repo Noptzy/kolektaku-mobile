@@ -1,4 +1,21 @@
-enum EmbedSignal { ready, play, pause, seeked, time, ended, error, qualities }
+import '../../../../src/rust/dto/cues.dart';
+
+enum EmbedSignal {
+  ready,
+  play,
+  pause,
+  seeked,
+  time,
+  ended,
+  error,
+  qualities,
+  tracks,
+  lines,
+}
+
+typedef EmbedTrack = ({String label, String? language});
+
+typedef EmbedLines = ({String label, List<CueDto> cues});
 
 class EmbedEvent {
   const EmbedEvent(
@@ -6,12 +23,16 @@ class EmbedEvent {
     this.at = Duration.zero,
     this.length = Duration.zero,
     this.heights = const [],
+    this.tracks = const [],
+    this.lines,
   });
 
   final EmbedSignal signal;
   final Duration at;
   final Duration length;
   final List<int> heights;
+  final List<EmbedTrack> tracks;
+  final EmbedLines? lines;
 }
 
 Duration _seconds(Object? value) {
@@ -23,15 +44,47 @@ List<int> _heights(Object? value) => value is List
     ? [for (final height in value.whereType<num>()) height.toInt()]
     : const [];
 
+List<EmbedTrack> _tracks(Object? value) => [
+  if (value is List)
+    for (final track in value.whereType<Map<Object?, Object?>>())
+      if (track['label'] case final String label when label.isNotEmpty)
+        (label: label, language: _language(track['language'])),
+];
+
+String? _language(Object? value) {
+  if (value is! String || value.isEmpty) return null;
+  return value.split('-').first.toLowerCase();
+}
+
+CueDto? _cue(Object? value) {
+  if (value is! List || value.length < 3) return null;
+  final text = value[2];
+  if (text is! String) return null;
+  return CueDto(
+    startMs: BigInt.from(_seconds(value[0]).inMilliseconds),
+    endMs: BigInt.from(_seconds(value[1]).inMilliseconds),
+    text: text,
+  );
+}
+
+EmbedLines? _lines(Object? label, Object? value) {
+  if (label is! String || value is! List) return null;
+  return (label: label, cues: [for (final line in value) ?_cue(line)]);
+}
+
 EmbedEvent? embedEventOf(List<Object?> arguments) {
   if (arguments.isEmpty) return null;
+  final first = arguments.elementAtOrNull(1);
+  final second = arguments.elementAtOrNull(2);
   for (final signal in EmbedSignal.values) {
     if (signal.name != arguments.first) continue;
     return EmbedEvent(
       signal,
-      at: _seconds(arguments.elementAtOrNull(1)),
-      length: _seconds(arguments.elementAtOrNull(2)),
-      heights: _heights(arguments.elementAtOrNull(1)),
+      at: _seconds(first),
+      length: _seconds(second),
+      heights: _heights(first),
+      tracks: signal == EmbedSignal.tracks ? _tracks(first) : const [],
+      lines: _lines(first, second),
     );
   }
   return null;

@@ -32,9 +32,13 @@ pub fn film_search_url(base: &str, kind: FilmKind, query: &str, page: u32) -> St
 }
 
 pub fn film_url(base: &str, reference: FilmRef, language: &str) -> String {
+    let extras = match reference.kind {
+        FilmKind::Movie => "credits,release_dates",
+        FilmKind::Series => "aggregate_credits,content_ratings",
+    };
     format!(
         "{base}/3/{}/{}?language={language}\
-         &append_to_response=videos&include_video_language=id,en",
+         &append_to_response=videos,recommendations,{extras}&include_video_language=id,en",
         folder(reference.kind),
         reference.id
     )
@@ -67,8 +71,10 @@ mod tests {
     }
 
     #[test]
-    fn a_film_is_asked_with_its_videos() {
+    fn a_film_is_asked_with_everything_its_page_shows() {
         let url = film_url(BASE, FilmRef::series(1396), "en-US");
         assert!(url.contains("/3/tv/1396?language=en-US&append_to_response=videos"));
+        assert!(url.contains("recommendations,aggregate_credits,content_ratings"));
+        assert!(film_url(BASE, FilmRef::movie(1), "id-ID").contains("credits,release_dates"));
     }
 }

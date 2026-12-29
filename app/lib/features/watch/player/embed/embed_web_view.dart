@@ -9,7 +9,11 @@ import 'embed_link.dart';
 
 const embedOrigin = 'https://app.kolektaku.mobile';
 
-typedef EmbedPage = ({String html, String allowedHost, String frameScript});
+typedef EmbedPage = ({
+  String html,
+  List<String> allowedHosts,
+  String frameScript,
+});
 
 typedef EmbedSurface = Widget Function(EmbedPage page, EmbedLink link);
 
@@ -48,7 +52,9 @@ class _EmbedWebViewState extends State<EmbedWebView> {
     final allowed =
         target != null &&
         !action.isForMainFrame &&
-        navigationAllowed(target: target, allowedHost: widget.page.allowedHost);
+        widget.page.allowedHosts.any(
+          (host) => navigationAllowed(target: target, allowedHost: host),
+        );
     return allowed
         ? NavigationActionPolicy.ALLOW
         : NavigationActionPolicy.CANCEL;
@@ -67,7 +73,9 @@ class _EmbedWebViewState extends State<EmbedWebView> {
           source: widget.page.frameScript,
           injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
           forMainFrameOnly: false,
-          allowedOriginRules: {'https://${widget.page.allowedHost}'},
+          allowedOriginRules: {
+            for (final host in widget.page.allowedHosts) 'https://$host',
+          },
         ),
       ]),
       initialSettings: InAppWebViewSettings(

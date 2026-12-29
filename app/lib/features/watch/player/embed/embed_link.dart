@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'embed_event.dart';
 
@@ -26,6 +27,9 @@ class EmbedLink {
   Future<void> speed(double rate) => _run('window.embed.speed($rate)');
 
   Future<void> quality(String? height) => _run('window.embed.quality($height)');
+
+  Future<void> subtitle(String label) =>
+      _run('window.embed.subtitle?.(${jsonEncode(label)})');
 
   Future<void> seek(Duration at) =>
       _run('window.embed.seek(${at.inMilliseconds / 1000})');

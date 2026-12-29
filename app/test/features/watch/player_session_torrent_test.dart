@@ -33,7 +33,7 @@ void main() {
       engine: engine,
       stream: local(),
       refetch: () async => local(),
-      keepTrying: true,
+      plan: RetryPlan.torrent,
       release: () async => released++,
     );
     await session.start(Duration.zero);

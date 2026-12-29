@@ -2,6 +2,30 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.8.3] — 2026-12-29
+
+Anime mulai lebih cepat, film dan series lebih tahan gagal, dan Koleksi menampilkan semuanya jadi satu.
+
+### Ditambahkan
+- Sumber cepat untuk anime, dipakai lebih dulu secara otomatis. Tombol Tonton langsung aktif tanpa menunggu pencocokan sumber, dan aplikasi pindah ke sumber lain bila sumber ini bermasalah. Sumber yang kamu pilih sendiri tetap dihormati.
+- Sumber cadangan untuk film dan series yang tidak ada di sumber utama, dengan pilihan resolusi dan subtitle.
+- Tab Pemeran, Info, dan Terkait di halaman film dan series, serta sinopsis, durasi, tanggal tayang, dan jadwal episode berikutnya.
+- Film dan series di Riwayat, Lanjutkan, dan Top 10 Beranda.
+- Pilihan jenis utama di Beranda: anime, komik, novel, atau film.
+- Filter di Koleksi menurut bagian, status riwayat, dan urutan.
+
+### Diubah
+- Koleksi menampilkan semua jenis jadi satu, lalu bisa disaring per jenis.
+- Halaman Cari punya pilihan Semua, Anime, Film & series, Komik, dan Novel, dengan saran campuran di Semua.
+- Judul film dalam aksara lain ditampilkan dengan nama Inggrisnya.
+
+### Diperbaiki
+- Film dan series terus dicoba ulang saat sumbernya belum merespons, lalu lanjut dari menit terakhir begitu internet kembali.
+- Pemberitahuan di pemutar tidak lagi menimpa judul.
+
+### Catatan
+- Film belum bisa diunduh atau dijadikan favorit.
+
 ## [0.8.2] — 2026-12-29
 
 Film dan series memakai pemutar Kolektaku, dan bisa dicari dari halaman Cari.

@@ -30,7 +30,7 @@ void _dune(FakeFilmGateway films) => films
 void main() {
   testWidgets('a film is found from the usual search page', (tester) async {
     final harness = await _search(tester, _dune);
-    expect(find.text('Film & series'), findsOneWidget);
+    expect(find.byKey(const Key('film-matches')), findsOneWidget);
     await tester.tap(find.text('Dune: Part Two'));
     await tester.pumpAndSettle();
     expect(harness.visits.single.path, Routes.film);
@@ -47,7 +47,7 @@ void main() {
 
   testWidgets('without a key the anime results still show', (tester) async {
     await _search(tester, (films) => films.error = StateError('no key'));
-    expect(find.text('Film & series'), findsNothing);
+    expect(find.byKey(const Key('film-matches')), findsNothing);
     expect(find.text('Hasil Anime'), findsOneWidget);
   });
 }

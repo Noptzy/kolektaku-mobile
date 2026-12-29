@@ -1,8 +1,8 @@
-use domain::film::{FilmDetail, FilmEpisode, FilmPlayback, FilmProgress, FilmSeason, FilmTarget};
+use domain::film::{FilmDetail, FilmEpisode, FilmProgress, FilmSeason, FilmTarget};
 
 use super::credits::TrailerDto;
+use super::film_facts::{CastMemberDto, FilmFactsDto, day_dto};
 use super::films::{FilmCardDto, FilmTargetDto};
-use super::stream_extras::SubtitleDto;
 use crate::error::BridgeError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,6 +27,9 @@ pub struct FilmEpisodeDto {
     pub number: u32,
     pub title: Option<String>,
     pub thumbnail_url: Option<String>,
+    pub overview: Option<String>,
+    pub minutes: Option<u32>,
+    pub air_day: Option<i32>,
 }
 
 impl From<&FilmEpisode> for FilmEpisodeDto {
@@ -35,6 +38,9 @@ impl From<&FilmEpisode> for FilmEpisodeDto {
             number: episode.number,
             title: episode.title.clone(),
             thumbnail_url: episode.thumbnail_url.clone(),
+            overview: episode.overview.clone(),
+            minutes: episode.minutes,
+            air_day: episode.air_day.map(day_dto),
         }
     }
 }
@@ -49,6 +55,9 @@ pub struct FilmDetailDto {
     pub minutes: Option<u32>,
     pub trailer: Option<TrailerDto>,
     pub seasons: Vec<FilmSeasonDto>,
+    pub facts: FilmFactsDto,
+    pub cast: Vec<CastMemberDto>,
+    pub related: Vec<FilmCardDto>,
 }
 
 impl From<&FilmDetail> for FilmDetailDto {
@@ -62,25 +71,9 @@ impl From<&FilmDetail> for FilmDetailDto {
             minutes: detail.minutes,
             trailer: detail.trailer.as_ref().map(Into::into),
             seasons: detail.seasons.iter().map(Into::into).collect(),
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FilmPlaybackDto {
-    pub html: String,
-    pub allowed_host: String,
-    pub frame_script: String,
-    pub subtitles: Vec<SubtitleDto>,
-}
-
-impl From<&FilmPlayback> for FilmPlaybackDto {
-    fn from(playback: &FilmPlayback) -> Self {
-        Self {
-            html: playback.page.html.clone(),
-            allowed_host: playback.page.allowed_host.clone(),
-            frame_script: playback.page.frame_script.clone(),
-            subtitles: playback.subtitles.iter().map(Into::into).collect(),
+            facts: (&detail.facts).into(),
+            cast: detail.cast.iter().map(Into::into).collect(),
+            related: detail.related.iter().map(Into::into).collect(),
         }
     }
 }
@@ -93,6 +86,7 @@ pub struct FilmProgressDto {
     pub position_secs: f64,
     pub length_secs: f64,
     pub finished: bool,
+    pub updated_at_secs: u64,
 }
 
 impl From<&FilmProgress> for FilmProgressDto {
@@ -104,6 +98,7 @@ impl From<&FilmProgress> for FilmProgressDto {
             position_secs: progress.position_secs,
             length_secs: progress.length_secs,
             finished: progress.is_finished(),
+            updated_at_secs: progress.updated_at_secs,
         }
     }
 }

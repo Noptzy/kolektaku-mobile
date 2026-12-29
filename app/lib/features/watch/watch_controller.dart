@@ -116,12 +116,13 @@ class WatchController extends ChangeNotifier {
   ) async {
     final watched = request;
     final fresh = PlayerSession(
-      engine: engineFactory(),
+      engine: (episode.engine ?? engineFactory)(),
       stream: episode.stream,
       settings: settings,
       cueLoader: cueLoader,
       refetch: () => loader.refresh(episode),
-      keepTrying: episode.release != null,
+      plan: episode.retry,
+      onGiveUp: episode.fallsBack ? tryOtherSource : null,
       release: episode.release,
       onProgress: (position, length) =>
           progress.save(watched, position, length).catchError((Object _) {}),

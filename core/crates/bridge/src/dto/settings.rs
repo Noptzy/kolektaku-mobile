@@ -1,7 +1,7 @@
 use domain::settings::{
-    AccentColor, AppSettings, QualityPreference, ReadingSize, ReadingSpacing, SubtitleBoxColor,
-    SubtitleBoxOpacity, SubtitleColor, SubtitleEdge, SubtitleLanguage, SubtitleSize,
-    TranslationLanguage,
+    AccentColor, AppSettings, HomeFocus, QualityPreference, ReadingSize, ReadingSpacing,
+    SubtitleBoxColor, SubtitleBoxOpacity, SubtitleColor, SubtitleEdge, SubtitleLanguage,
+    SubtitleSize, TranslationLanguage,
 };
 use domain::source::SourceId;
 
@@ -30,6 +30,7 @@ macro_rules! mirror_enum {
     };
 }
 
+mirror_enum!(HomeFocusDto <-> HomeFocus { Anime, Manga, Novel, Film });
 mirror_enum!(SubtitleLanguageDto <-> SubtitleLanguage { Indonesian, English, Off });
 mirror_enum!(SubtitleSizeDto <-> SubtitleSize { Small, Medium, Large, Huge });
 mirror_enum!(SubtitleColorDto <-> SubtitleColor { White, Yellow, Green, Cyan, Pink });
@@ -46,7 +47,7 @@ mirror_enum!(TranslationLanguageDto <-> TranslationLanguage {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SettingsDto {
-    pub prefers_anime: bool,
+    pub home_focus: HomeFocusDto,
     pub anime_source: Option<String>,
     pub subtitle_language: SubtitleLanguageDto,
     pub subtitle_size: SubtitleSizeDto,
@@ -67,7 +68,7 @@ pub struct SettingsDto {
 impl From<&AppSettings> for SettingsDto {
     fn from(settings: &AppSettings) -> Self {
         Self {
-            prefers_anime: settings.prefers_anime,
+            home_focus: settings.home_focus.into(),
             anime_source: settings.anime_source.as_ref().map(ToString::to_string),
             subtitle_language: settings.subtitle_language.into(),
             subtitle_size: settings.subtitle_size.into(),
@@ -90,7 +91,7 @@ impl From<&AppSettings> for SettingsDto {
 impl From<&SettingsDto> for AppSettings {
     fn from(dto: &SettingsDto) -> Self {
         Self {
-            prefers_anime: dto.prefers_anime,
+            home_focus: dto.home_focus.into(),
             anime_source: dto.anime_source.as_deref().map(SourceId::new),
             subtitle_language: dto.subtitle_language.into(),
             subtitle_size: dto.subtitle_size.into(),
@@ -124,7 +125,7 @@ mod tests {
     #[test]
     fn a_changed_set_survives_the_dto_and_back() {
         let changed = AppSettings {
-            prefers_anime: false,
+            home_focus: HomeFocus::Novel,
             anime_source: Some(SourceId::new("x")),
             subtitle_language: SubtitleLanguage::Off,
             subtitle_size: SubtitleSize::Huge,

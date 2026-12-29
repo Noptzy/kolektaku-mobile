@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../src/rust/dto/cues.dart';
+import '../../../src/rust/dto/stream_extras.dart';
 import 'video_quality.dart';
 
 class PlayableSource {
@@ -38,6 +40,12 @@ abstract interface class LiveQualities {
   ValueListenable<List<VideoQuality>> get liveQualities;
 }
 
+abstract interface class LiveSubtitles {
+  ValueListenable<List<SubtitleDto>> get liveSubtitles;
+
+  Future<List<CueDto>> linesOf(String url);
+}
+
 abstract class PlaybackEngine {
   ValueListenable<PlaybackSnapshot> get snapshot;
 
@@ -58,4 +66,18 @@ abstract class PlaybackEngine {
   Future<void> selectQuality(String? id) async {}
 
   Future<void> dispose();
+}
+
+ValueListenable<List<VideoQuality>>? liveQualitiesOf(PlaybackEngine engine) =>
+    engine is LiveQualities ? (engine as LiveQualities).liveQualities : null;
+
+ValueListenable<List<SubtitleDto>>? liveSubtitlesOf(PlaybackEngine engine) =>
+    engine is LiveSubtitles ? (engine as LiveSubtitles).liveSubtitles : null;
+
+Future<List<VideoQuality>> qualitiesOrNone(PlaybackEngine engine) async {
+  try {
+    return await engine.qualities();
+  } on Object {
+    return const [];
+  }
 }

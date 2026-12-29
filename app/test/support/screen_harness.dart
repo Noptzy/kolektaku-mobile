@@ -14,6 +14,7 @@ import 'package:kolektaku/data/providers/download_providers.dart';
 import 'package:kolektaku/widgets/swipe_toast_host.dart';
 import 'package:kolektaku/data/providers/gateway_providers.dart';
 import 'package:kolektaku/features/home/hero_auto_play.dart';
+import 'package:kolektaku/features/watch/quick/quick_source.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import 'fake_catalog_gateway.dart';
@@ -66,6 +67,7 @@ class ScreenHarness {
   final FakeCatalogKeyGateway catalogKeys = FakeCatalogKeyGateway();
   final StreamController<bool> online = StreamController<bool>.broadcast();
   final List<Visit> visits = [];
+  bool quickAnime = false;
 
   static const _stubs = [
     Routes.genres,
@@ -101,6 +103,7 @@ class ScreenHarness {
     torrentGatewayProvider.overrideWithValue(torrent),
     catalogKeyGatewayProvider.overrideWithValue(catalogKeys),
     filmGatewayProvider.overrideWithValue(films),
+    quickAnimeProvider.overrideWithValue(quickAnime),
     connectivityProvider.overrideWithValue(FakeConnectivity(online.stream)),
   ];
 

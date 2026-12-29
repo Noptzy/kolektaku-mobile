@@ -1,20 +1,19 @@
-use domain::film::{EmbedPage, FilmTarget};
-use url::Url;
+use domain::film::FilmTarget;
+use domain::stream::EmbedPage;
 
 use super::urls::embed_url;
+use crate::sources::embed::{self, PageParts};
 
 const TEMPLATE: &str = include_str!("page.html");
 const FRAME_SCRIPT: &str = include_str!("frame.js");
 
 pub fn embed_page(base_url: &str, target: FilmTarget) -> Option<EmbedPage> {
-    let base = Url::parse(base_url).ok()?;
-    let html = TEMPLATE
-        .replace("{{address}}", &embed_url(base_url, target))
-        .replace("{{origin}}", &base.origin().ascii_serialization());
-    Some(EmbedPage {
-        html,
-        allowed_host: base.host_str()?.to_string(),
-        frame_script: FRAME_SCRIPT.to_string(),
+    embed::embed_page(&PageParts {
+        template: TEMPLATE,
+        frame_script: FRAME_SCRIPT,
+        base_url,
+        address: &embed_url(base_url, target),
+        inner_hosts: &[],
     })
 }
 
@@ -38,7 +37,7 @@ mod tests {
                 .contains(r#"origin = "https://embed.beamcube.top""#)
         );
         assert!(!page.html.contains("{{"));
-        assert_eq!(page.allowed_host, "embed.beamcube.top");
+        assert_eq!(page.allowed_hosts, vec!["embed.beamcube.top"]);
     }
 
     #[test]

@@ -1,3 +1,5 @@
+use super::cue_text::clean_line;
+
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Cue {
     pub start_ms: u64,
@@ -6,7 +8,6 @@ pub struct Cue {
 }
 
 const MAX_CUES: usize = 5_000;
-const INVISIBLE: [char; 4] = ['\u{200e}', '\u{200f}', '\u{feff}', '\u{200b}'];
 
 fn clock_ms(text: &str) -> Option<u64> {
     let (whole, fraction) = text.trim().split_once('.')?;
@@ -31,47 +32,26 @@ fn timing(line: &str) -> Option<(u64, u64)> {
     Some((clock_ms(start)?, clock_ms(end)?))
 }
 
-fn strip_markup(text: &str) -> String {
-    let mut plain = String::new();
-    let mut inside = false;
-    for character in text.chars() {
-        match character {
-            '<' => inside = true,
-            '>' if inside => inside = false,
-            _ if inside => {}
-            other => plain.push(other),
-        }
+impl Cue {
+    pub fn written(start_ms: u64, end_ms: u64, text: &str) -> Option<Self> {
+        let text = text
+            .lines()
+            .map(clean_line)
+            .filter(|line| !line.is_empty())
+            .collect::<Vec<_>>()
+            .join("\n");
+        (!text.is_empty() && end_ms > start_ms).then_some(Self {
+            start_ms,
+            end_ms,
+            text,
+        })
     }
-    plain
-        .replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&nbsp;", " ")
-        .replace("&quot;", "\"")
-}
-
-fn clean_line(line: &str) -> String {
-    strip_markup(line)
-        .chars()
-        .filter(|character| !INVISIBLE.contains(character))
-        .collect::<String>()
-        .trim()
-        .to_string()
 }
 
 fn cue_of(block: &str) -> Option<Cue> {
     let mut lines = block.lines();
     let (start_ms, end_ms) = lines.by_ref().find_map(timing)?;
-    let text = lines
-        .map(clean_line)
-        .filter(|line| !line.is_empty())
-        .collect::<Vec<_>>()
-        .join("\n");
-    (!text.is_empty() && end_ms > start_ms).then_some(Cue {
-        start_ms,
-        end_ms,
-        text,
-    })
+    Cue::written(start_ms, end_ms, &lines.collect::<Vec<_>>().join("\n"))
 }
 
 pub fn parse_vtt(text: &str) -> Vec<Cue> {

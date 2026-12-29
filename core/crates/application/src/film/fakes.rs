@@ -86,6 +86,14 @@ impl FilmHistory for FakeHistory {
         Box::pin(async { Ok(self.0.clone()) })
     }
 
+    fn remove(&self, _target: FilmTarget) -> BoxFuture<'_, Result<(), StorageError>> {
+        Box::pin(async { Ok(()) })
+    }
+
+    fn clear(&self) -> BoxFuture<'_, Result<(), StorageError>> {
+        Box::pin(async { Ok(()) })
+    }
+
     fn forget(&self, _reference: FilmRef) -> BoxFuture<'_, Result<(), StorageError>> {
         Box::pin(async { Ok(()) })
     }

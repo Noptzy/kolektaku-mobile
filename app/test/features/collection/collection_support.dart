@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/collection/collection_screen.dart';
 import 'package:kolektaku/src/rust/dto/library.dart';
@@ -39,13 +40,23 @@ FavoriteDto favorite(
   );
 }
 
+Future<void> pickKind(WidgetTester tester, String kind) async {
+  final chip = find.byKey(Key('kind-$kind'));
+  await tester.ensureVisible(chip);
+  await tester.pumpAndSettle();
+  await tester.tap(chip);
+  await tester.pumpAndSettle();
+}
+
 Future<ScreenHarness> open(
   WidgetTester tester, {
   List<ProgressDto> history = const [],
   List<ProgressDto> resumable = const [],
   List<FavoriteDto> favorites = const [],
+  void Function(ScreenHarness harness)? prepare,
 }) async {
   final harness = ScreenHarness();
+  prepare?.call(harness);
   harness.library.historyResult = history;
   harness.library.continueResult = resumable;
   harness.library.favoriteResult = favorites;

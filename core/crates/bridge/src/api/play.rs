@@ -1,3 +1,4 @@
+use crate::dto::embed::EmbedPlaybackDto;
 use crate::dto::media::MediaRefDto;
 use crate::dto::novel::NovelChapterDto;
 use crate::dto::stream::{ChapterViewDto, PlaybackDto, StreamPlanDto, StreamSetDto};
@@ -54,4 +55,12 @@ pub async fn preload_novel_chapter(
     preferred: Option<String>,
 ) -> Result<bool, BridgeError> {
     Ok(play::preload_novel_chapter(global()?, &reference, chapter, preferred).await)
+}
+
+pub async fn open_quick_episode(
+    reference: MediaRefDto,
+    episode: f64,
+    dubbed: bool,
+) -> Result<EmbedPlaybackDto, BridgeError> {
+    play::open_quick_episode(global()?, &reference, episode, dubbed)
 }

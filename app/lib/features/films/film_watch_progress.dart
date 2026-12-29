@@ -31,6 +31,7 @@ class FilmWatchProgress implements WatchProgress {
         positionSecs: position.inMilliseconds / 1000,
         lengthSecs: length.inMilliseconds / 1000,
         finished: false,
+        updatedAtSecs: BigInt.zero,
       ),
     );
   }

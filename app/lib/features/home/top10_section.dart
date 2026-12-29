@@ -3,36 +3,44 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/title_kind.dart';
 import '../../src/rust/dto/cards.dart';
-import '../../src/rust/dto/media.dart';
 import '../../widgets/top10_rail.dart';
 import 'top10_switch.dart';
 
 const top10Title = 'Top 10 hari ini';
+const _inlineKinds = 2;
 
 class Top10Section extends StatefulWidget {
   const Top10Section({super.key, required this.cards, required this.onTap});
 
-  final Map<MediaKindDto, List<MediaCardDto>> cards;
-  final void Function(MediaKindDto kind, MediaCardDto card) onTap;
+  final Map<TitleKind, List<MediaCardDto>> cards;
+  final void Function(TitleKind kind, MediaCardDto card) onTap;
 
   @override
   State<Top10Section> createState() => _Top10SectionState();
 }
 
 class _Top10SectionState extends State<Top10Section> {
-  MediaKindDto? _picked;
+  TitleKind? _picked;
 
-  List<MediaKindDto> get _kinds => [
+  List<TitleKind> get _kinds => [
     for (final entry in widget.cards.entries)
       if (entry.value.isNotEmpty) entry.key,
   ];
 
-  MediaKindDto? get _shown {
+  TitleKind? get _shown {
     final kinds = _kinds;
     if (kinds.isEmpty) return null;
     return kinds.contains(_picked) ? _picked : kinds.first;
   }
+
+  Widget _switch(List<TitleKind> kinds, TitleKind shown) => Top10Switch(
+    kinds: kinds,
+    selected: shown,
+    stretched: kinds.length > _inlineKinds,
+    onChanged: (kind) => setState(() => _picked = kind),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -50,15 +58,20 @@ class _Top10SectionState extends State<Top10Section> {
               Expanded(
                 child: Text(top10Title, style: theme.textTheme.sectionTitle),
               ),
-              if (kinds.length > 1)
-                Top10Switch(
-                  kinds: kinds,
-                  selected: shown,
-                  onChanged: (kind) => setState(() => _picked = kind),
-                ),
+              if (kinds.length == _inlineKinds) _switch(kinds, shown),
             ],
           ),
         ),
+        if (kinds.length > _inlineKinds)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.screenGutter,
+              Spacing.sm,
+              Spacing.screenGutter,
+              0,
+            ),
+            child: _switch(kinds, shown),
+          ),
         const SizedBox(height: Spacing.md),
         AnimatedSwitcher(
           duration: Motion.quick,

@@ -111,14 +111,17 @@ void main() {
   testWidgets('the other settings survive a language change', (tester) async {
     final harness = await open(
       tester,
-      stored: defaultSettings.copyWith(prefersAnime: false, accent: '#3B82F6'),
+      stored: defaultSettings.copyWith(
+        homeFocus: HomeFocusDto.manga,
+        accent: '#3B82F6',
+      ),
     );
     await tester.tap(find.byKey(const Key('translation-language-row')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('option-Korea')));
     await tester.pumpAndSettle();
     final saved = harness.settings.saves.single;
-    expect(saved.prefersAnime, isFalse);
+    expect(saved.homeFocus, HomeFocusDto.manga);
     expect(saved.accent, '#3B82F6');
     expect(saved.translation, TranslationLanguageDto.korean);
   });

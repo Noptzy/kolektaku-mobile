@@ -4,22 +4,32 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/routes.dart';
-import '../../widgets/dock_inset.dart';
 import '../../core/theme/kolektaku_tokens.dart';
-import '../../data/providers/home_providers.dart';
-import '../../data/providers/library_providers.dart';
-import '../../src/rust/dto/highlight.dart';
-import '../../src/rust/dto/library.dart';
-import '../../src/rust/dto/media.dart';
-import '../../widgets/kind_switch.dart';
-import '../../widgets/refresh_on_visible.dart';
-import '../detail/detail_request.dart';
-import 'history_launch.dart';
-import 'collection_actions.dart';
-import 'collection_sections.dart';
-import 'highlights_section.dart';
+import '../../core/title_kind.dart';
 import '../../data/providers/connectivity_providers.dart';
+import '../../src/rust/dto/media.dart';
+import '../../widgets/active_filter_chips.dart';
+import '../../widgets/dock_inset.dart';
+import '../../widgets/filter_bar.dart';
+import '../../widgets/filter_sheet.dart';
+import '../../widgets/refresh_on_visible.dart';
+import '../../widgets/scope_chips.dart';
+import '../detail/detail_request.dart';
+import '../films/film_cards.dart';
 import '../offline/offline_titles.dart';
+import 'collection_actions.dart';
+import 'collection_body.dart';
+import 'collection_filter.dart';
+import 'collection_header.dart';
+import 'collection_logic.dart';
+
+const _kinds = [
+  null,
+  TitleKind.anime,
+  TitleKind.film,
+  TitleKind.manga,
+  TitleKind.novel,
+];
 
 class CollectionScreen extends ConsumerStatefulWidget {
   const CollectionScreen({super.key});
@@ -29,150 +39,103 @@ class CollectionScreen extends ConsumerStatefulWidget {
 }
 
 class _CollectionScreenState extends ConsumerState<CollectionScreen> {
-  MediaKindDto _kind = MediaKindDto.anime;
+  CollectionFilter _filter = const CollectionFilter();
 
-  bool _needsNetwork(MediaRefDto reference) =>
+  CollectionActions get _actions =>
+      CollectionActions(context: context, ref: ref);
+
+  void _refresh() {
+    if (mounted) _actions.refresh();
+  }
+
+  void _choose(FilterChoice choice) =>
+      setState(() => _filter = _filter.withChoice(choice));
+
+  bool _needsNetwork(MediaKindDto kind, MediaRefDto reference) =>
       ref.read(offlineProvider) &&
       !ref.read(downloadedTitlesProvider).contains((
-        kind: _kind,
+        kind: kind,
         reference: reference,
       ));
 
-  Future<void> _open(MediaRefDto reference) async {
-    if (_needsNetwork(reference)) {
-      ShadToaster.of(context).show(
+  Future<void> _go(String route, Object extra) async {
+    await context.push(route, extra: extra);
+    _refresh();
+  }
+
+  Future<void> _openTitle(MediaKindDto kind, MediaRefDto reference) async {
+    if (_needsNetwork(kind, reference)) {
+      return ShadToaster.of(context).show(
         const ShadToast(description: Text('$needsInternet untuk membukanya.')),
       );
-      return;
     }
-    await context.push(
-      Routes.detail,
-      extra: DetailRequest(kind: _kind, reference: reference),
+    final film = filmRefOf(reference);
+    if (film != null) return _go(Routes.film, film);
+    return _go(Routes.detail, DetailRequest(kind: kind, reference: reference));
+  }
+
+  Future<void> _openFilters() async {
+    final choice = await showFilterSheet(
+      context,
+      sections: collectionSections,
+      current: _filter.choice,
+      initial: const CollectionFilter().choice,
     );
-    _refresh();
-  }
-
-  Future<void> _openHistory(ProgressDto item) async {
-    await context.push(historyRoute(item), extra: historyRequest(item));
-    _refresh();
-  }
-
-  Future<void> _openHighlight(HighlightDto item) async {
-    await context.push(Routes.novel, extra: highlightRequest(item));
-    _refresh();
-  }
-
-  void _refresh() {
-    if (!mounted) return;
-    ref.invalidate(highlightsProvider);
-    for (final kind in MediaKindDto.values) {
-      ref.invalidate(continueProvider(kind));
-      ref.invalidate(favoritesProvider(kind));
-      ref.invalidate(historyProvider(kind));
-    }
+    if (choice != null && mounted) _choose(choice);
   }
 
   @override
   Widget build(BuildContext context) {
-    final actions = CollectionActions(context: context, ref: ref, kind: _kind);
-    final resume = ref.watch(continueProvider(_kind));
-    final favorites = ref.watch(favoritesProvider(_kind));
-    final history = ref.watch(historyProvider(_kind));
-    final offline = ref.watch(offlineProvider);
     ref.watch(downloadedTitlesProvider);
-    final needsNetwork = offline ? _needsNetwork : null;
+    final active = _filter.active;
     return RefreshOnVisible(
       onVisible: _refresh,
       child: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: _header(context)),
           SliverToBoxAdapter(
-            child: KindSwitch(
-              value: _kind,
-              onChanged: (kind) => setState(() => _kind = kind),
+            child: CollectionHeader(
+              filterCount: active.length,
+              onFilter: _openFilters,
             ),
           ),
-          ...resume.when(
-            data: (items) => continueSection(
-              _kind,
-              items,
-              (item) => _open(item.reference),
-              needsNetwork: needsNetwork,
-            ),
-            loading: () => const [],
-            error: (error, stack) => const [],
-          ),
-          if (_kind == MediaKindDto.novel)
-            ...ref
-                .watch(highlightsProvider)
-                .when(
-                  data: (items) => highlightsSection(
-                    items,
-                    _openHighlight,
-                    actions.removeHighlight,
+          SliverToBoxAdapter(
+            child: ScopeChips(
+              options: [
+                for (final kind in _kinds)
+                  (
+                    key: Key('kind-${kind?.name ?? 'all'}'),
+                    value: kind,
+                    label: kindScopeLabel(kind),
                   ),
-                  loading: () => const [
-                    SliverToBoxAdapter(child: SectionLoading()),
-                  ],
-                  error: (error, stack) => const [
-                    SliverToBoxAdapter(
-                      child: EmptyNote(text: 'Sorotan belum bisa dimuat.'),
-                    ),
-                  ],
-                ),
-          ...favorites.when(
-            data: (items) => favoritesSection(
-              _kind,
-              items,
-              (item) => _open(item.reference),
-              actions.removeFavorite,
-              needsNetwork: needsNetwork,
+              ],
+              selected: _filter.kind,
+              onChanged: (kind) =>
+                  setState(() => _filter = _filter.withKind(kind)),
             ),
-            loading: () => const [SliverToBoxAdapter(child: SectionLoading())],
-            error: (error, stack) => [
-              SliverToBoxAdapter(
-                child: EmptyNote(text: 'Favorit belum bisa dimuat.'),
-              ),
-            ],
           ),
-          ...history.when(
-            data: (items) => historySection(
-              _kind,
-              items,
-              _openHistory,
-              actions.removeHistory,
-              actions.clearHistory,
-            ),
-            loading: () => const [SliverToBoxAdapter(child: SectionLoading())],
-            error: (error, stack) => [
-              SliverToBoxAdapter(
-                child: EmptyNote(text: 'Riwayat belum bisa dimuat.'),
+          if (active.isNotEmpty) ...[
+            const SliverToBoxAdapter(child: SizedBox(height: Spacing.md)),
+            SliverToBoxAdapter(
+              child: ActiveFilterChips(
+                active: [
+                  for (final (label, cleared) in active)
+                    ActiveFilter(
+                      label: label,
+                      onRemove: () => _choose(cleared),
+                    ),
+                ],
               ),
-            ],
+            ),
+          ],
+          ...collectionBody(
+            ref,
+            filter: _filter,
+            actions: _actions,
+            onTitle: _openTitle,
+            onGo: _go,
+            needsNetwork: ref.watch(offlineProvider) ? _needsNetwork : null,
           ),
           const SliverToBoxAdapter(child: DockSpace(extra: Spacing.xxl)),
-        ],
-      ),
-    );
-  }
-
-  Widget _header(BuildContext context) {
-    final theme = ShadTheme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.screenGutter,
-        Spacing.md,
-        Spacing.sm,
-        Spacing.sm,
-      ),
-      child: Row(
-        children: [
-          Expanded(child: Text('Koleksiku', style: theme.textTheme.h3)),
-          ShadIconButton.ghost(
-            key: const Key('open-settings'),
-            icon: const Icon(LucideIcons.settings),
-            onPressed: () => context.go(Routes.settings),
-          ),
         ],
       ),
     );

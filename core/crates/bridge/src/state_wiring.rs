@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use application::ports::{
-    FilmPlayer, MetadataCatalog, SourceProvider, TorrentEngine, TorrentIndex, TranslationHealth,
-    Translator,
+    AnimePlayer, FilmPlayer, MetadataCatalog, SourceProvider, TorrentEngine, TorrentIndex,
+    TranslationHealth, Translator,
 };
 use application::sources::ResolveSources;
 use domain::media::MediaKind;
@@ -43,8 +43,13 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         self
     }
 
-    pub fn with_film_player(mut self, player: Arc<dyn FilmPlayer>) -> Self {
-        self.film_player = player;
+    pub fn with_embed_players(
+        mut self,
+        films: Vec<Arc<dyn FilmPlayer>>,
+        anime: Arc<dyn AnimePlayer>,
+    ) -> Self {
+        self.film_players = films;
+        self.anime_player = anime;
         self
     }
 

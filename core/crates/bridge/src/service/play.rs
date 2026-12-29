@@ -1,8 +1,12 @@
 use application::ports::MetadataCatalog;
 use application::reading::{OpenChapter, OpenNovelChapter};
 use application::streaming::OpenEpisode;
+use domain::error::SourceError;
+use domain::media::MediaRef;
 use domain::source::SourceId;
+use domain::stream::AnimeTarget;
 
+use crate::dto::embed::EmbedPlaybackDto;
 use crate::dto::media::MediaRefDto;
 use crate::dto::novel::NovelChapterDto;
 use crate::dto::stream::{ChapterViewDto, PlaybackDto, StreamPlanDto, StreamSetDto};
@@ -37,6 +41,20 @@ pub async fn open_episode<C: MetadataCatalog>(
         )
         .await?;
     Ok(PlaybackDto::from(&playback))
+}
+
+pub fn open_quick_episode<C: MetadataCatalog>(
+    state: &AppState<C>,
+    target: &MediaRefDto,
+    episode: f64,
+    dubbed: bool,
+) -> Result<EmbedPlaybackDto, BridgeError> {
+    let wanted = match target.require()? {
+        MediaRef::Catalog { id } => AnimeTarget::new(id.get(), episode, dubbed),
+        MediaRef::Source { .. } => None,
+    };
+    let wanted = wanted.ok_or_else(|| SourceError::NotFound("quick episode".into()))?;
+    Ok((&state.anime_player.open(wanted)?).into())
 }
 
 pub async fn stream_plan<C: MetadataCatalog>(

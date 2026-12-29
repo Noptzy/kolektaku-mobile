@@ -3,12 +3,12 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/title_kind.dart';
+import '../../src/rust/dto/cards.dart';
 import '../../src/rust/dto/library.dart';
-import '../../src/rust/dto/media.dart';
 import '../../widgets/media_grid.dart';
 import '../../widgets/media_rail.dart';
 import '../../widgets/skeleton.dart';
-import '../home/home_sections.dart';
 import '../home/resume_card.dart';
 import 'collection_logic.dart';
 import 'history_panel.dart';
@@ -74,10 +74,10 @@ class SectionLoading extends StatelessWidget {
 }
 
 List<Widget> continueSection(
-  MediaKindDto kind,
+  TitleKind? kind,
   List<ProgressDto> items,
   ValueChanged<ProgressDto> onOpen, {
-  bool Function(MediaRefDto reference)? needsNetwork,
+  bool Function(ProgressDto item)? needsNetwork,
 }) {
   if (items.isEmpty) return const [];
   final cards = [for (final item in items) resumeCard(item)];
@@ -86,13 +86,12 @@ List<Widget> continueSection(
       child: Padding(
         padding: const EdgeInsets.only(top: Spacing.xl),
         child: MediaRail(
-          title: resumeTitle(kind),
+          title: waitingTitle(kind),
           cards: cards,
-          unitLabel: unitLabelFor(kind),
           progressOf: (card) => resumeFraction(items[cards.indexOf(card)]),
           dimmedOf: needsNetwork == null
               ? null
-              : (card) => needsNetwork(items[cards.indexOf(card)].reference),
+              : (card) => needsNetwork(items[cards.indexOf(card)]),
           dimmedTag: needsInternet,
           onTap: (card) => onOpen(items[cards.indexOf(card)]),
         ),
@@ -102,13 +101,20 @@ List<Widget> continueSection(
 }
 
 List<Widget> favoritesSection(
-  MediaKindDto kind,
+  TitleKind? kind,
   List<FavoriteDto> items,
   ValueChanged<FavoriteDto> onOpen,
   ValueChanged<FavoriteDto> onRemove, {
-  bool Function(MediaRefDto reference)? needsNetwork,
+  bool Function(FavoriteDto item)? needsNetwork,
 }) {
   final cards = [for (final item in items) favoriteCard(item)];
+  FavoriteDto itemOf(MediaCardDto card) => items[cards.indexOf(card)];
+  bool away(MediaCardDto card) => needsNetwork?.call(itemOf(card)) ?? false;
+  String? tagOf(MediaCardDto card) {
+    if (away(card)) return needsInternet;
+    return kind == null ? titleKindLabel(titleKindOf(itemOf(card).kind)) : null;
+  }
+
   return [
     const SliverToBoxAdapter(child: SectionTitle(text: 'Favorit')),
     if (items.isEmpty)
@@ -116,33 +122,27 @@ List<Widget> favoritesSection(
     else
       MediaGridSliver(
         cards: cards,
-        unitLabel: unitLabelFor(kind),
-        dimmedOf: needsNetwork == null
-            ? null
-            : (card) => needsNetwork(items[cards.indexOf(card)].reference),
-        tagOf: needsNetwork == null
-            ? null
-            : (card) => needsNetwork(items[cards.indexOf(card)].reference)
-                  ? needsInternet
-                  : null,
-        onTap: (card) => onOpen(items[cards.indexOf(card)]),
-        onRemove: (card) => onRemove(items[cards.indexOf(card)]),
+        dimmedOf: away,
+        tagOf: tagOf,
+        onTap: (card) => onOpen(itemOf(card)),
+        onRemove: (card) => onRemove(itemOf(card)),
       ),
   ];
 }
 
 List<Widget> historySection(
-  MediaKindDto kind,
+  TitleKind? kind,
   List<ProgressDto> items,
   ValueChanged<ProgressDto> onOpen,
   ValueChanged<ProgressDto> onRemove,
-  VoidCallback onClear,
-) {
+  VoidCallback onClear, {
+  bool filtered = false,
+}) {
   return [
     SliverToBoxAdapter(
       child: SectionTitle(
         text: 'Riwayat',
-        trailing: items.isEmpty
+        trailing: items.isEmpty || filtered
             ? null
             : ShadButton.link(
                 key: const Key('clear-history'),
@@ -154,7 +154,7 @@ List<Widget> historySection(
     ),
     SliverToBoxAdapter(
       child: items.isEmpty
-          ? EmptyNote(text: emptyHistory(kind))
+          ? EmptyNote(text: emptyHistory(kind, filtered: filtered))
           : HistoryPanel(
               kind: kind,
               items: items,

@@ -153,3 +153,24 @@ async fn discovering_by_genre_and_year_returns_catalog_cards() {
     assert_eq!(page.cards[0].title, "Spy x Family");
     assert!(!page.has_next_page);
 }
+
+#[tokio::test]
+async fn a_catalog_episode_opens_quickly_without_any_matched_source() {
+    let folder = Folder::new();
+    let state = state(&folder).await;
+    let page = play::open_quick_episode(&state, &catalog_ref(), 3.0, false).unwrap();
+    assert!(page.html.contains("<iframe") && !page.allowed_hosts.is_empty());
+    assert!(play::open_quick_episode(&state, &catalog_ref(), 3.5, false).is_err());
+}
+
+#[tokio::test]
+async fn a_glance_says_that_the_sources_are_still_being_matched() {
+    let folder = Folder::new();
+    let state = state(&folder).await;
+    let kind = MediaKindDto::Anime;
+    let glance = detail::glance(&state, kind, &catalog_ref()).await.unwrap();
+    let glance = glance.unwrap().catalog.unwrap();
+    assert!(glance.matching && glance.sources.is_empty());
+    let whole = detail::media_detail(&state, kind, &catalog_ref()).await;
+    assert!(!whole.unwrap().catalog.unwrap().matching);
+}

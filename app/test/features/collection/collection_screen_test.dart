@@ -13,8 +13,8 @@ void main() {
   ) async {
     await open(tester);
     expect(find.text('Koleksiku'), findsOneWidget);
-    expect(find.textContaining('Belum ada anime favorit'), findsOneWidget);
-    expect(find.text('Belum ada yang ditonton.'), findsOneWidget);
+    expect(find.textContaining('Belum ada favorit'), findsOneWidget);
+    expect(find.text('Belum ada yang ditonton atau dibaca.'), findsOneWidget);
     expect(find.byKey(const Key('clear-history')), findsNothing);
     expect(find.text('Lanjut nonton'), findsNothing);
   });
@@ -28,14 +28,15 @@ void main() {
       resumable: [progress(2, title: 'Lanjutan Dua')],
       favorites: [favorite(3, title: 'Favorit Tiga')],
     );
-    expect(find.text('Lanjut nonton'), findsOneWidget);
+    expect(find.text('Lanjutkan'), findsOneWidget);
     expect(find.text('Lanjutan Dua'), findsOneWidget);
     expect(find.text('Favorit Tiga'), findsOneWidget);
     expect(find.text('Riwayat Satu'), findsOneWidget);
-    expect(find.text('Episode 2'), findsNWidgets(2));
+    expect(find.text('Episode 2'), findsOneWidget);
+    expect(find.text('Anime · Episode 2'), findsOneWidget);
   });
 
-  testWidgets('the kind switch shows the other kind only', (tester) async {
+  testWidgets('everything is shown until a kind is chosen', (tester) async {
     await open(
       tester,
       history: [
@@ -45,9 +46,9 @@ void main() {
       favorites: [favorite(3, kind: MediaKindDto.manga, title: 'Komik Fav')],
     );
     expect(find.text('Tontonan'), findsOneWidget);
-    expect(find.text('Bacaan'), findsNothing);
-    await tester.tap(find.byKey(const Key('kind-manga')));
-    await tester.pumpAndSettle();
+    expect(find.text('Bacaan'), findsOneWidget);
+    expect(find.text('Komik · Chapter 2'), findsOneWidget);
+    await pickKind(tester, 'manga');
     expect(find.text('Bacaan'), findsOneWidget);
     expect(find.text('Komik Fav'), findsOneWidget);
     expect(find.text('Tontonan'), findsNothing);
@@ -64,8 +65,7 @@ void main() {
       ],
       favorites: [favorite(3, kind: MediaKindDto.novel, title: 'Novel Fav')],
     );
-    await tester.tap(find.byKey(const Key('kind-novel')));
-    await tester.pumpAndSettle();
+    await pickKind(tester, 'novel');
     expect(find.text('Bacaan Novel'), findsOneWidget);
     expect(find.text('Novel Fav'), findsOneWidget);
     expect(find.text('Tontonan'), findsNothing);
@@ -147,6 +147,7 @@ void main() {
         progress(2, kind: MediaKindDto.manga, title: 'Manga Satu'),
       ],
     );
+    await pickKind(tester, 'anime');
     await tester.tap(find.byKey(const Key('clear-history')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('confirm-ok')));
@@ -159,7 +160,7 @@ void main() {
 
   testWidgets('a finished item reads Selesai with a full bar', (tester) async {
     await open(tester, history: [progress(1, completed: true)]);
-    expect(find.text('Episode 2'), findsOneWidget);
+    expect(find.text('Anime · Episode 2'), findsOneWidget);
     expect(find.text('Selesai'), findsOneWidget);
     final bar = tester.widget<ShadProgress>(find.byType(ShadProgress));
     expect(bar.value, 1);

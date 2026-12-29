@@ -7,22 +7,26 @@ import '../../core/routes.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/film_detail.dart';
 import '../../src/rust/dto/films.dart';
-import '../../src/rust/dto/media.dart';
 import '../../widgets/screen_header.dart';
+import '../../widgets/tab_strip.dart';
 import '../detail/cta_plan.dart';
 import '../detail/detail_cta_bar.dart';
 import '../detail/detail_header.dart';
 import '../detail/detail_skeleton.dart';
 import '../detail/detail_synopsis.dart';
-import '../watch/watch_request.dart';
-import 'film_cards.dart';
+import '../detail/info_section.dart';
+import 'film_cast_sliver.dart';
 import 'film_episodes_sliver.dart';
 import 'film_failure.dart';
 import 'film_info.dart';
 import 'film_plan.dart';
+import 'film_progress.dart';
 import 'film_providers.dart';
+import 'film_related_sliver.dart';
+import 'film_tabs.dart';
 import 'film_trailer_button.dart';
 import 'season_picker.dart';
+import 'upcoming_note.dart';
 
 class FilmDetailScreen extends ConsumerStatefulWidget {
   const FilmDetailScreen({super.key, required this.film});
@@ -35,26 +39,24 @@ class FilmDetailScreen extends ConsumerStatefulWidget {
 
 class _FilmDetailScreenState extends ConsumerState<FilmDetailScreen> {
   int? _season;
+  FilmTab? _tab;
 
   FilmRefDto get _film => widget.film;
 
   Future<void> _play(FilmDetailDto detail, FilmTargetDto target) async {
-    final movie = target.reference.kind == FilmKindDto.movie;
     await context.push<void>(
       Routes.filmWatch,
-      extra: WatchRequest(
-        reference: filmReference(target.reference),
-        kind: MediaKindDto.anime,
+      extra: filmWatchRequest(
+        target,
         title: detail.card.title,
-        episode: movie ? 1 : target.episode.toDouble(),
         coverUrl: detail.card.posterUrl,
         synopsis: detail.overview,
-        film: (reference: target.reference, season: target.season),
       ),
     );
     ref
       ..invalidate(filmProgressProvider(_film))
-      ..invalidate(waitingFilmsProvider);
+      ..invalidate(waitingFilmsProvider)
+      ..invalidate(filmHistoryProvider);
   }
 
   @override
@@ -105,10 +107,8 @@ class _FilmDetailScreenState extends ConsumerState<FilmDetailScreen> {
   ) {
     final info = filmInfo(detail);
     final trailer = detail.trailer;
-    final wanted = _season ?? current;
-    final season =
-        detail.seasons.where((entry) => entry.number == wanted).firstOrNull ??
-        detail.seasons.firstOrNull;
+    final tabs = filmTabs(detail);
+    final tab = tabs.containsKey(_tab) ? _tab! : tabs.keys.first;
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(child: DetailHeader(info: info)),
@@ -116,30 +116,66 @@ class _FilmDetailScreenState extends ConsumerState<FilmDetailScreen> {
         SliverToBoxAdapter(child: DetailSynopsis(info: info)),
         if (trailer != null)
           SliverToBoxAdapter(child: FilmTrailerButton(trailer: trailer)),
-        if (season != null) ...[
-          SliverToBoxAdapter(
-            child: SeasonPicker(
-              seasons: detail.seasons,
-              selected: season,
-              onPicked: (number) => setState(() => _season = number),
-            ),
+        const SliverToBoxAdapter(child: SizedBox(height: Spacing.lg)),
+        SliverToBoxAdapter(
+          child: TabStrip(
+            tabs: tabs,
+            selected: tab,
+            onChanged: (picked) => setState(() => _tab = picked),
           ),
-          FilmEpisodesSliver(
-            season: (series: _film.id, season: season.number),
-            watched: watched,
-            art: detail.backdropUrl ?? detail.card.posterUrl,
-            onPlay: (episode) => _play(
-              detail,
-              FilmTargetDto(
-                reference: _film,
-                season: season.number,
-                episode: episode,
-              ),
+        ),
+        ...switch (tab) {
+          FilmTab.episodes => _episodes(detail, watched, current),
+          FilmTab.cast => [FilmCastSliver(cast: detail.cast)],
+          FilmTab.info => [
+            const SliverToBoxAdapter(child: SizedBox(height: Spacing.sm)),
+            InfoSection(rows: filmInfoRows(detail)),
+          ],
+          FilmTab.related => [
+            FilmRelatedSliver(
+              films: detail.related,
+              onOpen: (film) => context.push<void>(Routes.film, extra: film),
             ),
-          ),
-        ],
+          ],
+        },
         const SliverToBoxAdapter(child: SizedBox(height: Spacing.xxl)),
       ],
     );
+  }
+
+  List<Widget> _episodes(
+    FilmDetailDto detail,
+    List<FilmProgressDto> watched,
+    int? current,
+  ) {
+    final wanted = _season ?? current;
+    final season =
+        detail.seasons.where((entry) => entry.number == wanted).firstOrNull ??
+        detail.seasons.first;
+    final upcoming = detail.facts.upcoming;
+    return [
+      SliverToBoxAdapter(
+        child: SeasonPicker(
+          seasons: detail.seasons,
+          selected: season,
+          onPicked: (number) => setState(() => _season = number),
+        ),
+      ),
+      if (upcoming != null)
+        SliverToBoxAdapter(child: UpcomingNote(episode: upcoming)),
+      FilmEpisodesSliver(
+        season: (series: _film.id, season: season.number),
+        watched: watched,
+        art: detail.backdropUrl ?? detail.card.posterUrl,
+        onPlay: (episode) => _play(
+          detail,
+          FilmTargetDto(
+            reference: _film,
+            season: season.number,
+            episode: episode,
+          ),
+        ),
+      ),
+    ];
   }
 }

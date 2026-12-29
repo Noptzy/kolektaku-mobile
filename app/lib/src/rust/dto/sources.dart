@@ -18,16 +18,21 @@ class CatalogDetailDto {
   final MediaDetailDto detail;
   final List<SourceLinkDto> sources;
   final BridgeError? resolveError;
+  final bool matching;
 
   const CatalogDetailDto({
     required this.detail,
     required this.sources,
     this.resolveError,
+    required this.matching,
   });
 
   @override
   int get hashCode =>
-      detail.hashCode ^ sources.hashCode ^ resolveError.hashCode;
+      detail.hashCode ^
+      sources.hashCode ^
+      resolveError.hashCode ^
+      matching.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -36,7 +41,8 @@ class CatalogDetailDto {
           runtimeType == other.runtimeType &&
           detail == other.detail &&
           sources == other.sources &&
-          resolveError == other.resolveError;
+          resolveError == other.resolveError &&
+          matching == other.matching;
 }
 
 class DetailViewDto {

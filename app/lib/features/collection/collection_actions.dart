@@ -8,24 +8,27 @@ import '../../data/providers/toast_providers.dart';
 import '../../src/rust/dto/highlight.dart';
 import '../../src/rust/dto/library.dart';
 import '../../src/rust/dto/media.dart';
+import '../../core/title_kind.dart';
+import '../films/film_history_actions.dart';
+import '../films/film_progress.dart';
 import 'collection_logic.dart';
+import 'collection_shelf.dart';
 import 'confirm_sheet.dart';
 
 class CollectionActions {
-  const CollectionActions({
-    required this.context,
-    required this.ref,
-    required this.kind,
-  });
+  const CollectionActions({required this.context, required this.ref});
 
   final BuildContext context;
   final WidgetRef ref;
-  final MediaKindDto kind;
 
-  void _refresh() {
-    ref.invalidate(historyProvider(kind));
-    ref.invalidate(continueProvider(kind));
-    ref.invalidate(favoritesProvider(kind));
+  void refresh() {
+    ref.invalidate(highlightsProvider);
+    refreshFilmHistory(ref);
+    for (final kind in MediaKindDto.values) {
+      ref.invalidate(historyProvider(kind));
+      ref.invalidate(continueProvider(kind));
+      ref.invalidate(favoritesProvider(kind));
+    }
   }
 
   void _offerUndo(String message, Future<void> Function() undo) {
@@ -37,26 +40,27 @@ class CollectionActions {
           actionLabel: 'Urungkan',
           onAction: () async {
             await undo();
-            _refresh();
+            refresh();
           },
         );
   }
 
   Future<void> removeHistory(ProgressDto progress) async {
+    if (filmTargetIn(progress) != null) return removeFilmHistory(ref, progress);
     final library = ref.read(libraryGatewayProvider);
     await library.removeProgress(
       progress.kind,
       progress.reference,
       progress.unitNumber,
     );
-    _refresh();
+    refresh();
     _offerUndo('Dihapus dari riwayat.', () => library.saveProgress(progress));
   }
 
   Future<void> removeFavorite(FavoriteDto favorite) async {
     final library = ref.read(libraryGatewayProvider);
     await library.toggleFavorite(favorite);
-    _refresh();
+    refresh();
     _offerUndo('Dihapus dari favorit.', () async {
       final still = await library.isFavorite(favorite.kind, favorite.reference);
       if (!still) await library.toggleFavorite(favorite);
@@ -75,16 +79,22 @@ class CollectionActions {
     ref.invalidate(highlightsProvider);
   }
 
-  Future<void> clearHistory() async {
+  Future<void> clearHistory(TitleKind? kind) async {
     final agreed = await confirmSheet(
       context,
       title: 'Hapus semua riwayat?',
-      message:
-          'Seluruh riwayat ${collectionTitle(kind).toLowerCase()} akan dihapus dan tidak bisa dikembalikan.',
+      message: clearHistoryMessage(kind),
       confirmLabel: 'Hapus semua',
     );
     if (!agreed) return;
-    await ref.read(libraryGatewayProvider).clearHistory(kind);
-    _refresh();
+    for (final one in kindsIn(kind)) {
+      final media = one.media;
+      if (media == null) {
+        await ref.read(filmGatewayProvider).clearHistory();
+      } else {
+        await ref.read(libraryGatewayProvider).clearHistory(media);
+      }
+    }
+    refresh();
   }
 }

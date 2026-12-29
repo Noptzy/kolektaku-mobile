@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/detail/detail_request.dart';
 import 'package:kolektaku/features/detail/detail_screen.dart';
 import 'package:kolektaku/features/detail/source_names.dart';
+import 'package:kolektaku/features/watch/quick/quick_source.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/sources.dart';
 
@@ -51,8 +52,15 @@ void main() {
         status('a', summary: 'Subtitle Indonesia.'),
         status('b'),
       ], MediaKindDto.anime);
-      expect(names.labels, {'a': 'Sumber anime 1', 'b': 'Sumber anime 2'});
-      expect(names.summaries, {'a': 'Subtitle Indonesia.'});
+      expect(names.labels, {
+        'quick': 'Sumber cepat',
+        'a': 'Sumber anime 1',
+        'b': 'Sumber anime 2',
+      });
+      expect(names.summaries, {
+        'quick': quickSummary,
+        'a': 'Subtitle Indonesia.',
+      });
     });
 
     test('only sources of the right kind are numbered', () {

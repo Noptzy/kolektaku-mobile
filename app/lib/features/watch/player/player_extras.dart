@@ -11,7 +11,7 @@ import 'playback_engine.dart';
 import 'skip_logic.dart';
 import 'subtitle_coverage.dart';
 import 'subtitle_cues.dart';
-import 'subtitle_logic.dart';
+import 'subtitle_offer.dart';
 import 'translation_logic.dart';
 import 'video_quality.dart';
 
@@ -25,6 +25,7 @@ class PlayerExtras {
     required this.seek,
   }) {
     _live?.addListener(_onLive);
+    _liveSubtitles?.addListener(_onLiveSubtitles);
   }
 
   final PlaybackEngine engine;
@@ -40,10 +41,14 @@ class PlayerExtras {
 
   final ValueNotifier<Duration> subtitleShift = ValueNotifier(Duration.zero);
 
-  late final ValueListenable<List<VideoQuality>>? _live = switch (engine) {
-    final LiveQualities live => live.liveQualities,
-    _ => null,
-  };
+  late final ValueListenable<List<VideoQuality>>? _live = liveQualitiesOf(
+    engine,
+  );
+
+  late final ValueListenable<List<SubtitleDto>>? _liveSubtitles =
+      liveSubtitlesOf(engine);
+
+  late final SubtitleOffer offer = SubtitleOffer(settings);
 
   late final SubtitleCues subtitleCues = SubtitleCues(
     loader: cueLoader,
@@ -53,7 +58,7 @@ class PlayerExtras {
 
   ValueNotifier<List<CueDto>> get cues => subtitleCues.cues;
 
-  List<SubtitleDto> available = const [];
+  List<SubtitleDto> get available => offer.tracks.value;
   List<SkipDto> _skips = const [];
   List<HeaderDto> _headers = const [];
   final Set<String> _taken = {};
@@ -64,7 +69,7 @@ class PlayerExtras {
   bool get hasSubtitles => available.isNotEmpty;
 
   void load(StreamSetDto set) {
-    available = set.subtitles;
+    offer.useOwn(set.subtitles);
     _skips = set.skips;
     marks.value = set.skips;
     _headers = set.headers;
@@ -72,28 +77,22 @@ class PlayerExtras {
     current.value = null;
     subtitleCues.newEpisode();
     _coverageDue = true;
-    unawaited(
-      selectSubtitle(
-        chooseSubtitle(
-          available,
-          settings.subtitleLanguage,
-          translation: settings.translation,
-        ),
-      ),
-    );
+    unawaited(selectSubtitle(offer.wanted));
   }
 
   Future<void> onOpened() async {
-    List<VideoQuality> found;
-    try {
-      found = await engine.qualities();
-    } on Object {
-      found = const [];
-    }
+    final found = await qualitiesOrNone(engine);
     if (_closed) return;
     trackId.value = null;
     _picked = false;
     await _offer(found);
+  }
+
+  void _onLiveSubtitles() {
+    if (_closed) return;
+    offer.useLive(_liveSubtitles!.value);
+    final wanted = offer.wanted;
+    if (wanted != subtitle.value) unawaited(selectSubtitle(wanted));
   }
 
   void _onLive() => unawaited(_offer(_live!.value));
@@ -137,6 +136,7 @@ class PlayerExtras {
   }
 
   Future<void> pickSubtitle(SubtitleDto? track) async {
+    offer.decide(track);
     _coverageDue = false;
     if (track != null && track == subtitle.value) return;
     await selectSubtitle(track, translate: false);
@@ -185,6 +185,8 @@ class PlayerExtras {
   void dispose() {
     _closed = true;
     _live?.removeListener(_onLive);
+    _liveSubtitles?.removeListener(_onLiveSubtitles);
+    offer.dispose();
     subtitleShift.dispose();
     tracks.dispose();
     trackId.dispose();

@@ -6,7 +6,7 @@ import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/sources.dart';
 import '../../src/rust/dto/stream.dart';
 import '../watch/episode_loader.dart';
-import '../watch/player/embed/embed_web_view.dart';
+import '../watch/player/embed/embed_stream.dart';
 import '../watch/watch_request.dart';
 
 const filmSource = 'film';
@@ -30,9 +30,8 @@ class FilmLoader {
   final FilmGateway gateway;
   final FilmPlace place;
   final Future<List<FilmEpisodeDto>> Function() episodes;
-  final Map<String, EmbedPage> _pages = {};
-
-  EmbedPage? pageOf(String url) => _pages[url];
+  final EmbedPages pages = EmbedPages();
+  final Map<String, int> _attempts = {};
 
   late final EpisodeLoader loader = EpisodeLoader(
     open: _open,
@@ -69,32 +68,16 @@ class FilmLoader {
     required String episodeId,
     required String server,
   }) async {
+    final attempt = _attempts.update(
+      episodeId,
+      (tries) => tries + 1,
+      ifAbsent: () => 0,
+    );
     final playback = await gateway.open(
       filmTarget(place, double.parse(episodeId)),
+      attempt,
     );
-    final url = '$filmSource:$episodeId';
-    _pages[url] = (
-      html: playback.html,
-      allowedHost: playback.allowedHost,
-      frameScript: playback.frameScript,
-    );
-    return ResolvedStream(
-      set: StreamSetDto(
-        sources: [
-          StreamSourceDto(
-            url: url,
-            kind: 'embed',
-            quality: 0,
-            label: 'Otomatis',
-            isDefault: true,
-          ),
-        ],
-        headers: const [],
-        subtitles: playback.subtitles,
-        skips: const [],
-      ),
-      headers: const {},
-    );
+    return pages.keep('$filmSource:$episodeId', playback);
   }
 
   Future<UnitsDto> _units({

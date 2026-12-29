@@ -71,10 +71,7 @@ void main() {
       for (final label in ['Anime', 'Komik', 'Karakter', 'Staf', 'Studio']) {
         expect(find.widgetWithText(OptionChip, label), findsNothing);
       }
-      expect(
-        find.text('Cari anime, film, komik, novel, karakter'),
-        findsOneWidget,
-      );
+      expect(find.text('Cari judul atau karakter'), findsOneWidget);
     });
 
     testWidgets('the badge counts the active filters', (tester) async {

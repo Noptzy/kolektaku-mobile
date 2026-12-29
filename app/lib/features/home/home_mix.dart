@@ -1,10 +1,11 @@
+import '../../core/title_kind.dart';
 import '../../src/rust/dto/cards.dart';
 import '../../src/rust/dto/library.dart';
-import '../../src/rust/dto/media.dart';
-import '../../widgets/kind_switch.dart';
+import '../films/film_home.dart';
 import 'home_sections.dart';
 
-typedef HeroEntry = ({MediaKindDto kind, MediaCardDto card, String label});
+typedef HeroEntry = ({TitleKind kind, MediaCardDto card, String label});
+typedef HeroCategory = (String id, String label);
 
 const heroCategories = [
   ('top_rated', 'Rating tertinggi minggu ini'),
@@ -13,14 +14,27 @@ const heroCategories = [
   ('returning', 'Baru saja comeback'),
   ('trending', 'Sedang ramai minggu ini'),
 ];
+const _filmCategories = [
+  ('trending', 'Film sedang ramai'),
+  (seriesShelf, 'Series sedang ramai'),
+  ('top_rated', 'Film skor tertinggi'),
+  ('latest', 'Film terbaru'),
+];
+const _novelSlides = 5;
 const otherKindCategories = ['top_rated', 'new_week'];
 const resumeLimit = 12;
+const _order = [
+  TitleKind.anime,
+  TitleKind.film,
+  TitleKind.manga,
+  TitleKind.novel,
+];
 
-MediaKindDto otherKind(MediaKindDto kind) =>
-    kind == MediaKindDto.anime ? MediaKindDto.manga : MediaKindDto.anime;
-
-MediaKindDto favoredKind({required bool prefersAnime}) =>
-    prefersAnime ? MediaKindDto.anime : MediaKindDto.manga;
+List<TitleKind> homeOrder(TitleKind focus) => [
+  focus,
+  for (final kind in _order)
+    if (kind != focus) kind,
+];
 
 String heroLabelOf(String sectionId) {
   for (final (id, label) in heroCategories) {
@@ -29,25 +43,36 @@ String heroLabelOf(String sectionId) {
   return sectionId;
 }
 
+List<HeroCategory> _mainCategories(TitleKind kind) => switch (kind) {
+  TitleKind.film => _filmCategories,
+  TitleKind.novel => List.filled(_novelSlides, ('popular', 'Novel populer')),
+  _ => heroCategories,
+};
+
+List<HeroCategory> _sideCategories(TitleKind kind) => switch (kind) {
+  TitleKind.film => _filmCategories.take(1).toList(),
+  TitleKind.novel => const [],
+  _ => [
+    for (final id in otherKindCategories)
+      (id, '${titleKindLabel(kind)} · ${heroLabelOf(id)}'),
+  ],
+};
+
+String cardKey(TitleKind kind, MediaCardDto card) =>
+    '${kind.name}:${card.reference.id}:${card.reference.item}';
+
 List<HeroEntry> _entries(
-  MediaKindDto kind,
+  TitleKind kind,
   HomeDto? home,
-  Iterable<String> sections,
-  Set<String> seen, {
-  required bool prefixed,
-}) {
+  List<HeroCategory> categories,
+  Set<String> seen,
+) {
   if (home == null) return const [];
   final found = <HeroEntry>[];
-  for (final id in sections) {
+  for (final (id, label) in categories) {
     for (final card in cardsOf(home, id)) {
-      final key = '${kind.name}:${card.reference.id}';
-      if (!seen.add(key)) continue;
-      final label = heroLabelOf(id);
-      found.add((
-        kind: kind,
-        card: card,
-        label: prefixed ? '${kindSwitchLabel(kind)} · $label' : label,
-      ));
+      if (!seen.add(cardKey(kind, card))) continue;
+      found.add((kind: kind, card: card, label: label));
       break;
     }
   }
@@ -55,39 +80,24 @@ List<HeroEntry> _entries(
 }
 
 List<HeroEntry> mixHero({
-  required HomeDto? anime,
-  required HomeDto? manga,
-  required bool prefersAnime,
+  required Map<TitleKind, HomeDto?> homes,
+  required TitleKind focus,
 }) {
-  final favored = favoredKind(prefersAnime: prefersAnime);
-  final other = otherKind(favored);
-  HomeDto? homeOf(MediaKindDto kind) =>
-      kind == MediaKindDto.anime ? anime : manga;
   final seen = <String>{};
-  final primary = _entries(
-    favored,
-    homeOf(favored),
-    heroCategories.map((entry) => entry.$1),
-    seen,
-    prefixed: false,
-  );
-  final secondary = _entries(
-    other,
-    homeOf(other),
-    otherKindCategories,
-    seen,
-    prefixed: true,
-  );
-  if (primary.isEmpty) {
-    return _entries(
-      other,
-      homeOf(other),
-      heroCategories.map((entry) => entry.$1),
-      <String>{},
-      prefixed: false,
-    );
+  final order = homeOrder(focus);
+  final primary = _entries(focus, homes[focus], _mainCategories(focus), seen);
+  if (primary.isNotEmpty) {
+    return [
+      ...primary,
+      for (final kind in order.skip(1))
+        ..._entries(kind, homes[kind], _sideCategories(kind), seen),
+    ];
   }
-  return [...primary, ...secondary];
+  for (final kind in order.skip(1)) {
+    final instead = _entries(kind, homes[kind], _mainCategories(kind), {});
+    if (instead.isNotEmpty) return instead;
+  }
+  return const [];
 }
 
 List<ProgressDto> mergeResume(Iterable<List<ProgressDto>> groups) {
@@ -96,19 +106,24 @@ List<ProgressDto> mergeResume(Iterable<List<ProgressDto>> groups) {
   return all.take(resumeLimit).toList();
 }
 
-String railTitle(MediaKindDto kind, String sectionId) {
-  if (kind == MediaKindDto.novel) {
-    return sectionId == 'popular' ? 'Novel populer' : sectionId;
-  }
-  final anime = kind == MediaKindDto.anime;
-  return switch (sectionId) {
-    'trending' => anime ? 'Top 10 anime' : 'Top 10 komik',
-    'latest' => anime ? 'Episode baru' : 'Chapter baru',
-    'seasonal' => anime ? 'Anime musim ini' : 'Komik musim ini',
-    'popular' => anime ? 'Anime populer' : 'Komik populer',
-    _ => sectionId,
-  };
-}
+String railTitle(TitleKind kind, String sectionId) =>
+    switch ((kind, sectionId)) {
+      (TitleKind.anime, 'trending') => 'Top 10 anime',
+      (TitleKind.anime, 'latest') => 'Episode baru',
+      (TitleKind.anime, 'seasonal') => 'Anime musim ini',
+      (TitleKind.anime, 'popular') => 'Anime populer',
+      (TitleKind.manga, 'trending') => 'Top 10 komik',
+      (TitleKind.manga, 'latest') => 'Chapter baru',
+      (TitleKind.manga, 'seasonal') => 'Komik musim ini',
+      (TitleKind.manga, 'popular') => 'Komik populer',
+      (TitleKind.novel, 'popular') => 'Novel populer',
+      (TitleKind.film, 'latest') => 'Film terbaru',
+      (TitleKind.film, 'top_rated') => 'Film skor tertinggi',
+      (TitleKind.film, seriesShelf) => 'Series sedang ramai',
+      _ => sectionId,
+    };
 
-String actionLabelFor(MediaKindDto kind) =>
-    kind == MediaKindDto.anime ? 'Tonton' : 'Baca';
+String actionLabelFor(TitleKind kind) => switch (kind) {
+  TitleKind.anime || TitleKind.film => 'Tonton',
+  TitleKind.manga || TitleKind.novel => 'Baca',
+};

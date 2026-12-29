@@ -3,7 +3,7 @@ use std::sync::{Arc, RwLock};
 
 use domain::error::StorageError;
 use domain::library::LibraryRepository;
-use domain::settings::{AppSettings, SETTING_KEYS};
+use domain::settings::{AppSettings, OLD_SETTING_KEYS, SETTING_KEYS};
 use domain::source::SourceId;
 
 pub struct AppSettingsStore {
@@ -19,7 +19,7 @@ impl AppSettingsStore {
 
     pub async fn load<L: LibraryRepository>(library: &L) -> Arc<Self> {
         let mut stored: HashMap<&str, String> = HashMap::new();
-        for key in SETTING_KEYS {
+        for key in SETTING_KEYS.into_iter().chain(OLD_SETTING_KEYS) {
             if let Ok(Some(value)) = library.preference(key).await {
                 stored.insert(key, value);
             }
@@ -50,14 +50,14 @@ impl AppSettingsStore {
 
 #[cfg(test)]
 mod tests {
-    use domain::settings::{QualityPreference, SubtitleLanguage};
+    use domain::settings::{HomeFocus, QualityPreference, SubtitleLanguage};
 
     use super::*;
     use crate::testing::MemoryLibrary;
 
     fn changed() -> AppSettings {
         AppSettings {
-            prefers_anime: false,
+            home_focus: HomeFocus::Manga,
             anime_source: Some(SourceId::new("second")),
             subtitle_language: SubtitleLanguage::English,
             quality: QualityPreference::P480,
@@ -71,6 +71,17 @@ mod tests {
         let store = AppSettingsStore::load(&MemoryLibrary::new()).await;
         assert_eq!(store.get(), AppSettings::default());
         assert_eq!(store.preferred_anime_source(), None);
+    }
+
+    #[tokio::test]
+    async fn a_choice_kept_under_an_old_name_is_still_read() {
+        let library = MemoryLibrary::new();
+        library
+            .set_preference("setting.prefers_anime", "0")
+            .await
+            .unwrap();
+        let store = AppSettingsStore::load(&library).await;
+        assert_eq!(store.get().home_focus, HomeFocus::Manga);
     }
 
     #[tokio::test]

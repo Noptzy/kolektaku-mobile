@@ -1,6 +1,7 @@
 import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/sources.dart';
 import '../settings/settings_logic.dart';
+import '../watch/quick/quick_source.dart';
 
 typedef SourceNames = ({
   Map<String, String> labels,
@@ -11,10 +12,12 @@ SourceNames sourceNamesOf(List<SourceStatusDto> statuses, MediaKindDto kind) {
   final entries = numberedSources(statuses, kind);
   return (
     labels: {
+      if (kind == MediaKindDto.anime) quickSource: quickLabel,
       for (final entry in entries)
         entry.status.id: sourceLabel(kind, entry.number),
     },
     summaries: {
+      if (kind == MediaKindDto.anime) quickSource: quickSummary,
       for (final entry in entries)
         if (entry.status.summary.trim().isNotEmpty)
           entry.status.id: entry.status.summary.trim(),

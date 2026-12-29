@@ -207,6 +207,14 @@ class FakeCatalogGateway implements CatalogGateway {
   Future<void>? detailGate;
   Future<void>? unitsGate;
 
+  DetailViewDto? glanceDetail;
+
+  @override
+  Future<DetailViewDto?> detailGlance(
+    MediaKindDto kind,
+    MediaRefDto reference,
+  ) async => glanceDetail;
+
   @override
   Future<DetailViewDto?> detailStored(
     MediaKindDto kind,

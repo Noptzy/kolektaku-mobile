@@ -25,6 +25,11 @@ String? formatDate(DateDto date) {
   return day == null ? '$name $year' : '$day $name $year';
 }
 
+String formatDay(int daysSinceEpoch) {
+  final date = DateTime.utc(1970).add(Duration(days: daysSinceEpoch));
+  return '${date.day} ${_months[date.month - 1]} ${date.year}';
+}
+
 String formatAiring(BigInt epochSeconds) {
   final time = DateTime.fromMillisecondsSinceEpoch(
     epochSeconds.toInt() * 1000,

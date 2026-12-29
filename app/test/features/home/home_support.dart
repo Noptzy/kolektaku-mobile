@@ -7,6 +7,7 @@ import 'package:kolektaku/features/settings/settings_edit.dart';
 import 'package:kolektaku/src/rust/dto/cards.dart';
 import 'package:kolektaku/src/rust/dto/library.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
+import 'package:kolektaku/src/rust/dto/settings.dart';
 import 'package:kolektaku/src/rust/dto/sources.dart';
 
 import '../../support/screen_harness.dart';
@@ -77,15 +78,13 @@ ProgressDto progress(
 
 Future<ScreenHarness> openHome(
   WidgetTester tester, {
-  bool prefersAnime = true,
+  HomeFocusDto focus = HomeFocusDto.anime,
   void Function(ScreenHarness harness)? prepare,
   Size size = const Size(390, 844),
   ScreenHarness? harnessOverride,
 }) async {
   final harness = harnessOverride ?? ScreenHarness();
-  harness.settings.stored = defaultSettings.copyWith(
-    prefersAnime: prefersAnime,
-  );
+  harness.settings.stored = defaultSettings.copyWith(homeFocus: focus);
   harness.catalog.genreResult = const [
     GenreDto(slug: 'action', name: 'Action'),
     GenreDto(slug: 'comedy', name: 'Comedy'),

@@ -2,7 +2,8 @@ use std::sync::Arc;
 
 use application::ports::FilmPlayer;
 use domain::error::SourceError;
-use domain::film::{FilmPlayback, FilmRef, FilmTarget};
+use domain::film::{FilmRef, FilmTarget};
+use domain::stream::EmbedPlayback;
 
 use super::{BeamcubePlayer, DEFAULTS};
 use crate::fixtures;
@@ -12,7 +13,7 @@ fn dune() -> FilmTarget {
     FilmTarget::new(FilmRef::movie(693_134), None).unwrap()
 }
 
-async fn open(replies: Vec<HttpResponse>) -> (Result<FilmPlayback, SourceError>, Vec<String>) {
+async fn open(replies: Vec<HttpResponse>) -> (Result<EmbedPlayback, SourceError>, Vec<String>) {
     let http = Arc::new(FakeHttp::scripted(replies.into_iter().map(Ok).collect()));
     let answer = BeamcubePlayer::new(http.clone(), DEFAULTS.settings())
         .open(dune())

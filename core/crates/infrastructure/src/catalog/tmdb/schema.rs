@@ -71,6 +71,8 @@ pub struct RawEpisode {
     pub name: Option<String>,
     pub air_date: Option<String>,
     pub still_path: Option<String>,
+    pub overview: Option<String>,
+    pub runtime: Option<u32>,
 }
 
 #[derive(Debug, Deserialize)]

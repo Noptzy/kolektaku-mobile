@@ -5,6 +5,9 @@ import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/sources.dart';
 import '../../src/rust/dto/stream.dart';
 import 'episode_cache.dart';
+import 'loaded_episode.dart';
+
+export 'loaded_episode.dart';
 
 typedef OpenEpisode = Future<PlaybackDto> Function({
   required MediaRefDto reference,
@@ -24,22 +27,6 @@ typedef LoadUnits = Future<UnitsDto> Function({
   required MediaRefDto reference,
   String? source,
 });
-
-class LoadedEpisode {
-  const LoadedEpisode({
-    required this.playback,
-    required this.stream,
-    required this.serverId,
-    this.switchedFrom,
-    this.release,
-  });
-
-  final PlaybackDto playback;
-  final ResolvedStream stream;
-  final String serverId;
-  final String? switchedFrom;
-  final Future<void> Function()? release;
-}
 
 class EpisodeLoader {
   EpisodeLoader({

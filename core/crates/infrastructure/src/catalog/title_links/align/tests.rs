@@ -12,6 +12,8 @@ fn season(number: u32, first_episode: u32, days: &[i64]) -> TmdbSeason {
                 day: Some(*day),
                 title: None,
                 still_url: None,
+                overview: None,
+                minutes: None,
             })
             .collect(),
     }

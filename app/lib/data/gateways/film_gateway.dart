@@ -1,4 +1,5 @@
 import '../../src/rust/api/films.dart' as api;
+import '../../src/rust/dto/embed.dart';
 import '../../src/rust/dto/film_detail.dart';
 import '../../src/rust/dto/films.dart';
 
@@ -14,7 +15,7 @@ abstract interface class FilmGateway {
 
   Future<List<FilmEpisodeDto>> episodes(int series, int season);
 
-  Future<FilmPlaybackDto> open(FilmTargetDto target);
+  Future<EmbedPlaybackDto> open(FilmTargetDto target, int attempt);
 
   Future<void> saveProgress(FilmProgressDto progress);
 
@@ -23,6 +24,12 @@ abstract interface class FilmGateway {
   Future<List<FilmProgressDto>> waiting();
 
   Future<void> forget(FilmRefDto reference);
+
+  Future<List<FilmProgressDto>> history();
+
+  Future<void> remove(FilmTargetDto target);
+
+  Future<void> clearHistory();
 }
 
 class BridgeFilmGateway implements FilmGateway {
@@ -45,8 +52,8 @@ class BridgeFilmGateway implements FilmGateway {
       api.filmsEpisodes(series: series, season: season);
 
   @override
-  Future<FilmPlaybackDto> open(FilmTargetDto target) =>
-      api.filmsOpen(target: target);
+  Future<EmbedPlaybackDto> open(FilmTargetDto target, int attempt) =>
+      api.filmsOpen(target: target, attempt: attempt);
 
   @override
   Future<void> saveProgress(FilmProgressDto progress) =>
@@ -62,4 +69,13 @@ class BridgeFilmGateway implements FilmGateway {
   @override
   Future<void> forget(FilmRefDto reference) =>
       api.filmsForget(reference: reference);
+
+  @override
+  Future<List<FilmProgressDto>> history() => api.filmsHistory();
+
+  @override
+  Future<void> remove(FilmTargetDto target) => api.filmsRemove(target: target);
+
+  @override
+  Future<void> clearHistory() => api.filmsClearHistory();
 }

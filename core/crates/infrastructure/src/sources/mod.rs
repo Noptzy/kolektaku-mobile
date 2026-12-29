@@ -1,5 +1,8 @@
+mod anipm;
 mod beamcube;
+mod cinesrc;
 mod doh_hosts;
+mod embed;
 mod film_players;
 pub mod nyaa;
 pub mod registry;
@@ -18,7 +21,7 @@ mod contract_tests;
 mod registry_tests;
 
 pub use doh_hosts::doh_hosts;
-pub use film_players::{film_defaults, film_player};
+pub use film_players::{anime_player, film_defaults, film_players};
 pub use registry::{gogoanime, hianime, komikindo, komiku, kuramanime};
 pub use support::share_page_cache;
 pub use torrent_indexes::{torrent_defaults, torrent_indexes};

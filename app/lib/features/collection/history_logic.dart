@@ -1,7 +1,9 @@
+import '../../core/title_kind.dart';
 import '../../src/rust/dto/library.dart';
 import '../../src/rust/dto/media.dart';
 import '../home/resume_card.dart';
 import '../watch/player/clock_format.dart';
+import 'collection_logic.dart';
 
 const historyVisibleRows = 5.5;
 
@@ -19,7 +21,7 @@ List<ProgressDto> filterHistory(List<ProgressDto> items, String query) {
   return [
     for (final item in items)
       if (_folded(item.title).contains(wanted) ||
-          _folded(resumeMeta(item.kind, item.unitNumber)).contains(wanted))
+          _folded(progressMeta(item)).contains(wanted))
         item,
   ];
 }
@@ -45,9 +47,11 @@ String historyTimeLabel(ProgressDto item) {
       '${formatClock(_seconds(item.length))}';
 }
 
-String historySearchHint(MediaKindDto kind) => kind == MediaKindDto.anime
-    ? 'Cari riwayat tontonan…'
-    : 'Cari riwayat bacaan…';
+String historySearchHint(TitleKind? kind) => switch (kind) {
+  null => 'Cari riwayat…',
+  _ when isWatched(kind) => 'Cari riwayat tontonan…',
+  _ => 'Cari riwayat bacaan…',
+};
 
 String historyNoMatch(String query) =>
     'Tidak ada riwayat yang cocok dengan "$query".';

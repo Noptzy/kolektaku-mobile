@@ -3,6 +3,7 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
+import '../dto/embed.dart';
 import '../dto/media.dart';
 import '../dto/novel.dart';
 import '../dto/sources.dart';
@@ -77,4 +78,14 @@ Future<bool> preloadNovelChapter({
   reference: reference,
   chapter: chapter,
   preferred: preferred,
+);
+
+Future<EmbedPlaybackDto> openQuickEpisode({
+  required MediaRefDto reference,
+  required double episode,
+  required bool dubbed,
+}) => RustLib.instance.api.crateApiPlayOpenQuickEpisode(
+  reference: reference,
+  episode: episode,
+  dubbed: dubbed,
 );
