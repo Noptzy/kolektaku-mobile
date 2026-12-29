@@ -1,6 +1,7 @@
 pub mod catalog;
 pub mod detail;
 pub mod downloads;
+pub mod film;
 mod greeting;
 pub mod library;
 pub mod matching;
