@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kolektaku/core/title_kind.dart';
 import 'package:kolektaku/features/collection/collection_logic.dart';
 import 'package:kolektaku/src/rust/dto/library.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
@@ -52,11 +53,8 @@ void main() {
   });
 
   test('the wording follows the kind', () {
-    expect(collectionTitle(MediaKindDto.anime), 'Anime');
-    expect(collectionTitle(MediaKindDto.manga), 'Komik');
-    expect(collectionTitle(MediaKindDto.novel), 'Novel');
-    expect(emptyHistory(MediaKindDto.anime), contains('ditonton'));
-    expect(emptyHistory(MediaKindDto.manga), contains('dibaca'));
-    expect(emptyFavorites(MediaKindDto.manga), contains('komik'));
+    expect(emptyHistory(TitleKind.anime), contains('ditonton'));
+    expect(emptyHistory(TitleKind.manga), contains('dibaca'));
+    expect(emptyFavorites(TitleKind.manga), contains('komik'));
   });
 }

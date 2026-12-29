@@ -3,47 +3,59 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/routes.dart';
 import 'package:kolektaku/features/collection/history_launch.dart';
 import 'package:kolektaku/features/novel_reader/novel_request.dart';
+import 'package:kolektaku/src/rust/dto/highlight.dart';
 
 import '../../support/fake_highlight_gateway.dart';
 import '../detail/detail_support.dart' show ref;
 import 'collection_support.dart';
 
-Future<void> openNovels(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('kind-novel')));
-  await tester.pumpAndSettle();
-}
+Future<void> openNovels(WidgetTester tester) => pickKind(tester, 'novel');
 
 void main() {
-  testWidgets('only novels have a highlights part', (tester) async {
-    final harness = await open(tester);
-    harness.highlights.seed(
-      reference: ref(1),
-      chapter: 2,
-      block: 3,
-      start: 0,
-      quote: 'Kalimat sorotan',
+  testWidgets('highlights show with everything and with the novels', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      prepare: (harness) => harness.highlights.seed(
+        reference: ref(1),
+        chapter: 2,
+        block: 3,
+        start: 0,
+        quote: 'Kalimat sorotan',
+      ),
     );
+    expect(find.text('Sorotan'), findsOneWidget);
+    await pickKind(tester, 'anime');
     expect(find.text('Sorotan'), findsNothing);
-    await tester.tap(find.byKey(const Key('kind-novel')));
-    await tester.pumpAndSettle();
+    await pickKind(tester, 'novel');
     expect(find.text('Sorotan'), findsOneWidget);
   });
 
   testWidgets('a highlight shows its words, its novel and its chapter', (
     tester,
   ) async {
-    final harness = await open(tester);
-    harness.highlights.seed(
-      reference: ref(1),
-      chapter: 2,
-      block: 3,
-      start: 0,
-      quote: 'Kalimat sorotan',
-      title: 'Hyouka',
+    await open(
+      tester,
+      prepare: (harness) => harness.highlights.seed(
+        reference: ref(1),
+        chapter: 2,
+        block: 3,
+        start: 0,
+        quote: 'Kalimat sorotan',
+        title: 'Hyouka',
+      ),
     );
     await openNovels(tester);
     expect(find.text('Kalimat sorotan'), findsOneWidget);
     expect(find.text('Hyouka  ·  Ch 2'), findsOneWidget);
+  });
+
+  testWidgets('without highlights only the novels mention them', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.text('Sorotan'), findsNothing);
   });
 
   testWidgets('without highlights it says how to make one', (tester) async {
@@ -55,13 +67,15 @@ void main() {
   testWidgets('tapping a highlight opens the novel at that paragraph', (
     tester,
   ) async {
-    final harness = await open(tester);
-    harness.highlights.seed(
-      reference: ref(1),
-      chapter: 2,
-      block: 3,
-      start: 0,
-      quote: 'Kalimat sorotan',
+    final harness = await open(
+      tester,
+      prepare: (harness) => harness.highlights.seed(
+        reference: ref(1),
+        chapter: 2,
+        block: 3,
+        start: 0,
+        quote: 'Kalimat sorotan',
+      ),
     );
     await openNovels(tester);
     await tester.tap(find.text('Kalimat sorotan'));
@@ -76,13 +90,16 @@ void main() {
   testWidgets('removing a highlight asks first and then forgets it', (
     tester,
   ) async {
-    final harness = await open(tester);
-    final item = harness.highlights.seed(
-      reference: ref(1),
-      chapter: 2,
-      block: 3,
-      start: 0,
-      quote: 'Kalimat sorotan',
+    late final HighlightDto item;
+    final harness = await open(
+      tester,
+      prepare: (harness) => item = harness.highlights.seed(
+        reference: ref(1),
+        chapter: 2,
+        block: 3,
+        start: 0,
+        quote: 'Kalimat sorotan',
+      ),
     );
     await openNovels(tester);
     await tester.tap(find.byKey(Key('remove-highlight-${item.id}')));

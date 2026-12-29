@@ -14,7 +14,7 @@ void main() {
         progress(2, title: 'Kusuriya no Hitorigoto'),
       ],
     );
-    expect(find.text('Cari riwayat tontonan…'), findsOneWidget);
+    expect(find.text('Cari riwayat…'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('history-search')), 'hotaru');
     await tester.pumpAndSettle();
     expect(find.text('Hotaru no Yomeiri'), findsOneWidget);

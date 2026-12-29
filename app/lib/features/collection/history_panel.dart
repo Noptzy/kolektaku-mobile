@@ -1,10 +1,11 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/title_kind.dart';
 import '../../src/rust/dto/library.dart';
-import '../../src/rust/dto/media.dart';
 import 'collection_sections.dart';
 import 'history_logic.dart';
 import 'history_row.dart';
@@ -19,7 +20,7 @@ class HistoryPanel extends StatefulWidget {
     required this.onRemove,
   });
 
-  final MediaKindDto kind;
+  final TitleKind? kind;
   final List<ProgressDto> items;
   final ValueChanged<ProgressDto> onOpen;
   final ValueChanged<ProgressDto> onRemove;
@@ -36,7 +37,7 @@ class _HistoryPanelState extends State<HistoryPanel> {
   @override
   void didUpdateWidget(HistoryPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.items != widget.items) _removed.clear();
+    if (!listEquals(oldWidget.items, widget.items)) _removed.clear();
     if (oldWidget.kind != widget.kind) _query.clear();
   }
 
@@ -120,6 +121,7 @@ class _HistoryPanelState extends State<HistoryPanel> {
       child: HistoryRow(
         key: Key('history-row-$id'),
         item: item,
+        showKind: widget.kind == null,
         onTap: () => widget.onOpen(item),
       ),
     );

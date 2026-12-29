@@ -42,8 +42,7 @@ void main() {
         progress(8, kind: MediaKindDto.manga, title: 'Bacaan', unit: 7),
       ],
     );
-    await tester.tap(find.byKey(const Key('kind-manga')));
-    await tester.pumpAndSettle();
+    await pickKind(tester, 'manga');
     await tester.tap(find.text('Bacaan'));
     await tester.pumpAndSettle();
     final visit = harness.visits.single;
@@ -60,7 +59,7 @@ void main() {
       favorites: [favorite(2, title: 'Dua')],
     );
     expect(find.byType(MediaCard), findsOneWidget);
-    final episode = tester.getCenter(find.text('Episode 2'));
+    final episode = tester.getCenter(find.text('Anime · Episode 2'));
     final time = tester.getCenter(find.text('10:00 / 20:00'));
     expect((episode.dy - time.dy).abs(), lessThan(2));
     expect(time.dx, greaterThan(episode.dx));
@@ -88,16 +87,5 @@ void main() {
     await tester.tap(find.byKey(const Key('open-settings')));
     await tester.pumpAndSettle();
     expect(harness.visits.single.path, Routes.settings);
-  });
-
-  testWidgets('the kind switch is one full width box with both kinds', (
-    tester,
-  ) async {
-    await open(tester);
-    final anime = tester.getSize(find.byKey(const Key('kind-anime')));
-    final comic = tester.getSize(find.byKey(const Key('kind-manga')));
-    expect(anime.width, comic.width);
-    expect(find.text('Anime'), findsWidgets);
-    expect(find.text('Komik'), findsWidgets);
   });
 }
