@@ -34,6 +34,10 @@ class PlaybackSnapshot {
   }
 }
 
+abstract interface class OwnControlsEngine {
+  Stream<void> get fullscreenAsks;
+}
+
 abstract class PlaybackEngine {
   ValueListenable<PlaybackSnapshot> get snapshot;
 

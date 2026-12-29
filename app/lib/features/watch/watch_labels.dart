@@ -1,3 +1,4 @@
+import '../../src/rust/dto/films.dart';
 import '../detail/episode_info_map.dart';
 import 'episode_loader.dart';
 import 'episodes_sheet.dart';
@@ -5,8 +6,18 @@ import 'server_choice.dart';
 import 'watch_request.dart';
 import 'torrent_offer.dart';
 
-String watchTitle(WatchRequest request, double current) {
+String unitTag(WatchRequest request, double current) {
+  final film = request.film;
   final tag = episodeTag(request.kind, current);
+  if (film == null) return tag;
+  return switch (film.reference.kind) {
+    FilmKindDto.movie => 'Film',
+    FilmKindDto.series => 'Musim ${film.season}  ·  $tag',
+  };
+}
+
+String watchTitle(WatchRequest request, double current) {
+  final tag = unitTag(request, current);
   return '${request.title}  ·  $tag';
 }
 
@@ -20,7 +31,7 @@ String watchEpisodeLine(
   EpisodeInfos infos,
   double current,
 ) {
-  final tag = episodeTag(request.kind, current);
+  final tag = unitTag(request, current);
   final name = episodeName(infos, current);
   return name == null ? tag : '$tag  ·  $name';
 }

@@ -10,6 +10,7 @@ import 'awake_guard.dart';
 import 'controls_visibility.dart';
 import 'episode_loader.dart';
 import 'episodes_sheet.dart';
+import 'film_bar.dart';
 import 'player/fullscreen_mode.dart';
 import 'player/playback_engine.dart';
 import 'player/player_extras.dart';
@@ -17,6 +18,7 @@ import 'player/video_player_engine.dart';
 import 'server_flow.dart';
 import 'watch_controller.dart';
 import 'watch_details.dart';
+import 'watch_portrait.dart';
 import 'watch_progress.dart';
 import 'watch_resume_sheet.dart';
 import 'watch_request.dart';
@@ -161,21 +163,18 @@ class _WatchScreenState extends State<WatchScreen> {
           listenable: Listenable.merge([_controller, _controls]),
           builder: (context, child) => _fullscreen || _controller.inPip
               ? _stage()
-              : SafeArea(
-                  child: Column(
-                    children: [
-                      AspectRatio(aspectRatio: 16 / 9, child: _stage()),
-                      Expanded(
-                        child: WatchDetails(
-                          controller: _controller,
-                          infos: widget.episodeInfos,
-                          art: widget.episodeArt ?? widget.request.coverUrl,
-                          sourceNames: widget.sourceNames,
-                          sourceSummaries: widget.sourceSummaries,
-                          linkedSources: widget.linkedSources,
-                        ),
-                      ),
-                    ],
+              : WatchPortrait(
+                  header: widget.request.isFilm
+                      ? FilmBar(controller: _controller, onBack: _goBack)
+                      : null,
+                  stage: _stage(),
+                  details: WatchDetails(
+                    controller: _controller,
+                    infos: widget.episodeInfos,
+                    art: widget.episodeArt ?? widget.request.coverUrl,
+                    sourceNames: widget.sourceNames,
+                    sourceSummaries: widget.sourceSummaries,
+                    linkedSources: widget.linkedSources,
                   ),
                 ),
         ),
@@ -194,7 +193,7 @@ class _WatchScreenState extends State<WatchScreen> {
       onFullscreen: () => _setFullscreen(!_fullscreen),
       onBack: _goBack,
       onEpisodes: _showEpisodes,
-      audioPage: _audioPage,
+      audioPage: widget.request.isFilm ? null : _audioPage,
     );
   }
 }

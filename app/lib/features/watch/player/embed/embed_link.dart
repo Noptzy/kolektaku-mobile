@@ -1,0 +1,28 @@
+import 'dart:async';
+
+import 'embed_event.dart';
+
+typedef RunScript = Future<void> Function(String script);
+
+class EmbedLink {
+  EmbedLink({required this.onEvent, required this.onBroken});
+
+  final void Function(EmbedEvent event) onEvent;
+  final void Function() onBroken;
+  final Completer<RunScript> _page = Completer();
+
+  void attach(RunScript run) {
+    if (!_page.isCompleted) _page.complete(run);
+  }
+
+  Future<void> _run(String script) async => (await _page.future)(script);
+
+  Future<void> open(Duration at) => _run('window.embed.open(${at.inSeconds})');
+
+  Future<void> play() => _run('window.embed.play()');
+
+  Future<void> pause() => _run('window.embed.pause()');
+
+  Future<void> seek(Duration at) =>
+      _run('window.embed.seek(${at.inMilliseconds / 1000})');
+}

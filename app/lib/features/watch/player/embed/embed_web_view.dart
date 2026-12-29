@@ -1,0 +1,96 @@
+import 'package:flutter/foundation.dart' show Factory;
+import 'package:flutter/gestures.dart' show EagerGestureRecognizer;
+import 'package:flutter/widgets.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+
+import '../../../../platform/plan_guard.dart';
+import 'embed_event.dart';
+import 'embed_link.dart';
+
+const embedOrigin = 'https://app.kolektaku.mobile';
+
+typedef EmbedPage = ({String html, String allowedHost});
+
+typedef EmbedSurface = Widget Function(EmbedPage page, EmbedLink link);
+
+Widget embedWebView(EmbedPage page, EmbedLink link) =>
+    EmbedWebView(page: page, link: link);
+
+class EmbedWebView extends StatefulWidget {
+  const EmbedWebView({super.key, required this.page, required this.link});
+
+  final EmbedPage page;
+  final EmbedLink link;
+
+  @override
+  State<EmbedWebView> createState() => _EmbedWebViewState();
+}
+
+class _EmbedWebViewState extends State<EmbedWebView> {
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onHide: () => widget.link.pause(),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<NavigationActionPolicy> _navigate(NavigationAction action) async {
+    final target = action.request.url?.uriValue;
+    final allowed =
+        target != null &&
+        !action.isForMainFrame &&
+        navigationAllowed(target: target, allowedHost: widget.page.allowedHost);
+    return allowed
+        ? NavigationActionPolicy.ALLOW
+        : NavigationActionPolicy.CANCEL;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InAppWebView(
+      gestureRecognizers: {Factory(EagerGestureRecognizer.new)},
+      initialData: InAppWebViewInitialData(
+        data: widget.page.html,
+        baseUrl: WebUri(embedOrigin),
+        historyUrl: WebUri(embedOrigin),
+      ),
+      initialSettings: InAppWebViewSettings(
+        javaScriptEnabled: true,
+        domStorageEnabled: true,
+        mediaPlaybackRequiresUserGesture: false,
+        allowsInlineMediaPlayback: true,
+        supportMultipleWindows: false,
+        javaScriptCanOpenWindowsAutomatically: false,
+        transparentBackground: true,
+        mixedContentMode: MixedContentMode.MIXED_CONTENT_NEVER_ALLOW,
+      ),
+      onWebViewCreated: (controller) => controller.addJavaScriptHandler(
+        handlerName: 'embed',
+        callback: (arguments) {
+          final event = embedEventOf(arguments);
+          if (event != null) widget.link.onEvent(event);
+          return null;
+        },
+      ),
+      onLoadStop: (controller, _) => widget.link.attach(
+        (script) async => controller.evaluateJavascript(source: script),
+      ),
+      shouldOverrideUrlLoading: (_, action) => _navigate(action),
+      onCreateWindow: (_, action) async => false,
+      onPermissionRequest: (_, request) async => PermissionResponse(
+        resources: request.resources,
+        action: PermissionResponseAction.DENY,
+      ),
+      onRenderProcessGone: (_, detail) => widget.link.onBroken(),
+    );
+  }
+}
