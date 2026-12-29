@@ -3,10 +3,14 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../core/theme/glass_tokens.dart';
 import '../core/theme/kolektaku_tokens.dart';
-import 'dock_indicator.dart';
 import 'glass_surface.dart';
 import 'pop_icon.dart';
 import 'pressable.dart';
+import 'squash_group.dart';
+
+const _fillAlpha = 0.26;
+const _ringAlpha = 0.36;
+const _radius = 26.0;
 
 class BottomDestination {
   const BottomDestination({
@@ -34,33 +38,37 @@ class FloatingDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = ShadTheme.of(context).colorScheme.primary;
     return GlassSurface(
       radius: BorderRadius.circular(DockMetrics.radius),
       child: SizedBox(
         height: DockMetrics.height,
         child: Padding(
           padding: const EdgeInsets.all(DockMetrics.itemPadding),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: DockIndicator(
-                  index: currentIndex,
-                  count: destinations.length,
-                ),
-              ),
-              Row(
-                children: [
-                  for (var i = 0; i < destinations.length; i++)
-                    Expanded(
-                      child: _Item(
-                        destination: destinations[i],
-                        selected: i == currentIndex,
-                        onTap: () => onSelected(i),
+          child: SquashGroup(
+            count: destinations.length,
+            selected: currentIndex,
+            look: SquashLook(
+              color: primary.withValues(alpha: _fillAlpha),
+              ring: primary.withValues(alpha: _ringAlpha),
+              radius: _radius,
+            ),
+            builder: (mark) => Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, destination) in destinations.indexed)
+                  Expanded(
+                    child: mark(
+                      index,
+                      _Item(
+                        destination: destination,
+                        selected: index == currentIndex,
+                        onTap: () => onSelected(index),
                       ),
                     ),
-                ],
-              ),
-            ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),

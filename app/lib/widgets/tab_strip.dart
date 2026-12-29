@@ -3,6 +3,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../core/theme/kolektaku_tokens.dart';
 import 'pressable.dart';
+import 'squash_group.dart';
 
 class TabStrip<T> extends StatelessWidget {
   const TabStrip({
@@ -26,16 +27,25 @@ class TabStrip<T> extends StatelessWidget {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
-        child: Row(
-          children: [
-            for (final MapEntry(key: tab, value: label) in tabs.entries)
-              Pressable(
-                onTap: () => onChanged(tab),
-                selected: tab == selected,
-                minSize: Sizes.touchTarget,
-                child: _Tab(label: label, selected: tab == selected),
-              ),
-          ],
+        child: SquashGroup(
+          count: tabs.length,
+          selected: tabs.keys.toList().indexOf(selected),
+          look: SquashLook(color: scheme.primary, underline: 3),
+          builder: (mark) => Row(
+            children: [
+              for (final (index, MapEntry(key: tab, value: label))
+                  in tabs.entries.indexed)
+                Pressable(
+                  onTap: () => onChanged(tab),
+                  selected: tab == selected,
+                  minSize: Sizes.touchTarget,
+                  child: mark(
+                    index,
+                    _Tab(label: label, selected: tab == selected),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -52,24 +62,15 @@ class _Tab extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     final scheme = theme.colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: selected ? scheme.primary : const Color(0x00000000),
-            width: 3,
-          ),
+    return Padding(
+      padding: const EdgeInsets.all(Spacing.md),
+      child: AnimatedDefaultTextStyle(
+        duration: Motion.regular,
+        style: theme.textTheme.small.copyWith(
+          fontWeight: FontWeight.w700,
+          color: selected ? scheme.foreground : scheme.mutedForeground,
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.md),
-        child: Text(
-          label,
-          style: theme.textTheme.small.copyWith(
-            fontWeight: FontWeight.w700,
-            color: selected ? scheme.foreground : scheme.mutedForeground,
-          ),
-        ),
+        child: Text(label),
       ),
     );
   }

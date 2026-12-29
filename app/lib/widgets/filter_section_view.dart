@@ -3,7 +3,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../core/theme/kolektaku_tokens.dart';
 import 'filter_model.dart';
-import 'option_chip.dart';
+import 'choice_wrap.dart';
 import 'pressable.dart';
 
 const filterListMaxOptions = 6;
@@ -52,18 +52,17 @@ class _Chips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: Spacing.sm,
-      runSpacing: Spacing.sm,
-      children: [
+    return ChoiceWrap(
+      choices: [
         for (final option in section.options)
-          OptionChip(
+          (
             key: Key('${section.key}-${option.id}'),
+            value: option.id,
             label: option.label,
-            selected: option.id == selected,
-            onTap: () => onPick(option.id),
           ),
       ],
+      selected: selected,
+      onPick: onPick,
     );
   }
 }

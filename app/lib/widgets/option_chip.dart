@@ -12,6 +12,7 @@ class OptionChip extends StatelessWidget {
     required this.onTap,
     this.trailing,
     this.dense = false,
+    this.bare = false,
   });
 
   final String label;
@@ -19,6 +20,13 @@ class OptionChip extends StatelessWidget {
   final VoidCallback onTap;
   final IconData? trailing;
   final bool dense;
+  final bool bare;
+
+  BoxDecoration _shape(ShadColorScheme scheme) => BoxDecoration(
+    color: selected ? scheme.primary : scheme.card,
+    borderRadius: Radii.chipShape,
+    border: Border.all(color: selected ? scheme.primary : scheme.border),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -31,11 +39,7 @@ class OptionChip extends StatelessWidget {
       label: label,
       minSize: 40,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: selected ? scheme.primary : scheme.card,
-          borderRadius: Radii.chipShape,
-          border: Border.all(color: selected ? scheme.primary : scheme.border),
-        ),
+        decoration: bare ? const BoxDecoration() : _shape(scheme),
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: dense ? Spacing.xs : Spacing.lg,

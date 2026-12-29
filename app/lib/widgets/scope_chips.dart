@@ -3,6 +3,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../core/theme/kolektaku_tokens.dart';
 import 'pressable.dart';
+import 'squash_group.dart';
 
 typedef ScopeOption<T> = ({Key key, T value, String label});
 
@@ -20,20 +21,27 @@ class ScopeChips<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = ShadTheme.of(context).colorScheme;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: Spacing.screenGutter),
-      child: Row(
-        spacing: Spacing.sm,
-        children: [
-          for (final option in options)
-            _Chip(
-              key: option.key,
-              label: option.label,
-              selected: option.value == selected,
-              onTap: () => onChanged(option.value),
-            ),
-        ],
+      child: SquashGroup(
+        count: options.length,
+        selected: options.indexWhere((option) => option.value == selected),
+        look: SquashLook(color: scheme.primary, rest: scheme.card),
+        builder: (mark) => Row(
+          spacing: Spacing.sm,
+          children: [
+            for (final (index, option) in options.indexed)
+              _Chip(
+                key: option.key,
+                label: option.label,
+                selected: option.value == selected,
+                onTap: () => onChanged(option.value),
+                mark: (child) => mark(index, child),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -45,11 +53,13 @@ class _Chip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    required this.mark,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final Widget Function(Widget child) mark;
 
   @override
   Widget build(BuildContext context) {
@@ -62,24 +72,21 @@ class _Chip extends StatelessWidget {
       minSize: Sizes.touchTarget,
       child: Center(
         widthFactor: 1,
-        child: AnimatedContainer(
-          duration: Motion.quick,
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.md,
-            vertical: Spacing.sm,
-          ),
-          decoration: BoxDecoration(
-            color: selected ? scheme.primary : scheme.card,
-            borderRadius: Radii.chipShape,
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            style: theme.textTheme.small.copyWith(
-              color: selected
-                  ? scheme.primaryForeground
-                  : scheme.mutedForeground,
-              fontWeight: FontWeight.w600,
+        child: mark(
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Spacing.md,
+              vertical: Spacing.sm,
+            ),
+            child: AnimatedDefaultTextStyle(
+              duration: Motion.regular,
+              style: theme.textTheme.small.copyWith(
+                color: selected
+                    ? scheme.primaryForeground
+                    : scheme.mutedForeground,
+                fontWeight: FontWeight.w600,
+              ),
+              child: Text(label, maxLines: 1),
             ),
           ),
         ),
