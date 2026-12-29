@@ -1,0 +1,117 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/theme/kolektaku_tokens.dart';
+import '../../data/providers/settings_providers.dart';
+import '../../data/providers/source_providers.dart';
+import '../../src/rust/dto/media.dart';
+import '../../src/rust/dto/sources.dart';
+import '../detail/detail_providers.dart';
+import '../detail/detail_request.dart';
+import '../detail/detail_units.dart';
+import '../detail/episode_info_map.dart';
+import '../detail/season_picker.dart';
+import '../detail/source_names.dart';
+import '../detail/title_seasons.dart';
+import 'episode_loader.dart';
+import 'quick/quick_episode_loader.dart';
+import 'quick/quick_source.dart';
+import 'title_season_sliver.dart';
+import 'watch_request.dart';
+import 'watch_screen.dart';
+import 'watch_shelf.dart';
+
+class TitleWatch extends ConsumerStatefulWidget {
+  const TitleWatch({super.key, required this.request, required this.onOpen});
+
+  final WatchRequest request;
+  final ValueChanged<WatchRequest> onOpen;
+
+  @override
+  ConsumerState<TitleWatch> createState() => _TitleWatchState();
+}
+
+class _TitleWatchState extends ConsumerState<TitleWatch> {
+  WatchRequest get _request => widget.request;
+
+  late final DetailRequest _playing = DetailRequest(
+    kind: _request.kind,
+    reference: _request.reference,
+  );
+  late final _detail = detailProvider(_playing);
+  final List<DetailRequest> _visited = [];
+  MediaSummaryDto? _shown;
+
+  late final EpisodeLoader _loader = QuickEpisodeLoader(
+    rest: EpisodeLoader(),
+    wanted: () =>
+        ref.read(quickAnimeProvider) &&
+        !hasManualSource(ref.read(_detail).value),
+    counted: () async =>
+        quickUnitsOf(await ref.read(_detail.future), _request.kind)?.units ??
+        const [],
+  );
+
+  void _browse(MediaSummaryDto season) {
+    final request = DetailRequest.catalog(season);
+    setState(() {
+      _shown = season;
+      if (!_visited.contains(request)) _visited.add(request);
+    });
+  }
+
+  WatchShelf _shelf(DetailViewDto? view) {
+    final playing = view?.catalog?.detail;
+    final seasons = titleSeasons([
+      ?playing,
+      for (final request in _visited)
+        ?ref.watch(detailProvider(request)).value?.catalog?.detail,
+    ]);
+    final shown = _shown;
+    final away = shown != null && shown.id != playing?.summary.id;
+    return WatchShelf(
+      progress: ref.watch(unitProgressProvider(_playing)).value ?? const {},
+      onEpisode: () => ref.invalidate(unitProgressProvider(_playing)),
+      picker: playing == null || seasons.length < 2
+          ? null
+          : SeasonPicker<BigInt>(
+              top: Spacing.sm,
+              options: titleSeasonOptions(seasons),
+              selected: shown?.id ?? playing.summary.id,
+              onPicked: (id) =>
+                  _browse(seasons.firstWhere((season) => season.id == id)),
+            ),
+      away: away
+          ? TitleSeasonSliver(
+              key: ValueKey(shown.id),
+              season: DetailRequest.catalog(shown),
+              onOpen: widget.onOpen,
+            )
+          : null,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final names = sourceNamesOf(
+      ref.watch(sourceStatusProvider).value ?? const [],
+      _request.kind,
+    );
+    final detail = ref.watch(_detail).value;
+    return WatchScreen(
+      request: _request,
+      loader: _loader,
+      episodeInfos: episodeInfosOf(detail),
+      episodeArt: artOf(detail),
+      settings: ref.watch(currentSettingsProvider),
+      sourceNames: names.labels,
+      sourceSummaries: names.summaries,
+      linkedSources: [
+        if (detail != null)
+          for (final link in pickableLinks(ref, detail, _request.kind))
+            link.source,
+      ],
+      shelf: _shelf(detail),
+    );
+  }
+}

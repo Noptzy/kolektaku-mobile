@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/detail/episode_row.dart';
-import 'package:kolektaku/features/watch/watch_details.dart';
+import 'package:kolektaku/features/watch/watch_scroll.dart';
 
 void main() {
   group('scrollTargetFor', () {
     test('a row already on screen needs no scrolling', () {
       expect(
         scrollTargetFor(
-          headerHeight: 300,
-          index: 0,
+          top: 300 + 0 * episodeRowHeight,
+          height: episodeRowHeight,
           offset: 0,
           viewport: 547,
           maxExtent: 5000,
@@ -19,8 +19,8 @@ void main() {
 
     test('a row far down is brought a quarter of the way from the top', () {
       final target = scrollTargetFor(
-        headerHeight: 300,
-        index: 100,
+        top: 300 + 100 * episodeRowHeight,
+        height: episodeRowHeight,
         offset: 0,
         viewport: 600,
         maxExtent: 20000,
@@ -30,8 +30,8 @@ void main() {
 
     test('a row above the viewport is brought back into view', () {
       final target = scrollTargetFor(
-        headerHeight: 300,
-        index: 2,
+        top: 300 + 2 * episodeRowHeight,
+        height: episodeRowHeight,
         offset: 2000,
         viewport: 600,
         maxExtent: 20000,
@@ -43,8 +43,8 @@ void main() {
     test('the target never leaves the scrollable range', () {
       expect(
         scrollTargetFor(
-          headerHeight: 300,
-          index: 1000,
+          top: 300 + 1000 * episodeRowHeight,
+          height: episodeRowHeight,
           offset: 0,
           viewport: 600,
           maxExtent: 800,
@@ -53,8 +53,8 @@ void main() {
       );
       expect(
         scrollTargetFor(
-          headerHeight: 0,
-          index: 5,
+          top: 0 + 5 * episodeRowHeight,
+          height: episodeRowHeight,
           offset: 9000,
           viewport: 600,
           maxExtent: -1,
@@ -65,8 +65,8 @@ void main() {
 
     test('a row partly hidden at the bottom is scrolled into view', () {
       final target = scrollTargetFor(
-        headerHeight: 300,
-        index: 3,
+        top: 300 + 3 * episodeRowHeight,
+        height: episodeRowHeight,
         offset: 0,
         viewport: 600,
         maxExtent: 20000,

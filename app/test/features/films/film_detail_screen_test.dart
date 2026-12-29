@@ -46,9 +46,9 @@ void main() {
     final harness = await _open(tester, breakingBad, _twoSeasons);
     expect(harness.films.seasonsAsked, [1]);
     await tester.ensureVisible(find.byKey(const Key('pick-season')));
-    await tester.tap(find.byKey(const Key('pick-season')));
+    await tester.ensureVisible(find.byKey(const Key('season-2')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('option-Musim 2')));
+    await tester.tap(find.byKey(const Key('season-2')));
     await tester.pumpAndSettle();
     expect(harness.films.seasonsAsked, [1, 2]);
     final row = find.textContaining('Awal');

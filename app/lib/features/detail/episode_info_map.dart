@@ -1,11 +1,10 @@
+import '../../core/dates.dart';
 import '../../src/rust/dto/episodes.dart';
 import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/sources.dart';
 import '../home/resume_card.dart';
 
 typedef EpisodeInfos = Map<double, EpisodeInfoDto>;
-typedef EpisodeNote = ({String meta, String summary});
-typedef EpisodeNotes = Map<double, EpisodeNote>;
 
 EpisodeInfos episodeInfosOf(DetailViewDto? view) {
   final episodes = view?.catalog?.detail.episodes ?? const <EpisodeInfoDto>[];
@@ -31,5 +30,12 @@ String? rowSubtitle(UnitDto unit, EpisodeInfoDto? info, MediaKindDto kind) {
   if (named.isEmpty) return null;
   return resumeMeta(kind, unit.number);
 }
+
+String episodeMeta(EpisodeInfoDto? info) => [
+  if (info?.minutes case final minutes?) formatLength(minutes),
+  if (info?.airDay case final day?) formatDay(day),
+].join(' · ');
+
+String episodeSummary(EpisodeInfoDto? info) => info?.overview?.trim() ?? '';
 
 String numberBadge(double number) => unitText(number);

@@ -13,6 +13,7 @@ import 'local_playback.dart';
 import 'player/cue_loading.dart';
 import 'watch_request.dart';
 import 'watch_screen.dart';
+import 'watch_shelf.dart';
 
 bool sameTitle(DownloadDto job, WatchRequest request) =>
     job.target.reference == request.reference &&
@@ -43,11 +44,11 @@ class _LocalWatchRouteState extends ConsumerState<LocalWatchRoute> {
   @override
   Widget build(BuildContext context) {
     final request = widget.request;
-    final detail = ref.watch(
-      detailProvider(
-        DetailRequest(kind: request.kind, reference: request.reference),
-      ),
+    final title = DetailRequest(
+      kind: request.kind,
+      reference: request.reference,
     );
+    final detail = ref.watch(detailProvider(title));
     return WatchScreen(
       request: request,
       loader: _loader,
@@ -56,6 +57,10 @@ class _LocalWatchRouteState extends ConsumerState<LocalWatchRoute> {
       episodeArt: artOf(detail.value),
       settings: ref.watch(currentSettingsProvider),
       sourceNames: const {localSource: localSourceName},
+      shelf: WatchShelf(
+        progress: ref.watch(unitProgressProvider(title)).value ?? const {},
+        onEpisode: () => ref.invalidate(unitProgressProvider(title)),
+      ),
     );
   }
 }

@@ -9,6 +9,10 @@ import 'server_options.dart';
 import 'server_sheet.dart';
 import 'watch_controller.dart';
 
+void announceSwitch(BuildContext context) =>
+    ShadToaster.of(context)
+        .show(const ShadToast(description: Text('Diputar dari sumber lain.')));
+
 String? currentAudioLabel(WatchController controller) {
   final loaded = controller.loaded;
   if (loaded == null) return null;

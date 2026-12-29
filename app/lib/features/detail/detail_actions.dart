@@ -18,13 +18,13 @@ import '../../src/rust/dto/sources.dart';
 import '../profile/profile_request.dart';
 import '../novel_reader/novel_request.dart';
 import '../reader/read_request.dart';
-import '../watch/watch_request.dart';
 import 'cta_plan.dart';
 import 'detail_info.dart';
 import 'detail_providers.dart';
 import 'detail_request.dart';
 import 'link_style.dart';
 import 'maybe_match_sheet.dart';
+import 'title_watch_request.dart';
 import 'trailer_sheet.dart';
 import 'wrong_match_sheet.dart';
 
@@ -50,16 +50,12 @@ class DetailActions {
     final (target, extra) = switch (request.kind) {
       MediaKindDto.anime => (
         Routes.watch,
-        WatchRequest(
-          reference: request.reference,
-          kind: request.kind,
-          title: info.title,
-          episode: unit.number,
-          coverUrl: info.coverUrl,
+        titleWatchRequest(
+          request,
+          info,
+          unit.number,
           startAt: startAt,
-          preferredSource: source,
-          expectedMinutes: info.isFilm ? info.durationMinutes : null,
-          synopsis: info.synopsis,
+          source: source,
         ),
       ),
       MediaKindDto.manga => (

@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../data/providers/settings_providers.dart';
 import '../../platform/pip.dart';
@@ -20,6 +19,7 @@ import 'watch_details.dart';
 import 'watch_progress.dart';
 import 'watch_resume_sheet.dart';
 import 'watch_request.dart';
+import 'watch_shelf.dart';
 import 'watch_stage.dart';
 
 class WatchScreen extends StatefulWidget {
@@ -40,6 +40,7 @@ class WatchScreen extends StatefulWidget {
     this.sourceNames = const {},
     this.sourceSummaries = const {},
     this.linkedSources = const [],
+    this.shelf = const WatchShelf(),
   });
 
   final WatchRequest request;
@@ -57,6 +58,7 @@ class WatchScreen extends StatefulWidget {
   final Map<String, String> sourceNames;
   final Map<String, String> sourceSummaries;
   final List<String> linkedSources;
+  final WatchShelf shelf;
 
   @override
   State<WatchScreen> createState() => _WatchScreenState();
@@ -99,11 +101,8 @@ class _WatchScreenState extends State<WatchScreen> {
     if (loaded == null || identical(loaded, _announced)) return;
     _announced = loaded;
     _controls.follow(_controller.session?.engine.snapshot);
-    if (loaded.switchedFrom != null && mounted) {
-      ShadToaster.of(
-        context,
-      ).show(const ShadToast(description: Text('Diputar dari sumber lain.')));
-    }
+    widget.shelf.onEpisode?.call();
+    if (loaded.switchedFrom != null && mounted) announceSwitch(context);
   }
 
   void _goBack() =>
@@ -173,6 +172,7 @@ class _WatchScreenState extends State<WatchScreen> {
                           sourceNames: widget.sourceNames,
                           sourceSummaries: widget.sourceSummaries,
                           linkedSources: widget.linkedSources,
+                          shelf: widget.shelf,
                         ),
                       ),
                     ],

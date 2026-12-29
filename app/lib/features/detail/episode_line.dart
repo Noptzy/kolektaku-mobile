@@ -17,7 +17,6 @@ class EpisodeLine extends StatelessWidget {
     required this.unit,
     required this.kind,
     required this.info,
-    required this.meta,
     required this.progress,
     required this.nowPlaying,
     required this.art,
@@ -26,7 +25,6 @@ class EpisodeLine extends StatelessWidget {
   final UnitDto unit;
   final MediaKindDto kind;
   final EpisodeInfoDto? info;
-  final String meta;
   final ProgressDto? progress;
   final bool nowPlaying;
   final String? art;
@@ -37,6 +35,7 @@ class EpisodeLine extends StatelessWidget {
     final scheme = theme.colorScheme;
     final fraction = progress == null ? null : resumeFraction(progress!);
     final done = progress?.completed ?? false;
+    final meta = episodeMeta(info);
     final subtitle = [
       ?rowSubtitle(unit, info, kind),
       if (meta.isNotEmpty) meta,
@@ -47,6 +46,7 @@ class EpisodeLine extends StatelessWidget {
         EpisodeThumb(
           number: unit.number,
           url: info?.thumbnailUrl,
+          score: info?.score,
           art: art,
           done: done,
           nowPlaying: nowPlaying,
