@@ -64,6 +64,7 @@ class PlayerControls extends StatelessWidget {
         ),
         CenterPlayButton(
           snapshot: session.engine.snapshot,
+          waiting: session.waiting,
           onPressed: () {
             session.togglePlay();
             onInteract();

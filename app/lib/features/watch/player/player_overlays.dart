@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../../core/theme/kolektaku_tokens.dart';
+import '../../../widgets/cat_loader.dart';
+
 const belowPlayerTitle = 52.0;
 
 class StatusPanel extends StatelessWidget {
@@ -60,11 +63,16 @@ class BufferingBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: Padding(
-        padding: const EdgeInsets.only(top: belowPlayerTitle),
-        child: ShadBadge.secondary(child: const Text('Memuat…')),
+    return IgnorePointer(
+      child: Center(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: Motion.regular,
+          curve: Curves.easeOut,
+          builder: (context, shown, child) =>
+              Opacity(opacity: shown, child: child),
+          child: const CatLoader(),
+        ),
       ),
     );
   }

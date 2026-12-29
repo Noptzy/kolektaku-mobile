@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../../core/hairline/hairline_stage.dart';
 import '../../../core/theme/kolektaku_tokens.dart';
-import '../../../figures/gulungan.dart';
+import '../../../widgets/cat_loader.dart';
 import '../../../widgets/poster.dart';
 
 const slowAfter = Duration(seconds: 10);
@@ -107,7 +106,7 @@ class _Bar extends StatelessWidget {
   }
 }
 
-const _figureHeight = 72.0;
+const _figureHeight = 80.0;
 
 class _Content extends StatelessWidget {
   const _Content({
@@ -132,8 +131,7 @@ class _Content extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: Spacing.sm,
           children: [
-            if (busy)
-              HairlineStage(create: Gulungan.new, height: _figureHeight),
+            if (busy) const CatLoader(size: _figureHeight),
             Text(message, style: theme.textTheme.large),
             if (busy) const _SlowHint(),
             if (detail != null)
