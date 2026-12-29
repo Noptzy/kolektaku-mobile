@@ -1,10 +1,10 @@
 const aboutNotes = (
-  version: '0.8.1',
+  version: '0.8.2',
   lines: [
-    'Halaman baru Film & series, dibuka dari Beranda. Daftarnya memakai kunci TMDB di Pengaturan > Data judul.',
-    'Film dan series diputar langsung di aplikasi dan bisa dilanjutkan dari posisi terakhir.',
-    'Subtitle berbahasa Inggris diterjemahkan otomatis bila subtitle Indonesia belum ada.',
-    'Film belum bisa diunduh atau dijadikan favorit.',
+    'Film dan series sekarang memakai pemutar Kolektaku penuh, jadi tombolnya tidak lagi bertabrakan.',
+    'Subtitle Indonesia yang berhenti di tengah video diganti otomatis dengan terjemahan dari Inggris.',
+    'Film dan series ikut muncul di halaman Cari.',
+    'Resolusi film, tampilan subtitle, dan waktu subtitle bisa diatur langsung dari pemutar.',
   ],
 );
 
