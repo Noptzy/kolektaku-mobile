@@ -10,15 +10,15 @@ class DetailCtaBar extends StatelessWidget {
   const DetailCtaBar({
     super.key,
     required this.plan,
-    required this.isFavorite,
+    this.isFavorite = false,
     required this.onPlay,
-    required this.onFavorite,
+    this.onFavorite,
   });
 
   final CtaPlan plan;
   final bool isFavorite;
   final VoidCallback? onPlay;
-  final VoidCallback onFavorite;
+  final VoidCallback? onFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -55,20 +55,23 @@ class DetailCtaBar extends StatelessWidget {
                   ),
                 ),
               ),
-              Pressable(
-                onTap: onFavorite,
-                label: isFavorite ? 'Hapus dari favorit' : 'Simpan ke favorit',
-                selected: isFavorite,
-                minSize: Sizes.touchTarget,
-                child: Center(
-                  child: Icon(
-                    LucideIcons.heart,
-                    size: 26,
-                    color: isFavorite ? scheme.favorite : scheme.foreground,
-                    fill: isFavorite ? 1 : 0,
+              if (onFavorite != null)
+                Pressable(
+                  onTap: onFavorite,
+                  label: isFavorite
+                      ? 'Hapus dari favorit'
+                      : 'Simpan ke favorit',
+                  selected: isFavorite,
+                  minSize: Sizes.touchTarget,
+                  child: Center(
+                    child: Icon(
+                      LucideIcons.heart,
+                      size: 26,
+                      color: isFavorite ? scheme.favorite : scheme.foreground,
+                      fill: isFavorite ? 1 : 0,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

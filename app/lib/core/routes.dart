@@ -7,6 +7,9 @@ abstract final class Routes {
   static const detail = '/detail';
   static const profile = '/profil';
   static const watch = '/watch';
+  static const films = '/film';
+  static const film = '/film/detail';
+  static const filmWatch = '/film/tonton';
   static const read = '/baca';
   static const novel = '/baca-novel';
   static const settings = '/pengaturan';
