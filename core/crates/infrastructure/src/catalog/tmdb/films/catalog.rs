@@ -2,33 +2,51 @@ use application::ports::{BoxFuture, FilmCatalog};
 use domain::error::SourceError;
 use domain::film::{FilmDetail, FilmEpisode, FilmKind, FilmPage, FilmRef, FilmShelf};
 
-use super::detail::{RawDetail, map_detail};
+use super::detail::map_detail;
+use super::facts::since_epoch;
 use super::listing::{RawPage, map_page};
+use super::readable::{is_readable, use_readable_titles};
 use super::url::{film_search_url, film_url, shelf_url};
 use crate::catalog::tmdb::TmdbClient;
 use crate::catalog::tmdb::url::{ENGLISH, INDONESIAN};
 
-const UNIX_EPOCH_DAY: i64 = 719_468;
-
 impl TmdbClient {
     async fn film_page(&self, url: String, kind: FilmKind) -> Result<FilmPage, SourceError> {
-        Ok(map_page(self.read::<RawPage>(url).await?, kind))
+        let english = url.replace(INDONESIAN, ENGLISH);
+        let mut page = map_page(self.read::<RawPage>(url).await?, kind);
+        if page.cards.iter().any(|card| !is_readable(&card.title))
+            && let Ok(raw) = self.read::<RawPage>(english).await
+        {
+            use_readable_titles(&mut page.cards, &map_page(raw, kind).cards);
+        }
+        Ok(page)
     }
 
     async fn film_in(&self, reference: FilmRef, language: &str) -> Result<FilmDetail, SourceError> {
-        let raw: RawDetail = self
+        let raw: serde_json::Value = self
             .read(film_url(self.base(), reference, language))
             .await?;
-        map_detail(raw, reference)
+        let changed = |error: serde_json::Error| SourceError::MarkupChanged(error.to_string());
+        let facts = serde_json::from_value(raw.clone()).map_err(changed)?;
+        let detail = serde_json::from_value(raw).map_err(changed)?;
+        map_detail(detail, facts, reference)
             .ok_or_else(|| SourceError::MarkupChanged("film tanpa judul".into()))
     }
 
     async fn whole_film(&self, reference: FilmRef) -> Result<FilmDetail, SourceError> {
         let mut film = self.film_in(reference, INDONESIAN).await?;
-        if film.overview.is_empty()
+        let foreign = !is_readable(&film.card.title);
+        let unreadable = film.related.iter().any(|card| !is_readable(&card.title));
+        if (foreign || unreadable || film.overview.is_empty())
             && let Ok(english) = self.film_in(reference, ENGLISH).await
         {
-            film.overview = english.overview;
+            if film.overview.is_empty() {
+                film.overview = english.overview;
+            }
+            if foreign {
+                film.card.title = english.card.title;
+            }
+            use_readable_titles(&mut film.related, &english.related);
         }
         Ok(film)
     }
@@ -46,7 +64,9 @@ impl TmdbClient {
                 number: episode.number,
                 title: episode.title,
                 thumbnail_url: episode.still_url,
-                air_day: episode.day.map(|day| day - UNIX_EPOCH_DAY),
+                air_day: episode.day.map(since_epoch),
+                overview: episode.overview,
+                minutes: episode.minutes,
             })
             .collect())
     }

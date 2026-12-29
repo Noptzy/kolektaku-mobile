@@ -1,4 +1,4 @@
-use super::FilmCard;
+use super::{CastMember, FilmCard, FilmFacts};
 use crate::media::Trailer;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -14,6 +14,8 @@ pub struct FilmEpisode {
     pub title: Option<String>,
     pub thumbnail_url: Option<String>,
     pub air_day: Option<i64>,
+    pub overview: Option<String>,
+    pub minutes: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -26,6 +28,9 @@ pub struct FilmDetail {
     pub minutes: Option<u32>,
     pub trailer: Option<Trailer>,
     pub seasons: Vec<FilmSeason>,
+    pub facts: FilmFacts,
+    pub cast: Vec<CastMember>,
+    pub related: Vec<FilmCard>,
 }
 
 impl FilmDetail {
@@ -39,6 +44,9 @@ impl FilmDetail {
             minutes: None,
             trailer: None,
             seasons: Vec::new(),
+            facts: FilmFacts::default(),
+            cast: Vec::new(),
+            related: Vec::new(),
         }
     }
 }

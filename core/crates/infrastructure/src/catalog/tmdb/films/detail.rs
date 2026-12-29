@@ -1,7 +1,9 @@
 use domain::film::{FilmCard, FilmDetail, FilmRef, FilmSeason};
 use serde::Deserialize;
 
-use super::listing::{poster_url, score_of, year_of};
+use super::credits::{RawCredits, cast_of};
+use super::facts::{RawFacts, map_facts};
+use super::listing::{RawPage, map_page, poster_url, score_of, year_of};
 use crate::catalog::tmdb::schema::RawVideos;
 use crate::catalog::tmdb::title::{pick_trailer, written};
 use crate::catalog::tmdb::url::backdrop_url;
@@ -24,6 +26,15 @@ pub struct RawDetail {
     #[serde(default)]
     pub seasons: Vec<RawFilmSeason>,
     pub videos: Option<RawVideos>,
+    #[serde(alias = "aggregate_credits")]
+    pub credits: Option<RawCredits>,
+    pub recommendations: Option<RawPage>,
+    pub last_episode_to_air: Option<RawLength>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct RawLength {
+    pub runtime: Option<u32>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -51,7 +62,7 @@ fn seasons_of(raw: Vec<RawFilmSeason>) -> Vec<FilmSeason> {
         .collect()
 }
 
-pub fn map_detail(raw: RawDetail, reference: FilmRef) -> Option<FilmDetail> {
+pub fn map_detail(raw: RawDetail, facts: RawFacts, reference: FilmRef) -> Option<FilmDetail> {
     let title = written(raw.title)?;
     let mut card = FilmCard::new(reference, title.clone());
     card.poster_url = poster_url(raw.poster_path.as_deref());
@@ -62,9 +73,19 @@ pub fn map_detail(raw: RawDetail, reference: FilmRef) -> Option<FilmDetail> {
     detail.backdrop_url = backdrop_url(raw.backdrop_path.as_deref());
     detail.overview = written(raw.overview).unwrap_or_default();
     detail.genres = raw.genres.into_iter().map(|genre| genre.name).collect();
-    detail.minutes = raw.runtime.filter(|minutes| *minutes > 0);
+    detail.minutes = raw
+        .runtime
+        .or_else(|| raw.last_episode_to_air?.runtime)
+        .filter(|minutes| *minutes > 0);
     detail.trailer = raw.videos.and_then(|videos| pick_trailer(videos.results));
     detail.seasons = seasons_of(raw.seasons);
+    let credits = raw.credits.unwrap_or_default();
+    detail.cast = cast_of(credits.cast);
+    detail.facts = map_facts(facts, credits.crew);
+    detail.related = raw
+        .recommendations
+        .map(|page| map_page(page, reference.kind).cards)
+        .unwrap_or_default();
     Some(detail)
 }
 
@@ -74,7 +95,11 @@ mod tests {
     use crate::fixtures;
 
     fn read(json: &str, reference: FilmRef) -> Option<FilmDetail> {
-        map_detail(serde_json::from_str(json).unwrap(), reference)
+        map_detail(
+            serde_json::from_str(json).unwrap(),
+            serde_json::from_str(json).unwrap(),
+            reference,
+        )
     }
 
     #[test]
@@ -86,6 +111,10 @@ mod tests {
         assert_eq!(film.genres, vec!["Cerita Fiksi", "Petualangan"]);
         assert_eq!(film.trailer.unwrap().video_id, "uji-trailer");
         assert!(film.seasons.is_empty());
+        assert_eq!(film.facts.makers, vec!["Denis Villeneuve"]);
+        assert_eq!(film.facts.age_rating.as_deref(), Some("PG-13"));
+        assert_eq!(film.cast[0].character.as_deref(), Some("Paul Atreides"));
+        assert_eq!(film.related[0].title, "Dune");
     }
 
     #[test]
@@ -94,6 +123,7 @@ mod tests {
         assert_eq!(show.seasons.len(), 8);
         assert_eq!(show.seasons[0].number, 1);
         assert_eq!(show.seasons[0].episode_count, 10);
+        assert_eq!(show.minutes, Some(80));
     }
 
     #[test]

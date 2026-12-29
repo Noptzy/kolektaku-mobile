@@ -34,6 +34,10 @@ pub struct TmdbEpisode {
     pub day: Option<i64>,
     pub title: Option<String>,
     pub still_url: Option<String>,
+    #[serde(default)]
+    pub overview: Option<String>,
+    #[serde(default)]
+    pub minutes: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

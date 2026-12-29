@@ -17,6 +17,8 @@ pub fn map_season(raw: RawSeason) -> TmdbSeason {
                 day: episode.air_date.as_deref().and_then(day_number),
                 title: written(episode.name).filter(|name| !is_placeholder(name)),
                 still_url: still_url(episode.still_path.as_deref()),
+                overview: written(episode.overview),
+                minutes: episode.runtime.filter(|minutes| *minutes > 0),
             })
             .collect(),
     }
@@ -31,6 +33,7 @@ pub fn with_titles_from(mut season: TmdbSeason, other: TmdbSeason) -> TmdbSeason
         if let Some(known) = known {
             known.title = known.title.take().or(extra.title);
             known.still_url = known.still_url.take().or(extra.still_url);
+            known.overview = known.overview.take().or(extra.overview);
         }
     }
     season

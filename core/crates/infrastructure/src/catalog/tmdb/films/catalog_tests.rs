@@ -46,12 +46,33 @@ async fn a_film_without_an_indonesian_synopsis_asks_for_the_english_one() {
 }
 
 #[tokio::test]
+async fn a_list_with_unreadable_titles_asks_for_the_english_names() {
+    let body = r#"{"page":1,"total_pages":1,"results":[{"id":1,"title":"\uae30\uc0dd\ucda9"}]}"#;
+    let (films, http) = client(body.into());
+    films
+        .shelf(FilmKind::Movie, FilmShelf::Popular, 1)
+        .await
+        .unwrap();
+    let asked: Vec<String> = http.requests().into_iter().map(|one| one.url).collect();
+    assert_eq!(asked.len(), 2);
+    assert!(asked[0].contains("language=id-ID") && asked[1].contains("language=en-US"));
+}
+
+#[tokio::test]
 async fn a_season_becomes_episodes_with_their_air_day() {
     let (films, _) = client(fixtures::tmdb("season.json"));
     let episodes = films.episodes(1399, 1).await.unwrap();
     assert_eq!(episodes.len(), 10);
     assert_eq!(episodes[0].title.as_deref(), Some("Winter Is Coming"));
     assert_eq!(episodes[0].air_day, Some(15_081));
+    assert_eq!(episodes[0].minutes, Some(62));
+    assert!(
+        episodes[0]
+            .overview
+            .as_deref()
+            .unwrap()
+            .starts_with("Jon Arryn")
+    );
 }
 
 #[tokio::test]

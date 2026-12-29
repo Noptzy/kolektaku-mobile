@@ -37,6 +37,8 @@ mod tests {
             title: None,
             thumbnail_url: None,
             air_day,
+            overview: None,
+            minutes: None,
         }
     }
 
