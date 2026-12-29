@@ -12,6 +12,8 @@ use super::urls::{availability_url, subtitles_url};
 use crate::config::SourceSettings;
 use crate::http::{HttpClient, HttpRequest};
 
+const SUBTITLE_TRIES: usize = 3;
+
 #[derive(Debug, Deserialize)]
 struct RawAvailability {
     available: bool,
@@ -52,10 +54,15 @@ impl BeamcubePlayer {
             return Vec::new();
         };
         let url = subtitles_url(self.base(), imdb, target);
-        match self.http.send(HttpRequest::get(url)).await {
-            Ok(response) if response.is_success() => parse_subtitles(&response.body, self.base()),
-            _ => Vec::new(),
+        for _ in 0..SUBTITLE_TRIES {
+            match self.http.send(HttpRequest::get(url.clone())).await {
+                Ok(response) if response.is_success() => {
+                    return parse_subtitles(&response.body, self.base());
+                }
+                _ => {}
+            }
         }
+        Vec::new()
     }
 
     async fn playback(&self, target: FilmTarget) -> Result<EmbedPlayback, SourceError> {

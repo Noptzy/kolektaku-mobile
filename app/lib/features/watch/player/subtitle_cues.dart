@@ -6,7 +6,9 @@ import '../../../src/rust/dto/cues.dart';
 import '../../../src/rust/dto/settings.dart';
 import '../../../src/rust/dto/stream.dart';
 import '../../../src/rust/dto/stream_extras.dart';
+import 'cue_fetch.dart';
 import 'cue_loading.dart';
+import 'subtitle_retry.dart';
 import 'translation_logic.dart';
 
 const growingScheme = 'torrent://';
@@ -14,14 +16,15 @@ const growingEvery = Duration(seconds: 15);
 
 class SubtitleCues {
   SubtitleCues({
-    required this.loader,
+    required CueLoader loader,
     required this.settings,
-    required this.position,
-  });
+    required Duration Function() position,
+    this.onStuck,
+  }) : fetch = CueFetch(loader: loader, position: position);
 
-  final CueLoader loader;
+  final CueFetch fetch;
   final SettingsDto settings;
-  final Duration Function() position;
+  final void Function(SubtitleDto track)? onStuck;
 
   final ValueNotifier<List<CueDto>> cues = ValueNotifier(const []);
   final ValueNotifier<TranslationStatus> status = ValueNotifier(
@@ -29,6 +32,7 @@ class SubtitleCues {
   );
   final ValueNotifier<bool> showingOriginal = ValueNotifier(false);
   final ValueNotifier<String?> notice = ValueNotifier(null);
+  final ValueNotifier<bool> waiting = ValueNotifier(false);
 
   List<CueDto> _original = const [];
   List<CueDto> _translated = const [];
@@ -37,6 +41,7 @@ class SubtitleCues {
   int _request = 0;
   bool _closed = false;
   Timer? _growing;
+  final SubtitleRetry _retry = SubtitleRetry();
 
   bool get canToggleOriginal => status.value == TranslationStatus.translated;
 
@@ -54,6 +59,8 @@ class SubtitleCues {
   void clear() {
     _growing?.cancel();
     _growing = null;
+    _retry.reset();
+    waiting.value = false;
     _request++;
     _track = null;
     _original = const [];
@@ -73,72 +80,66 @@ class SubtitleCues {
     clear();
     _track = track;
     _headers = headers;
-    final request = _request;
-    try {
-      final plain = await loader(_ask(track, headers, translate: false));
-      if (!_isCurrent(request)) return;
-      _original = plain.cues;
-      _publish();
-      if (track.url.startsWith(growingScheme)) {
-        _growing = Timer.periodic(growingEvery, (_) => _grow(request));
-      }
-      if (translate) await _translate(request);
-    } on Object {
-      if (_isCurrent(request)) clear();
-    }
+    await _open(track, _request, translate: translate);
   }
 
-  Future<List<CueDto>> peek(SubtitleDto track, List<HeaderDto> headers) async =>
-      (await loader(_ask(track, headers, translate: false))).cues;
+  Future<void> _open(
+    SubtitleDto track,
+    int request, {
+    required bool translate,
+  }) async {
+    final growing = track.url.startsWith(growingScheme);
+    final found = await fetch.linesOrNone(track, _headers);
+    if (!_isCurrent(request)) return;
+    if (found == null || (found.isEmpty && !growing)) {
+      waiting.value = true;
+      _retry.after(
+        fetchWait(_retry.tries),
+        () => _open(track, request, translate: translate),
+      );
+      if (_retry.tries == triesBeforeEnglish) onStuck?.call(track);
+      return;
+    }
+    waiting.value = false;
+    _retry.reset();
+    _original = found;
+    _publish();
+    if (growing) {
+      _growing = Timer.periodic(growingEvery, (_) => _grow(request));
+    }
+    if (translate) await _translate(request);
+  }
 
   Future<void> translateNow() async {
     if (!canTranslate) return;
-    final request = _request;
-    try {
-      await _translate(request);
-    } on Object {
-      if (_isCurrent(request)) status.value = TranslationStatus.none;
-    }
+    await _translate(_request);
   }
 
   Future<void> _grow(int request) async {
     final track = _track;
     if (track == null || !_isCurrent(request)) return;
-    try {
-      final plain = await loader(_ask(track, _headers, translate: false));
+    final found = await fetch.linesOrNone(track, _headers);
+    if (found == null || !_isCurrent(request)) return;
+    _original = found;
+    if (status.value == TranslationStatus.translated) {
+      final plan = await fetch.translated(track, _headers, found);
       if (!_isCurrent(request)) return;
-      _original = plain.cues;
-      if (status.value == TranslationStatus.translated) {
-        final plan = await loader(_ask(track, _headers, translate: true));
-        if (!_isCurrent(request)) return;
-        if (plan.translated) _translated = plan.cues;
-      }
-      _publish();
-    } on Object {
-      return;
+      if (plan.translated) _translated = plan.cues;
     }
+    _publish();
   }
 
   Future<void> _translate(int request) async {
     final track = _track;
     if (track == null || !_wantsTranslation(track)) return;
     status.value = TranslationStatus.working;
-    final plan = await loader(_ask(track, _headers, translate: true));
+    final plan = await fetch.translated(track, _headers, _original);
     if (!_isCurrent(request)) return;
     _settle(plan);
-  }
-
-  CueRequest _ask(
-    SubtitleDto track,
-    List<HeaderDto> headers, {
-    required bool translate,
-  }) {
-    return CueRequest(
-      url: track.url,
-      headers: headers,
-      language: track.language,
-      positionMs: position().inMilliseconds,
-      translate: translate,
+    if (!plan.failed) return _retry.reset();
+    _retry.after(
+      translationWait(plan.retryAtSecs, DateTime.now()),
+      () => _translate(request),
     );
   }
 
@@ -178,6 +179,8 @@ class SubtitleCues {
   void dispose() {
     _closed = true;
     _growing?.cancel();
+    _retry.reset();
+    waiting.dispose();
     cues.dispose();
     status.dispose();
     showingOriginal.dispose();

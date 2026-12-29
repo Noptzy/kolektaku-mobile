@@ -6,9 +6,11 @@ pub struct FilmSeason {
     pub number: u32,
     pub name: String,
     pub episode_count: u32,
+    pub poster_url: Option<String>,
+    pub year: Option<u16>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct FilmEpisode {
     pub number: u32,
     pub title: Option<String>,
@@ -16,6 +18,7 @@ pub struct FilmEpisode {
     pub air_day: Option<i64>,
     pub overview: Option<String>,
     pub minutes: Option<u32>,
+    pub score: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

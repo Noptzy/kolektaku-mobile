@@ -11,15 +11,30 @@ class EpisodeInfoDto {
   final double number;
   final String title;
   final String? thumbnailUrl;
+  final String? overview;
+  final int? minutes;
+  final int? airDay;
+  final double? score;
 
   const EpisodeInfoDto({
     required this.number,
     required this.title,
     this.thumbnailUrl,
+    this.overview,
+    this.minutes,
+    this.airDay,
+    this.score,
   });
 
   @override
-  int get hashCode => number.hashCode ^ title.hashCode ^ thumbnailUrl.hashCode;
+  int get hashCode =>
+      number.hashCode ^
+      title.hashCode ^
+      thumbnailUrl.hashCode ^
+      overview.hashCode ^
+      minutes.hashCode ^
+      airDay.hashCode ^
+      score.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -28,5 +43,9 @@ class EpisodeInfoDto {
           runtimeType == other.runtimeType &&
           number == other.number &&
           title == other.title &&
-          thumbnailUrl == other.thumbnailUrl;
+          thumbnailUrl == other.thumbnailUrl &&
+          overview == other.overview &&
+          minutes == other.minutes &&
+          airDay == other.airDay &&
+          score == other.score;
 }

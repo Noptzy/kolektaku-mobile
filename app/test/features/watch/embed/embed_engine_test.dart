@@ -92,6 +92,41 @@ void main() {
     await stage.engine.dispose();
   });
 
+  testWidgets('moving time counts as playing without a play signal', (
+    tester,
+  ) async {
+    final stage = _Stage();
+    await stage.open(tester, start: 118);
+    stage.say(EmbedSignal.seeked, 118);
+    stage.say(EmbedSignal.time, 118);
+    expect(stage.now.buffering, isTrue);
+    stage.say(EmbedSignal.time, 119);
+    expect(stage.now.playing, isTrue);
+    expect(stage.now.buffering, isFalse);
+    await tester.pump(const Duration(seconds: 20));
+    stage.say(EmbedSignal.time, 139);
+    await tester.pump(const Duration(seconds: 10));
+    expect(stage.now.failure, isNull);
+    await stage.engine.dispose();
+  });
+
+  testWidgets('a late time or a jump does not undo a pause', (tester) async {
+    final stage = _Stage();
+    await stage.open(tester);
+    stage.say(EmbedSignal.play);
+    stage.say(EmbedSignal.time, 5);
+    await stage.engine.pause();
+    stage.say(EmbedSignal.pause, 5);
+    stage.say(EmbedSignal.time, 6);
+    expect(stage.now.playing, isFalse);
+    await stage.engine.play();
+    stage.say(EmbedSignal.time, 60);
+    expect(stage.now.playing, isFalse);
+    stage.say(EmbedSignal.time, 61);
+    expect(stage.now.playing, isTrue);
+    await stage.engine.dispose();
+  });
+
   testWidgets('says so when nothing plays in time', (tester) async {
     final stage = _Stage();
     await stage.open(tester);

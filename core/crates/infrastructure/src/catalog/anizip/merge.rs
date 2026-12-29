@@ -4,14 +4,7 @@ pub fn merge_pictures(listed: Vec<EpisodeInfo>, pictured: Vec<EpisodeInfo>) -> V
     let mut merged = listed;
     for extra in pictured {
         match merged.iter_mut().find(|known| known.number == extra.number) {
-            Some(known) => {
-                if known.thumbnail_url.is_none() {
-                    known.thumbnail_url = extra.thumbnail_url;
-                }
-                if known.title.trim().is_empty() {
-                    known.title = extra.title;
-                }
-            }
+            Some(known) => known.fill_from(extra),
             None => merged.push(extra),
         }
     }

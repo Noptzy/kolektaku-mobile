@@ -1,5 +1,3 @@
-import 'package:flutter/services.dart'
-    show FilteringTextInputFormatter, TextInputType;
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -10,6 +8,7 @@ import '../../src/rust/dto/sources.dart';
 import 'episode_info_map.dart';
 import 'episode_row.dart';
 import 'episode_window.dart';
+import 'episode_windows.dart';
 
 class EpisodeSection extends StatefulWidget {
   const EpisodeSection({
@@ -22,7 +21,8 @@ class EpisodeSection extends StatefulWidget {
     required this.onOpen,
     this.focus,
     this.infos = const {},
-    this.notes = const {},
+    this.nowPlaying,
+    this.playingKey,
     this.art,
   });
 
@@ -34,7 +34,8 @@ class EpisodeSection extends StatefulWidget {
   final ValueChanged<UnitDto> onOpen;
   final double? focus;
   final EpisodeInfos infos;
-  final EpisodeNotes notes;
+  final double? nowPlaying;
+  final Key? playingKey;
   final String? art;
 
   @override
@@ -55,6 +56,15 @@ class _EpisodeSectionState extends State<EpisodeSection> {
       _window = windowIndexOf(_sorted, focus);
       _highlight = focus;
     }
+  }
+
+  @override
+  void didUpdateWidget(EpisodeSection old) {
+    super.didUpdateWidget(old);
+    final playing = widget.nowPlaying;
+    if (playing == null || playing == old.nowPlaying) return;
+    _window = windowIndexOf(_sorted, playing);
+    _highlight = null;
   }
 
   @override
@@ -94,12 +104,14 @@ class _EpisodeSectionState extends State<EpisodeSection> {
           itemCount: slice.length,
           itemBuilder: (context, position) {
             final unit = slice[position];
+            final playing = unit.number == widget.nowPlaying;
             return EpisodeRow(
+              key: playing ? widget.playingKey : null,
+              nowPlaying: playing,
               art: widget.art,
               unit: unit,
               kind: widget.kind,
               info: widget.infos[unit.number],
-              note: widget.notes[unit.number],
               progress: widget.progress[unit.number],
               highlighted: unit.number == _highlight,
               onTap: () => widget.onOpen(unit),
@@ -114,83 +126,47 @@ class _EpisodeSectionState extends State<EpisodeSection> {
     final theme = ShadTheme.of(context);
     final anime = widget.kind == MediaKindDto.anime;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.screenGutter,
-        Spacing.md,
-        Spacing.screenGutter,
-        Spacing.sm,
-      ),
+      padding: const EdgeInsets.only(top: Spacing.md, bottom: Spacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Spacing.md,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${sorted.length} ${anime ? 'episode' : 'chapter'}',
-                  style: theme.textTheme.muted,
-                ),
-              ),
-              ShadButton.ghost(
-                onPressed: widget.onToggleOrder,
-                size: ShadButtonSize.sm,
-                leading: const Icon(LucideIcons.arrowUpDown, size: 16),
-                child: Text(
-                  widget.descending ? 'Terbaru dulu' : 'Terlama dulu',
-                ),
-              ),
-            ],
-          ),
-          if (windows.isNotEmpty) ...[
-            Wrap(
-              spacing: Spacing.sm,
-              runSpacing: Spacing.sm,
-              children: [
-                for (var i = 0; i < windows.length; i++)
-                  ShadButton.raw(
-                    variant: i == index
-                        ? ShadButtonVariant.primary
-                        : ShadButtonVariant.outline,
-                    size: ShadButtonSize.sm,
-                    onPressed: () => setState(() {
-                      _window = i;
-                      _highlight = null;
-                    }),
-                    child: Text(windows[i].label(sorted)),
-                  ),
-              ],
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Spacing.screenGutter,
             ),
-            Row(
-              spacing: Spacing.sm,
+            child: Row(
               children: [
                 Expanded(
-                  child: ShadInput(
-                    controller: _jump,
-                    placeholder: Text(
-                      'Lompat ke ${anime ? 'episode' : 'chapter'}',
-                    ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                    ],
-                    onSubmitted: (_) => _toJump(),
+                  child: Text(
+                    '${sorted.length} ${anime ? 'episode' : 'chapter'}',
+                    style: theme.textTheme.muted,
                   ),
                 ),
-                ShadButton.outline(
-                  onPressed: _toJump,
-                  child: const Text('Lompat'),
+                ShadButton.ghost(
+                  onPressed: widget.onToggleOrder,
+                  size: ShadButtonSize.sm,
+                  leading: const Icon(LucideIcons.arrowUpDown, size: 16),
+                  child: Text(
+                    widget.descending ? 'Terbaru dulu' : 'Terlama dulu',
+                  ),
                 ),
               ],
             ),
-            if (_missing)
-              Text(
-                'Nomor itu tidak ada di daftar.',
-                style: theme.textTheme.small.copyWith(
-                  color: theme.colorScheme.destructive,
-                ),
-              ),
-          ],
+          ),
+          if (windows.isNotEmpty)
+            EpisodeWindows(
+              labels: [for (final window in windows) window.label(sorted)],
+              selected: index,
+              kind: widget.kind,
+              jump: _jump,
+              missing: _missing,
+              onPick: (picked) => setState(() {
+                _window = picked;
+                _highlight = null;
+              }),
+              onJump: _toJump,
+            ),
         ],
       ),
     );

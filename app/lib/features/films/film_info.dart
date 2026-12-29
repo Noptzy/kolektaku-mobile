@@ -1,5 +1,6 @@
 import '../../core/country_names.dart';
 import '../../core/dates.dart';
+import '../../src/rust/dto/episodes.dart';
 import '../../src/rust/dto/film_detail.dart';
 import '../../src/rust/dto/film_facts.dart';
 import '../../src/rust/dto/films.dart';
@@ -7,15 +8,9 @@ import '../../src/rust/dto/library.dart';
 import '../../src/rust/dto/media.dart';
 import '../detail/detail_info.dart';
 import '../detail/episode_info_map.dart';
+import '../detail/season_card.dart';
 import '../watch/player/subtitle_language_names.dart';
 import 'film_cards.dart';
-
-String filmLength(int minutes) {
-  final hours = minutes ~/ 60;
-  final rest = minutes % 60;
-  if (hours == 0) return '$rest menit';
-  return rest == 0 ? '$hours jam' : '$hours jam $rest menit';
-}
 
 DetailInfo filmInfo(FilmDetailDto detail) {
   final card = detail.card;
@@ -29,7 +24,7 @@ DetailInfo filmInfo(FilmDetailDto detail) {
     bannerUrl: detail.backdropUrl,
     meta: [
       if (card.year != null) '${card.year}',
-      if (minutes != null) filmLength(minutes),
+      if (minutes != null) formatLength(minutes),
       if (seasons > 0) '$seasons musim',
     ].join(' · '),
     score: card.score,
@@ -77,7 +72,7 @@ List<(String, String)> filmInfoRows(FilmDetailDto detail) {
       ('Musim', '${detail.seasons.length}'),
     if (series && facts.episodeCount != null)
       ('Episode', '${facts.episodeCount}'),
-    ('Durasi', minutes == null ? '' : filmLength(minutes)),
+    ('Durasi', minutes == null ? '' : formatLength(minutes)),
     (series ? 'Kreator' : 'Sutradara', facts.makers.join(', ')),
     ('Batas usia', facts.ageRating ?? ''),
     ('Tayang di', facts.networks.join(', ')),
@@ -94,16 +89,35 @@ List<(String, String)> filmInfoRows(FilmDetailDto detail) {
   return rows.where((row) => row.$2.isNotEmpty).toList();
 }
 
-EpisodeNotes filmNotes(List<FilmEpisodeDto> episodes) => {
+EpisodeInfos filmInfos(List<FilmEpisodeDto> episodes) => {
   for (final episode in episodes)
-    episode.number.toDouble(): (
-      meta: [
-        if (episode.minutes != null) filmLength(episode.minutes!),
-        if (episode.airDay != null) formatDay(episode.airDay!),
-      ].join(' · '),
-      summary: episode.overview ?? '',
+    episode.number.toDouble(): EpisodeInfoDto(
+      number: episode.number.toDouble(),
+      title: episode.title ?? '',
+      thumbnailUrl: episode.thumbnailUrl,
+      overview: episode.overview,
+      minutes: episode.minutes,
+      airDay: episode.airDay,
+      score: episode.score,
     ),
 };
+
+String filmSeasonLabel(FilmSeasonDto season) {
+  final name = season.name.trim();
+  final plain = 'Musim ${season.number}';
+  final generic = RegExp(r'^(season|musim)\s*\d+$', caseSensitive: false);
+  return name.isEmpty || generic.hasMatch(name) ? plain : '$plain: $name';
+}
+
+List<SeasonOption<int>> filmSeasonOptions(FilmDetailDto detail) => [
+  for (final season in detail.seasons)
+    (
+      value: season.number,
+      label: filmSeasonLabel(season),
+      detail: seasonFacts(season.year, season.episodeCount),
+      posterUrl: season.posterUrl ?? detail.card.posterUrl,
+    ),
+];
 
 Map<double, ProgressDto> seasonProgress(
   List<FilmProgressDto> watched,

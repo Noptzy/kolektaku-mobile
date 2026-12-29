@@ -88,7 +88,7 @@ class UnitsSliver extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return units.when(
-      loading: () => const _Loading(),
+      loading: () => const UnitsLoading(),
       error: (error, stack) =>
           SliverToBoxAdapter(child: _Roomy(child: _failure(error))),
       data: (data) => data.units.isEmpty
@@ -155,8 +155,8 @@ class _Roomy extends StatelessWidget {
   }
 }
 
-class _Loading extends StatelessWidget {
-  const _Loading();
+class UnitsLoading extends StatelessWidget {
+  const UnitsLoading({super.key});
 
   @override
   Widget build(BuildContext context) {

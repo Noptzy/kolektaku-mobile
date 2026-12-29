@@ -30,6 +30,13 @@ String formatDay(int daysSinceEpoch) {
   return '${date.day} ${_months[date.month - 1]} ${date.year}';
 }
 
+String formatLength(int minutes) {
+  final hours = minutes ~/ 60;
+  final rest = minutes % 60;
+  if (hours == 0) return '$rest menit';
+  return rest == 0 ? '$hours jam' : '$hours jam $rest menit';
+}
+
 String formatAiring(BigInt epochSeconds) {
   final time = DateTime.fromMillisecondsSinceEpoch(
     epochSeconds.toInt() * 1000,

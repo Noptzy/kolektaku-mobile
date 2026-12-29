@@ -5,18 +5,17 @@ import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/sources.dart';
 import '../detail/episode_info_map.dart';
 import '../detail/episode_row.dart';
-import '../detail/episode_window.dart';
+import '../detail/episode_section.dart';
 import '../downloads/download_playing_button.dart';
 import 'scene_estimate_bar.dart';
-import 'watch_scroll.dart';
 import 'watch_section_heading.dart';
+import 'watch_shelf.dart';
+import 'episode_follower.dart';
 import 'server_flow.dart';
 import 'watch_controller.dart';
 import 'watch_info.dart';
 import 'short_film_notice.dart';
 import 'watch_labels.dart';
-
-export 'watch_scroll.dart';
 
 class WatchDetails extends StatefulWidget {
   const WatchDetails({
@@ -27,6 +26,7 @@ class WatchDetails extends StatefulWidget {
     this.sourceNames = const {},
     this.sourceSummaries = const {},
     this.linkedSources = const [],
+    this.shelf = const WatchShelf(),
   });
 
   final WatchController controller;
@@ -35,16 +35,15 @@ class WatchDetails extends StatefulWidget {
   final Map<String, String> sourceNames;
   final Map<String, String> sourceSummaries;
   final List<String> linkedSources;
+  final WatchShelf shelf;
 
   @override
   State<WatchDetails> createState() => _WatchDetailsState();
 }
 
 class _WatchDetailsState extends State<WatchDetails> {
-  final ScrollController _scroll = ScrollController();
-  final GlobalKey _header = GlobalKey();
-  double? _followed;
-  int _followedCount = 0;
+  final EpisodeFollower _follower = EpisodeFollower();
+  bool _descending = false;
 
   WatchController get _controller => widget.controller;
 
@@ -52,51 +51,19 @@ class _WatchDetailsState extends State<WatchDetails> {
   void initState() {
     super.initState();
     _controller.addListener(_follow);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
+    _follow();
   }
 
   @override
   void dispose() {
     _controller.removeListener(_follow);
-    _scroll.dispose();
+    _follower.dispose();
     super.dispose();
   }
 
   void _follow() {
-    final units = _controller.units;
-    if (units.isEmpty) return;
-    final current = _controller.current;
-    if (current == _followed && units.length == _followedCount) return;
-    final first = _followed == null;
-    _followed = current;
-    _followedCount = units.length;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(first));
-  }
-
-  void _scrollTo(bool instant) {
-    if (!mounted || !_scroll.hasClients) return;
-    final sorted = sortedUnits(_controller.units, descending: false);
-    final at = indexOfNumber(sorted, _controller.current);
-    final box = _header.currentContext?.findRenderObject() as RenderBox?;
-    if (at == null || box == null || !box.hasSize) return;
-    final position = _scroll.position;
-    final target = scrollTargetFor(
-      headerHeight: box.size.height,
-      index: at,
-      offset: position.pixels,
-      viewport: position.viewportDimension,
-      maxExtent: position.maxScrollExtent,
-    );
-    if (target == null) return;
-    if (instant) {
-      _scroll.jumpTo(target);
-    } else {
-      _scroll.animateTo(
-        target,
-        duration: Motion.regular,
-        curve: Curves.easeOutCubic,
-      );
-    }
+    if (widget.shelf.away != null) return;
+    _follower.follow(_controller.current, _controller.units);
   }
 
   void _go(UnitDto? unit) {
@@ -111,20 +78,34 @@ class _WatchDetailsState extends State<WatchDetails> {
     sourceSummaries: widget.sourceSummaries,
   );
 
-  EpisodeRow _row(UnitDto unit, {bool playing = false}) {
-    return EpisodeRow(
-      art: widget.art,
-      unit: unit,
-      kind: _controller.request.kind,
-      info: widget.infos[unit.number],
-      nowPlaying: playing,
-      onTap: () => _go(unit),
-    );
-  }
+  Widget _next(UnitDto unit) => EpisodeRow(
+    art: widget.art,
+    unit: unit,
+    kind: _controller.request.kind,
+    info: widget.infos[unit.number],
+    progress: widget.shelf.progress[unit.number],
+    brief: true,
+    onTap: () => _go(unit),
+  );
+
+  Widget _playingSeason() => EpisodeSection(
+    units: _controller.units,
+    kind: _controller.request.kind,
+    infos: widget.infos,
+    art: widget.art,
+    progress: widget.shelf.progress,
+    focus: _controller.current,
+    nowPlaying: _controller.current,
+    playingKey: _follower.playing,
+    descending: _descending,
+    onToggleOrder: () => setState(() => _descending = !_descending),
+    onOpen: _go,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final sorted = sortedUnits(_controller.units, descending: false);
+    final units = _controller.units;
+    final picker = widget.shelf.picker;
     final next = _controller.next;
     final theme = ShadTheme.of(context);
     return ColoredBox(
@@ -149,11 +130,10 @@ class _WatchDetailsState extends State<WatchDetails> {
           ShortFilmGuard(controller: _controller),
           Expanded(
             child: CustomScrollView(
-              controller: _scroll,
+              controller: _follower.scroll,
               slivers: [
                 SliverToBoxAdapter(
                   child: Column(
-                    key: _header,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (_controller.request.scene != null &&
@@ -165,26 +145,18 @@ class _WatchDetailsState extends State<WatchDetails> {
                         ),
                       if (next != null) ...[
                         const WatchSectionHeading(text: 'Selanjutnya'),
-                        _row(next),
+                        _next(next),
                       ],
-                      if (sorted.isNotEmpty)
+                      if (units.isNotEmpty)
                         const WatchSectionHeading(text: 'Semua episode'),
                     ],
                   ),
                 ),
-                SliverFixedExtentList(
-                  itemExtent: episodeRowHeight,
-                  delegate: SliverChildBuilderDelegate(
-                    childCount: sorted.length,
-                    (context, index) {
-                      final unit = sorted[index];
-                      return _row(
-                        unit,
-                        playing: unit.number == _controller.current,
-                      );
-                    },
-                  ),
-                ),
+                if (picker != null) SliverToBoxAdapter(child: picker),
+                if (widget.shelf.away case final away?)
+                  away
+                else if (units.isNotEmpty)
+                  _playingSeason(),
                 const SliverToBoxAdapter(child: SizedBox(height: Spacing.xl)),
               ],
             ),

@@ -3,7 +3,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
-import '../../widgets/option_chip.dart';
+import '../../widgets/choice_wrap.dart';
 import '../../widgets/pressable.dart';
 
 class SettingsHeading extends StatelessWidget {
@@ -78,17 +78,13 @@ class ChoiceRow<T> extends StatelessWidget {
                 color: theme.colorScheme.mutedForeground,
               ),
             ),
-          Wrap(
-            spacing: Spacing.sm,
-            runSpacing: Spacing.sm,
-            children: [
-              for (final option in options)
-                OptionChip(
-                  label: option.$2,
-                  selected: option.$1 == value,
-                  onTap: () => onChanged(option.$1),
-                ),
+          ChoiceWrap(
+            choices: [
+              for (final (value, label) in options)
+                (key: null, value: value, label: label),
             ],
+            selected: value,
+            onPick: onChanged,
           ),
         ],
       ),

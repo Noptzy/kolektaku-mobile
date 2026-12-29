@@ -63,7 +63,9 @@ String? _translationLabel(PlayerSession session) {
 String _subtitleValue(PlayerSession session) {
   final current = session.extras.subtitle.value;
   if (current == null) return 'Mati';
-  return _translationLabel(session) ?? subtitleTitle(current);
+  final title = _translationLabel(session) ?? subtitleTitle(current);
+  final waiting = session.extras.subtitleCues.waiting.value;
+  return waiting ? '$title · masih dicoba' : title;
 }
 
 Widget? _translationButton(

@@ -37,8 +37,17 @@ async fn a_film_opens_with_its_page_and_subtitles() {
 
 #[tokio::test]
 async fn a_film_still_opens_when_its_subtitles_are_gone() {
-    let (answer, _) = open(vec![known("movie.json"), HttpResponse::new(500, "")]).await;
+    let gone = || HttpResponse::new(500, "");
+    let (answer, asked) = open(vec![known("movie.json"), gone(), gone(), gone()]).await;
     assert!(answer.unwrap().subtitles.is_empty());
+    assert_eq!(asked.len(), 4);
+}
+
+#[tokio::test]
+async fn a_subtitle_list_that_fails_once_is_asked_again() {
+    let hiccup = HttpResponse::new(500, "");
+    let (answer, _) = open(vec![known("movie.json"), hiccup, known("subtitles.json")]).await;
+    assert_eq!(answer.unwrap().subtitles.len(), 6);
 }
 
 #[tokio::test]

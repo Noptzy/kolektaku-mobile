@@ -179,6 +179,15 @@ void main() {
     expect(rig.engine.disposed, isTrue);
   });
 
+  test('a jump while paused is saved before the player closes', () async {
+    final rig = Rig();
+    await rig.session.start(Duration.zero);
+    rig.engine.emit(position: const Duration(seconds: 2), playing: true);
+    rig.engine.emit(position: const Duration(seconds: 2), playing: false);
+    await rig.session.skip(const Duration(seconds: 30));
+    expect(rig.reports, [2, 32]);
+  });
+
   test('closing twice or before playing reports nothing extra', () async {
     final rig = Rig();
     await rig.session.start(Duration.zero);

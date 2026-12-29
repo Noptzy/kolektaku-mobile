@@ -5,7 +5,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../data/providers/settings_providers.dart';
 import '../../src/rust/dto/settings.dart';
-import '../../widgets/option_chip.dart';
+import '../../widgets/choice_wrap.dart';
 import '../settings/settings_edit.dart';
 import 'reading_look.dart';
 
@@ -42,35 +42,32 @@ class ReadingLookSheet extends ConsumerWidget {
             ),
           ),
           Text('Ukuran huruf', style: theme.textTheme.small),
-          Wrap(
-            spacing: Spacing.sm,
-            runSpacing: Spacing.sm,
-            children: [
+          ChoiceWrap(
+            choices: [
               for (final size in ReadingSizeDto.values)
-                OptionChip(
+                (
                   key: Key('size-${size.name}'),
+                  value: size,
                   label: readingSizeNames[size]!,
-                  selected: settings.readingSize == size,
-                  onTap: () =>
-                      notifier.change((now) => now.copyWith(readingSize: size)),
                 ),
             ],
+            selected: settings.readingSize,
+            onPick: (size) =>
+                notifier.change((now) => now.copyWith(readingSize: size)),
           ),
           Text('Jarak baris', style: theme.textTheme.small),
-          Wrap(
-            spacing: Spacing.sm,
-            runSpacing: Spacing.sm,
-            children: [
+          ChoiceWrap(
+            choices: [
               for (final spacing in ReadingSpacingDto.values)
-                OptionChip(
+                (
                   key: Key('spacing-${spacing.name}'),
+                  value: spacing,
                   label: readingSpacingNames[spacing]!,
-                  selected: settings.readingSpacing == spacing,
-                  onTap: () => notifier.change(
-                    (now) => now.copyWith(readingSpacing: spacing),
-                  ),
                 ),
             ],
+            selected: settings.readingSpacing,
+            onPick: (spacing) =>
+                notifier.change((now) => now.copyWith(readingSpacing: spacing)),
           ),
         ],
       ),

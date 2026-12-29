@@ -5,7 +5,7 @@ use crate::catalog::tmdb::{SeasonSpan, TmdbEpisode, TmdbSeason};
 
 const DAY_SHIFTS: [i64; 3] = [0, 1, -1];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct AlignedEpisode<'a> {
     pub number: u32,
     pub season: &'a TmdbSeason,

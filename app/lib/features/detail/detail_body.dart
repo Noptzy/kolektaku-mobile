@@ -25,6 +25,7 @@ import 'release_note.dart';
 import 'related_section.dart';
 import 'source_note.dart';
 import 'source_row.dart';
+import 'title_seasons.dart';
 import 'units_sliver.dart';
 
 class DetailBody extends ConsumerWidget {
@@ -141,6 +142,9 @@ class DetailBody extends ConsumerWidget {
     final catalog = view.catalog;
     return switch (tab) {
       DetailTab.units => [
+        SliverToBoxAdapter(
+          child: TitleSeasonPicker(view: view, onOpen: actions.openSummary),
+        ),
         UnitsSliver(
           units: units,
           view: view,

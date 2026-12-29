@@ -50,11 +50,9 @@ pub fn map_episodes(raw: Option<Vec<RawStreamingEpisode>>, total: Option<u32>) -
         if episodes.iter().any(|known| known.number == number) {
             continue;
         }
-        episodes.push(EpisodeInfo {
-            number,
-            title,
-            thumbnail_url: thumbnail,
-        });
+        let mut episode = EpisodeInfo::new(number, title);
+        episode.thumbnail_url = thumbnail;
+        episodes.push(episode);
     }
     episodes.sort_by(|a, b| a.number.total_cmp(&b.number));
     if let Some(offset) = continues_from_earlier_seasons(&episodes, total) {

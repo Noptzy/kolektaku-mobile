@@ -3,10 +3,10 @@ use domain::error::SourceError;
 use domain::film::{FilmDetail, FilmEpisode, FilmKind, FilmPage, FilmRef, FilmShelf};
 
 use super::detail::map_detail;
-use super::facts::since_epoch;
 use super::listing::{RawPage, map_page};
 use super::readable::{is_readable, use_readable_titles};
 use super::url::{film_search_url, film_url, shelf_url};
+use crate::catalog::day::since_epoch;
 use crate::catalog::tmdb::TmdbClient;
 use crate::catalog::tmdb::url::{ENGLISH, INDONESIAN};
 
@@ -67,6 +67,7 @@ impl TmdbClient {
                 air_day: episode.day.map(since_epoch),
                 overview: episode.overview,
                 minutes: episode.minutes,
+                score: episode.score,
             })
             .collect())
     }

@@ -73,6 +73,9 @@ pub struct RawEpisode {
     pub still_path: Option<String>,
     pub overview: Option<String>,
     pub runtime: Option<u32>,
+    pub vote_average: Option<f64>,
+    #[serde(default)]
+    pub vote_count: u32,
 }
 
 #[derive(Debug, Deserialize)]

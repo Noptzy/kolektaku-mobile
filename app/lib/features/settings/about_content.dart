@@ -1,10 +1,11 @@
 const aboutNotes = (
-  version: '0.8.3',
+  version: '0.8.4',
   lines: [
-    'Anime memakai sumber cepat sebagai pilihan pertama, jadi episode mulai jauh lebih cepat.',
-    'Film dan series terus dicoba ulang dan punya sumber cadangan.',
-    'Koleksi menampilkan semua jenis jadi satu, lengkap dengan filter.',
-    'Halaman film dan series punya pemeran, info, judul terkait, dan sinopsis tiap episode.',
+    'Rating, sinopsis, dan pilihan musim juga ada saat menonton, untuk anime dan series.',
+    'Film dan series yang dilanjutkan dari menit terakhir tidak lagi macet di "Memuat…".',
+    'Subtitle Indonesia yang gagal dimuat terus dicoba lagi sampai muncul.',
+    'Pilihan aktif terisi seperti tombol dan meluncur melar saat berpindah tab.',
+    'Kucing Kolektaku menemani saat video dimuat.',
   ],
 );
 

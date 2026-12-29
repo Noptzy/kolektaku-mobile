@@ -136,6 +136,10 @@ class PlayerSession {
   Future<void> _seek(Duration target) {
     _resume.aim(target);
     _recovery.startFrom(target);
+    final snapshot = engine.snapshot.value;
+    if (!snapshot.playing && snapshot.duration > Duration.zero) {
+      _onProgress?.call(target, snapshot.duration);
+    }
     return engine.seekTo(target);
   }
 

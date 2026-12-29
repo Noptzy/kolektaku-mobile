@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kolektaku/core/dates.dart';
 import 'package:kolektaku/features/films/film_cards.dart';
 import 'package:kolektaku/features/films/film_info.dart';
 import 'package:kolektaku/features/films/film_loader.dart';
 import 'package:kolektaku/features/films/film_plan.dart';
 import 'package:kolektaku/features/films/film_watch_progress.dart';
-import 'package:kolektaku/features/films/season_picker.dart';
 import 'package:kolektaku/features/watch/watch_labels.dart';
 import 'package:kolektaku/features/watch/watch_request.dart';
 import 'package:kolektaku/src/rust/dto/film_detail.dart';
@@ -80,11 +80,11 @@ void main() {
   test('labels tell a film from an episode', () {
     expect(unitTag(_request(dune), 1), 'Film');
     expect(unitTag(_request(breakingBad, season: 2), 5), startsWith('Musim 2'));
-    expect(seasonLabel(_season(1, 7, 'Season 1')), 'Musim 1');
-    expect(seasonLabel(_season(3, 7, 'Akhir')), 'Musim 3: Akhir');
-    expect(filmLength(167), '2 jam 47 menit');
-    expect(filmLength(120), '2 jam');
-    expect(filmLength(45), '45 menit');
+    expect(filmSeasonLabel(_season(1, 7, 'Season 1')), 'Musim 1');
+    expect(filmSeasonLabel(_season(3, 7, 'Akhir')), 'Musim 3: Akhir');
+    expect(formatLength(167), '2 jam 47 menit');
+    expect(formatLength(120), '2 jam');
+    expect(formatLength(45), '45 menit');
   });
 
   test('progress is split per season', () {

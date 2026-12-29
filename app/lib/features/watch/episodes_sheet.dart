@@ -48,6 +48,7 @@ Future<void> showEpisodesSheet(
             kind: kind,
             info: infos[unit.number],
             nowPlaying: unit.number == current,
+            brief: true,
             onTap: () {
               Navigator.of(sheetContext).pop();
               onPick(unit);

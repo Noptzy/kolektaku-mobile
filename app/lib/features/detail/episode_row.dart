@@ -20,10 +20,10 @@ class EpisodeRow extends StatelessWidget {
     required this.kind,
     required this.onTap,
     this.info,
-    this.note,
     this.progress,
     this.highlighted = false,
     this.nowPlaying = false,
+    this.brief = false,
     this.art,
   });
 
@@ -31,15 +31,15 @@ class EpisodeRow extends StatelessWidget {
   final MediaKindDto kind;
   final VoidCallback onTap;
   final EpisodeInfoDto? info;
-  final EpisodeNote? note;
   final ProgressDto? progress;
   final bool highlighted;
   final bool nowPlaying;
+  final bool brief;
   final String? art;
 
   @override
   Widget build(BuildContext context) {
-    final summary = note?.summary ?? '';
+    final summary = brief ? '' : episodeSummary(info);
     return SizedBox(
       height: summary.isEmpty ? episodeRowHeight : null,
       child: Padding(
@@ -65,7 +65,6 @@ class EpisodeRow extends StatelessWidget {
       unit: unit,
       kind: kind,
       info: info,
-      meta: note?.meta ?? '',
       progress: progress,
       nowPlaying: nowPlaying,
       art: art,

@@ -3,10 +3,9 @@ use serde::Deserialize;
 
 use super::credits::{RawCrew, directors_of};
 use super::ratings::{RawRatings, age_rating_of};
-use crate::catalog::day::day_number;
+use crate::catalog::day::{day_number, since_epoch};
 use crate::catalog::tmdb::title::written;
 
-const UNIX_EPOCH_DAY: i64 = 719_468;
 const MOST_STUDIOS: usize = 3;
 
 #[derive(Debug, Default, Deserialize)]
@@ -50,10 +49,6 @@ pub struct RawNext {
 
 pub fn unix_day(date: Option<&str>) -> Option<i64> {
     day_number(date?).map(since_epoch)
-}
-
-pub fn since_epoch(day: i64) -> i64 {
-    day - UNIX_EPOCH_DAY
 }
 
 fn status_of(status: &str) -> Option<FilmStatus> {

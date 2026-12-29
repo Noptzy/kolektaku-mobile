@@ -28,6 +28,7 @@ Listenable settingChanges(PlayerSession session) => Listenable.merge([
   session.extras.subtitle,
   session.extras.subtitleShift,
   session.extras.subtitleCues.status,
+  session.extras.subtitleCues.waiting,
   session.extras.subtitleCues.showingOriginal,
 ]);
 

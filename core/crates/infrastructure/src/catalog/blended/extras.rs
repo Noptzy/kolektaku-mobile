@@ -36,7 +36,7 @@ async fn recall_season(
     show: u64,
     number: u32,
 ) -> Result<TmdbSeason, SourceError> {
-    let key = format!("tmdb-season:{show}:{number}");
+    let key = format!("tmdb-season:scored:{show}:{number}");
     let fetch = tmdb.season(show, number);
     memory.recall(&key, |_| 6 * HOUR_SECS, fetch).await
 }

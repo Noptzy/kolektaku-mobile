@@ -39,6 +39,12 @@ class FakeEngine implements PlaybackEngine {
     );
   }
 
+  void emitBuffering() => _snapshot.value = PlaybackSnapshot(
+    position: _snapshot.value.position,
+    duration: length,
+    buffering: true,
+  );
+
   @override
   Future<void> open(
     PlayableSource source, {

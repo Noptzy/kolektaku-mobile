@@ -11,7 +11,6 @@ import '../detail/episode_section.dart';
 import 'film_failure.dart';
 import 'film_info.dart';
 import 'film_providers.dart';
-import 'film_watch_route.dart';
 
 const _stateHeight = 280.0;
 const _skeletonRows = 4;
@@ -90,7 +89,6 @@ class _FilmEpisodesSliverState extends ConsumerState<FilmEpisodesSliver> {
       ],
       kind: MediaKindDto.anime,
       infos: filmInfos(episodes),
-      notes: filmNotes(episodes),
       art: widget.art,
       progress: seasonProgress(widget.watched, widget.season.season),
       focus: last?.season == widget.season.season

@@ -2,6 +2,8 @@ use domain::error::SourceError;
 use domain::media::EpisodeInfo;
 use serde_json::Value;
 
+use super::facts::add_facts;
+use super::scores::drop_weak_scores;
 use crate::http::{HttpClient, HttpRequest};
 
 const BASE: &str = "https://api.ani.zip/mappings?anilist_id=";
@@ -24,6 +26,7 @@ fn picture_of(number: &str, entry: &Value) -> Option<EpisodeInfo> {
         .replace('`', "'");
     let mut picture = EpisodeInfo::new(f64::from(number), title);
     picture.thumbnail_url = Some(image.to_string());
+    add_facts(&mut picture, entry);
     Some(picture)
 }
 
@@ -39,6 +42,7 @@ pub fn parse_episode_pictures(body: &str) -> Vec<EpisodeInfo> {
         .filter_map(|(number, entry)| picture_of(number, entry))
         .collect();
     pictures.sort_by(|a, b| a.number.total_cmp(&b.number));
+    drop_weak_scores(&mut pictures);
     pictures
 }
 

@@ -15,6 +15,7 @@ import '../detail/detail_header.dart';
 import '../detail/detail_skeleton.dart';
 import '../detail/detail_synopsis.dart';
 import '../detail/info_section.dart';
+import '../detail/season_picker.dart';
 import 'film_cast_sliver.dart';
 import 'film_episodes_sliver.dart';
 import 'film_failure.dart';
@@ -25,7 +26,6 @@ import 'film_providers.dart';
 import 'film_related_sliver.dart';
 import 'film_tabs.dart';
 import 'film_trailer_button.dart';
-import 'season_picker.dart';
 import 'upcoming_note.dart';
 
 class FilmDetailScreen extends ConsumerStatefulWidget {
@@ -154,13 +154,14 @@ class _FilmDetailScreenState extends ConsumerState<FilmDetailScreen> {
         detail.seasons.first;
     final upcoming = detail.facts.upcoming;
     return [
-      SliverToBoxAdapter(
-        child: SeasonPicker(
-          seasons: detail.seasons,
-          selected: season,
-          onPicked: (number) => setState(() => _season = number),
+      if (detail.seasons.length > 1)
+        SliverToBoxAdapter(
+          child: SeasonPicker<int>(
+            options: filmSeasonOptions(detail),
+            selected: season.number,
+            onPicked: (number) => setState(() => _season = number),
+          ),
         ),
-      ),
       if (upcoming != null)
         SliverToBoxAdapter(child: UpcomingNote(episode: upcoming)),
       FilmEpisodesSliver(

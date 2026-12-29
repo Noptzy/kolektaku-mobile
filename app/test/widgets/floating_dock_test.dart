@@ -2,11 +2,11 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/theme/glass_tokens.dart';
-import 'package:kolektaku/widgets/dock_indicator.dart';
 import 'package:kolektaku/widgets/floating_dock.dart';
 import 'package:kolektaku/widgets/pop_icon.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import 'squash_support.dart';
 import 'widget_harness.dart';
 
 const _items = [
@@ -84,30 +84,21 @@ void main() {
     },
   );
 
-  testWidgets('the indicator slides one slot per tab', (tester) async {
+  testWidgets('the indicator slides to the new tab', (tester) async {
     await pumpAtSize(tester, _dock());
-    Offset slide() => tester
-        .widget<AnimatedSlide>(
-          find.descendant(
-            of: find.byType(DockIndicator),
-            matching: find.byType(AnimatedSlide),
-          ),
-        )
-        .offset;
-    expect(slide(), Offset.zero);
+    final start = squashRect(tester);
     await pumpAtSize(tester, _dock(index: 3));
-    expect(slide(), const Offset(3, 0));
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(squashRect(tester).width, greaterThan(start.width));
+    await tester.pumpAndSettle();
+    final label = tester.getCenter(find.text('Empat'));
+    expect(squashRect(tester).center.dx, closeTo(label.dx, 1));
   });
 
   testWidgets('the indicator sits behind the selected slot', (tester) async {
     await pumpAtSize(tester, _dock(index: 2));
     await tester.pumpAndSettle();
-    final pill = tester.getRect(
-      find.descendant(
-        of: find.byType(DockIndicator),
-        matching: find.byType(DecoratedBox),
-      ),
-    );
+    final pill = squashRect(tester);
     final label = tester.getCenter(find.text('Tiga'));
     expect(pill.center.dx, closeTo(label.dx, 1));
     final dock = tester.getRect(find.byType(FloatingDock));
@@ -119,20 +110,14 @@ void main() {
   testWidgets('the indicator does not animate when animations are off', (
     tester,
   ) async {
-    await pumpAtSize(
-      tester,
-      MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
-        child: _dock(),
-      ),
+    Widget still(int index) => MediaQuery(
+      data: const MediaQueryData(disableAnimations: true),
+      child: _dock(index: index),
     );
-    final slide = tester.widget<AnimatedSlide>(
-      find.descendant(
-        of: find.byType(DockIndicator),
-        matching: find.byType(AnimatedSlide),
-      ),
-    );
-    expect(slide.duration, Duration.zero);
+    await pumpAtSize(tester, still(0));
+    await pumpAtSize(tester, still(3));
+    final label = tester.getCenter(find.text('Empat'));
+    expect(squashRect(tester).center.dx, closeTo(label.dx, 1));
   });
 
   testWidgets('only the settings icon spins', (tester) async {

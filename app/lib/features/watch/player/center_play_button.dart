@@ -11,6 +11,7 @@ class CenterPlayButton extends StatelessWidget {
     super.key,
     required this.snapshot,
     required this.onPressed,
+    this.waiting,
     this.skips = false,
     this.onPrevious,
     this.onNext,
@@ -18,9 +19,13 @@ class CenterPlayButton extends StatelessWidget {
 
   final ValueListenable<PlaybackSnapshot> snapshot;
   final VoidCallback onPressed;
+  final ValueListenable<bool>? waiting;
   final bool skips;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+
+  bool get _loading =>
+      waiting != null && snapshot.value.buffering && !waiting!.value;
 
   Widget _skip(String key, IconData icon, VoidCallback? onTap) {
     return ShadIconButton.ghost(
@@ -37,23 +42,26 @@ class CenterPlayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final play = ValueListenableBuilder<PlaybackSnapshot>(
-      valueListenable: snapshot,
-      builder: (context, current, child) => GestureDetector(
+    final play = ListenableBuilder(
+      listenable: Listenable.merge([snapshot, waiting]),
+      builder: (context, child) => GestureDetector(
         key: const Key('play-pause'),
         behavior: HitTestBehavior.opaque,
         onTap: onPressed,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Color(0x66000000),
-            shape: BoxShape.circle,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Icon(
-              current.playing ? LucideIcons.pause : LucideIcons.play,
-              size: 34,
-              color: _white,
+        child: Opacity(
+          opacity: _loading ? 0 : 1,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              color: Color(0x66000000),
+              shape: BoxShape.circle,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Icon(
+                snapshot.value.playing ? LucideIcons.pause : LucideIcons.play,
+                size: 34,
+                color: _white,
+              ),
             ),
           ),
         ),

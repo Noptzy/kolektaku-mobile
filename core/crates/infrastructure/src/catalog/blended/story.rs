@@ -1,5 +1,6 @@
 use domain::media::{EpisodeInfo, ExternalLink, Trailer};
 
+use crate::catalog::day::since_epoch;
 use crate::catalog::title_links::{Airing, AlignedEpisode, align};
 use crate::catalog::tmdb::{TmdbSeason, TmdbTitle};
 
@@ -20,6 +21,10 @@ fn episode_of(aligned: &AlignedEpisode) -> Option<EpisodeInfo> {
     }
     let mut info = EpisodeInfo::new(f64::from(aligned.number), title);
     info.thumbnail_url = thumbnail_url;
+    info.overview = aligned.episode.overview.clone();
+    info.minutes = aligned.episode.minutes;
+    info.air_day = aligned.episode.day.map(since_epoch);
+    info.score = aligned.episode.score;
     Some(info)
 }
 
@@ -79,8 +84,9 @@ mod tests {
                     day: Some(*day),
                     title: Some(format!("Judul {number}")),
                     still_url: Some(format!("https://img.test/{number}.jpg")),
-                    overview: None,
-                    minutes: None,
+                    overview: Some(format!("Isi {number}")),
+                    minutes: Some(24),
+                    score: Some(8.5),
                 })
                 .collect(),
         }
@@ -111,6 +117,9 @@ mod tests {
             story.episodes[1].thumbnail_url.as_deref(),
             Some("https://img.test/2.jpg")
         );
+        assert_eq!(story.episodes[1].overview.as_deref(), Some("Isi 2"));
+        assert_eq!(story.episodes[1].minutes, Some(24));
+        assert_eq!(story.episodes[1].score, Some(8.5));
     }
 
     #[test]

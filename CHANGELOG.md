@@ -2,6 +2,28 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.8.4] — 2026-12-30
+
+Film dan series tidak lagi macet saat dilanjutkan, subtitle Indonesia tidak lagi hilang diam-diam, dan daftar episode sama lengkapnya di halaman detail maupun saat menonton.
+
+### Ditambahkan
+- Rating per episode untuk anime dan series. Rating yang baru dinilai segelintir orang tidak ditampilkan. Anime juga menampilkan durasi, tanggal tayang, dan sinopsis tiap episode bila datanya ada.
+- Pilihan musim berupa deretan kartu berposter di halaman detail dan halaman tonton, jadi bisa melihat dan memutar musim lain tanpa keluar. Anime menampilkan musim sebelum dan sesudahnya.
+
+### Diubah
+- Daftar episode di halaman tonton memakai kartu yang sama dengan halaman detail.
+- Rentang episode (1-50, 51-100, dan seterusnya) menjadi satu baris yang digeser ke samping, dan yang aktif otomatis ke tengah.
+- Saat memuat, kucing Kolektaku muncul di tengah pemutar menggantikan tulisan "Memuat…".
+- Pilihan yang aktif sekarang terisi penuh seperti tombol, dan penandanya meluncur melar dari pilihan lama ke pilihan baru di semua tab, chip, dan navigasi bawah.
+
+### Diperbaiki
+- Subtitle yang gagal dimuat terus dicoba lagi sampai muncul. Bila berkas Indonesianya tetap gagal, dipakai terjemahan dari Inggris.
+- Terjemahan yang gagal tidak lagi menghapus subtitle yang sudah tampil, dan dicoba lagi sendiri.
+- Film dan series yang dilanjutkan dari menit terakhir tidak lagi macet di "Memuat…" lalu mengulang terus, padahal videonya sudah berputar.
+- Pemberitahuan "Sumber belum merespons" tidak lagi bertumpuk dengan tanda memuat.
+- Posisi yang digeser saat video dijeda langsung tersimpan, jadi "Lanjut" kembali ke tempat yang benar.
+- Episode anime dari sumber cepat mulai dari posisi yang tersimpan di aplikasi, bukan dari posisi lama yang diingat sumbernya.
+
 ## [0.8.3] — 2026-12-29
 
 Anime mulai lebih cepat, film dan series lebih tahan gagal, dan Koleksi menampilkan semuanya jadi satu.

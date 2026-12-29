@@ -5,6 +5,7 @@ import '../../core/theme/kolektaku_color_scheme.dart';
 import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../widgets/poster.dart';
+import '../../widgets/score_badge.dart';
 import 'episode_info_map.dart';
 
 const episodeThumbWidth = 128.0;
@@ -17,11 +18,13 @@ class EpisodeThumb extends StatelessWidget {
     required this.done,
     required this.nowPlaying,
     this.art,
+    this.score,
   });
 
   final double number;
   final String? url;
   final String? art;
+  final double? score;
   final bool done;
   final bool nowPlaying;
 
@@ -49,6 +52,12 @@ class EpisodeThumb extends StatelessWidget {
               left: Spacing.xs,
               bottom: Spacing.xs,
               child: NumberPill(number: number),
+            ),
+          if (score case final score?)
+            Positioned(
+              left: Spacing.xs,
+              top: Spacing.xs,
+              child: ScoreBadge(score: score),
             ),
           if (done || nowPlaying)
             Positioned(
