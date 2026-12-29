@@ -4,7 +4,6 @@ import '../../../data/providers/settings_providers.dart';
 import '../../../src/rust/dto/settings.dart';
 
 import 'double_tap_zones.dart';
-import 'playback_engine.dart';
 import 'player_controls.dart';
 import 'player_overlays.dart';
 import 'player_session.dart';
@@ -116,10 +115,13 @@ class WatchPlayerView extends StatelessWidget {
   }
 
   Widget _buffering() {
-    return ValueListenableBuilder<PlaybackSnapshot>(
-      valueListenable: session.engine.snapshot,
-      builder: (context, snapshot, child) =>
-          snapshot.buffering ? const BufferingBadge() : const SizedBox.shrink(),
+    final snapshot = session.engine.snapshot;
+    return ListenableBuilder(
+      listenable: Listenable.merge([snapshot, session.waiting]),
+      builder: (context, _) =>
+          snapshot.value.buffering && !session.waiting.value
+          ? const BufferingBadge()
+          : const SizedBox.shrink(),
     );
   }
 
