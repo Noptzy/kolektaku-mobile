@@ -7,6 +7,7 @@ import 'api/browse.dart';
 import 'api/catalog_keys.dart';
 import 'api/detail.dart';
 import 'api/downloads.dart';
+import 'api/films.dart';
 import 'api/follow.dart';
 import 'api/foundation.dart';
 import 'api/highlights.dart';
@@ -38,6 +39,8 @@ import 'dto/cues.dart';
 import 'dto/discover.dart';
 import 'dto/downloads.dart';
 import 'dto/episodes.dart';
+import 'dto/film_detail.dart';
+import 'dto/films.dart';
 import 'dto/follow.dart';
 import 'dto/highlight.dart';
 import 'dto/home.dart';
@@ -126,6 +129,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   FavoriteDto dco_decode_box_autoadd_favorite_dto(dynamic raw);
+
+  @protected
+  FilmProgressDto dco_decode_box_autoadd_film_progress_dto(dynamic raw);
+
+  @protected
+  FilmRefDto dco_decode_box_autoadd_film_ref_dto(dynamic raw);
+
+  @protected
+  FilmTargetDto dco_decode_box_autoadd_film_target_dto(dynamic raw);
 
   @protected
   HighlightInputDto dco_decode_box_autoadd_highlight_input_dto(dynamic raw);
@@ -269,6 +281,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FavoriteDto dco_decode_favorite_dto(dynamic raw);
 
   @protected
+  FilmCardDto dco_decode_film_card_dto(dynamic raw);
+
+  @protected
+  FilmDetailDto dco_decode_film_detail_dto(dynamic raw);
+
+  @protected
+  FilmEpisodeDto dco_decode_film_episode_dto(dynamic raw);
+
+  @protected
+  FilmKindDto dco_decode_film_kind_dto(dynamic raw);
+
+  @protected
+  FilmPageDto dco_decode_film_page_dto(dynamic raw);
+
+  @protected
+  FilmPlaybackDto dco_decode_film_playback_dto(dynamic raw);
+
+  @protected
+  FilmProgressDto dco_decode_film_progress_dto(dynamic raw);
+
+  @protected
+  FilmRefDto dco_decode_film_ref_dto(dynamic raw);
+
+  @protected
+  FilmSeasonDto dco_decode_film_season_dto(dynamic raw);
+
+  @protected
+  FilmShelfDto dco_decode_film_shelf_dto(dynamic raw);
+
+  @protected
+  FilmTargetDto dco_decode_film_target_dto(dynamic raw);
+
+  @protected
   GenreCoverDto dco_decode_genre_cover_dto(dynamic raw);
 
   @protected
@@ -327,6 +372,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<FavoriteDto> dco_decode_list_favorite_dto(dynamic raw);
+
+  @protected
+  List<FilmCardDto> dco_decode_list_film_card_dto(dynamic raw);
+
+  @protected
+  List<FilmEpisodeDto> dco_decode_list_film_episode_dto(dynamic raw);
+
+  @protected
+  List<FilmProgressDto> dco_decode_list_film_progress_dto(dynamic raw);
+
+  @protected
+  List<FilmSeasonDto> dco_decode_list_film_season_dto(dynamic raw);
 
   @protected
   List<GenreCoverDto> dco_decode_list_genre_cover_dto(dynamic raw);
@@ -776,6 +833,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FavoriteDto sse_decode_box_autoadd_favorite_dto(SseDeserializer deserializer);
 
   @protected
+  FilmProgressDto sse_decode_box_autoadd_film_progress_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FilmRefDto sse_decode_box_autoadd_film_ref_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmTargetDto sse_decode_box_autoadd_film_target_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   HighlightInputDto sse_decode_box_autoadd_highlight_input_dto(
     SseDeserializer deserializer,
   );
@@ -951,6 +1021,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FavoriteDto sse_decode_favorite_dto(SseDeserializer deserializer);
 
   @protected
+  FilmCardDto sse_decode_film_card_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmDetailDto sse_decode_film_detail_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmEpisodeDto sse_decode_film_episode_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmKindDto sse_decode_film_kind_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmPageDto sse_decode_film_page_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmPlaybackDto sse_decode_film_playback_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmProgressDto sse_decode_film_progress_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmRefDto sse_decode_film_ref_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmSeasonDto sse_decode_film_season_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmShelfDto sse_decode_film_shelf_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmTargetDto sse_decode_film_target_dto(SseDeserializer deserializer);
+
+  @protected
   GenreCoverDto sse_decode_genre_cover_dto(SseDeserializer deserializer);
 
   @protected
@@ -1021,6 +1124,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<FavoriteDto> sse_decode_list_favorite_dto(SseDeserializer deserializer);
+
+  @protected
+  List<FilmCardDto> sse_decode_list_film_card_dto(SseDeserializer deserializer);
+
+  @protected
+  List<FilmEpisodeDto> sse_decode_list_film_episode_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<FilmProgressDto> sse_decode_list_film_progress_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<FilmSeasonDto> sse_decode_list_film_season_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<GenreCoverDto> sse_decode_list_genre_cover_dto(
@@ -1581,6 +1702,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_film_progress_dto(
+    FilmProgressDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_film_ref_dto(
+    FilmRefDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_film_target_dto(
+    FilmTargetDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_highlight_input_dto(
     HighlightInputDto self,
     SseSerializer serializer,
@@ -1812,6 +1951,48 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_favorite_dto(FavoriteDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_film_card_dto(FilmCardDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_film_detail_dto(FilmDetailDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_film_episode_dto(
+    FilmEpisodeDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_film_kind_dto(FilmKindDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_film_page_dto(FilmPageDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_film_playback_dto(
+    FilmPlaybackDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_film_progress_dto(
+    FilmProgressDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_film_ref_dto(FilmRefDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_film_season_dto(FilmSeasonDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_film_shelf_dto(FilmShelfDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_film_target_dto(FilmTargetDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_genre_cover_dto(GenreCoverDto self, SseSerializer serializer);
 
   @protected
@@ -1895,6 +2076,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_favorite_dto(
     List<FavoriteDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_film_card_dto(
+    List<FilmCardDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_film_episode_dto(
+    List<FilmEpisodeDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_film_progress_dto(
+    List<FilmProgressDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_film_season_dto(
+    List<FilmSeasonDto> self,
     SseSerializer serializer,
   );
 

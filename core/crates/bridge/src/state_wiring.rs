@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use application::ports::{
-    MetadataCatalog, SourceProvider, TorrentEngine, TorrentIndex, TranslationHealth, Translator,
+    FilmPlayer, MetadataCatalog, SourceProvider, TorrentEngine, TorrentIndex, TranslationHealth,
+    Translator,
 };
 use application::sources::ResolveSources;
 use domain::media::MediaKind;
@@ -42,7 +43,13 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         self
     }
 
+    pub fn with_film_player(mut self, player: Arc<dyn FilmPlayer>) -> Self {
+        self.film_player = player;
+        self
+    }
+
     pub fn with_catalog_access(mut self, access: CatalogAccess) -> Self {
+        self.films = access.tmdb.clone();
         self.catalog_access = access;
         self
     }

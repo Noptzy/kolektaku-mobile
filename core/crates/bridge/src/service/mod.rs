@@ -3,6 +3,7 @@ pub mod catalog_keys;
 pub mod detail;
 pub mod detail_stored;
 pub mod downloads;
+pub mod films;
 pub mod follow;
 pub mod highlights;
 pub mod home;
@@ -32,6 +33,8 @@ mod catalog_keys_tests;
 mod detail_stored_tests;
 #[cfg(test)]
 mod downloads_tests;
+#[cfg(test)]
+mod films_tests;
 #[cfg(test)]
 mod follow_tests;
 #[cfg(test)]

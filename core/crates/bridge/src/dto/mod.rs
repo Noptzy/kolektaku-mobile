@@ -6,6 +6,8 @@ pub mod cues;
 pub mod discover;
 pub mod downloads;
 pub mod episodes;
+pub mod film_detail;
+pub mod films;
 pub mod follow;
 pub mod highlight;
 pub mod home;

@@ -2,6 +2,7 @@ pub mod browse;
 pub mod catalog_keys;
 pub mod detail;
 pub mod downloads;
+pub mod films;
 pub mod follow;
 pub mod foundation;
 pub mod highlights;

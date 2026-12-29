@@ -3,7 +3,8 @@ use std::sync::Arc;
 
 use application::downloads::{DownloadQueue, DownloadSettingsStore};
 use application::ports::{
-    Clock, MetadataCatalog, TorrentEngine, TorrentIndex, TranslationHealth, Translator,
+    Clock, FilmCatalog, FilmHistory, FilmPlayer, MetadataCatalog, TorrentEngine, TorrentIndex,
+    TranslationHealth, Translator,
 };
 use application::settings::AppSettingsStore;
 use application::sources::{SourceDirectory, SourceHealth, SourceSwitches};
@@ -12,9 +13,10 @@ use infrastructure::config::SourceSettings;
 use infrastructure::download::{EpisodeDownloader, GatedBytes};
 use infrastructure::http::{HttpClient, NetworkGate, ReqwestClient, ResponseCache};
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
+use infrastructure::sources::film_player;
 use infrastructure::sources::registry::SourceRegistry;
 use infrastructure::storage::{
-    Database, SqliteDetailSnapshots, SqliteDownloadLedger, SqliteHighlightStore,
+    Database, SqliteDetailSnapshots, SqliteDownloadLedger, SqliteFilmHistory, SqliteHighlightStore,
     SqliteHomeSnapshots, SqliteLibraryRepository, SqliteOfflineItems, SqliteSourceLinkStore,
     SqliteUpdateLedger,
 };
@@ -55,6 +57,9 @@ pub struct AppState<C: MetadataCatalog> {
     pub torrent_indexes: Arc<Vec<Arc<dyn TorrentIndex>>>,
     pub torrent: Arc<dyn TorrentEngine>,
     pub catalog_access: CatalogAccess,
+    pub films: Arc<dyn FilmCatalog>,
+    pub film_player: Arc<dyn FilmPlayer>,
+    pub film_history: Arc<dyn FilmHistory>,
 }
 
 impl<C: MetadataCatalog + 'static> AppState<C> {
@@ -123,7 +128,11 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             Arc::new(move || language.get().translation),
         )
         .await;
+        let catalog_access = CatalogAccess::new(http.clone(), http.clone(), &[]);
         Ok(Self {
+            films: catalog_access.tmdb.clone(),
+            film_player: film_player(&http, &[]),
+            film_history: Arc::new(SqliteFilmHistory::new(database.clone())),
             fresh_catalog: catalog.clone(),
             background_catalog: catalog.clone(),
             catalog,
@@ -145,7 +154,7 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             scene,
             translator: translation.clone(),
             translation_health: translation,
-            catalog_access: CatalogAccess::new(http.clone(), http.clone(), &[]),
+            catalog_access,
             http,
             downloads,
             downloader,
