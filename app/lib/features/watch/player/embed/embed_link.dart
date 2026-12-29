@@ -23,6 +23,10 @@ class EmbedLink {
 
   Future<void> pause() => _run('window.embed.pause()');
 
+  Future<void> speed(double rate) => _run('window.embed.speed($rate)');
+
+  Future<void> quality(String? height) => _run('window.embed.quality($height)');
+
   Future<void> seek(Duration at) =>
       _run('window.embed.seek(${at.inMilliseconds / 1000})');
 }

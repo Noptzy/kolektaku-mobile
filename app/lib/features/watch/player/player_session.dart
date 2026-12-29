@@ -83,6 +83,7 @@ class PlayerSession {
       return;
     }
     _resume.observe(snapshot.position);
+    unawaited(extras.onLength(snapshot.duration));
     if (snapshot.playing) extras.onPosition(snapshot.position);
     final watched = snapshot.playing && snapshot.position > Duration.zero;
     if (watched && _throttle.shouldReport(snapshot.position)) {
@@ -143,8 +144,6 @@ class PlayerSession {
         : (limit > Duration.zero && target > limit ? limit : target);
     return _seek(clamped);
   }
-
-  bool get hasSpeeds => engine is! OwnControlsEngine;
 
   Future<void> setSpeed(double speed) => engine.setSpeed(speed);
 

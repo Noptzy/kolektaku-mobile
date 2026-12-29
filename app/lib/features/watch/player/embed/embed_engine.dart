@@ -16,7 +16,7 @@ const _nearTarget = Duration(seconds: 3);
 
 typedef _Shown = ({EmbedPage page, EmbedLink link, GlobalKey key});
 
-class EmbedPlaybackEngine implements PlaybackEngine, OwnControlsEngine {
+class EmbedPlaybackEngine implements PlaybackEngine, LiveQualities {
   EmbedPlaybackEngine({
     required this.pageOf,
     this.surface = embedWebView,
@@ -32,9 +32,10 @@ class EmbedPlaybackEngine implements PlaybackEngine, OwnControlsEngine {
   final ValueNotifier<PlaybackSnapshot> _snapshot = ValueNotifier(
     const PlaybackSnapshot(),
   );
-  final StreamController<void> _fullscreen = StreamController.broadcast();
+  final ValueNotifier<List<VideoQuality>> _qualities = ValueNotifier(const []);
   Duration _length = Duration.zero;
   Duration? _target;
+  double _speed = 1;
   bool _started = false;
   bool _disposed = false;
   Timer? _ticker;
@@ -44,14 +45,19 @@ class EmbedPlaybackEngine implements PlaybackEngine, OwnControlsEngine {
   ValueListenable<PlaybackSnapshot> get snapshot => _snapshot;
 
   @override
-  Stream<void> get fullscreenAsks => _fullscreen.stream;
+  ValueListenable<List<VideoQuality>> get liveQualities => _qualities;
 
   @override
-  Widget get view => ValueListenableBuilder<_Shown?>(
-    valueListenable: _shown,
-    builder: (context, shown, _) => shown == null
-        ? const SizedBox.shrink()
-        : KeyedSubtree(key: shown.key, child: surface(shown.page, shown.link)),
+  Widget get view => IgnorePointer(
+    child: ValueListenableBuilder<_Shown?>(
+      valueListenable: _shown,
+      builder: (context, shown, _) => shown == null
+          ? const SizedBox.shrink()
+          : KeyedSubtree(
+              key: shown.key,
+              child: surface(shown.page, shown.link),
+            ),
+    ),
   );
 
   @override
@@ -63,6 +69,7 @@ class EmbedPlaybackEngine implements PlaybackEngine, OwnControlsEngine {
     if (page == null) return _fail();
     _started = false;
     _target = null;
+    _qualities.value = const [];
     _clock
       ..stop()
       ..hear(start);
@@ -109,8 +116,8 @@ class EmbedPlaybackEngine implements PlaybackEngine, OwnControlsEngine {
           ..stop()
           ..hear(_length);
         _ticker?.cancel();
-      case EmbedSignal.fullscreen:
-        return _fullscreen.add(null);
+      case EmbedSignal.qualities:
+        _qualities.value = qualitiesOfHeights(event.heights);
       case EmbedSignal.error:
         return _fail();
     }
@@ -119,16 +126,15 @@ class EmbedPlaybackEngine implements PlaybackEngine, OwnControlsEngine {
 
   void _begin() {
     _started = true;
+    if (_speed != 1) unawaited(_shown.value?.link.speed(_speed));
     _deadline?.cancel();
     _clock.start();
     _ticker?.cancel();
     _ticker = Timer.periodic(_tick, (_) => _publish());
   }
 
-  bool _isStale(Duration at) {
-    final target = _target;
-    return target != null && (at - target).abs() > _nearTarget;
-  }
+  bool _isStale(Duration at) =>
+      _target != null && (at - _target!).abs() > _nearTarget;
 
   void _publish() {
     if (_disposed) return;
@@ -137,6 +143,7 @@ class EmbedPlaybackEngine implements PlaybackEngine, OwnControlsEngine {
       position: target ?? _clock.position,
       duration: _length,
       playing: _clock.running,
+      speed: _speed,
       buffering: !_started || target != null || _clock.stalled,
     );
   }
@@ -167,13 +174,19 @@ class EmbedPlaybackEngine implements PlaybackEngine, OwnControlsEngine {
   }
 
   @override
-  Future<void> setSpeed(double speed) async {}
+  Future<void> setSpeed(double speed) async {
+    _speed = speed;
+    _clock.run(speed);
+    _publish();
+    if (_started) await _shown.value?.link.speed(speed);
+  }
 
   @override
-  Future<List<VideoQuality>> qualities() async => const [];
+  Future<List<VideoQuality>> qualities() async => _qualities.value;
 
   @override
-  Future<void> selectQuality(String? id) async {}
+  Future<void> selectQuality(String? id) async =>
+      _shown.value?.link.quality(id);
 
   @override
   Future<void> dispose() async {
@@ -181,7 +194,7 @@ class EmbedPlaybackEngine implements PlaybackEngine, OwnControlsEngine {
     _deadline?.cancel();
     _ticker?.cancel();
     _shown.value = null;
-    unawaited(_fullscreen.close());
     _snapshot.dispose();
+    _qualities.dispose();
   }
 }

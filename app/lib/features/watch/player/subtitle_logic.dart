@@ -1,30 +1,8 @@
 import '../../../src/rust/dto/cues.dart';
 import '../../../src/rust/dto/settings.dart';
 import '../../../src/rust/dto/stream_extras.dart';
+import 'subtitle_language_names.dart';
 import 'translation_logic.dart';
-
-const _languageNames = {
-  'id': 'Indonesia',
-  'en': 'Inggris',
-  'ms': 'Melayu',
-  'ja': 'Jepang',
-  'ar': 'Arab',
-  'zh': 'Mandarin',
-  'ko': 'Korea',
-  'th': 'Thai',
-  'vi': 'Vietnam',
-  'fil': 'Filipino',
-  'fr': 'Prancis',
-  'de': 'Jerman',
-  'it': 'Italia',
-  'es': 'Spanyol',
-  'pt': 'Portugis',
-  'ru': 'Rusia',
-  'tr': 'Turki',
-  'nl': 'Belanda',
-  'pl': 'Polandia',
-  'hi': 'Hindi',
-};
 
 const _variants = {
   'forced': ' (dialog asing)',
@@ -33,7 +11,7 @@ const _variants = {
 };
 
 String subtitleTitle(SubtitleDto track) {
-  final name = _languageNames[track.language];
+  final name = subtitleLanguageNames[track.language];
   if (name == null) return track.label;
   return '$name${_variants[track.variant] ?? ''}';
 }

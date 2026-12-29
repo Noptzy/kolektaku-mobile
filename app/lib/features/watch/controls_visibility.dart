@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'player/playback_engine.dart';
+
 class ControlsVisibility extends ChangeNotifier {
   ControlsVisibility({
     required this.isPlaying,
@@ -13,8 +15,24 @@ class ControlsVisibility extends ChangeNotifier {
   Timer? _timer;
   bool _visible = true;
   bool _disposed = false;
+  ValueListenable<PlaybackSnapshot>? _source;
+  bool _wasPlaying = false;
 
   bool get visible => _visible;
+
+  void follow(ValueListenable<PlaybackSnapshot>? source) {
+    _source?.removeListener(_onSnapshot);
+    _source = source?..addListener(_onSnapshot);
+    _wasPlaying = source?.value.playing ?? false;
+    schedule();
+  }
+
+  void _onSnapshot() {
+    final playing = _source?.value.playing ?? false;
+    final began = playing && !_wasPlaying;
+    _wasPlaying = playing;
+    if (began && _visible) schedule();
+  }
 
   void schedule() {
     _timer?.cancel();
@@ -43,6 +61,7 @@ class ControlsVisibility extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _timer?.cancel();
+    _source?.removeListener(_onSnapshot);
     super.dispose();
   }
 }

@@ -9,8 +9,10 @@ import '../../../src/rust/dto/stream_extras.dart';
 import 'cue_loading.dart';
 import 'playback_engine.dart';
 import 'skip_logic.dart';
+import 'subtitle_coverage.dart';
 import 'subtitle_cues.dart';
 import 'subtitle_logic.dart';
+import 'translation_logic.dart';
 import 'video_quality.dart';
 
 export 'cue_loading.dart';
@@ -21,7 +23,9 @@ class PlayerExtras {
     required this.settings,
     required this.cueLoader,
     required this.seek,
-  });
+  }) {
+    _live?.addListener(_onLive);
+  }
 
   final PlaybackEngine engine;
   final SettingsDto settings;
@@ -33,6 +37,13 @@ class PlayerExtras {
   final ValueNotifier<SubtitleDto?> subtitle = ValueNotifier(null);
   final ValueNotifier<SkipDto?> current = ValueNotifier(null);
   final ValueNotifier<List<SkipDto>> marks = ValueNotifier(const []);
+
+  final ValueNotifier<Duration> subtitleShift = ValueNotifier(Duration.zero);
+
+  late final ValueListenable<List<VideoQuality>>? _live = switch (engine) {
+    final LiveQualities live => live.liveQualities,
+    _ => null,
+  };
 
   late final SubtitleCues subtitleCues = SubtitleCues(
     loader: cueLoader,
@@ -47,6 +58,8 @@ class PlayerExtras {
   List<HeaderDto> _headers = const [];
   final Set<String> _taken = {};
   bool _closed = false;
+  bool _coverageDue = false;
+  bool _picked = false;
 
   bool get hasSubtitles => available.isNotEmpty;
 
@@ -58,6 +71,7 @@ class PlayerExtras {
     _taken.clear();
     current.value = null;
     subtitleCues.newEpisode();
+    _coverageDue = true;
     unawaited(
       selectSubtitle(
         chooseSubtitle(
@@ -77,10 +91,27 @@ class PlayerExtras {
       found = const [];
     }
     if (_closed) return;
-    tracks.value = found;
     trackId.value = null;
+    _picked = false;
+    await _offer(found);
+  }
+
+  void _onLive() => unawaited(_offer(_live!.value));
+
+  Future<void> _offer(List<VideoQuality> found) async {
+    if (_closed) return;
+    tracks.value = found;
+    final known = found.any((track) => track.id == trackId.value);
+    if (known) return;
+    if (trackId.value != null) trackId.value = null;
+    if (_picked) return;
     final wanted = preferredTrack(found, settings.quality);
     if (wanted != null) await selectTrack(wanted.id);
+  }
+
+  Future<void> pickTrack(String? id) {
+    _picked = true;
+    return selectTrack(id);
   }
 
   Future<void> selectTrack(String? id) async {
@@ -106,8 +137,30 @@ class PlayerExtras {
   }
 
   Future<void> pickSubtitle(SubtitleDto? track) async {
+    _coverageDue = false;
     if (track != null && track == subtitle.value) return;
     await selectSubtitle(track, translate: false);
+  }
+
+  Future<void> onLength(Duration length) async {
+    final track = subtitle.value;
+    final lines = cues.value;
+    if (_closed || !_coverageDue || length <= Duration.zero) return;
+    if (track == null || lines.isEmpty) return;
+    _coverageDue = false;
+    final english = fullEnglish(available);
+    final own = trackLanguageOf(settings.translation);
+    if (english == null || own == null || track.language != own) return;
+    if (own == english.language || !stopsEarly(lines, length)) return;
+    try {
+      final whole = await subtitleCues.peek(english, _headers);
+      if (_closed || subtitle.value != track) return;
+      if (lastLineOf(whole) <= lastLineOf(lines)) return;
+      await selectSubtitle(english);
+      if (!_closed) subtitleCues.notice.value ??= incompleteSubtitleNotice;
+    } on Object {
+      return;
+    }
   }
 
   void onPosition(Duration position) {
@@ -131,6 +184,8 @@ class PlayerExtras {
 
   void dispose() {
     _closed = true;
+    _live?.removeListener(_onLive);
+    subtitleShift.dispose();
     tracks.dispose();
     trackId.dispose();
     subtitle.dispose();

@@ -9,6 +9,8 @@ class EmbedClock {
   DateTime? _heardAt;
   bool _running = false;
 
+  double _rate = 1;
+
   bool get running => _running;
 
   Duration get _silence {
@@ -19,10 +21,16 @@ class EmbedClock {
   Duration get position {
     if (!_running) return _known;
     final silence = _silence;
-    return _known + (silence > _longestGuess ? _longestGuess : silence);
+    return _known + (silence > _longestGuess ? _longestGuess : silence) * _rate;
   }
 
   bool get stalled => _running && _silence > _silenceLimit;
+
+  void run(double rate) {
+    _known = position;
+    if (_running) _heardAt = _now();
+    _rate = rate;
+  }
 
   void hear(Duration at) {
     _known = at;

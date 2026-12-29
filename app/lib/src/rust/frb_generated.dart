@@ -4276,12 +4276,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   FilmPlaybackDto dco_decode_film_playback_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return FilmPlaybackDto(
       html: dco_decode_String(arr[0]),
       allowedHost: dco_decode_String(arr[1]),
-      subtitles: dco_decode_list_subtitle_dto(arr[2]),
+      frameScript: dco_decode_String(arr[2]),
+      subtitles: dco_decode_list_subtitle_dto(arr[3]),
     );
   }
 
@@ -6492,10 +6493,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_html = sse_decode_String(deserializer);
     var var_allowedHost = sse_decode_String(deserializer);
+    var var_frameScript = sse_decode_String(deserializer);
     var var_subtitles = sse_decode_list_subtitle_dto(deserializer);
     return FilmPlaybackDto(
       html: var_html,
       allowedHost: var_allowedHost,
+      frameScript: var_frameScript,
       subtitles: var_subtitles,
     );
   }
@@ -9259,6 +9262,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.html, serializer);
     sse_encode_String(self.allowedHost, serializer);
+    sse_encode_String(self.frameScript, serializer);
     sse_encode_list_subtitle_dto(self.subtitles, serializer);
   }
 

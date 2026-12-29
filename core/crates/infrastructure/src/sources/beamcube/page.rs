@@ -4,6 +4,7 @@ use url::Url;
 use super::urls::embed_url;
 
 const TEMPLATE: &str = include_str!("page.html");
+const FRAME_SCRIPT: &str = include_str!("frame.js");
 
 pub fn embed_page(base_url: &str, target: FilmTarget) -> Option<EmbedPage> {
     let base = Url::parse(base_url).ok()?;
@@ -13,6 +14,7 @@ pub fn embed_page(base_url: &str, target: FilmTarget) -> Option<EmbedPage> {
     Some(EmbedPage {
         html,
         allowed_host: base.host_str()?.to_string(),
+        frame_script: FRAME_SCRIPT.to_string(),
     })
 }
 
@@ -42,16 +44,31 @@ mod tests {
     #[test]
     fn the_page_offers_the_controls_the_app_uses() {
         let html = page().html;
-        for control in ["open:", "play:", "pause:", "seek:"] {
+        for control in ["open:", "play:", "pause:", "seek:", "speed:", "quality:"] {
             assert!(html.contains(control), "{control}");
         }
     }
 
     #[test]
-    fn a_fullscreen_request_is_handed_to_the_app() {
-        let html = page().html;
-        assert!(html.contains("allowfullscreen"));
-        assert!(html.contains(r#"tell("fullscreen""#));
+    fn only_the_picture_of_the_source_stays_visible() {
+        let page = page();
+        assert!(
+            page.frame_script
+                .contains("body *{visibility:hidden!important}")
+        );
+        assert!(
+            page.frame_script
+                .contains("video{visibility:visible!important}")
+        );
+        assert!(!page.html.contains("allowfullscreen"));
+    }
+
+    #[test]
+    fn a_picked_quality_is_kept_when_the_source_changes_it() {
+        let script = page().frame_script;
+        for part in ["find-media-player", "autoSelect()", "keep();"] {
+            assert!(script.contains(part), "{part}");
+        }
     }
 
     #[test]
