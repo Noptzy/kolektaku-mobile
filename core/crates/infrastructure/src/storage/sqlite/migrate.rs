@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-const MIGRATIONS: [&str; 9] = [
+const MIGRATIONS: [&str; 10] = [
     include_str!("migrations/0001_library.sql"),
     include_str!("migrations/0002_source_links.sql"),
     include_str!("migrations/0003_cache.sql"),
@@ -10,6 +10,7 @@ const MIGRATIONS: [&str; 9] = [
     include_str!("migrations/0007_home_snapshot.sql"),
     include_str!("migrations/0008_detail_snapshot.sql"),
     include_str!("migrations/0009_offline.sql"),
+    include_str!("migrations/0010_films.sql"),
 ];
 
 #[cfg(test)]
@@ -54,6 +55,7 @@ mod tests {
             "home_snapshot",
             "detail_snapshot",
             "units_snapshot",
+            "film_progress",
         ] {
             let found: i64 = connection
                 .query_row(

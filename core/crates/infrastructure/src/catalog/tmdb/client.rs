@@ -39,7 +39,7 @@ impl TmdbClient {
         }
     }
 
-    fn base(&self) -> &str {
+    pub(super) fn base(&self) -> &str {
         self.settings.base_url.trim_end_matches('/')
     }
 
@@ -54,7 +54,7 @@ impl TmdbClient {
         read_answer(SERVICE, &self.http.send(request).await?)
     }
 
-    async fn read<T: DeserializeOwned>(&self, url: String) -> Result<T, SourceError> {
+    pub(super) async fn read<T: DeserializeOwned>(&self, url: String) -> Result<T, SourceError> {
         if !self.settings.enabled {
             return Err(switched_off(SERVICE));
         }
