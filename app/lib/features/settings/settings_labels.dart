@@ -1,3 +1,4 @@
+import '../../src/rust/dto/downloads.dart';
 import '../../src/rust/dto/settings.dart';
 
 typedef Options<T> = List<(T, String)>;
@@ -55,6 +56,74 @@ const Options<QualityDto> qualityOptions = [
   (QualityDto.p720, '720p'),
   (QualityDto.p480, '480p'),
   (QualityDto.p360, '360p'),
+];
+
+const Options<VoiceLanguageDto> voiceOptions = [
+  (VoiceLanguageDto.japanese, 'Jepang'),
+  (VoiceLanguageDto.english, 'Inggris'),
+];
+
+const Options<ComicViewDto> comicViewOptions = [
+  (ComicViewDto.scroll, 'Gulir'),
+  (ComicViewDto.single, '1 halaman'),
+  (ComicViewDto.double, '2 halaman'),
+];
+
+const Options<ComicDirectionDto> comicDirectionOptions = [
+  (ComicDirectionDto.leftToRight, 'Ke kanan'),
+  (ComicDirectionDto.rightToLeft, 'Ke kiri'),
+];
+
+const Options<ReadingSizeDto> readingSizeOptions = [
+  (ReadingSizeDto.smallest, 'Sangat kecil'),
+  (ReadingSizeDto.small, 'Kecil'),
+  (ReadingSizeDto.medium, 'Sedang'),
+  (ReadingSizeDto.large, 'Besar'),
+  (ReadingSizeDto.largest, 'Sangat besar'),
+];
+
+const Options<ReadingSpacingDto> readingSpacingOptions = [
+  (ReadingSpacingDto.tight, 'Rapat'),
+  (ReadingSpacingDto.normal, 'Biasa'),
+  (ReadingSpacingDto.loose, 'Renggang'),
+];
+
+const Options<ReadingFaceDto> readingFaceOptions = [
+  (ReadingFaceDto.sans, 'Polos'),
+  (ReadingFaceDto.serif, 'Berkait'),
+];
+
+const Options<ReadingPaperDto> readingPaperOptions = [
+  (ReadingPaperDto.dark, 'Gelap'),
+  (ReadingPaperDto.cream, 'Krem'),
+  (ReadingPaperDto.light, 'Terang'),
+];
+
+const Options<PictureLightDto> pictureLightOptions = [
+  (PictureLightDto.auto, 'Otomatis'),
+  (PictureLightDto.original, 'Asli'),
+  (PictureLightDto.bright, 'Terang'),
+  (PictureLightDto.brighter, 'Lebih terang'),
+];
+
+const Options<DownloadSubtitlesDto> saveSubtitleOptions = [
+  (DownloadSubtitlesDto.translated, 'Terjemahan'),
+  (DownloadSubtitlesDto.original, 'Teks asli'),
+  (DownloadSubtitlesDto.off, 'Mati'),
+];
+
+const Options<String> saveQualityOptions = [
+  ('1080', '1080p'),
+  ('720', '720p'),
+  ('480', '480p'),
+  ('360', '360p'),
+  ('auto', 'Terbaik'),
+];
+
+const Options<int> torrentCacheOptions = [
+  (1024, '1 GB'),
+  (2048, '2 GB'),
+  (4096, '4 GB'),
 ];
 
 String labelOf<T>(Options<T> options, T value) {

@@ -9,6 +9,7 @@ import '../../platform/url_opener.dart';
 import '../../src/rust/dto/catalog_keys.dart';
 import '../../src/rust/error.dart';
 import 'catalog_key_labels.dart';
+import 'catalog_key_steps.dart';
 import 'settings_widgets.dart';
 
 class CatalogKeyCard extends ConsumerStatefulWidget {
@@ -17,11 +18,13 @@ class CatalogKeyCard extends ConsumerStatefulWidget {
     required this.service,
     required this.active,
     required this.onChanged,
+    this.titled = true,
   });
 
   final CatalogServiceDto service;
   final bool active;
   final VoidCallback onChanged;
+  final bool titled;
 
   @override
   ConsumerState<CatalogKeyCard> createState() => _CatalogKeyCardState();
@@ -81,7 +84,7 @@ class _CatalogKeyCardState extends ConsumerState<CatalogKeyCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SettingsHeading(copy.title),
+        if (widget.titled) SettingsHeading(copy.title),
         SettingsNote(copy.gives),
         Padding(
           padding: const EdgeInsets.symmetric(
@@ -109,34 +112,41 @@ class _CatalogKeyCardState extends ConsumerState<CatalogKeyCard> {
   }
 
   Widget _entry(CatalogKeyCopy copy) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: Spacing.sm,
-      children: [
-        ShadInput(
-          controller: _key,
-          placeholder: Text('Tempel ${copy.keyName}'),
-          obscureText: true,
-          autocorrect: false,
-          enableSuggestions: false,
-          onSubmitted: (_) => _submit(),
-        ),
-        Wrap(
-          spacing: Spacing.sm,
-          runSpacing: Spacing.sm,
+    return ValueListenableBuilder(
+      valueListenable: _key,
+      builder: (context, typed, _) {
+        final ready = typed.text.trim().isNotEmpty;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Spacing.md,
           children: [
-            ShadButton(
+            CatalogKeySteps(steps: copy.steps),
+            ShadButton.raw(
+              variant: ready
+                  ? ShadButtonVariant.outline
+                  : ShadButtonVariant.primary,
+              onPressed: () => ref.read(urlOpenerProvider).open(copy.page),
+              child: const Text('Ambil kunci'),
+            ),
+            ShadInput(
+              controller: _key,
+              placeholder: Text('Tempel ${copy.keyName}'),
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              onSubmitted: (_) => _submit(),
+            ),
+            ShadButton.raw(
+              variant: ready
+                  ? ShadButtonVariant.primary
+                  : ShadButtonVariant.outline,
               enabled: !_busy,
               onPressed: _submit,
               child: Text(_busy ? 'Memeriksa…' : 'Simpan kunci'),
             ),
-            ShadButton.outline(
-              onPressed: () => ref.read(urlOpenerProvider).open(copy.page),
-              child: const Text('Ambil kunci'),
-            ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 }
