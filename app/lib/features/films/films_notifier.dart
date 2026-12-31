@@ -21,12 +21,11 @@ class FilmsNotifier extends Notifier<FilmsState> {
 
   Future<void> retry() => _restart(state.asking());
 
-  Future<void> showKind(FilmKindDto kind) async {
-    if (kind != state.kind) await _restart(state.asking(kind: kind));
-  }
-
-  Future<void> showShelf(FilmShelfDto shelf) async {
-    if (shelf != state.shelf) await _restart(state.asking(shelf: shelf));
+  Future<void> open(FilmKindDto kind, String text) async {
+    _typing?.cancel();
+    final query = text.trim();
+    if (kind == state.kind && query == state.query) return;
+    await _restart(state.asking(kind: kind, query: query));
   }
 
   void type(String text) {

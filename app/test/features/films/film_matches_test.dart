@@ -30,24 +30,25 @@ void _dune(FakeFilmGateway films) => films
 void main() {
   testWidgets('a film is found from the usual search page', (tester) async {
     final harness = await _search(tester, _dune);
-    expect(find.byKey(const Key('film-matches')), findsOneWidget);
     await tester.tap(find.text('Dune: Part Two'));
     await tester.pumpAndSettle();
     expect(harness.visits.single.path, Routes.film);
     expect(harness.visits.single.extra, dune);
   });
 
-  testWidgets('see all goes on with the same words', (tester) async {
+  testWidgets('the film kind goes on with the same words', (tester) async {
     final harness = await _search(tester, _dune);
-    await tester.tap(find.byKey(const Key('see-all-Film & series')));
-    await tester.pumpAndSettle();
-    expect(harness.visits.single.path, Routes.films);
-    expect(harness.visits.single.extra, 'dune');
+    for (final key in ['open-filters', 'scope-film', 'filter-apply']) {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+    expect(harness.films.browsed.last.query, 'dune');
+    expect(harness.films.browsed.last.kind, FilmKindDto.movie);
+    expect(find.text('Dune: Part Two'), findsOneWidget);
   });
 
   testWidgets('without a key the anime results still show', (tester) async {
     await _search(tester, (films) => films.error = StateError('no key'));
-    expect(find.byKey(const Key('film-matches')), findsNothing);
     expect(find.text('Hasil Anime'), findsOneWidget);
   });
 }
