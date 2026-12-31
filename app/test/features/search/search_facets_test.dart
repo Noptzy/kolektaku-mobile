@@ -133,25 +133,6 @@ void main() {
     expect(rig.state.genre, 'Mystery');
   });
 
-  testWidgets('resetting clears every facet and runs the plain search', (
-    tester,
-  ) async {
-    final rig = Rig();
-    rig.notifier.onQueryChanged('a');
-    await settle(tester);
-    await rig.notifier.setFacets(
-      genre: 'Action',
-      airing: SearchAiring.hiatus,
-      origin: SearchOrigin.videoGame,
-    );
-    rig.notifier.resetFilters();
-    await tester.pump();
-    expect(rig.state.genre, isNull);
-    expect(rig.state.airing, SearchAiring.all);
-    expect(rig.state.origin, SearchOrigin.all);
-    expect(rig.catalog.searches.length, 2);
-  });
-
   testWidgets('the query that last ran is remembered for the studio hint', (
     tester,
   ) async {

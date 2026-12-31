@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/search/search_facets.dart';
 import 'package:kolektaku/features/search/search_filters.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
+import 'package:kolektaku/features/films/film_search_body.dart';
+import 'package:kolektaku/features/search/search_scope.dart';
 import 'package:kolektaku/features/search/search_seed.dart';
 import 'package:kolektaku/features/search/search_tab_screen.dart';
 import 'package:kolektaku/src/rust/dto/profile.dart';
@@ -105,6 +107,17 @@ void main() {
     );
     expect(harness.catalog.discoverAsks.last['kind'], MediaKindDto.manga);
     expect(harness.catalog.discoverAsks.last['genre'], 'Drama');
+  });
+
+  testWidgets('a whole kind opens on its own scope, films included', (
+    tester,
+  ) async {
+    await open(tester);
+    await plant(tester, SearchSeed.kindOnly(SearchScope.film));
+    expect(find.byType(FilmSearchBody), findsOneWidget);
+    await plant(tester, SearchSeed.kindOnly(SearchScope.anime));
+    expect(find.byKey(const Key('active-Anime')), findsOneWidget);
+    expect(find.byType(FilmSearchBody), findsNothing);
   });
 
   testWidgets('a seed waiting before the tab opens is still applied', (

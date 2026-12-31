@@ -4,22 +4,24 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/routes.dart';
-import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
+import '../../data/providers/connectivity_providers.dart';
 import '../../src/rust/dto/media.dart';
 import '../../widgets/filter_sheet.dart';
 import '../films/film_search_body.dart';
 import '../films/films_notifier.dart';
+import '../offline/offline_search_note.dart';
 import 'media_search_body.dart';
+import 'search_bar.dart';
+import 'search_busy.dart';
 import 'search_filter_menu.dart';
 import 'search_filters.dart';
 import 'search_notifier.dart';
 import 'search_scope.dart';
 import 'search_seed.dart';
 import 'search_tab_header.dart';
-import '../../data/providers/connectivity_providers.dart';
-import '../offline/offline_search_note.dart';
 
-const searchPlaceholder = 'Cari judul atau karakter';
+const searchPlaceholder = 'Cari anime, film, komik, novel';
 
 class SearchTabScreen extends ConsumerStatefulWidget {
   const SearchTabScreen({super.key});
@@ -30,11 +32,13 @@ class SearchTabScreen extends ConsumerStatefulWidget {
 
 class _SearchTabScreenState extends ConsumerState<SearchTabScreen> {
   final TextEditingController _controller = TextEditingController();
-  SearchScope _scope = SearchScope.all;
+  final ValueNotifier<double> _risen = ValueNotifier(0);
+
+  SearchScope get _scope => ref.read(searchScopeProvider);
 
   MediaKindDto get _kind => _scope.media ?? MediaKindDto.anime;
 
-  bool get _onFilms => _scope == SearchScope.film;
+  bool get _onFilms => _scope.films != null;
 
   FilmsNotifier get _films => ref.read(filmsProvider.notifier);
 
@@ -52,6 +56,7 @@ class _SearchTabScreenState extends ConsumerState<SearchTabScreen> {
   @override
   void dispose() {
     _controller.dispose();
+    _risen.dispose();
     super.dispose();
   }
 
@@ -63,11 +68,12 @@ class _SearchTabScreenState extends ConsumerState<SearchTabScreen> {
 
   Future<void> _show(SearchScope scope) async {
     if (scope == _scope) return;
-    setState(() => _scope = scope);
+    ref.read(searchScopeProvider.notifier).pick(scope);
+    _risen.value = 0;
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
     final text = _controller.text;
-    if (_onFilms) return _films.search(text);
+    if (_scope.films case final kind?) return _films.open(kind, text);
     _notifier.onQueryChanged(text);
     if (text.trim().isNotEmpty) _notifier.submit();
   }
@@ -75,12 +81,13 @@ class _SearchTabScreenState extends ConsumerState<SearchTabScreen> {
   Future<void> _plant(SearchSeed seed) async {
     ref.read(searchSeedProvider.notifier).consume();
     _controller.text = seed.query;
-    final scope = seedScope(seed.kind);
+    final scope = seed.only ?? seedScope(seed.kind);
     if (scope != _scope) {
-      setState(() => _scope = scope);
+      ref.read(searchScopeProvider.notifier).pick(scope);
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted) return;
     }
+    if (scope.films case final kind?) return _films.open(kind, seed.query);
     final notifier = ref.read(searchProvider(seed.kind).notifier);
     notifier.onQueryChanged(seed.query);
     await notifier.applyFilters(
@@ -99,21 +106,38 @@ class _SearchTabScreenState extends ConsumerState<SearchTabScreen> {
     _notifier.submit();
   }
 
+  bool _scrolled(Notification notice) {
+    final metrics = switch (notice) {
+      ScrollNotification(depth: 0, :final metrics) => metrics,
+      ScrollMetricsNotification(depth: 0, :final metrics) => metrics,
+      _ => null,
+    };
+    if (metrics != null && metrics.axis == Axis.vertical) {
+      _risen.value = metrics.pixels.clamp(0, searchRise);
+    }
+    return false;
+  }
+
   Future<void> _openFilters() async {
-    final state = ref.read(searchProvider(_kind));
+    final year = DateTime.now().year;
     final choice = await showFilterSheet(
       context,
-      sections: searchSections(_kind, DateTime.now().year),
-      current: searchChoice(state),
+      sections: const [],
+      menuOf: (draft) =>
+          searchMenu(draft, now: _scope, year: year, onStudio: _searchFor),
+      current: searchChoice(_scope, ref.read(searchProvider(_kind))),
       initial: searchInitialChoice,
-      links: _kind == MediaKindDto.anime ? studioLinks(_searchFor) : null,
     );
-    if (choice != null) await applySearchChoice(_notifier, choice);
+    if (choice == null || !mounted) return;
+    await _show(scopeOfChoice(choice));
+    if (mounted && !_onFilms) await applySearchChoice(_notifier, choice);
   }
 
   int _activeCount() {
+    final kinds = _scope == SearchScope.all ? 0 : 1;
+    if (_onFilms) return kinds;
     final state = ref.watch(searchProvider(_kind));
-    return activeSearchFilters(state, _notifier).length;
+    return kinds + activeSearchFilters(state, _notifier).length;
   }
 
   @override
@@ -121,38 +145,56 @@ class _SearchTabScreenState extends ConsumerState<SearchTabScreen> {
     ref.listen<SearchSeed?>(searchSeedProvider, (previous, next) {
       if (next != null) _plant(next);
     });
+    ref.watch(searchScopeProvider);
     return ColoredBox(
       color: ShadTheme.of(context).colorScheme.background,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
+      child: NotificationListener<Notification>(
+        onNotification: _scrolled,
+        child: Stack(
           children: [
-            SearchTabHeader(
-              controller: _controller,
-              placeholder: searchPlaceholder,
-              onChanged: _typed,
-              onSubmitted: _submitted,
-              onCamera: () => context.push(Routes.sceneSearch),
-              onFilter: _onFilms ? null : _openFilters,
-              filterCount: _activeCount(),
+            Positioned.fill(child: _body()),
+            ValueListenableBuilder(
+              valueListenable: _risen,
+              builder: (context, risen, child) => Positioned(
+                top: ScreenRoom.of(context).wide ? 0 : searchRise - risen,
+                left: 0,
+                right: 0,
+                child: child!,
+              ),
+              child: SearchTabHeader(bar: _bar(context)),
             ),
-            SearchScopeTabs(selected: _scope, onChanged: _show),
-            const SizedBox(height: Spacing.md),
-            Expanded(child: _body()),
           ],
         ),
       ),
     );
   }
 
+  Widget _bar(BuildContext context) => SearchBarField(
+    controller: _controller,
+    placeholder: searchPlaceholder,
+    height: searchBarHeight(ScreenRoom.of(context)),
+    onChanged: _typed,
+    onSubmitted: _submitted,
+    onCamera: () => context.push(Routes.sceneSearch),
+    onFilter: _openFilters,
+    filterCount: _activeCount(),
+  );
+
   Widget _body() {
     if (ref.watch(offlineProvider)) return const OfflineSearchNote();
-    if (_onFilms) return const FilmSearchBody();
+    if (_onFilms) {
+      return FilmSearchBody(
+        key: ValueKey(_scope),
+        scope: _scope,
+        scopeFilter: scopeFilter(_scope, _show),
+      );
+    }
     return MediaSearchBody(
       key: ValueKey(_scope),
+      scope: _scope,
       kind: _kind,
-      withMatches: _scope == SearchScope.all,
-      controller: _controller,
+      onPick: _searchFor,
+      scopeFilter: scopeFilter(_scope, _show),
     );
   }
 }

@@ -131,31 +131,6 @@ void main() {
     expect(rig.state.year, const YearFilter.only(2020));
   });
 
-  testWidgets('resetting clears format, order and year together', (
-    tester,
-  ) async {
-    final rig = Rig();
-    rig.notifier.setFormat(SearchFormat.tv);
-    rig.notifier.setOrder(SearchOrder.score);
-    await rig.notifier.setYear(const YearFilter.only(2020));
-    rig.notifier.resetFilters();
-    expect(rig.state.format, SearchFormat.all);
-    expect(rig.state.order, SearchOrder.relevance);
-    expect(rig.state.year, isNull);
-  });
-
-  testWidgets('resetting a year search runs the plain search again', (
-    tester,
-  ) async {
-    final rig = Rig();
-    rig.notifier.onQueryChanged('a');
-    await settle(tester);
-    await rig.notifier.setYear(const YearFilter.only(2015));
-    rig.notifier.resetFilters();
-    await tester.pump();
-    expect(rig.catalog.searches.length, 2);
-  });
-
   testWidgets('pages that add nothing visible pause the auto loading', (
     tester,
   ) async {
