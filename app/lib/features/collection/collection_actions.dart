@@ -27,8 +27,9 @@ class CollectionActions {
     for (final kind in MediaKindDto.values) {
       ref.invalidate(historyProvider(kind));
       ref.invalidate(continueProvider(kind));
-      ref.invalidate(favoritesProvider(kind));
+      ref.invalidate(savedTitlesProvider(kind));
     }
+    ref.invalidate(savedProvider);
   }
 
   void _offerUndo(String message, Future<void> Function() undo) {
@@ -58,10 +59,17 @@ class CollectionActions {
   }
 
   Future<void> removeFavorite(FavoriteDto favorite) async {
+    final agreed = await confirmSheet(
+      context,
+      title: 'Hapus dari Disimpan?',
+      message: '${favorite.title} akan dihapus dari Koleksi.',
+      confirmLabel: 'Hapus',
+    );
+    if (!agreed) return;
     final library = ref.read(libraryGatewayProvider);
     await library.toggleFavorite(favorite);
     refresh();
-    _offerUndo('Dihapus dari favorit.', () async {
+    _offerUndo('Dihapus dari Disimpan.', () async {
       final still = await library.isFavorite(favorite.kind, favorite.reference);
       if (!still) await library.toggleFavorite(favorite);
     });
