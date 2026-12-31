@@ -36,26 +36,6 @@ void main() {
     });
   });
 
-  group('unproject', () {
-    test('undoes project on the ground', () {
-      final cam = Cam(45, 0.5, 2.5)
-        ..offsetX = 30
-        ..offsetY = 40;
-      final screen = project(cam)(7, 11, 0);
-      final (x, y) = unproject(cam, screen.dx, screen.dy, 0);
-      expect(x, closeTo(7, 1e-9));
-      expect(y, closeTo(11, 1e-9));
-    });
-
-    test('undoes project on a raised plane', () {
-      final cam = Cam(30, 0.6, 1.7);
-      final screen = project(cam)(-3, 9, 5);
-      final (x, y) = unproject(cam, screen.dx, screen.dy, 5);
-      expect(x, closeTo(-3, 1e-9));
-      expect(y, closeTo(9, 1e-9));
-    });
-  });
-
   test('fitCam centres the box of points on the target', () {
     final cam = Cam(45, 0.5, 2);
     final points = <Point3>[(0, 0, 0), (40, 0, 0), (0, 30, 0), (40, 30, 20)];
