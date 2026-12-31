@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 
-import '../core/theme/kolektaku_tokens.dart';
+import '../core/theme/screen_room.dart';
 import '../src/rust/dto/cards.dart';
 import 'media_card.dart';
 import 'media_card_height.dart';
-import 'rail.dart';
+import 'shelf.dart';
 
 class MediaRail extends StatelessWidget {
   const MediaRail({
@@ -15,8 +15,9 @@ class MediaRail extends StatelessWidget {
     this.progressOf,
     this.newOnly = false,
     this.unitLabel,
-    this.cardWidth = Sizes.railPosterWidth,
+    this.cardWidth,
     this.trailing,
+    this.onAll,
     this.dimmedOf,
     this.dimmedTag,
   });
@@ -27,8 +28,9 @@ class MediaRail extends StatelessWidget {
   final double? Function(MediaCardDto card)? progressOf;
   final bool newOnly;
   final String? unitLabel;
-  final double cardWidth;
+  final double? cardWidth;
   final Widget? trailing;
+  final VoidCallback? onAll;
   final bool Function(MediaCardDto card)? dimmedOf;
   final String? dimmedTag;
 
@@ -37,17 +39,19 @@ class MediaRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Rail(
+    final width = cardWidth ?? ScreenRoom.of(context).posterWidth;
+    return Shelf(
       title: title,
-      height: heightFor(cardWidth, MediaQuery.textScalerOf(context)),
-      trailing: trailing,
+      height: heightFor(width, MediaQuery.textScalerOf(context)),
+      tools: [?trailing],
+      onAll: onAll,
       itemCount: cards.length,
       itemBuilder: (context, index) {
         final card = cards[index];
         final fresh = newOnly ? card.latestLabel : null;
         final dimmed = dimmedOf?.call(card) ?? false;
         return SizedBox(
-          width: cardWidth,
+          width: width,
           child: MediaCard(
             card: card,
             isNew: newOnly && fresh == null,

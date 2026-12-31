@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'cat_loader_motion.dart';
@@ -15,7 +16,7 @@ class CatPlatePainter extends CustomPainter {
   CatPlatePainter({required this.loop, required this.plate, required this.ring})
     : super(repaint: loop);
 
-  final Animation<double> loop;
+  final ValueListenable<double> loop;
   final Color plate;
   final Color ring;
 
@@ -56,7 +57,7 @@ class CatSnackPainter extends CustomPainter {
   CatSnackPainter({required this.loop, required this.color})
     : super(repaint: loop);
 
-  final Animation<double> loop;
+  final ValueListenable<double> loop;
   final Color color;
 
   @override

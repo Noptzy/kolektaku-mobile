@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart' show LucideIcons;
 
 import '../core/theme/kolektaku_tokens.dart';
+import '../core/theme/screen_room.dart';
 import 'filter_bar.dart';
 import 'option_chip.dart';
 
@@ -15,12 +16,9 @@ class ActiveFilterChips extends StatelessWidget {
     if (active.isEmpty) return const SizedBox.shrink();
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.screenGutter,
-        0,
-        Spacing.screenGutter,
-        Spacing.md,
-      ),
+      padding:
+          ScreenRoom.of(context).sides +
+          const EdgeInsets.only(bottom: Spacing.md),
       child: Row(
         spacing: Spacing.sm,
         children: [

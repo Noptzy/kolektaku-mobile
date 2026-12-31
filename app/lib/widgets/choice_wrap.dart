@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../core/theme/kolektaku_color_scheme.dart';
 import '../core/theme/kolektaku_tokens.dart';
 import 'option_chip.dart';
 import 'squash_group.dart';
@@ -25,11 +26,7 @@ class ChoiceWrap<T> extends StatelessWidget {
     return SquashGroup(
       count: choices.length,
       selected: choices.indexWhere((choice) => choice.value == selected),
-      look: SquashLook(
-        color: scheme.primary,
-        rest: scheme.card,
-        restRing: scheme.border,
-      ),
+      look: SquashLook(color: scheme.pick, rest: scheme.secondary),
       builder: (mark) => Wrap(
         spacing: Spacing.sm,
         runSpacing: Spacing.sm,

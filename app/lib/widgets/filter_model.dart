@@ -12,9 +12,11 @@ class FilterSection {
     required this.key,
     required this.title,
     required this.options,
+    this.asChips = false,
   });
 
   final String key;
   final String title;
   final List<FilterOption> options;
+  final bool asChips;
 }
