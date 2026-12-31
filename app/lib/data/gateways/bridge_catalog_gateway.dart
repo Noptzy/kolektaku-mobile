@@ -37,6 +37,10 @@ class BridgeCatalogGateway implements CatalogGateway {
       browse.search(kind: kind, query: query, page: page);
 
   @override
+  Future<CardPageDto> searchBeside(MediaKindDto kind, String query) =>
+      browse.searchBeside(kind: kind, query: query);
+
+  @override
   Future<List<GenreDto>> genres(MediaKindDto kind) => browse.genres(kind: kind);
 
   @override
@@ -94,6 +98,10 @@ class BridgeCatalogGateway implements CatalogGateway {
     MediaKindDto kind,
     MediaRefDto reference,
   ) => detail_api.mediaDetailStored(kind: kind, reference: reference);
+
+  @override
+  Future<List<MediaSummaryDto>> seasonChain(BigInt id, {String? title}) =>
+      detail_api.seasonChain(id: id, title: title);
 
   @override
   Future<UnitsDto?> unitsStored(MediaRefDto reference) =>
