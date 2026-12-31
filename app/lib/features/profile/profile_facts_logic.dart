@@ -1,4 +1,7 @@
+import '../../core/number_text.dart';
+import '../../src/rust/dto/profile.dart';
 import '../../src/rust/dto/profile_facts.dart';
+import 'place_text.dart';
 import 'profile_logic.dart';
 
 const _months = [
@@ -35,10 +38,10 @@ const _languages = {
 };
 
 String factLabel(FactKindDto kind) => switch (kind) {
-  FactKindDto.occupations => 'Profesi',
+  FactKindDto.occupations => 'Pekerjaan',
   FactKindDto.birthday => 'Lahir',
   FactKindDto.died => 'Wafat',
-  FactKindDto.age => 'Usia',
+  FactKindDto.age => 'Umur',
   FactKindDto.gender => 'Jenis kelamin',
   FactKindDto.bloodType => 'Golongan darah',
   FactKindDto.homeTown => 'Asal',
@@ -46,7 +49,8 @@ String factLabel(FactKindDto kind) => switch (kind) {
   FactKindDto.language => 'Bahasa',
   FactKindDto.nicknames => 'Nama lain',
   FactKindDto.studioType => 'Jenis',
-  FactKindDto.favourites => 'Favorit',
+  FactKindDto.headquarters => 'Kantor pusat',
+  FactKindDto.favourites => 'Disukai',
 };
 
 String? _monthName(String number) {
@@ -82,14 +86,60 @@ String yearsText(String raw) {
   return parts[1].isEmpty ? 'Sejak ${parts[0]}' : '${parts[0]} – ${parts[1]}';
 }
 
-String groupThousands(String digits) {
-  if (int.tryParse(digits) == null) return digits;
-  final buffer = StringBuffer();
-  for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(digits[i]);
+const _factOrder = [
+  FactKindDto.studioType,
+  FactKindDto.headquarters,
+  FactKindDto.occupations,
+  FactKindDto.birthday,
+  FactKindDto.died,
+  FactKindDto.age,
+  FactKindDto.homeTown,
+  FactKindDto.yearsActive,
+  FactKindDto.gender,
+  FactKindDto.bloodType,
+  FactKindDto.language,
+  FactKindDto.nicknames,
+  FactKindDto.favourites,
+];
+
+const _characterOrder = [
+  FactKindDto.age,
+  FactKindDto.gender,
+  FactKindDto.birthday,
+  FactKindDto.bloodType,
+  FactKindDto.nicknames,
+  FactKindDto.favourites,
+];
+
+typedef ShownFact = ({FactKindDto kind, String name, String value});
+
+List<ShownFact> shownFacts(ProfileKindDto kind, List<ProfileFactDto> facts) {
+  final character = kind == ProfileKindDto.character;
+  final order = character ? _characterOrder : _factOrder;
+  int rank(ProfileFactDto fact) {
+    final place = order.indexOf(fact.kind);
+    return place < 0 ? order.length : place;
   }
-  return buffer.toString();
+
+  final sorted = [...facts]..sort((one, two) => rank(one).compareTo(rank(two)));
+  return [
+    for (final fact in sorted)
+      (
+        kind: fact.kind,
+        name: character && fact.kind == FactKindDto.birthday
+            ? 'Ulang tahun'
+            : factLabel(fact.kind),
+        value: factValue(fact),
+      ),
+  ];
+}
+
+String _ageText(String value) =>
+    RegExp(r'^\d+(-\d+)?$').hasMatch(value) ? '$value tahun' : value;
+
+String _likesText(String value) {
+  final count = int.tryParse(value);
+  return count == null ? value : '${shortNumber(count)} orang';
 }
 
 String factValue(ProfileFactDto fact) {
@@ -101,15 +151,16 @@ String factValue(ProfileFactDto fact) {
     FactKindDto.occupations =>
       value.split(', ').map(occupationLabel).join(', '),
     FactKindDto.yearsActive => yearsText(value),
-    FactKindDto.favourites => groupThousands(value),
+    FactKindDto.favourites => _likesText(value),
+    FactKindDto.age => _ageText(value),
     FactKindDto.studioType => switch (value) {
       'animation' => 'Studio animasi',
       'producer' => 'Produser atau penerbit',
+      'studio' => 'Studio produksi',
+      'network' => 'Jaringan TV dan streaming',
       _ => value,
     },
-    FactKindDto.age ||
-    FactKindDto.bloodType ||
-    FactKindDto.homeTown ||
-    FactKindDto.nicknames => value,
+    FactKindDto.homeTown || FactKindDto.headquarters => placeText(value),
+    FactKindDto.bloodType || FactKindDto.nicknames => value,
   };
 }
