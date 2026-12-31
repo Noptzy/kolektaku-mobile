@@ -1,11 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kolektaku/src/rust/dto/settings.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:kolektaku/features/reader/reader_button.dart';
 
 import 'novel_harness.dart';
-
-Finder paragraphNumber(int number) => find.textContaining('paragraf $number.');
+import 'novel_screen_scene.dart';
 
 void main() {
   testWidgets('the chapter opens as readable paragraphs under a titled bar', (
@@ -14,8 +12,8 @@ void main() {
     await NovelHarness().open(tester);
     expect(paragraphNumber(1), findsOneWidget);
     expect(find.textContaining('Mushoku Tensei'), findsOneWidget);
-    expect(find.textContaining('Ch 1'), findsOneWidget);
-    expect(find.byKey(const Key('page-counter')), findsOneWidget);
+    expect(find.byKey(const Key('chapter-heading')), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
   });
 
   testWidgets('the list is lazy so far paragraphs are not built', (
@@ -80,19 +78,18 @@ void main() {
     (tester) async {
       await NovelHarness(translated: true).open(tester);
       expect(find.textContaining('Terjemahan paragraf 1.'), findsOneWidget);
-      expect(find.byKey(const Key('translation-caption')), findsOneWidget);
-      expect(find.text('Diterjemahkan otomatis'), findsOneWidget);
+      expect(find.text('Chapter 1 · Diterjemahkan otomatis'), findsOneWidget);
       await tester.tap(find.byKey(const Key('toggle-original')));
       await tester.pump();
       expect(find.textContaining('Asli paragraf 1.'), findsOneWidget);
-      expect(find.text('Teks asli'), findsOneWidget);
+      expect(find.text('Chapter 1 · Teks asli'), findsOneWidget);
     },
   );
 
   testWidgets('a chapter without a translation has no toggle', (tester) async {
     await NovelHarness().open(tester);
     expect(find.byKey(const Key('toggle-original')), findsNothing);
-    expect(find.byKey(const Key('translation-caption')), findsNothing);
+    expect(find.textContaining('Diterjemahkan'), findsNothing);
   });
 
   testWidgets('the next chapter opens from the bottom bar', (tester) async {
@@ -108,14 +105,14 @@ void main() {
   testWidgets('the first chapter has no previous one', (tester) async {
     await NovelHarness().open(tester);
     await tester.pump();
-    final previous = tester.widget<ShadIconButton>(
+    final previous = tester.widget<ReaderButton>(
       find.byKey(const Key('previous-chapter')),
     );
-    expect(previous.onPressed, isNull);
-    final next = tester.widget<ShadIconButton>(
+    expect(previous.onTap, isNull);
+    final next = tester.widget<ReaderButton>(
       find.byKey(const Key('next-chapter')),
     );
-    expect(next.onPressed, isNotNull);
+    expect(next.onTap, isNotNull);
   });
 
   testWidgets('the end of the chapter flows into the next one', (tester) async {
@@ -128,60 +125,5 @@ void main() {
     expect(harness.opened, [1.0, 2.0]);
     expect(find.text('Chapter 1 selesai'), findsOneWidget);
     expect(find.byKey(const Key('end-next')), findsNothing);
-  });
-
-  testWidgets('with continuing off the end of the chapter asks', (
-    tester,
-  ) async {
-    final harness = NovelHarness(blockCount: 8);
-    await harness.open(tester, autoContinue: false);
-    await tester.pump();
-    await tester.drag(find.byType(ListView), const Offset(0, -9000));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Chapter 1 selesai'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('end-next')));
-    await tester.pump();
-    await tester.pump();
-    expect(harness.opened.last, 2.0);
-  });
-
-  testWidgets('the look sheet previews and saves the chosen size', (
-    tester,
-  ) async {
-    final harness = await NovelHarness().open(tester);
-    await tester.tap(find.byKey(const Key('open-look')));
-    await tester.pumpAndSettle();
-    expect(find.text('Tampilan baca'), findsWidgets);
-    expect(find.byKey(const Key('look-sample')), findsOneWidget);
-    final before = tester
-        .widget<Text>(find.byKey(const Key('look-sample')))
-        .style!
-        .fontSize!;
-    await tester.tap(find.byKey(const Key('size-largest')));
-    await tester.pumpAndSettle();
-    final after = tester
-        .widget<Text>(find.byKey(const Key('look-sample')))
-        .style!
-        .fontSize!;
-    expect(after, greaterThan(before));
-    expect(harness.settings.saves.last.readingSize, ReadingSizeDto.largest);
-  });
-
-  testWidgets('the line spacing is chosen the same way', (tester) async {
-    final harness = await NovelHarness().open(tester);
-    await tester.tap(find.byKey(const Key('open-look')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('spacing-loose')));
-    await tester.pumpAndSettle();
-    expect(harness.settings.saves.last.readingSpacing, ReadingSpacingDto.loose);
-  });
-
-  testWidgets('a translation that failed says so once and shows the original', (
-    tester,
-  ) async {
-    await NovelHarness(translationFailed: true).open(tester);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('Terjemahan belum bisa dimuat'), findsOneWidget);
-    expect(paragraphNumber(1), findsOneWidget);
   });
 }

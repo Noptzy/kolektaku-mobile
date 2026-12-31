@@ -49,10 +49,12 @@ class NovelHarness {
     this.failFirst = false,
     this.translationFailed = false,
     this.switchedFrom,
+    this.story,
     FakeHighlightGateway? highlights,
   }) : highlights = highlights ?? FakeHighlightGateway();
 
   final FakeHighlightGateway highlights;
+  final List<String>? story;
   final int blockCount;
   final int unitCount;
   final double chapter;
@@ -68,8 +70,11 @@ class NovelHarness {
   int loads = 0;
 
   List<NovelBlockDto> _blocks(String prefix) => [
-    for (var i = 1; i <= blockCount; i++)
-      paragraph('$prefix paragraf $i. ${'Kalimat panjang. ' * 6}'),
+    if (story case final own?)
+      for (final text in own) paragraph(text)
+    else
+      for (var i = 1; i <= blockCount; i++)
+        paragraph('$prefix paragraf $i. ${'Kalimat panjang. ' * 6}'),
   ];
 
   NovelLoader get loader => NovelLoader(

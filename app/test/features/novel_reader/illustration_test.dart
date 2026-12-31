@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/theme/kolektaku_theme.dart';
 import 'package:kolektaku/features/novel_reader/novel_blocks.dart';
+import 'package:kolektaku/features/novel_reader/reading_look.dart';
 import 'package:kolektaku/src/rust/dto/novel.dart';
-import 'package:kolektaku/src/rust/dto/settings.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../support/tiny_image.dart';
@@ -19,8 +19,7 @@ Widget host(NovelBlockDto block, {NovelImageFactory? imageFor}) => ShadApp(
       children: [
         NovelBlock(
           block: block,
-          size: ReadingSizeDto.medium,
-          spacing: ReadingSpacingDto.normal,
+          look: plainNovelLook,
           imageFor: imageFor ?? (url) => MemoryImage(tinyPng),
         ),
         const Text('Paragraf sesudahnya.'),

@@ -3,37 +3,80 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 const maxReaderZoom = 3.0;
-const _snapBelow = 1.08;
+const leastWideZoom = 0.6;
+const zoomSteps = [0.6, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5, maxReaderZoom];
+const _snapWithin = 0.08;
 const _decodeSteps = [1.0, 1.5, 2.0, maxReaderZoom];
 
 class ReaderZoom extends ChangeNotifier {
   double zoom = 1;
   double pan = 0;
   double focalY = 0;
+  double fromY = 0;
   bool pinching = false;
+  double _share = 1;
+  double _least = 1;
+  double _settled = 1;
 
   bool get zoomed => zoom > 1;
 
-  double widthOf(double screen) => screen * zoom;
+  double pageWidthOf(double screen) => screen * _share;
+
+  double widthOf(double screen) => pageWidthOf(screen) * zoom;
+
+  double leftIn(double screen) {
+    final spare = screen - widthOf(screen);
+    return spare > 0 ? spare / 2 : pan;
+  }
+
+  void fit(double share, {required double least}) {
+    _share = share;
+    _least = least;
+    zoom = math.max(zoom, least);
+    _settled = zoom;
+  }
+
+  bool canStep(int by) => by > 0 ? zoom < maxReaderZoom : zoom > _least;
+
+  void step(int by, Size screen) {
+    final wanted = by == 0
+        ? 1.0
+        : by > 0
+        ? zoomSteps.firstWhere(
+            (one) => one > zoom + _snapWithin / 4,
+            orElse: () => maxReaderZoom,
+          )
+        : zoomSteps.lastWhere(
+            (one) => one < zoom - _snapWithin / 4,
+            orElse: () => _least,
+          );
+    setZoom(wanted, screen.width, focal: screen.center(Offset.zero));
+  }
 
   double get decodeScale => _decodeSteps.firstWhere(
-    (step) => zoom <= step,
+    (step) => _settled <= step,
     orElse: () => maxReaderZoom,
   );
 
-  double _clampPan(double value, double screen) =>
-      value.clamp(-(screen * zoom - screen), 0.0).toDouble();
+  double decodeWidthOf(double screen) => pageWidthOf(screen) * decodeScale;
 
-  void setZoom(double value, double screen, {Offset? focal}) {
+  double _clampPan(double value, double screen) =>
+      value.clamp(math.min(screen - widthOf(screen), 0.0), 0.0).toDouble();
+
+  void setZoom(double value, double screen, {Offset? focal, Offset? from}) {
     final before = zoom;
-    zoom = value.clamp(1.0, maxReaderZoom).toDouble();
+    final left = leftIn(screen);
+    zoom = value.clamp(_least, maxReaderZoom).toDouble();
     if (focal == null) {
-      focalY = 0;
+      focalY = fromY = 0;
     } else {
-      pan = focal.dx - (focal.dx - pan) * (zoom / before);
+      final held = from ?? focal;
+      pan = focal.dx - (held.dx - left) * (zoom / before);
       focalY = focal.dy;
+      fromY = held.dy;
     }
     pan = _clampPan(pan, screen);
+    if (!pinching) _settled = zoom;
     notifyListeners();
   }
 
@@ -52,99 +95,17 @@ class ReaderZoom extends ChangeNotifier {
 
   void endPinch(double screen) {
     pinching = false;
-    if (zoom < _snapBelow) zoom = 1;
+    fromY = focalY;
+    if ((zoom - 1).abs() < _snapWithin) zoom = 1;
+    _settled = zoom;
     pan = _clampPan(pan, screen);
     notifyListeners();
   }
 
   void reset() {
-    zoom = 1;
+    zoom = _settled = 1;
     pan = 0;
     pinching = false;
     notifyListeners();
-  }
-}
-
-class ZoomSurface extends StatefulWidget {
-  const ZoomSurface({super.key, required this.model, required this.builder});
-
-  final ReaderZoom model;
-  final Widget Function(BuildContext context, double width) builder;
-
-  @override
-  State<ZoomSurface> createState() => _ZoomSurfaceState();
-}
-
-class _ZoomSurfaceState extends State<ZoomSurface> {
-  final Map<int, Offset> _touches = {};
-  double _startDistance = 0;
-  double _startZoom = 1;
-
-  double get _screen => MediaQuery.sizeOf(context).width;
-
-  double _distance() {
-    final points = _touches.values.toList();
-    return (points[0] - points[1]).distance;
-  }
-
-  Offset _midpoint() {
-    final points = _touches.values.toList();
-    return (points[0] + points[1]) / 2;
-  }
-
-  void _down(PointerDownEvent event) {
-    _touches[event.pointer] = event.localPosition;
-    if (_touches.length != 2) return;
-    _startDistance = math.max(_distance(), 1);
-    _startZoom = widget.model.zoom;
-    widget.model.startPinch();
-  }
-
-  void _move(PointerMoveEvent event) {
-    final before = _touches[event.pointer];
-    if (before == null) return;
-    _touches[event.pointer] = event.localPosition;
-    if (_touches.length == 2) {
-      widget.model.setZoom(
-        _startZoom * _distance() / _startDistance,
-        _screen,
-        focal: _midpoint(),
-      );
-    } else if (_touches.length == 1) {
-      widget.model.panBy(event.localPosition.dx - before.dx, _screen);
-    }
-  }
-
-  void _up(PointerEvent event) {
-    final wasPinching = _touches.length >= 2;
-    _touches.remove(event.pointer);
-    if (wasPinching && _touches.length < 2) widget.model.endPinch(_screen);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Listener(
-      onPointerDown: _down,
-      onPointerMove: _move,
-      onPointerUp: _up,
-      onPointerCancel: _up,
-      child: ListenableBuilder(
-        listenable: widget.model,
-        builder: (context, child) {
-          final width = widget.model.widthOf(_screen);
-          return ClipRect(
-            child: OverflowBox(
-              alignment: Alignment.topLeft,
-              minWidth: width,
-              maxWidth: width,
-              child: Transform.translate(
-                offset: Offset(widget.model.pan, 0),
-                child: widget.builder(context, width),
-              ),
-            ),
-          );
-        },
-      ),
-    );
   }
 }
