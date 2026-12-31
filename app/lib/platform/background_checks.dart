@@ -8,6 +8,7 @@ import '../src/rust/api/follow.dart' as follow;
 import '../src/rust/frb_generated.dart';
 import 'background_prefs.dart';
 import 'background_work.dart';
+import 'device_kind.dart';
 import 'notifier.dart';
 
 const _uniqueName = 'kolektaku-background';
@@ -92,7 +93,7 @@ class WorkmanagerScheduler implements ChecksScheduler {
   }
 }
 
-ChecksScheduler checksScheduler = const WorkmanagerScheduler();
+ChecksScheduler checksScheduler = deviceScheduler();
 
 Future<void> scheduleBackground() async {
   final hours = await BackgroundPrefs.hours();

@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import 'steady_signal.dart';
+
 abstract interface class Connectivity {
   Stream<bool> watch();
 }
@@ -12,8 +14,10 @@ class ChannelConnectivity implements Connectivity {
   final EventChannel channel;
 
   @override
-  Stream<bool> watch() => channel
-      .receiveBroadcastStream()
-      .map((event) => event == true)
-      .handleError((Object _) {});
+  Stream<bool> watch() => steadySignal(
+    channel
+        .receiveBroadcastStream()
+        .map((event) => event == true)
+        .handleError((Object _) {}),
+  );
 }
