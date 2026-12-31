@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/subtitle_style.dart';
 import 'package:kolektaku/data/providers/settings_providers.dart';
 import 'package:kolektaku/features/watch/player/player_session.dart';
-import 'package:kolektaku/features/watch/player/player_settings_button.dart';
+import 'package:kolektaku/features/watch/player/player_tools.dart';
 import 'package:kolektaku/features/watch/player/subtitle_overlay.dart';
 import 'package:kolektaku/features/watch/player/subtitle_shift_page.dart';
 import 'package:kolektaku/src/rust/dto/settings.dart';
@@ -29,15 +29,9 @@ class _Player extends ConsumerWidget {
         settings: ref.watch(currentSettingsProvider),
         lifted: false,
       ),
-      PlayerSettingsButton(session: session, onInteract: () {}),
+      PlayerTools(session: session, onInteract: () {}),
     ],
   );
-}
-
-Future<void> _row(WidgetTester tester, String id) async {
-  await openSettings(tester);
-  await tester.tap(find.byKey(Key('settings-row-$id')));
-  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -74,7 +68,7 @@ void main() {
       tester,
       subtitles: [sub('Indonesian', 'id')],
     );
-    await _row(tester, 'subtitle-shift');
+    await openRow(tester, 'subtitle-shift');
     await tester.tap(find.byKey(const Key('subtitle-later')));
     await tester.tap(find.byKey(const Key('subtitle-later')));
     await tester.pumpAndSettle();
@@ -97,12 +91,12 @@ void main() {
     await harness.pump(tester, _Player(session));
     engine.emit(position: const Duration(milliseconds: 1500));
     await tester.pumpAndSettle();
-    await _row(tester, 'subtitle-look');
+    await openRow(tester, 'subtitle-look');
     await tester.tap(find.widgetWithText(OptionChip, 'Besar'));
     await tester.tap(find.byKey(const Key('swatch-SubtitleColorDto.yellow')));
     await tester.pumpAndSettle();
     final style = tester.widget<Text>(find.byKey(_line)).style!;
-    expect(style.fontSize, 16 * subtitleScale(SubtitleSizeDto.large));
+    expect(style.fontSize, 17 * subtitleScale(SubtitleSizeDto.large));
     expect(style.color, subtitleInk(SubtitleColorDto.yellow));
     expect(harness.settings.stored.subtitleSize, SubtitleSizeDto.large);
   });
@@ -114,12 +108,12 @@ void main() {
       tester,
       subtitles: [sub('Indonesian', 'id')],
     );
-    await openSettings(tester);
+    await openMore(tester);
     expect(find.byKey(const Key('settings-row-subtitle-look')), findsOneWidget);
     await session.extras.pickSubtitle(null);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('settings-row-subtitle-look')), findsNothing);
     expect(find.byKey(const Key('settings-row-subtitle-shift')), findsNothing);
-    expect(find.byKey(const Key('settings-row-subtitle')), findsOneWidget);
+    expect(find.byKey(const Key('tool-subtitle')), findsOneWidget);
   });
 }

@@ -12,12 +12,12 @@ void main() {
   ) async {
     final harness = WatchHarness();
     await harness.open(tester);
-    final zone = find.byKey(const Key('zone-forward'));
-    await tester.tap(zone);
+    final zone = spotOn(tester, 'zone-forward');
+    await tester.tapAt(zone);
     await tester.pump(const Duration(milliseconds: 60));
-    await tester.tap(zone);
+    await tester.tapAt(zone);
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(zone);
+    await tester.tapAt(zone);
     await tester.pump(const Duration(milliseconds: 50));
     expect(harness.engine.log.where((entry) => entry.startsWith('seek')), [
       'seek 10',
@@ -30,9 +30,7 @@ void main() {
   testWidgets('double tapping the middle pauses the video', (tester) async {
     final harness = WatchHarness();
     await harness.open(tester);
-    final spot =
-        tester.getCenter(find.byKey(const Key('fake-video'))) +
-        const Offset(50, 0);
+    final spot = spotOn(tester, 'fake-video');
     await tester.tapAt(spot);
     await tester.pump(const Duration(milliseconds: 60));
     await tester.tapAt(spot);
@@ -45,9 +43,7 @@ void main() {
   ) async {
     final harness = WatchHarness();
     await harness.open(tester);
-    final press = await tester.startGesture(
-      tester.getCenter(find.byKey(const Key('zone-forward'))),
-    );
+    final press = await tester.startGesture(spotOn(tester, 'zone-forward'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(harness.engine.log, contains('speed 2.0'));
     final badge = tester.widget<AnimatedOpacity>(

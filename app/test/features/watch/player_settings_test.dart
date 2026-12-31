@@ -1,127 +1,144 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kolektaku/core/theme/app_icons.dart';
+import 'package:kolektaku/features/watch/player/menu/menu_item.dart';
 import 'package:kolektaku/features/watch/player/player_settings.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../widgets/widget_harness.dart';
 import 'player_extras_ui_support.dart';
 import 'player_settings_support.dart';
 
-const _openers = ['speed', 'subtitles', 'quality'];
+const _tools = ['audio', 'subtitle', 'quality', 'speed', 'more'];
+
+Finder _tool(String id) => find.byKey(Key('tool-$id'));
 
 void main() {
-  group('the button', () {
-    testWidgets('is one gear next to the fullscreen button', (tester) async {
+  group('the tools on the player', () {
+    testWidgets('stand in one row next to the back button', (tester) async {
       await show(
         tester,
         subtitles: [sub('Indonesian', 'id')],
         qualities: adaptive,
+        audioPage: stubPage,
       );
-      final gear = tester.getTopLeft(find.byKey(const Key('player-settings')));
-      final full = tester.getTopLeft(find.byKey(const Key('fullscreen')));
-      expect(gear.dx, lessThan(full.dx));
-      expect(gear.dy, full.dy);
-      for (final old in _openers) {
-        expect(find.byKey(Key(old)), findsNothing, reason: old);
+      final places = [for (final id in _tools) tester.getRect(_tool(id))];
+      for (final (index, place) in places.indexed) {
+        expect(place.size, const Size.square(44), reason: _tools[index]);
+        expect(place.top, places.first.top, reason: _tools[index]);
+        if (index > 0) expect(place.left, places[index - 1].right);
+      }
+      final back = tester.getRect(find.byKey(const Key('back')));
+      expect(back.center.dy, places.first.center.dy);
+    });
+
+    testWidgets('only offer what this video can change', (tester) async {
+      await show(tester);
+      expect(_tool('speed'), findsOneWidget);
+      expect(_tool('more'), findsOneWidget);
+      for (final id in ['audio', 'subtitle', 'quality']) {
+        expect(_tool(id), findsNothing, reason: id);
       }
     });
 
-    testWidgets('opens a sheet that lists what can be changed', (tester) async {
-      await show(
-        tester,
-        subtitles: [sub('Indonesian', 'id')],
-        qualities: adaptive,
-      );
-      await openSettings(tester);
-      expect(find.text('Pengaturan pemutar'), findsOneWidget);
-      expect(find.byKey(const Key('settings-row-quality')), findsOneWidget);
-      expect(find.byKey(const Key('settings-row-subtitle')), findsOneWidget);
-      expect(find.byKey(const Key('settings-row-speed')), findsOneWidget);
-    });
-
-    testWidgets('shows the current value on each row', (tester) async {
-      await show(
-        tester,
-        subtitles: [sub('Indonesian', 'id')],
-        qualities: adaptive,
-      );
-      await openSettings(tester);
-      expect(find.text('Resolusi'), findsOneWidget);
-      expect(find.text('Otomatis'), findsOneWidget);
-      expect(find.text('Kecepatan'), findsOneWidget);
-      expect(find.text('1.0x'), findsOneWidget);
-    });
-
-    testWidgets('a stream with nothing to choose only offers the speed', (
+    testWidgets('open their own menu with the value of now chosen', (
       tester,
     ) async {
       await show(tester);
-      await openSettings(tester);
-      expect(find.byKey(const Key('settings-row-speed')), findsOneWidget);
-      expect(find.byKey(const Key('settings-row-quality')), findsNothing);
-      expect(find.byKey(const Key('settings-row-subtitle')), findsNothing);
-      expect(find.byKey(const Key('settings-row-audio')), findsNothing);
+      await openTool(tester, 'speed');
+      expect(find.byKey(playerMenu), findsOneWidget);
+      expect(find.text('Kecepatan'), findsOneWidget);
+      expect(isChosen(tester, 'Normal'), isTrue);
+      expect(isChosen(tester, '1.5x'), isFalse);
+      expect(find.byKey(const Key('option-1.75x')), findsOneWidget);
     });
 
-    testWidgets('every arrow sits at the right edge of its row', (
+    testWidgets('picking applies the value and closes the menu', (
       tester,
     ) async {
-      await show(
-        tester,
-        qualities: adaptive,
-        audioPage: stubPage,
-        audioLabel: 'Server 1 · Dub · audio Inggris',
-      );
-      await openSettings(tester);
-      for (final id in ['quality', 'audio', 'speed']) {
+      final (_, session) = await show(tester);
+      await openTool(tester, 'speed');
+      await tester.tap(find.byKey(const Key('option-1.5x')));
+      await tester.pumpAndSettle();
+      expect(session.engine.snapshot.value.speed, 1.5);
+      expect(find.byKey(playerMenu), findsNothing);
+    });
+
+    testWidgets('the system back closes the menu', (tester) async {
+      await show(tester);
+      await openTool(tester, 'speed');
+      await systemBack(tester);
+      expect(find.byKey(playerMenu), findsNothing);
+    });
+  });
+
+  group('the place of the menu', () {
+    testWidgets('on a phone it rises from the bottom edge', (tester) async {
+      await show(tester);
+      await openTool(tester, 'speed');
+      final menu = tester.getRect(find.byKey(playerMenu));
+      expect(menu.bottom, phoneLarge.height);
+      expect(menu.width, phoneLarge.width);
+    });
+
+    testWidgets('on a wide window it hangs under its button', (tester) async {
+      await show(tester, size: const Size(1280, 800));
+      final button = tester.getRect(_tool('speed'));
+      await openTool(tester, 'speed');
+      final menu = tester.getRect(find.byKey(playerMenu));
+      expect(menu.width, 280);
+      expect(menu.height, lessThanOrEqualTo(320));
+      expect(menu.top, button.top + 52);
+      expect(menu.right, closeTo(button.right, 1));
+    });
+  });
+
+  group('the menu named Lainnya', () {
+    testWidgets('holds the subtitle look and timing', (tester) async {
+      await show(tester, subtitles: [sub('Indonesian', 'id')]);
+      await openMore(tester);
+      expect(find.text('Lainnya'), findsOneWidget);
+      for (final id in ['subtitle-look', 'subtitle-shift']) {
         final row = find.byKey(Key('settings-row-$id'));
-        final arrow = find.descendant(
-          of: row,
-          matching: find.byIcon(LucideIcons.chevronRight),
-        );
+        expect(row, findsOneWidget, reason: id);
         expect(
-          tester.getTopRight(arrow).dx,
-          closeTo(tester.getTopRight(row).dx, 1),
-          reason: id,
+          find.descendant(of: row, matching: find.byIcon(AppIcons.right)),
+          findsOneWidget,
         );
       }
+      expect(find.byKey(const Key('settings-row-speed')), findsNothing);
     });
 
-    testWidgets('a long value is cut on one line and the label stays whole', (
+    testWidgets('a page opens in the same menu and goes back', (tester) async {
+      await show(tester, subtitles: [sub('Indonesian', 'id')]);
+      await openRow(tester, 'subtitle-shift');
+      expect(find.text('Lainnya'), findsNothing);
+      await tester.tap(find.byKey(const Key('player-menu-back')));
+      await tester.pumpAndSettle();
+      expect(find.text('Lainnya'), findsOneWidget);
+      expect(find.byKey(const Key('player-menu-back')), findsNothing);
+    });
+
+    testWidgets('the system back goes to the list first, then closes', (
       tester,
     ) async {
-      await show(
-        tester,
-        audioPage: stubPage,
-        audioLabel: 'Server 12 · Dub · audio bahasa Inggris Amerika Serikat',
-      );
-      await openSettings(tester);
-      final row = find.byKey(const Key('settings-row-audio'));
-      final value = find.descendant(
-        of: row,
-        matching: find.textContaining('Server 12'),
-      );
-      final label = find.descendant(of: row, matching: find.text('Suara'));
-      expect(tester.getSize(value).height, lessThan(20));
-      expect(tester.getSize(label).height, lessThan(24));
-      expect(tester.getSize(row).height, lessThan(60));
+      await show(tester, subtitles: [sub('Indonesian', 'id')]);
+      await openRow(tester, 'subtitle-shift');
+      await systemBack(tester);
+      expect(find.text('Lainnya'), findsOneWidget);
+      await systemBack(tester);
+      expect(find.byKey(playerMenu), findsNothing);
     });
 
     testWidgets('no row wraps onto a second line', (tester) async {
-      await show(
-        tester,
-        subtitles: [sub('Indonesian', 'id')],
-        qualities: adaptive,
-        audioPage: stubPage,
-        audioLabel: 'Server 1 · Sub · audio Jepang',
-      );
-      await openSettings(tester);
-      for (final id in ['quality', 'subtitle', 'audio', 'speed']) {
-        final row = find.byKey(Key('settings-row-$id'));
-        for (final text in tester.widgetList<Text>(
-          find.descendant(of: row, matching: find.byType(Text)),
-        )) {
-          expect(text.maxLines, 1, reason: id);
-        }
+      await show(tester, subtitles: [sub('Indonesian', 'id')]);
+      await openMore(tester);
+      for (final text in tester.widgetList<Text>(
+        find.descendant(
+          of: find.byType(PlayerMenuItem),
+          matching: find.byType(Text),
+        ),
+      )) {
+        expect(text.maxLines, 1, reason: text.data);
       }
     });
   });
@@ -134,11 +151,11 @@ void main() {
       );
       session.extras.selectSubtitle(null);
       await tester.pump();
-      await openSettings(tester);
-      expect(find.text('Mati'), findsOneWidget);
+      await openTool(tester, 'subtitle');
+      expect(isChosen(tester, 'Mati'), isTrue);
     });
 
-    testWidgets('the resolution row names the chosen track', (tester) async {
+    testWidgets('the resolution names the chosen track', (tester) async {
       final (_, session) = await show(tester, qualities: adaptive);
       expect(hasResolutions(session), isTrue);
       session.extras.selectTrack('b');

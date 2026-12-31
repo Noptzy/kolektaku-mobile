@@ -2,9 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:kolektaku/features/detail/episode_row.dart';
+import 'package:kolektaku/features/detail/episode_section.dart';
 import 'package:kolektaku/features/watch/episodes_sheet.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 
+import 'player_settings_support.dart';
 import 'watch_harness.dart';
 
 Future<void> settle(WidgetTester tester) async {
@@ -37,6 +39,7 @@ void main() {
     await harness.open(tester);
     await tester.tap(find.byKey(const Key('fullscreen')));
     await tester.pumpAndSettle();
+    await openMore(tester);
     await tester.tap(find.byKey(const Key('episodes')));
     await tester.pumpAndSettle();
     final list = tester.getRect(find.byKey(const Key('episodes-list')));
@@ -49,8 +52,10 @@ void main() {
   ) async {
     final harness = WatchHarness();
     await harness.open(tester);
+    await openMore(tester);
     expect(find.byKey(const Key('episodes')), findsNothing);
-    expect(find.text('Semua episode'), findsOneWidget);
+    await systemBack(tester);
+    expect(find.byType(EpisodeSection), findsOneWidget);
   });
 
   testWidgets('fullscreen brings the episodes button back', (tester) async {
@@ -58,6 +63,7 @@ void main() {
     await harness.open(tester);
     await tester.tap(find.byKey(const Key('fullscreen')));
     await tester.pumpAndSettle();
+    await openMore(tester);
     expect(find.byKey(const Key('episodes')), findsOneWidget);
   });
 
@@ -68,6 +74,7 @@ void main() {
     await harness.open(tester);
     await tester.tap(find.byKey(const Key('fullscreen')));
     await tester.pumpAndSettle();
+    await openMore(tester);
     await tester.tap(find.byKey(const Key('episodes')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('episodes-list')), findsOneWidget);
@@ -81,6 +88,7 @@ void main() {
     await harness.open(tester);
     await tester.tap(find.byKey(const Key('fullscreen')));
     await tester.pumpAndSettle();
+    await openMore(tester);
     await tester.tap(find.byKey(const Key('episodes')));
     await tester.pumpAndSettle();
     await tester.tap(
@@ -99,7 +107,7 @@ void main() {
     await harness.open(tester);
     await tester.tap(find.byKey(const Key('fullscreen')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('change-server')), findsNothing);
+    await openMore(tester);
     await tester.tap(find.byKey(const Key('episodes')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('episodes-list')), findsOneWidget);
@@ -117,6 +125,9 @@ void main() {
   testWidgets('without an episode list there is no button', (tester) async {
     final harness = WatchHarness(unitCount: 0);
     await harness.open(tester);
+    await tester.tap(find.byKey(const Key('fullscreen')));
+    await tester.pumpAndSettle();
+    await openMore(tester);
     expect(find.byKey(const Key('episodes')), findsNothing);
   });
 }

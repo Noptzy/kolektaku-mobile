@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/data/providers/settings_providers.dart';
 import 'package:kolektaku/features/watch/player/player_session.dart';
@@ -13,6 +14,7 @@ import 'package:kolektaku/features/watch/player/player_settings.dart';
 import '../../widgets/widget_harness.dart';
 import 'fake_engine.dart';
 import 'player_extras_support.dart' show plan;
+import 'watch_harness.dart' show stillMotion;
 
 SubtitleDto sub(String label, String language, {String variant = 'full'}) =>
     SubtitleDto(
@@ -56,7 +58,9 @@ Future<(FakeEngine, PlayerSession)> show(
   List<VideoQuality> qualities = const [],
   SettingPage? audioPage,
   String? audioLabel,
+  Size size = phoneLarge,
 }) async {
+  stillMotion(tester);
   final engine = FakeEngine()..qualityList = qualities;
   final session = PlayerSession(
     engine: engine,
@@ -89,6 +93,7 @@ Future<(FakeEngine, PlayerSession)> show(
       audioLabel: audioLabel,
       settings: settings ?? defaultSettings,
     ),
+    size: size,
   );
   return (engine, session);
 }
