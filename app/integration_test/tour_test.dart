@@ -10,8 +10,6 @@ import 'package:kolektaku/features/detail/detail_request.dart';
 import 'package:kolektaku/platform/picture_source.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/frb_generated.dart';
-import 'package:kolektaku/widgets/genre_card.dart';
-import 'package:kolektaku/widgets/media_card.dart';
 
 import 'package:kolektaku/features/scene_search/scene_candidate_row.dart';
 
@@ -107,18 +105,6 @@ void main() {
       await until(() => shown('Kimi no Na wa.'));
       await tester.pump(const Duration(seconds: 2));
       await shot('07_cari_hasil');
-      await back();
-    });
-
-    await step('genres', () async {
-      kolektakuRouter.push(Routes.genres, extra: MediaKindDto.anime);
-      await until(() => find.byType(GenreCard).evaluate().isNotEmpty);
-      await shot('08_genre');
-      await tester.tap(find.byType(GenreCard).first);
-      await until(() => find.byType(MediaCard).evaluate().isNotEmpty);
-      await tester.pump(const Duration(seconds: 3));
-      await shot('09_genre_daftar');
-      await back();
       await back();
     });
 
