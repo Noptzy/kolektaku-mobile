@@ -1,4 +1,5 @@
 import '../../src/rust/dto/film_detail.dart';
+import '../../src/rust/dto/film_facts.dart';
 import '../../src/rust/dto/films.dart';
 
 class FilmPlan {
@@ -24,30 +25,35 @@ FilmTargetDto? _after(FilmTargetDto watched, List<FilmSeasonDto> seasons) {
   return null;
 }
 
+const _notYet = FilmPlan(label: 'Belum tayang');
+
+bool _isMade(FilmDetailDto detail) => switch (detail.facts.status) {
+  FilmStatusDto.planned || FilmStatusDto.inProduction => false,
+  _ => true,
+};
+
 FilmPlan planFilm(FilmDetailDto detail, List<FilmProgressDto> watched) {
   final reference = detail.card.reference;
   final last = watched.firstOrNull;
+  if (last == null && !_isMade(detail)) return _notYet;
   if (reference.kind == FilmKindDto.movie) {
     final target = _episode(reference, 0, 0);
     final started = last != null && !last.finished;
     return FilmPlan(
-      label: started ? 'Lanjut menonton' : 'Tonton film',
+      label: started ? 'Lanjut menonton' : 'Tonton',
       target: target,
     );
   }
   final first = detail.seasons.firstOrNull;
-  if (first == null) return const FilmPlan(label: 'Belum tayang');
+  if (first == null) return _notYet;
   if (last == null) {
     return FilmPlan(
-      label: 'Tonton episode 1',
+      label: 'Tonton',
       target: _episode(reference, first.number, 1),
     );
   }
   final target = last.finished
       ? _after(last.target, detail.seasons) ?? last.target
       : last.target;
-  return FilmPlan(
-    label: 'Lanjut musim ${target.season} ep ${target.episode}',
-    target: target,
-  );
+  return FilmPlan(label: 'Lanjut episode ${target.episode}', target: target);
 }
