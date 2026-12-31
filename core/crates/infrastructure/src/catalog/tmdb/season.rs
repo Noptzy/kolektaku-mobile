@@ -40,7 +40,11 @@ pub fn with_titles_from(mut season: TmdbSeason, other: TmdbSeason) -> TmdbSeason
             .iter_mut()
             .find(|episode| episode.number == extra.number);
         if let Some(known) = known {
-            known.title = known.title.take().or(extra.title);
+            known.title = known
+                .title
+                .take()
+                .filter(|_| extra.title.is_none())
+                .or(extra.title);
             known.still_url = known.still_url.take().or(extra.still_url);
             known.overview = known.overview.take().or(extra.overview);
         }
@@ -72,15 +76,15 @@ mod tests {
     }
 
     #[test]
-    fn untranslated_placeholder_names_take_the_title_of_the_other_language() {
+    fn names_come_from_the_other_language_and_the_story_stays() {
         let indonesian = read(
             r#"{"season_number":1,"overview":"","episodes":[
-            {"episode_number":1,"name":"Episode 1"},{"episode_number":2,"name":"Pulang"},
-            {"episode_number":3,"name":"Episode 3"}]}"#,
+            {"episode_number":1,"name":"Episode 1"},{"episode_number":2,"name":"Pulang","overview":"Ia pulang."},
+            {"episode_number":3,"name":"Akhir"}]}"#,
         );
         let english = read(
             r#"{"season_number":1,"episodes":[{"episode_number":1,"name":"The Start"},
-            {"episode_number":2,"name":"Going Home"}]}"#,
+            {"episode_number":2,"name":"Going Home","overview":"Home."}]}"#,
         );
         let merged = with_titles_from(indonesian, english);
         let titles: Vec<Option<&str>> = merged
@@ -88,7 +92,11 @@ mod tests {
             .iter()
             .map(|episode| episode.title.as_deref())
             .collect();
-        assert_eq!(titles, vec![Some("The Start"), Some("Pulang"), None]);
+        assert_eq!(
+            titles,
+            vec![Some("The Start"), Some("Going Home"), Some("Akhir")]
+        );
+        assert_eq!(merged.episodes[1].overview.as_deref(), Some("Ia pulang."));
         assert_eq!(merged.overview, None);
     }
 

@@ -5,16 +5,26 @@ pub const ENGLISH: &str = "en-US";
 const IMAGES: &str = "https://image.tmdb.org/t/p";
 const STILL_SIZE: &str = "w300";
 const BACKDROP_SIZE: &str = "w1280";
+const IMAGE_LANGUAGES: &str = "en,null,ja,id";
 
-pub fn title_url(base: &str, target: TmdbRef) -> String {
-    let (folder, id) = match target {
+fn place(target: TmdbRef) -> (&'static str, u64) {
+    match target {
         TmdbRef::Movie(id) => ("movie", id),
         TmdbRef::Show(id) => ("tv", id),
-    };
+    }
+}
+
+pub fn title_url(base: &str, target: TmdbRef) -> String {
+    let (folder, id) = place(target);
     format!(
         "{base}/3/{folder}/{id}?language={INDONESIAN}\
          &append_to_response=videos,watch/providers&include_video_language=id,en,ja"
     )
+}
+
+pub fn images_url(base: &str, target: TmdbRef) -> String {
+    let (folder, id) = place(target);
+    format!("{base}/3/{folder}/{id}/images?include_image_language={IMAGE_LANGUAGES}")
 }
 
 pub fn season_url(base: &str, show: u64, season: u32, language: &str) -> String {
@@ -72,6 +82,10 @@ mod tests {
         assert!(show.starts_with("https://api.themoviedb.org/3/tv/209867?language=id-ID"));
         assert!(show.contains("append_to_response=videos,watch/providers"));
         assert!(title_url(BASE, TmdbRef::Movie(372_058)).contains("/3/movie/372058?"));
+        assert_eq!(
+            images_url(BASE, TmdbRef::Movie(7)),
+            "https://api.themoviedb.org/3/movie/7/images?include_image_language=en,null,ja,id"
+        );
     }
 
     #[test]

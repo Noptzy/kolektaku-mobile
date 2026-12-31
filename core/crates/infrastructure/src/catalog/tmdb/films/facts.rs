@@ -1,7 +1,7 @@
-use domain::film::{FilmCountry, FilmFacts, FilmStatus, UpcomingEpisode};
+use domain::film::{FilmCountry, FilmFacts, FilmFirm, FilmStatus, UpcomingEpisode};
 use serde::Deserialize;
 
-use super::credits::{RawCrew, directors_of};
+use super::makers::{RawCrew, RawFirm, crew_of, directors_of, firms_of};
 use super::ratings::{RawRatings, age_rating_of};
 use crate::catalog::day::{day_number, since_epoch};
 use crate::catalog::tmdb::title::written;
@@ -15,11 +15,11 @@ pub struct RawFacts {
     pub release_date: Option<String>,
     pub last_air_date: Option<String>,
     #[serde(default)]
-    pub created_by: Vec<RawName>,
+    pub created_by: Vec<RawCrew>,
     #[serde(default)]
-    pub networks: Vec<RawName>,
+    pub networks: Vec<RawFirm>,
     #[serde(default)]
-    pub production_companies: Vec<RawName>,
+    pub production_companies: Vec<RawFirm>,
     #[serde(default)]
     pub production_countries: Vec<RawCountry>,
     pub original_language: Option<String>,
@@ -27,11 +27,8 @@ pub struct RawFacts {
     pub next_episode_to_air: Option<RawNext>,
     #[serde(alias = "content_ratings")]
     pub release_dates: Option<RawRatings>,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct RawName {
-    pub name: Option<String>,
+    pub budget: Option<u64>,
+    pub revenue: Option<u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -63,10 +60,8 @@ fn status_of(status: &str) -> Option<FilmStatus> {
     })
 }
 
-fn names(raw: Vec<RawName>) -> Vec<String> {
-    raw.into_iter()
-        .filter_map(|entry| written(entry.name))
-        .collect()
+fn names(raw: impl Iterator<Item = Option<String>>) -> Vec<String> {
+    raw.filter_map(written).collect()
 }
 
 fn country(raw: RawCountry) -> FilmCountry {
@@ -86,24 +81,29 @@ fn upcoming(raw: RawNext) -> Option<UpcomingEpisode> {
 }
 
 pub fn map_facts(raw: RawFacts, crew: Vec<RawCrew>) -> FilmFacts {
-    let mut makers = names(raw.created_by);
+    let mut makers = names(raw.created_by.iter().map(|one| one.name.clone()));
     if makers.is_empty() {
-        makers = directors_of(crew);
+        makers = directors_of(&crew);
     }
-    let mut studios = names(raw.production_companies);
-    studios.truncate(MOST_STUDIOS);
+    let networks = firms_of(&raw.networks, true);
+    let studios = firms_of(&raw.production_companies, false);
+    let named = |firms: &[FilmFirm]| firms.iter().map(|firm| firm.name.clone()).collect();
     FilmFacts {
         status: raw.status.as_deref().and_then(status_of),
         first_day: unix_day(raw.release_date.as_deref()),
         last_day: unix_day(raw.last_air_date.as_deref()),
         makers,
-        networks: names(raw.networks),
-        studios,
+        networks: named(&networks),
+        studios: named(&studios[..studios.len().min(MOST_STUDIOS)]),
         countries: raw.production_countries.into_iter().map(country).collect(),
         language: written(raw.original_language),
         age_rating: raw.release_dates.as_ref().and_then(age_rating_of),
         episode_count: raw.number_of_episodes.filter(|count| *count > 0),
         upcoming: raw.next_episode_to_air.and_then(upcoming),
+        crew: crew_of(raw.created_by, crew),
+        firms: networks.into_iter().chain(studios).collect(),
+        cost: raw.budget.filter(|dollars| *dollars > 0),
+        gross: raw.revenue.filter(|dollars| *dollars > 0),
     }
 }
 
@@ -139,6 +139,12 @@ mod tests {
         };
         assert_eq!(next(r#""1970-01-11""#).unwrap().air_day, 10);
         assert!(next("null").is_none());
+    }
+
+    #[test]
+    fn money_nobody_reported_is_left_out() {
+        let facts = read(r#"{"budget":190000000,"revenue":0}"#);
+        assert_eq!((facts.cost, facts.gross), (Some(190_000_000), None));
     }
 
     #[test]
