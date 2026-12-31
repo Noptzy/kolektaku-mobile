@@ -1,51 +1,17 @@
 use super::accent::AccentColor;
 use super::home_focus::HomeFocus;
+use super::picture::PictureLight;
 use super::quality::QualityPreference;
 use super::reading_look::{ReadingSize, ReadingSpacing};
+use super::reading_page::{ComicDirection, ComicView, ReadingFace, ReadingPaper};
+use super::setting_keys::*;
 use super::subtitle::{
     SubtitleBoxColor, SubtitleBoxOpacity, SubtitleColor, SubtitleEdge, SubtitleLanguage,
     SubtitleSize,
 };
 use super::translation::TranslationLanguage;
+use super::voice::VoiceLanguage;
 use crate::source::SourceId;
-
-const HOME_FOCUS: &str = "setting.home_focus";
-const OLD_PREFERS_ANIME: &str = "setting.prefers_anime";
-const ANIME_SOURCE: &str = "setting.anime_source";
-const SUBTITLE_LANGUAGE: &str = "setting.subtitle_language";
-const SUBTITLE_SIZE: &str = "setting.subtitle_size";
-const SUBTITLE_COLOR: &str = "setting.subtitle_color";
-const SUBTITLE_EDGE: &str = "setting.subtitle_edge";
-const SUBTITLE_BOX_COLOR: &str = "setting.subtitle_box_color";
-const SUBTITLE_BOX_OPACITY: &str = "setting.subtitle_box_opacity";
-const QUALITY: &str = "setting.quality";
-const AUTO_NEXT: &str = "setting.auto_next";
-const AUTO_SKIP: &str = "setting.auto_skip";
-const ACCENT_COLOR: &str = "setting.accent_color";
-const TRANSLATION_LANGUAGE: &str = "setting.translation_language";
-const READING_SIZE: &str = "setting.reading_size";
-const READING_SPACING: &str = "setting.reading_spacing";
-const CONTINUOUS_READING: &str = "setting.continuous_reading";
-
-pub const OLD_SETTING_KEYS: [&str; 1] = [OLD_PREFERS_ANIME];
-pub const SETTING_KEYS: [&str; 16] = [
-    HOME_FOCUS,
-    ANIME_SOURCE,
-    SUBTITLE_LANGUAGE,
-    SUBTITLE_SIZE,
-    SUBTITLE_COLOR,
-    SUBTITLE_EDGE,
-    SUBTITLE_BOX_COLOR,
-    SUBTITLE_BOX_OPACITY,
-    QUALITY,
-    AUTO_NEXT,
-    AUTO_SKIP,
-    ACCENT_COLOR,
-    TRANSLATION_LANGUAGE,
-    READING_SIZE,
-    READING_SPACING,
-    CONTINUOUS_READING,
-];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppSettings {
@@ -65,6 +31,13 @@ pub struct AppSettings {
     pub reading_size: ReadingSize,
     pub reading_spacing: ReadingSpacing,
     pub continuous_reading: bool,
+    pub voice: VoiceLanguage,
+    pub glass_effect: bool,
+    pub comic_view: ComicView,
+    pub comic_direction: ComicDirection,
+    pub reading_face: ReadingFace,
+    pub reading_paper: ReadingPaper,
+    pub picture_light: PictureLight,
 }
 
 impl Default for AppSettings {
@@ -86,6 +59,13 @@ impl Default for AppSettings {
             reading_size: ReadingSize::default(),
             reading_spacing: ReadingSpacing::default(),
             continuous_reading: true,
+            voice: VoiceLanguage::default(),
+            glass_effect: true,
+            comic_view: ComicView::default(),
+            comic_direction: ComicDirection::default(),
+            reading_face: ReadingFace::default(),
+            reading_paper: ReadingPaper::default(),
+            picture_light: PictureLight::default(),
         }
     }
 }
@@ -100,6 +80,10 @@ fn read_flag(text: Option<String>, fallback: bool) -> bool {
         Some("0") => false,
         _ => fallback,
     }
+}
+
+fn chosen<T: Default>(text: Option<String>, parse: impl Fn(&str) -> Option<T>) -> T {
+    text.as_deref().and_then(parse).unwrap_or_default()
 }
 
 impl AppSettings {
@@ -133,6 +117,13 @@ impl AppSettings {
             (READING_SIZE, self.reading_size.key().to_string()),
             (READING_SPACING, self.reading_spacing.key().to_string()),
             (CONTINUOUS_READING, flag(self.continuous_reading)),
+            (VOICE_LANGUAGE, self.voice.key().to_string()),
+            (GLASS_EFFECT, flag(self.glass_effect)),
+            (COMIC_VIEW, self.comic_view.key().to_string()),
+            (COMIC_DIRECTION, self.comic_direction.key().to_string()),
+            (READING_FACE, self.reading_face.key().to_string()),
+            (READING_PAPER, self.reading_paper.key().to_string()),
+            (PICTURE_LIGHT, self.picture_light.key().to_string()),
         ]
     }
 
@@ -147,42 +138,27 @@ impl AppSettings {
                 .and_then(|text| HomeFocus::parse(&text))
                 .unwrap_or_else(|| HomeFocus::from_old_flag(lookup(OLD_PREFERS_ANIME).as_deref())),
             anime_source: source,
-            subtitle_language: lookup(SUBTITLE_LANGUAGE)
-                .and_then(|text| SubtitleLanguage::parse(&text))
-                .unwrap_or(fallback.subtitle_language),
-            subtitle_size: lookup(SUBTITLE_SIZE)
-                .and_then(|text| SubtitleSize::parse(&text))
-                .unwrap_or(fallback.subtitle_size),
-            subtitle_color: lookup(SUBTITLE_COLOR)
-                .and_then(|text| SubtitleColor::parse(&text))
-                .unwrap_or(fallback.subtitle_color),
-            subtitle_edge: lookup(SUBTITLE_EDGE)
-                .and_then(|text| SubtitleEdge::parse(&text))
-                .unwrap_or(fallback.subtitle_edge),
-            subtitle_box_color: lookup(SUBTITLE_BOX_COLOR)
-                .and_then(|text| SubtitleBoxColor::parse(&text))
-                .unwrap_or(fallback.subtitle_box_color),
-            subtitle_box_opacity: lookup(SUBTITLE_BOX_OPACITY)
-                .and_then(|text| SubtitleBoxOpacity::parse(&text))
-                .unwrap_or(fallback.subtitle_box_opacity),
-            quality: lookup(QUALITY)
-                .and_then(|text| QualityPreference::parse(&text))
-                .unwrap_or(fallback.quality),
+            subtitle_language: chosen(lookup(SUBTITLE_LANGUAGE), SubtitleLanguage::parse),
+            subtitle_size: chosen(lookup(SUBTITLE_SIZE), SubtitleSize::parse),
+            subtitle_color: chosen(lookup(SUBTITLE_COLOR), SubtitleColor::parse),
+            subtitle_edge: chosen(lookup(SUBTITLE_EDGE), SubtitleEdge::parse),
+            subtitle_box_color: chosen(lookup(SUBTITLE_BOX_COLOR), SubtitleBoxColor::parse),
+            subtitle_box_opacity: chosen(lookup(SUBTITLE_BOX_OPACITY), SubtitleBoxOpacity::parse),
+            quality: chosen(lookup(QUALITY), QualityPreference::parse),
             auto_next: read_flag(lookup(AUTO_NEXT), fallback.auto_next),
             auto_skip: read_flag(lookup(AUTO_SKIP), fallback.auto_skip),
-            accent: lookup(ACCENT_COLOR)
-                .and_then(|text| AccentColor::parse(&text))
-                .unwrap_or(fallback.accent),
-            translation: lookup(TRANSLATION_LANGUAGE)
-                .and_then(|text| TranslationLanguage::parse(&text))
-                .unwrap_or(fallback.translation),
-            reading_size: lookup(READING_SIZE)
-                .and_then(|text| ReadingSize::parse(&text))
-                .unwrap_or(fallback.reading_size),
-            reading_spacing: lookup(READING_SPACING)
-                .and_then(|text| ReadingSpacing::parse(&text))
-                .unwrap_or(fallback.reading_spacing),
+            accent: chosen(lookup(ACCENT_COLOR), AccentColor::parse),
+            translation: chosen(lookup(TRANSLATION_LANGUAGE), TranslationLanguage::parse),
+            reading_size: chosen(lookup(READING_SIZE), ReadingSize::parse),
+            reading_spacing: chosen(lookup(READING_SPACING), ReadingSpacing::parse),
             continuous_reading: read_flag(lookup(CONTINUOUS_READING), fallback.continuous_reading),
+            voice: chosen(lookup(VOICE_LANGUAGE), VoiceLanguage::parse),
+            glass_effect: read_flag(lookup(GLASS_EFFECT), fallback.glass_effect),
+            comic_view: chosen(lookup(COMIC_VIEW), ComicView::parse),
+            comic_direction: chosen(lookup(COMIC_DIRECTION), ComicDirection::parse),
+            reading_face: chosen(lookup(READING_FACE), ReadingFace::parse),
+            reading_paper: chosen(lookup(READING_PAPER), ReadingPaper::parse),
+            picture_light: chosen(lookup(PICTURE_LIGHT), PictureLight::parse),
         }
     }
 }

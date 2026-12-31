@@ -1,15 +1,19 @@
 use std::collections::HashMap;
 
 use super::accent::AccentColor;
-use super::app_settings::{AppSettings, SETTING_KEYS};
+use super::app_settings::AppSettings;
 use super::home_focus::HomeFocus;
+use super::picture::PictureLight;
 use super::quality::QualityPreference;
 use super::reading_look::{ReadingSize, ReadingSpacing};
+use super::reading_page::{ComicDirection, ComicView, ReadingFace, ReadingPaper};
+use super::setting_keys::SETTING_KEYS;
 use super::subtitle::{
     SubtitleBoxColor, SubtitleBoxOpacity, SubtitleColor, SubtitleEdge, SubtitleLanguage,
     SubtitleSize,
 };
 use super::translation::TranslationLanguage;
+use super::voice::VoiceLanguage;
 use crate::source::SourceId;
 
 fn lookup_of(entries: Vec<(&'static str, String)>) -> impl Fn(&str) -> Option<String> {
@@ -35,6 +39,13 @@ fn changed() -> AppSettings {
         reading_size: ReadingSize::Largest,
         reading_spacing: ReadingSpacing::Loose,
         continuous_reading: false,
+        voice: VoiceLanguage::English,
+        glass_effect: false,
+        comic_view: ComicView::Double,
+        comic_direction: ComicDirection::RightToLeft,
+        reading_face: ReadingFace::Serif,
+        reading_paper: ReadingPaper::Cream,
+        picture_light: PictureLight::Brighter,
     }
 }
 
@@ -43,7 +54,8 @@ fn nothing_stored_means_the_defaults() {
     let settings = AppSettings::from_lookup(|_| None);
     assert_eq!(settings, AppSettings::default());
     assert!(settings.home_focus == HomeFocus::Anime && settings.auto_next && !settings.auto_skip);
-    assert!(settings.continuous_reading);
+    assert!(settings.continuous_reading && settings.glass_effect);
+    assert_eq!(settings.voice, VoiceLanguage::Japanese);
     assert_eq!(settings.anime_source, None);
 }
 
