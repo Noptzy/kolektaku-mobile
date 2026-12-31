@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/app.dart';
 import 'package:kolektaku/app_scope.dart';
@@ -30,7 +31,9 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final label in ['Beranda', 'Cari', 'Koleksi', 'Pengaturan']) {
-      expect(find.text(label), findsWidgets, reason: label);
+      final menu = find.byKey(Key('menu-$label'));
+      expect(menu, findsOneWidget, reason: label);
+      expect(tester.getSemantics(menu).label, contains(label));
     }
   });
 }

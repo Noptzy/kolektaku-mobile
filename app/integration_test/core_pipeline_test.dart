@@ -80,7 +80,7 @@ void main() {
     expect(view.pages.length, greaterThanOrEqualTo(3));
     final status = await firstImageStatus(
       view.pages.first,
-      'https://komiku.org/',
+      'https://komiku.to/',
     );
     expect(status, 200);
   }, timeout: const Timeout(Duration(minutes: 3)));
