@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../core/theme/kolektaku_color_scheme.dart';
+import '../core/theme/kolektaku_text.dart';
 import '../core/theme/kolektaku_tokens.dart';
 import 'pressable.dart';
 import 'squash_group.dart';
@@ -40,14 +42,13 @@ class SegmentSwitch<T> extends StatelessWidget {
     final width = segmentWidth;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: scheme.card,
+        color: scheme.highest,
         borderRadius: Radii.chipShape,
-        border: Border.all(color: scheme.border),
       ),
       child: SquashGroup(
         count: options.length,
         selected: options.indexWhere((option) => option.value == selected),
-        look: SquashLook(color: scheme.primary),
+        look: SquashLook(color: scheme.pick),
         builder: (mark) => Row(
           mainAxisSize: width == null ? MainAxisSize.max : MainAxisSize.min,
           children: [
@@ -92,9 +93,9 @@ class SquashLabel extends StatelessWidget {
       child: Center(
         child: AnimatedDefaultTextStyle(
           duration: Motion.regular,
-          style: theme.textTheme.small.copyWith(
-            color: selected ? scheme.primaryForeground : scheme.mutedForeground,
-            fontWeight: FontWeight.w600,
+          style: theme.textTheme.body.copyWith(
+            color: selected ? scheme.onPick : scheme.mutedForeground,
+            fontWeight: FontWeight.w500,
           ),
           child: Text(label, maxLines: 1),
         ),

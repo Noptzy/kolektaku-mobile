@@ -14,8 +14,8 @@ const _titleLines = 2;
 const topTenCount = 10;
 
 double top10Height(double posterWidth, TextScaler scaler) {
-  final title = scaler.scale(_titleLines * 13 * 1.25).ceilToDouble();
-  final meta = scaler.scale(12 * 1.3).ceilToDouble();
+  final title = scaler.scale(_titleLines * 18).ceilToDouble();
+  final meta = scaler.scale(16).ceilToDouble();
   return posterWidth / Sizes.posterAspect + Spacing.sm + title + 2 + meta + 1;
 }
 
