@@ -15,6 +15,7 @@ class SourceNote extends ConsumerWidget {
     required this.loaded,
     required this.expected,
     required this.canSwitch,
+    this.sides = const EdgeInsets.symmetric(horizontal: Spacing.screenGutter),
   });
 
   final MediaKindDto kind;
@@ -22,6 +23,7 @@ class SourceNote extends ConsumerWidget {
   final int? loaded;
   final int? expected;
   final bool canSwitch;
+  final EdgeInsets sides;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,12 +44,7 @@ class SourceNote extends ConsumerWidget {
     if (line == null && note == null) return const SizedBox.shrink();
     final theme = ShadTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.screenGutter,
-        0,
-        Spacing.screenGutter,
-        Spacing.sm,
-      ),
+      padding: sides.copyWith(bottom: Spacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Spacing.xs,

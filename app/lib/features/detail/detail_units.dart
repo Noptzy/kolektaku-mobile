@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/sources.dart';
 import '../watch/quick/quick_source.dart';
@@ -67,10 +68,7 @@ class UnitsCheckingNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.screenGutter,
-        vertical: Spacing.xs,
-      ),
+      padding: ScreenRoom.of(context).sides.copyWith(top: Spacing.md),
       child: Text(
         'Memeriksa episode baru…',
         key: const Key('units-checking'),
