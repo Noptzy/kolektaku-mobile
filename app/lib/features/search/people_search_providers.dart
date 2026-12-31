@@ -46,7 +46,7 @@ final mangaMatchesProvider = FutureProvider.autoDispose
       try {
         final page = await ref
             .watch(catalogGatewayProvider)
-            .search(MediaKindDto.manga, text, 1);
+            .searchBeside(MediaKindDto.manga, text);
         return page.cards.take(mangaMatchLimit).toList();
       } on Object {
         return const [];
@@ -58,7 +58,7 @@ final novelMatchesProvider = FutureProvider.autoDispose
       try {
         final page = await ref
             .watch(catalogGatewayProvider)
-            .search(MediaKindDto.novel, text, 1);
+            .searchBeside(MediaKindDto.novel, text);
         return page.cards.take(novelMatchLimit).toList();
       } on Object {
         return const [];

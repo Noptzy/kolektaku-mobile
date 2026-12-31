@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/profile_summary.dart';
@@ -25,10 +26,7 @@ class PersonRow extends StatelessWidget {
       label: person.name,
       minSize: Sizes.touchTarget,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.screenGutter,
-          vertical: Spacing.sm,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
         child: Row(
           spacing: Spacing.md,
           children: [
@@ -64,7 +62,7 @@ class PersonRow extends StatelessWidget {
               ),
             ),
             Icon(
-              LucideIcons.chevronRight,
+              AppIcons.right,
               size: 18,
               color: theme.colorScheme.mutedForeground,
             ),

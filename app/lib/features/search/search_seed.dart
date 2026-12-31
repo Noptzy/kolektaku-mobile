@@ -6,6 +6,7 @@ import '../../core/routes.dart';
 import '../../src/rust/dto/media.dart';
 import 'search_facets.dart';
 import 'search_filters.dart';
+import 'search_scope.dart';
 
 class SearchSeed {
   const SearchSeed({
@@ -15,8 +16,19 @@ class SearchSeed {
     this.format = SearchFormat.all,
     this.airing = SearchAiring.all,
     this.origin = SearchOrigin.all,
-  });
+  }) : only = null;
 
+  SearchSeed.kindOnly(SearchScope scope)
+    : this._only(scope, scope.media ?? MediaKindDto.anime);
+
+  const SearchSeed._only(this.only, this.kind)
+    : query = '',
+      genre = null,
+      format = SearchFormat.all,
+      airing = SearchAiring.all,
+      origin = SearchOrigin.all;
+
+  final SearchScope? only;
   final MediaKindDto kind;
   final String query;
   final String? genre;

@@ -1,11 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/theme/kolektaku_tokens.dart';
-import '../../widgets/pressable.dart';
+import '../../core/theme/kolektaku_text.dart';
+import 'search_bar_icon.dart';
 
-const _fillAlpha = 0.12;
-const _ringAlpha = 0.55;
 const _badgeSize = 18.0;
 
 String filterButtonLabel(int count) =>
@@ -25,51 +23,23 @@ class SearchFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = ShadTheme.of(context).colorScheme;
     final active = count > 0;
-    return Pressable(
-      onTap: onTap,
-      label: filterButtonLabel(count),
-      minSize: Sizes.touchTarget,
-      child: SizedBox.square(
-        dimension: Sizes.touchTarget,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            AnimatedContainer(
-              duration: Motion.quick,
-              decoration: BoxDecoration(
-                color: active
-                    ? Color.alphaBlend(
-                        scheme.primary.withValues(alpha: _fillAlpha),
-                        scheme.card,
-                      )
-                    : scheme.card,
-                borderRadius: BorderRadius.circular(Radii.poster),
-                border: Border.all(
-                  color: active
-                      ? scheme.primary.withValues(alpha: _ringAlpha)
-                      : scheme.border,
-                ),
-              ),
-              child: Center(
-                child: Icon(
-                  LucideIcons.slidersHorizontal,
-                  size: 20,
-                  color: active
-                      ? scheme.primary
-                      : scheme.foreground.withValues(alpha: 0.8),
-                ),
-              ),
-            ),
-            if (active)
-              Positioned(
-                top: -6,
-                right: -6,
-                child: ExcludeSemantics(child: _Badge(count: count)),
-              ),
-          ],
+    return Stack(
+      children: [
+        SearchBarIcon(
+          icon: LucideIcons.slidersHorizontal,
+          label: filterButtonLabel(count),
+          color: active ? scheme.primary : null,
+          onTap: onTap,
         ),
-      ),
+        if (active)
+          Positioned(
+            top: 4,
+            right: 4,
+            child: IgnorePointer(
+              child: ExcludeSemantics(child: _Badge(count: count)),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -81,22 +51,18 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = ShadTheme.of(context).colorScheme;
+    final theme = ShadTheme.of(context);
+    final scheme = theme.colorScheme;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.primary,
-        shape: BoxShape.circle,
-        border: Border.all(color: scheme.background, width: 2),
-      ),
+      decoration: BoxDecoration(color: scheme.primary, shape: BoxShape.circle),
       child: SizedBox.square(
         dimension: _badgeSize,
-        child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
           child: Text(
             '$count',
             key: const Key('filter-badge'),
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
+            style: theme.textTheme.badge.copyWith(
               color: scheme.primaryForeground,
             ),
           ),
