@@ -48,7 +48,7 @@ impl BeamcubePlayer {
             .map_err(|_| SourceError::MarkupChanged("film availability changed".into()))
     }
 
-    async fn subtitles(&self, target: FilmTarget, imdb: Option<&str>) -> Vec<SubtitleTrack> {
+    async fn tracks(&self, target: FilmTarget, imdb: Option<&str>) -> Vec<SubtitleTrack> {
         let Some(imdb) = imdb.filter(|id| id.chars().all(|sign| sign.is_ascii_alphanumeric()))
         else {
             return Vec::new();
@@ -77,7 +77,7 @@ impl BeamcubePlayer {
             .ok_or_else(|| SourceError::Unavailable("film player address".into()))?;
         Ok(EmbedPlayback {
             page,
-            subtitles: self.subtitles(target, known.imdb.as_deref()).await,
+            subtitles: self.tracks(target, known.imdb.as_deref()).await,
         })
     }
 }
@@ -85,5 +85,17 @@ impl BeamcubePlayer {
 impl FilmPlayer for BeamcubePlayer {
     fn open(&self, target: FilmTarget) -> BoxFuture<'_, Result<EmbedPlayback, SourceError>> {
         Box::pin(self.playback(target))
+    }
+
+    fn subtitles(&self, target: FilmTarget) -> BoxFuture<'_, Vec<SubtitleTrack>> {
+        Box::pin(async move {
+            if !self.settings.enabled {
+                return Vec::new();
+            }
+            match self.availability(target).await {
+                Ok(known) => self.tracks(target, known.imdb.as_deref()).await,
+                Err(_) => Vec::new(),
+            }
+        })
     }
 }

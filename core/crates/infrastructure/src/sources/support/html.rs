@@ -13,25 +13,6 @@ pub fn text_of(element: ElementRef) -> String {
     element.text().collect()
 }
 
-pub fn text_excluding(element: ElementRef, tag: &str) -> String {
-    element
-        .descendants()
-        .filter_map(|node| {
-            let text = node.value().as_text()?;
-            let excluded = node
-                .ancestors()
-                .take_while(|ancestor| ancestor.id() != element.id())
-                .any(|ancestor| {
-                    ancestor
-                        .value()
-                        .as_element()
-                        .is_some_and(|inner| inner.name() == tag)
-                });
-            (!excluded).then(|| text.to_string())
-        })
-        .collect()
-}
-
 pub fn known_text(value: &str) -> Option<String> {
     let text = collapse(value);
     (!text.is_empty() && text != "?").then_some(text)
@@ -103,13 +84,6 @@ mod tests {
         assert_eq!(first_number("Ep 12 / 24"), Some(12.0));
         assert_eq!(first_number("Ep 7."), Some(7.0));
         assert_eq!(first_number("no digits"), None);
-    }
-
-    #[test]
-    fn text_excluding_skips_the_text_inside_the_named_tag_only() {
-        let html = Html::parse_fragment("<p><b>Manga</b> Horor <i>x<b>y</b></i></p>");
-        let paragraph = html.select(&Selector::parse("p").unwrap()).next().unwrap();
-        assert_eq!(collapse(&text_excluding(paragraph, "b")), "Horor x");
     }
 
     #[test]

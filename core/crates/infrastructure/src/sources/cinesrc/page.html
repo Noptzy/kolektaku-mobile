@@ -14,6 +14,7 @@ const origin = "{{origin}}";
 const names = { ready: "ready", play: "play", pause: "pause", seeked: "seeked", timeupdate: "time", ended: "ended", error: "error" };
 const frame = document.getElementById("player");
 const tell = (...values) => window.flutter_inappwebview.callHandler("embed", ...values);
+let followed = null;
 const send = (command, args) => frame.contentWindow.postMessage({ type: "cinesrc:command", command, args: args || [] }, origin);
 const ask = (wish) => frame.contentWindow.postMessage({ player: "kolektaku", ...wish }, origin);
 window.addEventListener("message", (event) => {
@@ -21,20 +22,32 @@ const data = event.data;
 if (event.source !== frame.contentWindow || event.origin !== origin || !data) return;
 if (data.player === "kolektaku") {
 if (data.event === "lines") return tell("lines", data.label, data.lines);
+if (data.event === "shift") {
+if (followed && followed.label === data.label) Object.assign(followed, { by: data.by, pick: data.pick });
+return tell("shift", data.label, data.by, data.pick);
+}
 return tell(data.event, data.items);
 }
 if (typeof data.type !== "string" || !data.type.startsWith("cinesrc:")) return;
 const name = names[data.type.slice(8)];
+if (name === "ready" && followed) ask({ follow: followed });
 if (name) tell(name, data.currentTime || 0, data.duration || 0);
 });
+const shine = (light) => { for (let one = 0; one < window.frames.length; one += 1) window.frames[one].postMessage({ player: "kolektaku", light }, "*"); };
 window.embed = {
+light: shine,
 open: (seconds) => { frame.src = address + "&t=" + Math.max(0, Math.floor(seconds)); },
 play: () => send("play"),
 pause: () => send("pause"),
 seek: (seconds) => send("seek", [seconds]),
 speed: (rate) => send("setPlaybackRate", [rate]),
 quality: (height) => ask({ quality: height }),
+voice: (language) => ask({ voice: language }),
 subtitle: (label) => ask({ subtitle: label }),
+follow: (label, versions, by) => {
+followed = { label, versions, by, pick: 0 };
+ask({ follow: followed });
+},
 };
 })();
 </script>

@@ -85,3 +85,20 @@ async fn a_switched_off_player_asks_nothing() {
     assert!(matches!(answer, Err(SourceError::Unavailable(_))));
     assert!(http.requests().is_empty());
 }
+
+#[tokio::test]
+async fn subtitles_can_be_asked_for_without_opening_the_player() {
+    let script = |second| {
+        Arc::new(FakeHttp::scripted(vec![
+            Ok(known("movie.json")),
+            Ok(second),
+        ]))
+    };
+    let http = script(known("subtitles.json"));
+    let player = BeamcubePlayer::new(http.clone(), DEFAULTS.settings());
+    assert_eq!(player.subtitles(dune()).await.len(), 6);
+    let mut settings = DEFAULTS.settings();
+    settings.enabled = false;
+    let off = BeamcubePlayer::new(http, settings);
+    assert!(off.subtitles(dune()).await.is_empty());
+}

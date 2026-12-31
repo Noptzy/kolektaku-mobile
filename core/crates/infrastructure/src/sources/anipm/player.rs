@@ -88,6 +88,13 @@ mod tests {
     }
 
     #[test]
+    fn only_the_player_frame_is_shown_never_a_frame_laid_over_it() {
+        let script = open(false).page.frame_script;
+        assert!(script.contains("iframe[src*='/embed/']"));
+        assert!(!script.contains("\"iframe\""));
+    }
+
+    #[test]
     fn the_wanted_start_beats_the_place_the_source_remembers() {
         let html = open(false).page.html;
         assert!(html.contains("wanted = Math.max(0, Math.floor(seconds))"));

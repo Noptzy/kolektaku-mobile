@@ -8,6 +8,7 @@ if (!video) return null;
 return Array.from(video.textTracks).find((track) => track.mode !== "disabled" && track.cues && track.cues.length > 0);
 };
 setInterval(() => {
+if (window.kolektakuPicking) return;
 const track = shown();
 if (!track) return;
 const now = track.label + "|" + track.cues.length;
