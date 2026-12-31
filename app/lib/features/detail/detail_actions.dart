@@ -1,20 +1,15 @@
-import 'dart:io' show Platform;
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/routes.dart';
 import '../../data/providers/gateway_providers.dart';
-import '../../platform/notifier.dart';
 import '../../platform/trailer_embed.dart';
-import '../notifications/permission_flow.dart';
 import '../../platform/url_opener.dart';
 import '../../src/rust/dto/credits.dart';
-import '../../src/rust/dto/library.dart';
 import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/sources.dart';
+import '../library/save_title.dart';
 import '../profile/profile_request.dart';
 import '../novel_reader/novel_request.dart';
 import '../reader/read_request.dart';
@@ -89,34 +84,18 @@ class DetailActions {
     await play(unit, startAt: plan.startAt, source: source);
   }
 
-  Future<void> toggleFavorite() async {
-    final favorite = FavoriteDto(
-      reference: request.reference,
-      kind: request.kind,
-      title: info.title,
-      coverUrl: info.coverUrl,
-      addedAtSecs: BigInt.from(DateTime.now().millisecondsSinceEpoch ~/ 1000),
-    );
-    final added = await ref
-        .read(libraryGatewayProvider)
-        .toggleFavorite(favorite);
-    ref.invalidate(isFavoriteProvider(request));
-    if (added && Platform.isAndroid && context.mounted) {
-      await askOnFirstFavorite(context, LocalNotifier());
-    }
-    if (!context.mounted) return;
-    ShadToaster.of(context).show(
-      ShadToast(
-        description: Text(
-          added ? 'Ditambahkan ke favorit.' : 'Dihapus dari favorit.',
-        ),
-      ),
-    );
-  }
+  Future<void> toggleFavorite() => toggleSaved(
+    context,
+    ref,
+    request.saved,
+    name: info.title,
+    coverUrl: info.coverUrl,
+    facts: (score: info.score, year: info.year, format: info.format),
+  );
 
   Future<void> openTrailer(TrailerDto trailer) async {
     if (trailerEmbedUrl(trailer.site, trailer.videoId) != null) {
-      await showTrailerSheet(context, trailer);
+      await showTrailer(context, trailer, title: info.title);
       return;
     }
     final url = trailerUrl(trailer.site, trailer.videoId);

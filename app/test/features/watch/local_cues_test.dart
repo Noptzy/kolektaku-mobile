@@ -110,8 +110,6 @@ void main() {
       expect(typeOf('/storage/emulated/0/Movies/ep.mkv'), DataSourceType.file);
       expect(typeOf('file:///data/ep.mkv'), DataSourceType.file);
       expect(typeOf('https://cdn.test/ep.m3u8'), DataSourceType.network);
-      expect(isLocalMedia('content://a'), isTrue);
-      expect(isLocalMedia('https://a'), isFalse);
     },
   );
 }

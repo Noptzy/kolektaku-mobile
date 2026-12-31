@@ -6,6 +6,7 @@ import '../../core/routes.dart';
 import '../../data/providers/download_providers.dart';
 import '../../data/providers/home_providers.dart';
 import '../../data/providers/library_providers.dart';
+import '../../platform/device_kind.dart';
 import '../../src/rust/dto/downloads.dart';
 import '../collection/confirm_sheet.dart';
 import '../watch/watch_request.dart';
@@ -34,7 +35,7 @@ Future<void> playDownload(
       context,
       title: 'File tidak ditemukan',
       message:
-          'File episode ini sudah tidak ada di HP, mungkin terhapus atau '
+          'File episode ini sudah tidak ada di $deviceName, mungkin terhapus atau '
           'dipindah. Hapus dari daftar unduhan?',
       confirmLabel: 'Hapus dari daftar',
     );

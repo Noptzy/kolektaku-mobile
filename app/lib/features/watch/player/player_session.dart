@@ -11,14 +11,15 @@ import 'player_extras.dart';
 import 'progress_throttle.dart';
 import 'resume_point.dart';
 import 'retry_plan.dart';
+import 'speed_hold.dart';
+import 'stall_watch.dart';
 import 'stream_recovery.dart';
 import 'video_quality.dart';
 
 export 'retry_plan.dart';
+export 'speed_hold.dart' show holdSpeed;
 
 typedef Refetch = Future<ResolvedStream> Function();
-const holdSpeed = 2.0;
-
 typedef ProgressSink = void Function(Duration position, Duration length);
 
 class PlayerSession {
@@ -61,6 +62,10 @@ class PlayerSession {
     plan: plan,
     reopen: _reopen,
   );
+  late final StallWatch _stall = StallWatch(
+    limit: plan.stallLimit,
+    onStall: () => _recover('Video berhenti dimuat'),
+  );
   bool _closed = false;
 
   ValueListenable<bool> get waiting => _recovery.waiting;
@@ -70,7 +75,8 @@ class PlayerSession {
   Future<void> start(Duration startAt) async {
     quality.value = preferredSourceIndex(sources, settings.quality);
     _resume.aim(startAt);
-    extras.load(_stream.set);
+    lightControlOf(engine)?.setLight(settings.pictureLight);
+    extras.load(_stream.set, spare: _stream.spare);
     engine.snapshot.addListener(_onSnapshot);
     await _open(startAt);
   }
@@ -87,6 +93,7 @@ class PlayerSession {
 
   void _onSnapshot() {
     final snapshot = engine.snapshot.value;
+    _stall.observe(snapshot);
     if (snapshot.failure != null) {
       _recover(snapshot.failure!);
       return;
@@ -113,7 +120,7 @@ class PlayerSession {
     final resumeAt = _resume.resolve(engine.snapshot.value.position);
     _stream = await _refetch();
     if (_closed) return;
-    extras.load(_stream.set);
+    extras.load(_stream.set, spare: _stream.spare);
     quality.value = quality.value.clamp(0, sources.length - 1);
     failure.value = null;
     await _open(resumeAt);
@@ -123,6 +130,11 @@ class PlayerSession {
     failure.value = null;
     _recovery.forgive();
     await _recover('retry');
+  }
+
+  Future<void> comeBack() async {
+    if (_recovery.busy) return _recovery.forgive();
+    if (failure.value != null || engine.snapshot.value.buffering) await retry();
   }
 
   Future<void> togglePlay() =>
@@ -155,18 +167,11 @@ class PlayerSession {
 
   Future<void> setSpeed(double speed) => engine.setSpeed(speed);
 
-  double? _speedBeforeHold;
+  late final SpeedHold _hold = SpeedHold(engine);
 
-  Future<void> holdFast() {
-    _speedBeforeHold ??= engine.snapshot.value.speed;
-    return engine.setSpeed(holdSpeed);
-  }
+  Future<void> holdFast() => _hold.start();
 
-  Future<void> releaseFast() {
-    final before = _speedBeforeHold;
-    _speedBeforeHold = null;
-    return before == null ? Future.value() : engine.setSpeed(before);
-  }
+  Future<void> releaseFast() => _hold.end();
 
   Future<void> selectQuality(int index) async {
     if (index == quality.value || index < 0 || index >= sources.length) return;
@@ -184,6 +189,7 @@ class PlayerSession {
       _onProgress?.call(snapshot.position, snapshot.duration);
     }
     engine.snapshot.removeListener(_onSnapshot);
+    _stall.stop();
     await engine.dispose();
     extras.dispose();
     quality.dispose();

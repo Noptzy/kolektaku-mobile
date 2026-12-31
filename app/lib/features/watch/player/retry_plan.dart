@@ -3,7 +3,7 @@ const waitingNotice = 'Menunggu data torrent…';
 const tryingNotice = 'Sumber belum merespons, masih dicoba lagi…';
 
 const _patientWaits = [
-  Duration(seconds: 1),
+  Duration.zero,
   Duration(seconds: 2),
   Duration(seconds: 4),
   Duration(seconds: 5),
@@ -20,9 +20,13 @@ class RetryPlan {
     this.onlyOnceWatched = false,
     this.noticeUntilPlaying = false,
     this.notice,
+    this.stallLimit,
   });
 
-  static const once = RetryPlan(waits: [Duration.zero]);
+  static const once = RetryPlan(
+    waits: [Duration.zero],
+    stallLimit: Duration(seconds: 25),
+  );
 
   static const torrent = RetryPlan(
     waits: [retryWait],
@@ -48,6 +52,7 @@ class RetryPlan {
   final bool onlyOnceWatched;
   final bool noticeUntilPlaying;
   final String? notice;
+  final Duration? stallLimit;
 
   Duration? waitBefore(int attempt, {required bool watched}) {
     if (onlyOnceWatched && !watched) return null;

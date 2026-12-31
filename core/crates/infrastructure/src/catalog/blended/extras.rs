@@ -14,15 +14,15 @@ use crate::catalog::title_links::{
 use crate::catalog::tmdb::{TmdbClient, TmdbRef, TmdbSeason, TmdbTitle};
 use crate::http::HttpClient;
 
-const HOUR_SECS: u64 = 60 * 60;
-const DAY_SECS: u64 = 24 * HOUR_SECS;
+pub(super) const HOUR_SECS: u64 = 60 * 60;
+pub(super) const DAY_SECS: u64 = 24 * HOUR_SECS;
 const LANES: usize = 16;
 
 pub struct CatalogExtras {
-    tmdb: Arc<TmdbClient>,
+    pub(super) tmdb: Arc<TmdbClient>,
     mal: Arc<MalClient>,
-    pages: Arc<dyn HttpClient>,
-    memory: CatalogMemory,
+    pub(super) pages: Arc<dyn HttpClient>,
+    pub(super) memory: CatalogMemory,
     lanes: [Mutex<()>; LANES],
 }
 
@@ -36,7 +36,7 @@ async fn recall_season(
     show: u64,
     number: u32,
 ) -> Result<TmdbSeason, SourceError> {
-    let key = format!("tmdb-season:scored:{show}:{number}");
+    let key = format!("tmdb-season:named:{show}:{number}");
     let fetch = tmdb.season(show, number);
     memory.recall(&key, |_| 6 * HOUR_SECS, fetch).await
 }
@@ -65,7 +65,7 @@ impl CatalogExtras {
         self.mal.is_on()
     }
 
-    async fn mapping(&self, id: u64) -> Result<TitleMapping, SourceError> {
+    pub(super) async fn mapping(&self, id: u64) -> Result<TitleMapping, SourceError> {
         let fetch = async {
             let body = fetch_mappings(self.pages.as_ref(), id).await?;
             parse_mapping(&body)
@@ -75,7 +75,11 @@ impl CatalogExtras {
         self.memory.recall(&key, |_| 6 * HOUR_SECS, fetch).await
     }
 
-    async fn link(&self, id: u64, map: &TitleMapping) -> Result<Option<TmdbRef>, SourceError> {
+    pub(super) async fn link(
+        &self,
+        id: u64,
+        map: &TitleMapping,
+    ) -> Result<Option<TmdbRef>, SourceError> {
         let key = format!("tmdb-link:{id}");
         let fetch = resolve_tmdb(&self.tmdb, map);
         self.memory.recall(&key, link_ttl, fetch).await
@@ -97,7 +101,7 @@ impl CatalogExtras {
         answers.into_iter().filter_map(Result::ok).collect()
     }
 
-    async fn searched(&self, id: u64, hint: Option<&TitleHint>) -> Option<TmdbRef> {
+    pub(super) async fn searched(&self, id: u64, hint: Option<&TitleHint>) -> Option<TmdbRef> {
         let key = format!("tmdb-search:{id}");
         let Some(hint) = hint else {
             return self.memory.remembered(&key).await?;

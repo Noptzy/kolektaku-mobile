@@ -19,11 +19,13 @@ class _Rig {
   final engine = FakeEngine();
   final asked = <(double, bool)>[];
   bool wanted = true;
+  bool english = false;
   Object? problem;
 
   late final loader = QuickEpisodeLoader(
     rest: harness.loader,
     wanted: () => wanted,
+    dubbed: () => english,
     counted: () async => units(3, source: quickSource).units,
     engine: (_) => engine,
     troubled: TtlCache(lifetime: const Duration(minutes: 1)),
@@ -58,6 +60,13 @@ void main() {
     await rig.loader.refresh(dub);
     expect(rig.asked, [(1, false), (1, true), (1, true)]);
     expect(await rig.loader.unitsOrEmpty(reference), hasLength(3));
+  });
+
+  test('the voice chosen in the settings comes first', () async {
+    final rig = _Rig()..english = true;
+    final loaded = await rig.load();
+    expect(rig.asked, [(1, true)]);
+    expect(loaded.serverId, 'dub');
   });
 
   test('a chosen source, a half episode and a refusal go around it', () async {

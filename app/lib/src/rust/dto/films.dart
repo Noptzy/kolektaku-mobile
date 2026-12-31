@@ -11,15 +11,23 @@ class FilmCardDto {
   final FilmRefDto reference;
   final String title;
   final String? posterUrl;
+  final String? posterHdUrl;
+  final String? backdropUrl;
   final int? year;
   final double? score;
+  final String? overview;
+  final List<String> genres;
 
   const FilmCardDto({
     required this.reference,
     required this.title,
     this.posterUrl,
+    this.posterHdUrl,
+    this.backdropUrl,
     this.year,
     this.score,
+    this.overview,
+    required this.genres,
   });
 
   @override
@@ -27,8 +35,12 @@ class FilmCardDto {
       reference.hashCode ^
       title.hashCode ^
       posterUrl.hashCode ^
+      posterHdUrl.hashCode ^
+      backdropUrl.hashCode ^
       year.hashCode ^
-      score.hashCode;
+      score.hashCode ^
+      overview.hashCode ^
+      genres.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -38,8 +50,12 @@ class FilmCardDto {
           reference == other.reference &&
           title == other.title &&
           posterUrl == other.posterUrl &&
+          posterHdUrl == other.posterHdUrl &&
+          backdropUrl == other.backdropUrl &&
           year == other.year &&
-          score == other.score;
+          score == other.score &&
+          overview == other.overview &&
+          genres == other.genres;
 }
 
 enum FilmKindDto { movie, series }

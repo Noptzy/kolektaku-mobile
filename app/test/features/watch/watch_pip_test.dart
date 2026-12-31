@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:kolektaku/features/watch/watch_heading.dart';
+
 import 'watch_harness.dart';
 
 void main() {
@@ -42,14 +44,16 @@ void main() {
     expect(find.byKey(const Key('play-pause')), findsOneWidget);
     harness.pip.modes.add(true);
     await tester.pump();
+    await tester.pump();
     expect(find.byKey(const Key('fake-video')), findsOneWidget);
     expect(find.byKey(const Key('play-pause')), findsNothing);
     expect(find.byKey(const Key('zone-forward')), findsNothing);
-    expect(find.byKey(const Key('change-server')), findsNothing);
+    expect(find.byType(WatchHeading), findsNothing);
     harness.pip.modes.add(false);
     await tester.pump();
+    await tester.pump();
     expect(find.byKey(const Key('play-pause')), findsOneWidget);
-    expect(find.byKey(const Key('change-server')), findsOneWidget);
+    expect(find.byType(WatchHeading), findsOneWidget);
   });
 
   testWidgets('leaving the screen disarms picture in picture', (tester) async {

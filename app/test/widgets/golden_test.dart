@@ -83,11 +83,6 @@ void main() {
           const Column(
             children: [
               GallerySection(
-                title: 'Genre',
-                titleInset: Spacing.screenGutter,
-                child: GenreSamples(),
-              ),
-              GallerySection(
                 title: 'Memuat',
                 titleInset: Spacing.screenGutter,
                 child: SkeletonSamples(),

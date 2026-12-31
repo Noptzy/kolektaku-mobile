@@ -91,10 +91,10 @@ void main() {
     ) async {
       final rig = fetching();
       await rig.page(tester);
-      await tester.tap(find.byKey(const Key('update-check')));
+      await tester.tap(find.byKey(const Key('release-update')));
       await tester.pumpAndSettle();
       expect(rig.gateway.downloads, ['/cache']);
-      expect(find.byKey(const Key('update-install')), findsWidgets);
+      expect(find.text('Pasang'), findsWidgets);
     });
   });
 

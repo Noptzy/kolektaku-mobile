@@ -18,6 +18,19 @@ impl From<&Cue> for CueDto {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SubtitleVersionDto {
+    pub cues: Vec<CueDto>,
+}
+
+impl From<&[Cue]> for SubtitleVersionDto {
+    fn from(lines: &[Cue]) -> Self {
+        Self {
+            cues: lines.iter().map(CueDto::from).collect(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CuePlanDto {
     pub cues: Vec<CueDto>,
     pub translated: bool,

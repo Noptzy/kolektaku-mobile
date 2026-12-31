@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../platform/connectivity.dart';
+import '../../platform/device_kind.dart';
 import 'gateway_providers.dart';
 
 final connectivityProvider = Provider<Connectivity>(
-  (ref) => const ChannelConnectivity(),
+  (ref) => deviceConnectivity(),
 );
 
 final platformOnlineProvider = StreamProvider<bool>(
@@ -68,6 +69,6 @@ final networkTroubleProvider = NotifierProvider<NetworkTrouble, bool>(
 
 final offlineProvider = Provider<bool>((ref) {
   if (ref.watch(offlineModeProvider)) return true;
-  if (ref.watch(platformOnlineProvider).value == false) return true;
-  return ref.watch(networkTroubleProvider);
+  final online = ref.watch(platformOnlineProvider).value;
+  return online == null ? ref.watch(networkTroubleProvider) : !online;
 });

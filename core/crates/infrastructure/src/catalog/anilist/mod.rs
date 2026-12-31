@@ -3,6 +3,7 @@ mod catalog;
 mod catalog_support;
 mod covers;
 mod discover;
+mod family_name;
 mod format_lookup;
 mod format_scope;
 mod graphql;
@@ -16,9 +17,12 @@ mod profile_queries;
 mod queries;
 mod request_cost;
 mod sanitize;
+mod schedule;
 mod schema;
 mod search_request;
 mod season;
+mod season_chain;
+mod season_links;
 mod title_cache;
 
 #[cfg(test)]
@@ -50,7 +54,11 @@ mod format_lookup_tests;
 #[cfg(test)]
 mod grouped_lists_tests;
 #[cfg(test)]
+mod schedule_tests;
+#[cfg(test)]
 mod scope_tests;
+#[cfg(test)]
+mod season_chain_tests;
 #[cfg(test)]
 mod title_cache_tests;
 

@@ -8,6 +8,7 @@ import 'package:kolektaku/features/films/film_watch_progress.dart';
 import 'package:kolektaku/features/watch/watch_labels.dart';
 import 'package:kolektaku/features/watch/watch_request.dart';
 import 'package:kolektaku/src/rust/dto/film_detail.dart';
+import 'package:kolektaku/src/rust/dto/film_facts.dart';
 import 'package:kolektaku/src/rust/dto/films.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 
@@ -27,6 +28,7 @@ FilmDetailDto _detail(
   facts: noFacts,
   cast: const [],
   related: const [],
+  links: const [],
 );
 
 WatchRequest _request(FilmRefDto film, {int season = 0, double episode = 1}) =>
@@ -41,20 +43,20 @@ WatchRequest _request(FilmRefDto film, {int season = 0, double episode = 1}) =>
 void main() {
   group('planFilm', () {
     test('a movie starts or goes on', () {
-      expect(planFilm(_detail(dune), const []).label, 'Tonton film');
+      expect(planFilm(_detail(dune), const []).label, 'Tonton');
       expect(
         planFilm(_detail(dune), [watchedFilm(dune)]).label,
         'Lanjut menonton',
       );
       expect(
         planFilm(_detail(dune), [watchedFilm(dune, finished: true)]).label,
-        'Tonton film',
+        'Tonton',
       );
     });
 
     test('a series goes to the next episode and the next season', () {
       final detail = _detail(breakingBad, [_season(1, 7), _season(2, 13)]);
-      expect(planFilm(detail, const []).label, 'Tonton episode 1');
+      expect(planFilm(detail, const []).label, 'Tonton');
       FilmPlan after(int season, int episode, {bool finished = true}) =>
           planFilm(detail, [
             watchedFilm(
@@ -64,10 +66,38 @@ void main() {
               finished: finished,
             ),
           ]);
-      expect(after(1, 3, finished: false).label, 'Lanjut musim 1 ep 3');
-      expect(after(1, 3).label, 'Lanjut musim 1 ep 4');
-      expect(after(1, 7).label, 'Lanjut musim 2 ep 1');
-      expect(after(2, 13).label, 'Lanjut musim 2 ep 13');
+      expect(after(1, 3, finished: false).label, 'Lanjut episode 3');
+      expect(after(1, 3).label, 'Lanjut episode 4');
+      expect(after(1, 7).target!.season, 2);
+      expect(after(1, 7).label, 'Lanjut episode 1');
+      expect(after(2, 13).label, 'Lanjut episode 13');
+    });
+
+    test('a film still being made has nothing to play', () {
+      FilmDetailDto made(FilmStatusDto status) => FilmDetailDto(
+        card: filmNamed('Judul', dune),
+        overview: '',
+        genres: const [],
+        seasons: const [],
+        facts: FilmFactsDto(
+          status: status,
+          crew: const [],
+          firms: const [],
+          makers: const [],
+          networks: const [],
+          studios: const [],
+          countries: const [],
+        ),
+        cast: const [],
+        related: const [],
+        links: const [],
+      );
+      expect(planFilm(made(FilmStatusDto.planned), const []).target, isNull);
+      final making = made(FilmStatusDto.inProduction);
+      expect(planFilm(making, const []).target, isNull);
+      expect(planFilm(making, [watchedFilm(dune)]).target, isNotNull);
+      final out = made(FilmStatusDto.released);
+      expect(planFilm(out, const []).target, isNotNull);
     });
 
     test('a series without seasons has nothing to play', () {
@@ -81,6 +111,7 @@ void main() {
     expect(unitTag(_request(dune), 1), 'Film');
     expect(unitTag(_request(breakingBad, season: 2), 5), startsWith('Musim 2'));
     expect(filmSeasonLabel(_season(1, 7, 'Season 1')), 'Musim 1');
+    expect(filmSeasonLabel(_season(2, 8, 'Musim ke 2')), 'Musim 2');
     expect(filmSeasonLabel(_season(3, 7, 'Akhir')), 'Musim 3: Akhir');
     expect(formatLength(167), '2 jam 47 menit');
     expect(formatLength(120), '2 jam');
@@ -93,8 +124,6 @@ void main() {
       watchedFilm(breakingBad, season: 2, episode: 4),
     ];
     expect(seasonProgress(watched, 2).keys, [4.0]);
-    expect(filmShare(watched.first), 0.1);
-    expect(waitingCard(watched.first).latestLabel, 'Musim 1 · Ep 2');
   });
 
   group('FilmLoader', () {

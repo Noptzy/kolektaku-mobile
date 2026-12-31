@@ -13,6 +13,9 @@ class FavoriteDto {
   final MediaKindDto kind;
   final String title;
   final String? coverUrl;
+  final double? score;
+  final int? year;
+  final String? format;
   final BigInt addedAtSecs;
 
   const FavoriteDto({
@@ -20,6 +23,9 @@ class FavoriteDto {
     required this.kind,
     required this.title,
     this.coverUrl,
+    this.score,
+    this.year,
+    this.format,
     required this.addedAtSecs,
   });
 
@@ -29,6 +35,9 @@ class FavoriteDto {
       kind.hashCode ^
       title.hashCode ^
       coverUrl.hashCode ^
+      score.hashCode ^
+      year.hashCode ^
+      format.hashCode ^
       addedAtSecs.hashCode;
 
   @override
@@ -40,6 +49,9 @@ class FavoriteDto {
           kind == other.kind &&
           title == other.title &&
           coverUrl == other.coverUrl &&
+          score == other.score &&
+          year == other.year &&
+          format == other.format &&
           addedAtSecs == other.addedAtSecs;
 }
 

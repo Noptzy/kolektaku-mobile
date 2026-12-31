@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:kolektaku/core/year_filter.dart';
 import 'package:kolektaku/data/gateways/catalog_gateway.dart';
 import 'package:kolektaku/src/rust/dto/cards.dart';
@@ -62,6 +64,8 @@ class FakeCatalogGateway implements CatalogGateway {
   Object? detailError;
   int genreCalls = 0;
   final List<String> searches = [];
+  final List<MediaKindDto> besideAsks = [];
+  final List<MediaRefDto> detailAsks = [];
   final List<String> mangaSearches = [];
   CardPageDto mangaSearchResult = const CardPageDto(
     cards: [],
@@ -113,6 +117,12 @@ class FakeCatalogGateway implements CatalogGateway {
     quickLatestCalls++;
     final whole = await _wholeHome(kind);
     return partOfHome(whole, kind, HomePartDto.latest, fresh: false);
+  }
+
+  @override
+  Future<CardPageDto> searchBeside(MediaKindDto kind, String query) {
+    besideAsks.add(kind);
+    return search(kind, query, 1);
   }
 
   @override
@@ -195,6 +205,7 @@ class FakeCatalogGateway implements CatalogGateway {
   @override
   Future<DetailViewDto> detail(MediaKindDto kind, MediaRefDto reference) async {
     detailCalls++;
+    detailAsks.add(reference);
     final wait = detailGate;
     if (wait != null) await wait;
     final error = detailError;
@@ -220,6 +231,19 @@ class FakeCatalogGateway implements CatalogGateway {
     MediaKindDto kind,
     MediaRefDto reference,
   ) async => storedDetail;
+
+  List<MediaSummaryDto> chainResult = const [];
+  Completer<void>? chainGate;
+  final List<BigInt> chainAsks = [];
+  final List<String?> chainTitles = [];
+
+  @override
+  Future<List<MediaSummaryDto>> seasonChain(BigInt id, {String? title}) async {
+    chainAsks.add(id);
+    chainTitles.add(title);
+    await chainGate?.future;
+    return chainResult;
+  }
 
   @override
   Future<UnitsDto?> unitsStored(MediaRefDto reference) async => storedUnits;

@@ -11,6 +11,16 @@ where
     Ok(serde_json::from_value(value).ok())
 }
 
+const NO_PICTURE: &str = "/default.";
+
+pub fn real_picture<'de, D>(deserializer: D) -> Result<Option<String>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let address = Option::<String>::deserialize(deserializer)?;
+    Ok(address.filter(|address| !address.contains(NO_PICTURE)))
+}
+
 #[cfg(test)]
 mod tests {
     use domain::media::MediaFormat;
@@ -38,5 +48,24 @@ mod tests {
         assert_eq!(read(r#"{"format":null}"#), None);
         assert_eq!(read("{}"), None);
         assert_eq!(read(r#"{"format":12}"#), None);
+    }
+
+    #[derive(Deserialize)]
+    struct Portrait {
+        #[serde(default, deserialize_with = "real_picture")]
+        large: Option<String>,
+    }
+
+    #[test]
+    fn the_stand_in_picture_counts_as_no_picture() {
+        let read = |json: &str| serde_json::from_str::<Portrait>(json).unwrap().large;
+        assert_eq!(
+            read(r#"{"large":"https://a/staff/large/default.jpg"}"#),
+            None
+        );
+        let real = read(r#"{"large":"https://a/staff/large/n1.png"}"#);
+        assert_eq!(real.as_deref(), Some("https://a/staff/large/n1.png"));
+        assert_eq!(read(r#"{"large":null}"#), None);
+        assert_eq!(read("{}"), None);
     }
 }

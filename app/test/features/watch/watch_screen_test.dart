@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'player_settings_support.dart';
 import 'watch_harness.dart';
 
 Future<void> settle(WidgetTester tester) =>
@@ -16,8 +17,7 @@ void main() {
     expect(harness.engine.startedAt.single, Duration.zero);
     expect(find.byKey(const Key('fake-video')), findsOneWidget);
     expect(find.textContaining('Kimi no Na wa.'), findsWidgets);
-    expect(find.textContaining('Ep 1'), findsWidgets);
-    expect(find.byKey(const Key('change-server')), findsOneWidget);
+    expect(find.textContaining('Episode 1'), findsWidgets);
     expect(find.textContaining('Sumber:'), findsNothing);
   });
 
@@ -45,10 +45,10 @@ void main() {
   ) async {
     final harness = WatchHarness();
     await harness.open(tester);
-    final zone = find.byKey(const Key('zone-forward'));
-    await tester.tap(zone);
+    final zone = spotOn(tester, 'zone-forward');
+    await tester.tapAt(zone);
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(zone);
+    await tester.tapAt(zone);
     await settle(tester);
     expect(harness.engine.log, contains('seek 10'));
     expect(find.text('+10 dtk'), findsOneWidget);
@@ -59,10 +59,10 @@ void main() {
   ) async {
     final harness = WatchHarness();
     await harness.open(tester);
-    final zone = find.byKey(const Key('zone-back'));
-    await tester.tap(zone);
+    final zone = spotOn(tester, 'zone-back');
+    await tester.tapAt(zone);
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(zone);
+    await tester.tapAt(zone);
     await settle(tester);
     expect(harness.engine.log, contains('seek 0'));
   });
@@ -80,10 +80,7 @@ void main() {
   testWidgets('the speed menu changes the playback speed', (tester) async {
     final harness = WatchHarness();
     await harness.open(tester);
-    await tester.tap(find.byKey(const Key('player-settings')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settings-row-speed')));
-    await tester.pumpAndSettle();
+    await openTool(tester, 'speed');
     await tester.tap(find.byKey(const Key('option-1.5x')));
     await tester.pumpAndSettle();
     expect(harness.engine.log, contains('speed 1.5'));
@@ -95,10 +92,7 @@ void main() {
     final harness = WatchHarness();
     await harness.open(tester);
     harness.engine.emit(position: const Duration(seconds: 120), playing: true);
-    await tester.tap(find.byKey(const Key('player-settings')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settings-row-quality')));
-    await tester.pumpAndSettle();
+    await openTool(tester, 'quality');
     await tester.tap(find.byKey(const Key('option-480p')));
     await tester.pumpAndSettle();
     expect(harness.engine.opened.last.url, 'https://first.test/v-480.mp4');

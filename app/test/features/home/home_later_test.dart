@@ -18,11 +18,11 @@ void main() {
     expect(novel, greaterThanOrEqualTo(0));
   });
 
-  testWidgets('genre covers wait for the first painted home screen', (
+  testWidgets('the home no longer asks for genres or their covers', (
     tester,
   ) async {
     final harness = await openHome(tester);
-    expect(harness.catalog.coverAsks, isNotEmpty);
+    expect(harness.catalog.coverAsks, isEmpty);
     expect(harness.catalog.homeCalls, greaterThanOrEqualTo(2));
   });
 

@@ -5,6 +5,7 @@ import 'package:kolektaku/core/routes.dart';
 import 'package:kolektaku/features/detail/detail_request.dart';
 import 'package:kolektaku/features/detail/detail_screen.dart';
 import 'package:kolektaku/features/profile/profile_request.dart';
+import 'package:kolektaku/features/genre/genre_titles_screen.dart';
 import 'package:kolektaku/features/search/search_facets.dart';
 import 'package:kolektaku/features/search/search_filters.dart';
 import 'package:kolektaku/features/search/search_seed.dart';
@@ -31,8 +32,6 @@ Future<ScreenHarness> open(
     ),
     size: const Size(390, 1400),
   );
-  await tester.tap(find.text('Info'));
-  await tester.pumpAndSettle();
   return harness;
 }
 
@@ -46,7 +45,7 @@ SearchSeed? seedOf(WidgetTester tester) {
 void main() {
   testWidgets('a studio with an id opens its profile', (tester) async {
     final harness = await open(tester);
-    await tester.tap(find.byKey(const Key('info-studio-CoMix Wave Films')));
+    await tester.tap(find.byKey(const Key('info-studios-CoMix Wave Films')));
     await tester.pumpAndSettle();
     final visit = harness.visits.single;
     expect(visit.path, Routes.profile);
@@ -63,7 +62,7 @@ void main() {
       tester,
       head: detail(studios: [const StudioRefDto(name: 'Tanpa Nomor')]),
     );
-    await tester.tap(find.byKey(const Key('info-studio-Tanpa Nomor')));
+    await tester.tap(find.byKey(const Key('info-studios-Tanpa Nomor')));
     await tester.pumpAndSettle();
     expect(harness.visits.single.path, Routes.search);
     final seed = seedOf(tester)!;
@@ -71,9 +70,9 @@ void main() {
     expect(seed.query, 'Tanpa Nomor');
   });
 
-  testWidgets('the format row opens a search for that format', (tester) async {
+  testWidgets('the format word opens a search for that format', (tester) async {
     final harness = await open(tester);
-    await tester.tap(find.byKey(const Key('info-Format')));
+    await tester.tap(find.byKey(const Key('fact-format')));
     await tester.pumpAndSettle();
     expect(harness.visits.single.path, Routes.search);
     final seed = seedOf(tester)!;
@@ -81,28 +80,27 @@ void main() {
     expect(seed.format, SearchFormat.movie);
   });
 
-  testWidgets('the status row searches by airing state', (tester) async {
+  testWidgets('the status word searches by airing state', (tester) async {
     await open(tester);
-    await tester.tap(find.byKey(const Key('info-Status')));
+    await tester.tap(find.byKey(const Key('fact-status')));
     await tester.pumpAndSettle();
     expect(seedOf(tester)!.airing, SearchAiring.finished);
   });
 
   testWidgets('the source material row searches by origin', (tester) async {
     await open(tester);
-    await tester.tap(find.byKey(const Key('info-Sumber cerita')));
+    await tester.tap(find.byKey(const Key('info-source-Cerita asli')));
     await tester.pumpAndSettle();
     expect(seedOf(tester)!.origin, SearchOrigin.original);
   });
 
   testWidgets('rows that lead nowhere stay plain text', (tester) async {
     await open(tester);
-    expect(find.byKey(const Key('info-Musim')), findsNothing);
-    expect(find.byKey(const Key('info-Durasi')), findsNothing);
-    expect(find.text('107 menit'), findsOneWidget);
+    expect(find.byKey(const Key('info-season-Musim panas 2016')), findsNothing);
+    expect(find.text('Musim panas 2016'), findsOneWidget);
   });
 
-  testWidgets('a genre chip searches that genre', (tester) async {
+  testWidgets('a genre chip opens the page of that genre', (tester) async {
     final harness = ScreenHarness();
     harness.catalog.detailResult = catalogView();
     harness.catalog.unitsResult = units(12);
@@ -118,10 +116,11 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('genre-Drama')));
     await tester.pumpAndSettle();
-    expect(harness.visits.single.path, Routes.search);
-    final seed = seedOf(tester)!;
-    expect(seed.genre, 'Drama');
-    expect(seed.kind, MediaKindDto.anime);
+    final visit = harness.visits.single;
+    expect(visit.path, Routes.genre);
+    final args = visit.extra! as GenreRouteArgs;
+    expect(args.genre.name, 'Drama');
+    expect(args.kind, MediaKindDto.anime);
   });
 
   test('catalog names map back to the matching filter choice', () {

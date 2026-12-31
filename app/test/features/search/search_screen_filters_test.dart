@@ -81,7 +81,7 @@ void main() {
     await open(tester);
     await type(tester, 'a');
     await chooseFilter(tester, ['year-${DateTime.now().year}']);
-    expect(find.text('Tidak ada hasil'), findsOneWidget);
+    expect(find.text('Tidak ketemu'), findsOneWidget);
   });
 
   testWidgets('removing the year goes back to the normal results', (
@@ -199,6 +199,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(harness.catalog.searches.length, lessThanOrEqualTo(8));
     expect(find.byKey(const Key('load-more')), findsOneWidget);
-    expect(find.text('Tidak ada hasil'), findsOneWidget);
+    expect(find.text('Tidak ketemu'), findsOneWidget);
   });
 }

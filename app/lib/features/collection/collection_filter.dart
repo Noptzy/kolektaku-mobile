@@ -1,13 +1,12 @@
 import '../../core/title_kind.dart';
 import '../../src/rust/dto/library.dart';
 import '../../widgets/filter_model.dart';
-import '../films/film_cards.dart';
+import 'collection_logic.dart';
 
 enum CollectionPart {
   all('Semua'),
-  waiting('Lanjutkan'),
-  favorites('Favorit'),
-  history('Riwayat');
+  history('Riwayat'),
+  favorites('Disimpan');
 
   const CollectionPart(this.label);
 
@@ -34,18 +33,35 @@ enum CollectionOrder {
   final String label;
 }
 
+const _kind = 'kind';
+const _anyKind = 'all';
 const _part = 'part';
+const _kinds = [
+  null,
+  TitleKind.anime,
+  TitleKind.film,
+  TitleKind.manga,
+  TitleKind.novel,
+];
 const _state = 'state';
 const _order = 'order';
 
-FilterSection _section(String key, String title, List<(String, String)> all) =>
-    FilterSection(
-      key: key,
-      title: title,
-      options: [for (final (id, label) in all) FilterOption(id, label)],
-    );
+FilterSection _section(
+  String key,
+  String title,
+  List<(String, String)> all, {
+  bool asChips = false,
+}) => FilterSection(
+  key: key,
+  title: title,
+  asChips: asChips,
+  options: [for (final (id, label) in all) FilterOption(id, label)],
+);
 
 final collectionSections = [
+  _section(_kind, 'Jenis', [
+    for (final kind in _kinds) (kind?.name ?? _anyKind, kindScopeLabel(kind)),
+  ], asChips: true),
   _section(_part, 'Tampilkan', [
     for (final part in CollectionPart.values) (part.name, part.label),
   ]),
@@ -70,23 +86,24 @@ class CollectionFilter {
   final HistoryState state;
   final CollectionOrder order;
 
-  CollectionFilter withKind(TitleKind? kind) =>
-      CollectionFilter(kind: kind, part: part, state: state, order: order);
-
   CollectionFilter withChoice(FilterChoice choice) => CollectionFilter(
-    kind: kind,
+    kind: choice.containsKey(_kind)
+        ? TitleKind.values.asNameMap()[choice[_kind]]
+        : kind,
     part: CollectionPart.values.byName(choice[_part] ?? part.name),
     state: HistoryState.values.byName(choice[_state] ?? state.name),
     order: CollectionOrder.values.byName(choice[_order] ?? order.name),
   );
 
   FilterChoice get choice => {
+    _kind: kind?.name ?? _anyKind,
     _part: part.name,
     _state: state.name,
     _order: order.name,
   };
 
   List<(String, FilterChoice)> get active => [
+    if (kind != null) (kindScopeLabel(kind), {_kind: _anyKind}),
     if (part != CollectionPart.all)
       (part.label, {_part: CollectionPart.all.name}),
     if (state != HistoryState.all)
@@ -98,9 +115,6 @@ class CollectionFilter {
   bool shows(CollectionPart wanted) =>
       part == CollectionPart.all || part == wanted;
 }
-
-TitleKind kindOfProgress(ProgressDto item) =>
-    filmRefOf(item.reference) == null ? titleKindOf(item.kind) : TitleKind.film;
 
 int _arrange(
   CollectionOrder order,

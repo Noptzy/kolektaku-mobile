@@ -30,6 +30,13 @@ class DownloadPlugin(
             "publish" -> inBackground(result) {
                 MediaExport.publish(activity, call.argument<String>("path") ?: "")
             }
+            "savePicture" -> inBackground(result) {
+                MediaExport.savePicture(
+                    activity,
+                    call.argument<String>("path") ?: "",
+                    call.argument<String>("name") ?: "",
+                )
+            }
             "delete" -> inBackground(result) {
                 MediaExport.delete(activity, call.argument<String>("target") ?: "")
             }

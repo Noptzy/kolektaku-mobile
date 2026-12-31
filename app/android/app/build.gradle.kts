@@ -21,6 +21,8 @@ val requestedAbis = (project.findProperty("target-platform") as String?)
     ?.mapNotNull { platformAbis[it.trim()] }
     .orEmpty()
 
+val twin = (project.findProperty("twin") as String?).orEmpty()
+
 android {
     namespace = "app.kolektaku.mobile"
     compileSdk = flutter.compileSdkVersion
@@ -33,7 +35,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.kolektaku.mobile"
+        applicationId = "app.kolektaku.mobile" + if (twin.isEmpty()) "" else ".$twin"
+        manifestPlaceholders["appLabel"] = if (twin.isEmpty()) "kolektaku" else "kolektaku_$twin"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION

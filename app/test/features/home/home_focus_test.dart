@@ -1,10 +1,10 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/routes.dart';
 import 'package:kolektaku/core/title_kind.dart';
 import 'package:kolektaku/features/films/film_cards.dart';
 import 'package:kolektaku/features/films/film_home.dart';
 import 'package:kolektaku/features/home/home_mix.dart';
+import 'package:kolektaku/features/watch/watch_request.dart';
 import 'package:kolektaku/src/rust/dto/cards.dart';
 import 'package:kolektaku/src/rust/dto/films.dart';
 import 'package:kolektaku/src/rust/dto/settings.dart';
@@ -44,7 +44,6 @@ void main() {
     );
     expect(mixed, hasLength(4));
     expect(mixed.first.label, 'Novel populer');
-    expect(actionLabelFor(TitleKind.novel), 'Baca');
   });
 
   test('the main kind comes first and every kind follows once', () {
@@ -64,12 +63,13 @@ void main() {
         harness.films.watched = [watchedFilm(dune, updated: 5)];
       },
     );
-    expect(find.byKey(const Key('top10-switch-film')), findsOneWidget);
+    expect(find.text('Film sedang ramai'), findsWidgets);
     final tile = find.text('Judul tersimpan');
     await tester.ensureVisible(tile);
     await tester.tap(tile);
     await tester.pumpAndSettle();
-    expect(harness.visits.single.path, Routes.film);
-    expect(harness.visits.single.extra, dune);
+    expect(harness.visits.single.path, Routes.filmWatch);
+    final request = harness.visits.single.extra! as WatchRequest;
+    expect(request.film!.reference, dune);
   });
 }

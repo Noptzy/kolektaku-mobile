@@ -48,4 +48,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(_at(tester, 8).center.dx, closeTo(195, 1));
   });
+
+  testWidgets('a strip behind a full page is centred once it shows', (
+    tester,
+  ) async {
+    final cover = OverlayEntry(
+      opaque: true,
+      builder: (_) => const SizedBox.expand(),
+    );
+    await pumpAtSize(
+      tester,
+      Overlay(
+        initialEntries: [
+          OverlayEntry(maintainState: true, builder: (_) => _strip(6)),
+          cover,
+        ],
+      ),
+      size: const Size(390, 300),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    cover.remove();
+    await tester.pumpAndSettle();
+    expect(_at(tester, 6).center.dx, closeTo(195, 1));
+  });
 }

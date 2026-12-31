@@ -12,6 +12,7 @@ class _Rig {
 
   late final StreamRecovery recovery;
   Object? problem;
+  int brokenOpens = 0;
   int opened = 0;
   final List<String> givenUp = [];
 
@@ -19,6 +20,10 @@ class _Rig {
     opened++;
     final error = problem;
     if (error != null) throw error;
+    recovery.startFrom(Duration.zero);
+    if (opened <= brokenOpens) {
+      await recovery.run('mati lagi', onGiveUp: givenUp.add);
+    }
   }
 
   Future<void> run(WidgetTester tester) async {
@@ -63,6 +68,24 @@ void main() {
     rig.playedUntil(1);
     expect(rig.recovery.waiting.value, isFalse);
     expect(rig.givenUp, isEmpty);
+  });
+
+  testWidgets('a failure while opening again leads to another try', (
+    tester,
+  ) async {
+    final rig = _Rig(RetryPlan.patient)..brokenOpens = 2;
+    await rig.run(tester);
+    expect(rig.opened, 3);
+    expect(rig.givenUp, isEmpty);
+  });
+
+  testWidgets('a last try that fails while opening is reported', (
+    tester,
+  ) async {
+    final rig = _Rig(RetryPlan.once)..brokenOpens = 1;
+    await rig.run(tester);
+    expect(rig.opened, 1);
+    expect(rig.givenUp, ['mati lagi']);
   });
 
   testWidgets('a missing title is not asked for again', (tester) async {

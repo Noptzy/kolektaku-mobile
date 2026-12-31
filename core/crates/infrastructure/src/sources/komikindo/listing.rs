@@ -23,13 +23,13 @@ fn title_slug(href: &str) -> Option<String> {
 
 fn read_card(card: ElementRef, base: &Url) -> Option<SourceItem> {
     let href = card
-        .select(&selector(".animposx a"))
+        .select(&selector(".animposx a, a.k3-picture"))
         .next()?
         .value()
         .attr("href")?;
     let item_id = title_slug(href)?;
     let title = card
-        .select(&selector(".bigors .tt"))
+        .select(&selector(".bigors .tt, .k3-copy h3"))
         .next()
         .map(|heading| collapse(&text_of(heading)))
         .filter(|title| !title.is_empty())?;
@@ -46,7 +46,7 @@ fn read_card(card: ElementRef, base: &Url) -> Option<SourceItem> {
         title,
         cover_url: cover,
         latest_label: card
-            .select(&selector(".lsch a"))
+            .select(&selector(".lsch a, a.k3-ch"))
             .next()
             .and_then(|link| known_text(&text_of(link))),
     })
@@ -70,7 +70,7 @@ fn is_empty_search(document: &Html) -> bool {
 pub fn parse_listing_page(html: &str, base: &Url) -> Result<ListingPage, SourceError> {
     let document = Html::parse_document(html);
     if document
-        .select(&selector(".listupd .film-list"))
+        .select(&selector(".film-list"))
         .next()
         .is_none()
     {
@@ -86,7 +86,7 @@ pub fn parse_listing_page(html: &str, base: &Url) -> Result<ListingPage, SourceE
         };
     }
     let cards: Vec<ElementRef> = document
-        .select(&selector(".listupd .film-list .animepost"))
+        .select(&selector(".film-list .animepost, .film-list .k3-card"))
         .collect();
     let items: Vec<SourceItem> = cards
         .iter()

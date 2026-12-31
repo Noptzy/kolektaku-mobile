@@ -1,9 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/routes.dart';
-import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/kolektaku_text.dart';
+import '../../core/theme/screen_room.dart';
 import '../search/search_filter_button.dart';
 
 class CollectionHeader extends StatelessWidget {
@@ -20,24 +19,24 @@ class CollectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.screenGutter,
-        Spacing.md,
-        Spacing.sm,
-        Spacing.sm,
-      ),
+      padding: ScreenRoom.of(context).sides + const EdgeInsets.only(top: 20),
       child: Row(
         children: [
-          Expanded(child: Text('Koleksiku', style: theme.textTheme.h3)),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                'Koleksi',
+                style: theme.textTheme.headline.copyWith(
+                  color: theme.colorScheme.foreground,
+                ),
+              ),
+            ),
+          ),
           SearchFilterButton(
             key: const Key('open-filters'),
             count: filterCount,
             onTap: onFilter,
-          ),
-          ShadIconButton.ghost(
-            key: const Key('open-settings'),
-            icon: const Icon(LucideIcons.settings),
-            onPressed: () => context.go(Routes.settings),
           ),
         ],
       ),

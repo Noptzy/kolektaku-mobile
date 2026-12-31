@@ -1,24 +1,43 @@
-use domain::media::{Appearance, Profile};
+use domain::media::{Appearance, CharacterRole, Profile, VoiceActor, VoicedCharacter};
 
 use crate::catalog::anilist::sanitize::sanitize_description;
-use crate::catalog::anilist::schema::{RawAppearanceEdge, RawProfile};
+use crate::catalog::anilist::schema::{RawAppearanceEdge, RawProfile, RawVoicedCharacter};
 
 use super::profile_facts::profile_facts;
 use super::profile_links::profile_links;
 use super::summary::{is_visible, map_summary};
+use super::voices::map_voices;
 
 const NAMELESS: &str = "Tanpa nama";
+
+fn voiced(raw: RawVoicedCharacter, role: Option<CharacterRole>) -> Option<VoicedCharacter> {
+    Some(VoicedCharacter {
+        id: raw.id?,
+        name: raw.name?.full?,
+        image_url: raw.image.and_then(|image| image.large),
+        role,
+    })
+}
+
+fn japanese_voice(edges: &mut [RawAppearanceEdge]) -> Option<VoiceActor> {
+    edges
+        .iter_mut()
+        .find_map(|edge| map_voices(edge.voice_actor_roles.take()).into_iter().next())
+}
 
 fn merge(appearances: &mut Vec<Appearance>, edge: RawAppearanceEdge) {
     let Some(node) = edge.node.filter(is_visible) else {
         return;
     };
     let media = map_summary(node);
-    let names: Vec<String> = edge
-        .characters
-        .unwrap_or_default()
+    let raw_characters = edge.characters.unwrap_or_default();
+    let names: Vec<String> = raw_characters
+        .iter()
+        .filter_map(|character| character.name.as_ref()?.full.clone())
+        .collect();
+    let faces: Vec<VoicedCharacter> = raw_characters
         .into_iter()
-        .filter_map(|character| character.name?.full)
+        .filter_map(|character| voiced(character, edge.role))
         .collect();
     if let Some(existing) = appearances
         .iter_mut()
@@ -29,12 +48,18 @@ fn merge(appearances: &mut Vec<Appearance>, edge: RawAppearanceEdge) {
                 existing.characters.push(name);
             }
         }
+        for face in faces {
+            if !existing.voiced.iter().any(|known| known.id == face.id) {
+                existing.voiced.push(face);
+            }
+        }
         existing.role = existing.role.or(edge.role);
         return;
     }
     let mut appearance = Appearance::new(media);
     appearance.role = edge.role;
     appearance.characters = names;
+    appearance.voiced = faces;
     appearances.push(appearance);
 }
 
@@ -68,7 +93,9 @@ pub fn map_profile(raw: RawProfile) -> Profile {
     profile.description = sanitize_description(&description);
     profile.facts = facts;
     profile.links = links;
-    for edge in raw.media.and_then(|media| media.edges).unwrap_or_default() {
+    let mut edges = raw.media.and_then(|media| media.edges).unwrap_or_default();
+    profile.voice = japanese_voice(&mut edges);
+    for edge in edges {
         merge(&mut profile.appearances, edge);
     }
     for edge in raw

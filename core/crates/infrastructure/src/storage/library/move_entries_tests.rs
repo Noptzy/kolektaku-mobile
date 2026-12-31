@@ -22,6 +22,9 @@ pub(super) fn favorite(reference: MediaRef, kind: MediaKind) -> FavoriteInput {
         kind,
         title: "title".into(),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
     }
 }
 

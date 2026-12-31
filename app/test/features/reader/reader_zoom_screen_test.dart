@@ -8,7 +8,7 @@ import 'reader_harness.dart';
 const _width = 390.0;
 
 double listWidth(WidgetTester tester) =>
-    tester.getSize(find.byType(ListView)).width;
+    tester.getRect(find.byType(ListView)).width;
 
 double scrolled(WidgetTester tester) => tester
     .state<ScrollableState>(find.byType(Scrollable).first)
@@ -79,7 +79,7 @@ void main() {
     final before = scrolled(tester);
     expect(before, greaterThan(300));
     await pinchOut(tester);
-    expect(scrolled(tester), closeTo((before + 400) * 2 - 400, before * 0.15));
+    expect((before + 400 - scrolled(tester)) * 2, closeTo(400, 1));
   });
 
   testWidgets('a tap on a zoomed page still shows or hides the bars', (

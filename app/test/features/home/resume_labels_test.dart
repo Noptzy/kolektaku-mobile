@@ -66,28 +66,30 @@ void main() {
   });
 
   group('remainingLabel', () {
-    test('an anime counts minutes left, rounding up', () {
+    test('an anime counts the minutes left, then hours', () {
       final p = _progress(MediaKindDto.anime, position: 600, length: 1200);
       expect(remainingLabel(p), 'sisa 10 mnt');
       final almost = _progress(MediaKindDto.anime, position: 541, length: 1200);
       expect(remainingLabel(almost), 'sisa 11 mnt');
+      final long = _progress(MediaKindDto.anime, position: 0, length: 6840);
+      expect(remainingLabel(long), 'sisa 1 jam 54 mnt');
     });
 
-    test('an anime nearly finished says less than a minute', () {
+    test('an anime nearly finished never says zero minutes', () {
       final p = _progress(MediaKindDto.anime, position: 1180, length: 1200);
-      expect(remainingLabel(p), 'sisa kurang dari 1 mnt');
+      expect(remainingLabel(p), 'sisa 1 mnt');
       final over = _progress(MediaKindDto.anime, position: 1500, length: 1200);
-      expect(remainingLabel(over), 'sisa kurang dari 1 mnt');
+      expect(remainingLabel(over), 'sisa 1 mnt');
     });
 
     test('a comic says which page of how many', () {
       final p = _progress(MediaKindDto.manga, position: 7, length: 24);
-      expect(remainingLabel(p), 'halaman 7 dari 24');
+      expect(remainingLabel(p), 'hal. 7/24');
     });
 
-    test('a novel says which paragraph of how many', () {
+    test('a novel says how much of it was read', () {
       final p = _progress(MediaKindDto.novel, position: 40, length: 120);
-      expect(remainingLabel(p), 'paragraf 40 dari 120');
+      expect(remainingLabel(p), '33% dibaca');
     });
 
     test('nothing is claimed when the length is unknown', () {

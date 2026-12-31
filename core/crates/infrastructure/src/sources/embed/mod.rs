@@ -2,6 +2,7 @@ use domain::stream::EmbedPage;
 use url::Url;
 
 const CAPTIONS: &str = include_str!("captions.js");
+const LIGHT: &str = include_str!("light.js");
 const ARRIVAL: &str = include_str!("arrival.js");
 const GREETING: &str = r#"if (window.parent === window.top) window.top.postMessage({ player: "kolektaku", event: "alive" }, "https://app.kolektaku.mobile");"#;
 const END: &str = "</body>";
@@ -25,7 +26,7 @@ pub fn embed_page(parts: &PageParts) -> Option<EmbedPage> {
             .replace("{{address}}", parts.address)
             .replace("{{origin}}", &base.origin().ascii_serialization()),
         allowed_hosts,
-        frame_script: format!("{GREETING}\n{CAPTIONS}\n{}", parts.frame_script),
+        frame_script: format!("{GREETING}\n{CAPTIONS}\n{LIGHT}\n{}", parts.frame_script),
     })
 }
 

@@ -31,12 +31,15 @@ typedef QuickEngine = PlaybackEngine Function(EmbedPages pages);
 PlaybackEngine _embedEngine(EmbedPages pages) =>
     EmbedPlaybackEngine(pageOf: pages.pageOf, patience: _patience);
 
+bool _original() => false;
+
 class QuickEpisodeLoader extends EpisodeLoader {
   QuickEpisodeLoader({
     required this.rest,
     required this.wanted,
     required this.counted,
     OpenQuick? open,
+    this.dubbed = _original,
     this.engine = _embedEngine,
     TtlCache<String, bool>? troubled,
   }) : _openQuick = open ?? core.openQuickEpisode,
@@ -49,6 +52,7 @@ class QuickEpisodeLoader extends EpisodeLoader {
   final EpisodeLoader rest;
   final bool Function() wanted;
   final Future<List<UnitDto>> Function() counted;
+  final bool Function() dubbed;
   final QuickEngine engine;
   final OpenQuick _openQuick;
   final TtlCache<String, bool> _troubled;
@@ -78,7 +82,7 @@ class QuickEpisodeLoader extends EpisodeLoader {
         _troubled.get(key) == null;
     if (!failed && (asked || byDefault) && _suits(reference, episode)) {
       try {
-        return await _quick(reference, episode, dubbed: false);
+        return await _quick(reference, episode, dubbed: dubbed());
       } on Object {
         _troubled.put(key, true);
       }

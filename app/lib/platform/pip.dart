@@ -13,6 +13,8 @@ abstract class PipHost {
 
   Future<void> disarm();
 
+  Future<bool> enterNow();
+
   Future<void> dispose();
 }
 
@@ -63,6 +65,7 @@ class ChannelPipHost implements PipHost {
   @override
   Future<void> disarm() => _invoke('disarm');
 
+  @override
   Future<bool> enterNow() async {
     try {
       return await _channel.invokeMethod<bool>('enterNow') ?? false;

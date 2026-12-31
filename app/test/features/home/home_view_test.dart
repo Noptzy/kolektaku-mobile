@@ -24,21 +24,16 @@ void main() {
   test('a new view waits for every part', () {
     const view = HomeView();
     expect(view.waiting, isTrue);
-    expect(view.refreshing, isFalse);
     expect(view.home, isNull);
   });
 
-  test(
-    'a view with stored cards that is still loading is refreshing, not waiting',
-    () {
-      final view = const HomeView().withPart(
-        HomePartDto.top,
-        part(HomePartDto.top),
-      );
-      expect(view.waiting, isFalse);
-      expect(view.refreshing, isTrue);
-    },
-  );
+  test('a view with stored cards that is still loading is not waiting', () {
+    final view = const HomeView().withPart(
+      HomePartDto.top,
+      part(HomePartDto.top),
+    );
+    expect(view.waiting, isFalse);
+  });
 
   test('parts are merged top, rest, latest whatever order they arrived in', () {
     final view = const HomeView()
@@ -100,5 +95,20 @@ void main() {
       const HomeView().withPart(HomePartDto.top, emptyPart).hasCards,
       isFalse,
     );
+  });
+
+  test('refreshing new episodes that are already shown is not busy', () {
+    final outcome = HomePartOutcomeDto(
+      sections: const [],
+      notices: const [],
+      fetchedAtSecs: BigInt.zero,
+      fresh: false,
+    );
+    const waiting = HomeView(pending: {HomePartDto.latest});
+    expect(waiting.busy, isTrue);
+    final shown = waiting.withPart(HomePartDto.latest, outcome);
+    expect(shown.loading, isTrue);
+    expect(shown.busy, isFalse);
+    expect(shown.reloading(const [HomePartDto.top]).busy, isTrue);
   });
 }

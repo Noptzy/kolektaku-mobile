@@ -101,4 +101,12 @@ mod tests {
     fn keeps_non_ascii_text_intact() {
         assert_eq!(sanitize_description("<p>君の名は。</p>"), "君の名は。");
     }
+
+    #[test]
+    fn a_line_never_starts_with_a_space() {
+        assert_eq!(
+            sanitize_description("Tinggi: 159 cm<br>\nAgensi<br><br>\n Peran"),
+            "Tinggi: 159 cm<br>Agensi<br><br>Peran"
+        );
+    }
 }

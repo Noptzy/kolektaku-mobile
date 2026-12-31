@@ -1,35 +1,47 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import '../../src/rust/dto/highlight.dart';
 import 'collection_sections.dart';
 
-List<Widget> highlightsSection(
-  List<HighlightDto> items,
-  ValueChanged<HighlightDto> onOpen,
-  ValueChanged<HighlightDto> onRemove,
-) {
-  return [
-    const SliverToBoxAdapter(child: SectionTitle(text: 'Sorotan')),
-    if (items.isEmpty)
-      const SliverToBoxAdapter(
-        child: EmptyNote(
-          text: 'Belum ada sorotan. Tahan kata di novel lalu pilih Sorot.',
+class HighlightsSection extends StatelessWidget {
+  const HighlightsSection({
+    super.key,
+    required this.items,
+    required this.onOpen,
+    required this.onRemove,
+  });
+
+  final List<HighlightDto> items;
+  final ValueChanged<HighlightDto> onOpen;
+  final ValueChanged<HighlightDto> onRemove;
+
+  @override
+  Widget build(BuildContext context) => SliverMainAxisGroup(
+    slivers: [
+      const SliverToBoxAdapter(child: SectionTitle(text: 'Sorotan')),
+      if (items.isEmpty)
+        const SliverToBoxAdapter(
+          child: EmptyNote(
+            text: 'Belum ada sorotan. Tahan kata di novel lalu pilih Sorot.',
+          ),
+        )
+      else
+        SliverList.separated(
+          itemCount: items.length,
+          separatorBuilder: (context, index) =>
+              const SizedBox(height: Spacing.md),
+          itemBuilder: (context, index) => HighlightCard(
+            item: items[index],
+            onOpen: () => onOpen(items[index]),
+            onRemove: () => onRemove(items[index]),
+          ),
         ),
-      )
-    else
-      SliverList.separated(
-        itemCount: items.length,
-        separatorBuilder: (context, index) =>
-            const SizedBox(height: Spacing.md),
-        itemBuilder: (context, index) => HighlightCard(
-          item: items[index],
-          onOpen: () => onOpen(items[index]),
-          onRemove: () => onRemove(items[index]),
-        ),
-      ),
-  ];
+    ],
+  );
 }
 
 class HighlightCard extends StatelessWidget {
@@ -48,7 +60,7 @@ class HighlightCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.screenGutter),
+      padding: ScreenRoom.of(context).sides,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
@@ -84,7 +96,7 @@ class HighlightCard extends StatelessWidget {
               ),
               ShadIconButton.ghost(
                 key: Key('remove-highlight-${item.id}'),
-                icon: const Icon(LucideIcons.trash2),
+                icon: const Icon(AppIcons.delete),
                 onPressed: onRemove,
               ),
             ],

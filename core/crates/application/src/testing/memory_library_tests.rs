@@ -45,6 +45,9 @@ async fn favorites_and_preferences_round_trip() {
         kind: MediaKind::Anime,
         title: "t".into(),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
     };
     assert!(library.toggle_favorite(input.clone()).await.unwrap());
     assert!(library.is_favorite(MediaKind::Anime, &media).await.unwrap());

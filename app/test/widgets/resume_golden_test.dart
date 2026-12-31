@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kolektaku/features/home/home_actions.dart';
 import 'package:kolektaku/features/home/resume_rail.dart';
 import 'package:kolektaku/src/rust/dto/library.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
@@ -74,15 +73,7 @@ void main() {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ResumeRail(
-                    items: items,
-                    actions: HomeActions(
-                      onOpen: (kind, card) {},
-                      onResume: (_) {},
-                      onGenre: (kind, genre) {},
-                      onAllGenres: (kind) {},
-                    ),
-                  ),
+                  ResumeRail(items: items, onOpen: (_) {}, onHold: (_) {}),
                 ],
               ),
             ),

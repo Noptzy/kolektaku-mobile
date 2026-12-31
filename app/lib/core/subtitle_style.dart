@@ -64,7 +64,7 @@ TextStyle subtitleTextStyle(SettingsDto settings, {double base = 16}) {
     color: subtitleInk(settings.subtitleColor),
     fontSize: size,
     height: 1.3,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w500,
     shadows: _edge(settings.subtitleEdge, size),
   );
 }

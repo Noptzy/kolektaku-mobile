@@ -2,8 +2,8 @@ use std::sync::Mutex;
 
 use domain::error::{SourceError, StorageError};
 use domain::film::{
-    FilmCard, FilmDetail, FilmEpisode, FilmKind, FilmPage, FilmProgress, FilmRef, FilmShelf,
-    FilmSpot, FilmTarget,
+    FilmCard, FilmDetail, FilmEpisode, FilmKind, FilmMakerKind, FilmPage, FilmProfile,
+    FilmProgress, FilmRef, FilmShelf, FilmSpot, FilmTarget,
 };
 
 use crate::ports::{BoxFuture, FilmCatalog, FilmHistory};
@@ -62,6 +62,15 @@ impl FilmCatalog for FakeFilms {
         _season: u32,
     ) -> BoxFuture<'_, Result<Vec<FilmEpisode>, SourceError>> {
         Box::pin(async { Ok(self.episodes.clone()) })
+    }
+
+    fn maker(
+        &self,
+        kind: FilmMakerKind,
+        id: u64,
+    ) -> BoxFuture<'_, Result<FilmProfile, SourceError>> {
+        self.note(format!("maker {kind:?} {id}"));
+        Box::pin(async { Err(SourceError::NotFound("maker".into())) })
     }
 }
 

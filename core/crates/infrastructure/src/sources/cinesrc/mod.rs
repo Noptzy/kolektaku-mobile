@@ -1,4 +1,5 @@
 mod player;
+mod subtitles;
 
 pub use player::CinesrcPlayer;
 

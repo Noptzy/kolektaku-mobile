@@ -10,10 +10,10 @@ use crate::sources::registry::{Registration, SourceEnv};
 pub const REGISTRATION: Registration = Registration {
     defaults: Defaults {
         id: KOMIKINDO_ID,
-        base_url: "https://komikindo.ch",
+        base_url: "https://s1.komikindo.ceo",
         api_url: None,
         priority: 8,
-        allowed_hosts: &["komikindo.ch", "*.komikindo.ch"],
+        allowed_hosts: &["komikindo.ceo", "*.komikindo.ceo"],
         doh: true,
     },
     build,

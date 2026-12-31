@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:kolektaku/features/watch/watch_heading.dart';
+
 import 'watch_harness.dart';
 
 void main() {
@@ -9,15 +11,15 @@ void main() {
   ) async {
     final harness = WatchHarness();
     await harness.open(tester);
-    expect(find.byKey(const Key('change-server')), findsOneWidget);
+    expect(find.byType(WatchHeading), findsOneWidget);
     await tester.tap(find.byKey(const Key('fullscreen')));
     await tester.pump(const Duration(milliseconds: 300));
     expect(harness.fullscreen.log, ['enter']);
-    expect(find.byKey(const Key('change-server')), findsNothing);
+    expect(find.byType(WatchHeading), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pump(const Duration(milliseconds: 300));
     expect(harness.fullscreen.log, ['enter', 'exit']);
-    expect(find.byKey(const Key('change-server')), findsOneWidget);
+    expect(find.byType(WatchHeading), findsOneWidget);
   });
 
   testWidgets('leaving the screen saves progress and releases the engine', (

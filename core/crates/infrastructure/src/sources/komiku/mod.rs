@@ -1,7 +1,7 @@
-mod chapter;
 mod detail;
-mod genres;
+mod ids;
 mod listing;
+mod model;
 mod registration;
 mod source;
 mod urls;

@@ -1,31 +1,72 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kolektaku/features/watch/watch_details.dart';
+
+import 'package:kolektaku/src/rust/dto/episodes.dart';
 
 import 'watch_harness.dart';
 
-double _offset(WidgetTester tester) {
-  final list = find.descendant(
-    of: find.byType(WatchDetails),
-    matching: find.byType(CustomScrollView),
-  );
-  return tester.widget<CustomScrollView>(list).controller!.offset;
+const _desktop = Size(1440, 900);
+const _panel = Key('watch-panel');
+
+final _infos = {
+  for (var i = 1; i <= 40; i++)
+    i.toDouble(): EpisodeInfoDto(
+      number: i.toDouble(),
+      title: 'Nama $i',
+      overview: 'Cerita $i.',
+    ),
+};
+
+double _offset(WidgetTester tester) => tester
+    .state<ScrollableState>(
+      find
+          .descendant(of: find.byKey(_panel), matching: find.byType(Scrollable))
+          .first,
+    )
+    .position
+    .pixels;
+
+Future<void> _frames(WidgetTester tester) async {
+  for (var frame = 0; frame < 40; frame++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
 }
 
 void main() {
-  testWidgets('an early episode leaves the page at the top', (tester) async {
-    await WatchHarness(episode: 2, unitCount: 40).open(tester);
-    await tester.pump(const Duration(milliseconds: 400));
+  testWidgets('the list starts at the top, also for a late episode', (
+    tester,
+  ) async {
+    await WatchHarness(
+      episode: 38,
+      unitCount: 40,
+      infos: _infos,
+    ).open(tester, size: _desktop);
+    await _frames(tester);
     expect(_offset(tester), 0);
-    expect(find.text('Selanjutnya'), findsOneWidget);
   });
 
-  testWidgets('a late episode is brought into view', (tester) async {
-    await WatchHarness(episode: 38, unitCount: 40).open(tester);
-    for (var frame = 0; frame < 30; frame++) {
-      await tester.pump(const Duration(milliseconds: 16));
-    }
-    expect(_offset(tester), greaterThan(1000));
+  testWidgets('a list cut in parts opens at the episode that plays', (
+    tester,
+  ) async {
+    await WatchHarness(
+      episode: 118,
+      unitCount: 120,
+      infos: _infos,
+    ).open(tester, size: _desktop);
+    await _frames(tester);
+    expect(_offset(tester), greaterThan(500));
+    expect(find.text('Sedang diputar').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('moving to another episode brings it into view', (tester) async {
+    await WatchHarness(
+      episode: 38,
+      unitCount: 40,
+      infos: _infos,
+    ).open(tester, size: _desktop);
+    await tester.tap(find.byKey(const Key('next-episode')));
+    await _frames(tester);
+    expect(_offset(tester), greaterThan(500));
     expect(find.text('Sedang diputar'), findsOneWidget);
   });
 }

@@ -2,6 +2,98 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [1.0.0] — 2026-12-31
+
+Kolektaku sekarang ada di Windows, tampilannya baru di semua layar, film dan series mulai jauh lebih cepat, dan video yang macet pulih sendiri.
+
+### Ditambahkan
+- Aplikasi Windows, lengkap dengan pemasangnya. Tidak butuh izin administrator, memasang pintasan sendiri, dan bisa dicopot dari Setelan Windows tanpa menghapus riwayat.
+- Halaman karakter, pengisi suara, dan staf: foto, cerita singkat, dan semua perannya. Bisa dibuka dari halaman judul dan dari Cari.
+- Saat pertama dibuka tanpa kunci TMDB atau MyAnimeList, muncul pop-up yang menjelaskan gunanya, membuka halaman pengambilannya, dan memandu langkahnya. Cukup sekali; panduan yang sama ada di Pengaturan.
+- Pengaturan ditata ulang jadi empat halaman: Menonton, Membaca, Aplikasi, dan Notifikasi. Tiap halaman punya contoh yang bergerak dan langsung ikut berubah saat setelannya diganti.
+- Pencarian setelan, termasuk lewat Ctrl+F di layar lebar.
+- Baris "Dukung developer" di Pengaturan yang langsung membuka Saweria.
+- Pilihan suara utama Jepang atau Inggris. Sumber yang punya suara itu dicoba lebih dulu.
+- Efek kaca bisa dimatikan kalau aplikasi terasa berat.
+- Semua riwayat tontonan dan bacaan bisa dihapus sekaligus, dan bisa diurungkan selama beberapa detik.
+- Catatan rilis bisa dibaca di aplikasi.
+- Komik bisa dibaca gulir, 1 halaman, atau 2 halaman, dari kiri atau dari kanan. Tombolnya ada di pojok kanan atas pembaca, bersama ukuran halaman untuk layar lebar.
+- Di Windows, komik bisa dibaca dengan panah, spasi, dan roda tetikus. Ctrl + roda mengubah ukurannya.
+- Gambar di Galeri punya tombol sebelumnya dan berikutnya.
+- Gambar di Galeri bisa diunduh lewat tombol di kiri tombol tutup, dalam ukuran asli dari sumbernya. Di HP masuk Galeri, album Kolektaku; di Windows masuk folder Unduhan, Kolektaku.
+- Film dan series punya pustaka subtitle cadangan, jadi lebih banyak judul yang langsung punya subtitle Indonesia.
+- Terang gambar untuk film dan series, di menu pemutar dan di Pengaturan. Pilihan Otomatis mencerahkan video HDR yang dulu tampil gelap.
+- Logo dan latar anime tampil tanpa kunci TMDB bila gambarnya tersedia bebas.
+- Pemutar kecil: video tetap jalan di pojok layar saat halaman nonton ditinggal. Ketuk untuk kembali, geser untuk memindahkan, atau tutup dari tombolnya.
+- Halaman pemeran, kru, studio, dan jaringan TV untuk film dan series, berisi cerita singkat dan semua karyanya. Bisa dibuka dari halaman judul dan halaman nonton.
+- Pilihan suara untuk film dan series, di menu Suara pada pemutar. Film berbahasa asing juga bisa dicarikan dub Inggris dari sana.
+
+### Diubah
+- Semua layar memakai tampilan baru: poster lebih besar, warna mengikuti judul yang dibuka, dan tombol kaca yang melayang. Di layar lebar menunya pindah ke sisi kiri.
+- Cari, Koleksi, dan Genre menampilkan semua jenis sekaligus. Pilihan anime, film, komik, dan novel pindah ke tombol saringan.
+- Pembaca novel punya bilah kendali baru dengan posisi baca, daftar chapter, dan terjemahan dalam satu ketukan.
+- Nama genre film mengikuti sebutan yang umum, misalnya "Fiksi ilmiah" dan "Thriller".
+- Film dan series dibuka dari sumber bergambar paling bagus dulu, sampai 4K. Kalau judulnya sedang tidak ada di sana, dipakai sumber cadangan.
+- Sumber film yang gagal diingat selama 10 menit, jadi film berikutnya langsung memakai sumber yang jalan, lalu sumber terbaik dicoba lagi.
+- Film yang putus di tengah karena internet kedip dilanjutkan dari sumber yang sama dulu, supaya gambarnya tidak turun.
+- Saat sumber dicoba lagi, kucing Kolektaku tetap berputar di bawah pemberitahuannya, bukan tombol putar yang diam.
+- Navigasi bawah lebih ramping, dan hanya menu yang aktif yang menampilkan nama.
+- Saat judul dibuka, navigasi bawah berubah bentuk menjadi bilah tombol judul itu, dan kembali lagi saat ditutup.
+- Tanda Beranda sedang memuat sekarang berupa garis yang berputar di tepi navigasi, bukan garis di atas layar.
+- Halaman anime, film, series, komik, dan novel memakai garis berputar yang sama selama isinya dimuat. Cari juga.
+- Judul bagian seperti "Lanjutkan" dan "Banyak dicari" memakai huruf yang lebih tebal dan rapat, senada dengan judul halaman.
+- Tombol jeda di tengah video sekarang bening, dan lebih kecil saat tidak layar penuh.
+- Resolusi 2160p, 1440p, dan 4320p ditulis 4K, 2K, dan 8K.
+- Judul yang belum tayang atau belum punya video menampilkan tombol "Tonton trailer". Kalau trailernya juga tidak ada, tombolnya "Lihat selengkapnya" dan halaman bergulir ke bawah.
+- Episode dibagi per 100, dan daftarnya langsung bergulir ke episode yang dituju.
+- Halaman Cari dari gambar di layar lebar muat dalam satu layar, dengan contoh gambar yang sebenarnya.
+- Galeri di layar lebar lebih besar dan mendahulukan gambar yang tajam.
+- Menu pemutar lebih bening.
+- Garis waktu pemutar sekarang lurus saat video berjalan. Gelombangnya hanya muncul saat video sedang dimuat.
+- Subtitle terjemahan tampil lebih cepat: dialog di sekitar menit yang sedang ditonton diterjemahkan duluan, sisanya menyusul.
+
+### Diperbaiki
+- Judul film, series, musim, dan episode tidak lagi diterjemahkan. Sinopsisnya tetap berbahasa Indonesia.
+- Halaman komik dan novel menulis nama ilustratornya juga, bukan hanya penulisnya.
+- Film dan series diputar dengan suara bahasa aslinya, bukan dub Inggris.
+- Nama pemeran dan kru film tidak lagi tampil dalam huruf Jepang, Korea, atau Mandarin.
+- Komik berbahasa Indonesia yang tiba-tiba hilang dari daftar chapter kembali bisa dibaca. Kedua situs sumbernya pindah alamat dan ganti bentuk.
+- Cari dan layar sambutan langsung terisi saat aplikasi pertama dibuka. Dulu bisa kosong beberapa menit.
+- Pemilih sumber untuk komik dan novel menulis "chapter", bukan "episode".
+- Tautan yang sama tidak lagi muncul berkali-kali di profil karakter.
+- Pengisi suara yang tampil sekarang pemeran utamanya, bukan pengisi suara versi kecilnya.
+- Musim series tidak lagi tertulis dua kali, seperti "Musim 1: Musim ke 1".
+- Aplikasi Windows tidak lagi mati mendadak saat halaman film, series, atau trailer ditutup atau berganti sumber.
+- Halaman komik di Windows tidak lagi selebar layar sampai tidak terbaca.
+- Video tidak lagi menggelap di tengah saat kontrol tampil.
+- Subtitle tidak lagi menempel di tepi bawah video.
+- Suara film tidak lagi terus berjalan saat judul, pemain, atau halaman lain dibuka dari halaman menonton. Videonya dijeda, lalu lanjut saat kamu kembali.
+- Subtitle film yang gagal dimuat diganti setelah sekitar 15 detik, bukan 40 detik, dan selama itu layar menampilkan "Memuat subtitle…".
+- Subtitle Indonesia asli yang terlambat datang sekarang dipakai lagi begitu sampai. Dulu sekali diganti terjemahan, yang asli tidak pernah kembali.
+- Baris Musim langsung menampilkan semua musim. Dulu hanya musim sebelum dan sesudahnya, dan sisanya baru muncul setelah diklik satu per satu.
+- Musim terbaru langsung ikut tampil di baris Musim. Dulu baru muncul setelah musim lama dibuka.
+- Anime yang dibuka dari kartu situs sumber tampil lengkap. Dulu bisa hanya berisi "Data terbatas". Riwayat dan simpanannya ikut pindah.
+- Pilihan resolusi 4K kembali muncul di film dan series yang menyediakannya.
+- Subtitle film dan series datang lebih cepat dan waktunya dicocokkan dengan videonya. Bahasa yang tidak ada di video diambil dari sumber cadangan.
+- Subtitle film dan series yang tetap meleset digeser sendiri sampai pas dengan suaranya, biasanya setelah beberapa menit dialog, dan diikuti terus sampai film selesai.
+- Kalau videonya versi lain, misalnya Director's Cut, waktu subtitle disusun ulang mengikuti versi itu.
+- Subtitle yang dibuat untuk rekaman bioskop tidak lagi dipasang ke film versi bersih.
+- Aplikasi Windows tidak lagi mati mendadak saat halaman video meminta izin.
+- Memperbesar dan memperkecil komik dengan dua jari sekarang tepat di titik yang dicubit, di semua cara baca, dan tidak lagi ikut menggulir.
+- Animasi memuat tidak lagi membuat layar tersendat.
+- Pemberitahuan "Dihapus dari Koleksi" dan sejenisnya tidak lagi menutupi navigasi bawah.
+- Judul bagian tidak lagi bertabrakan dengan jam saat Beranda dan halaman judul digulir.
+- Subtitle film dan series yang punya beberapa pilihan per bahasa sekarang bisa dimuat. Dulu selalu gagal dengan pesan "Subtitle ini gagal dimuat". Yang bawaan videonya didahulukan, dan pilihan yang rusak atau tidak lengkap dilewati.
+- Permintaan subtitle ke sumber film tidak lagi hilang saat menu pemutar sumbernya sedang tertutup.
+- Gambar besar di Beranda tidak lagi buram saat judulnya hanya punya sampul.
+- Sumber yang bilang siap tetapi tidak pernah memutar video ditinggalkan setelah 8 detik, bukan 25 detik.
+- Kegagalan yang terjadi saat video sedang dibuka ulang tidak lagi ditelan. Dulu pemutar diam selamanya sampai halamannya ditutup.
+- Video yang berhenti dimuat selama 25 detik dibuka ulang sendiri di posisi yang sama, kecuali torrent.
+- Video yang macet dilanjutkan sendiri begitu internet kembali.
+- Menggeser posisi saat dijeda tidak lagi bisa memuat tanpa henti.
+- Baris film dan series di Beranda langsung terisi setelah kunci TMDB disimpan, tanpa membuka ulang aplikasi.
+- "Cari butuh internet" tidak lagi muncul hanya karena beberapa situs sumber gagal dihubungi, atau sesaat setelah kembali dari aplikasi lain.
+
 ## [0.8.4] — 2026-12-30
 
 Film dan series tidak lagi macet saat dilanjutkan, subtitle Indonesia tidak lagi hilang diam-diam, dan daftar episode sama lengkapnya di halaman detail maupun saat menonton.

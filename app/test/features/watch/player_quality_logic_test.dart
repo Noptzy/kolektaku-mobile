@@ -18,6 +18,15 @@ void main() {
       expect(choices[1].id, 'd');
     });
 
+    test('very large heights carry their everyday name', () {
+      final choices = qualityChoices([
+        (id: 'a', height: 2160, bitrate: 1),
+        (id: 'b', height: 1440, bitrate: 1),
+        (id: 'c', height: 4320, bitrate: 1),
+      ]);
+      expect(choices.map((q) => q.label), ['8K', '4K', '2K']);
+    });
+
     test('tracks without a usable height are dropped', () {
       expect(
         qualityChoices([

@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kolektaku/data/providers/settings_providers.dart';
 import 'package:kolektaku/features/detail/detail_skeleton.dart';
-import 'package:kolektaku/features/settings/subtitle_preview.dart';
 import 'package:kolektaku/features/settings/swatch_row.dart';
 import 'package:kolektaku/widgets/skeleton.dart';
 
@@ -72,34 +70,6 @@ void main() {
         final size = element.size!;
         expect(size.width, greaterThan(0));
         expect(size.height, greaterThan(0));
-      }
-    });
-  });
-
-  group('SubtitlePreview', () {
-    testWidgets('paints its light and dark halves at full height', (
-      tester,
-    ) async {
-      await show(
-        tester,
-        Align(
-          alignment: Alignment.topCenter,
-          child: SubtitlePreview(settings: defaultSettings),
-        ),
-      );
-      final inside = find.descendant(
-        of: find.byType(SubtitlePreview),
-        matching: find.byType(ColoredBox),
-      );
-      final halves = inside.evaluate().where((element) {
-        final box = element.widget as ColoredBox;
-        return box.color == const Color(0xFFE9E3D2) ||
-            box.color == const Color(0xFF2B2B35);
-      }).toList();
-      expect(halves, hasLength(2));
-      for (final element in halves) {
-        expect(element.size!.height, 120);
-        expect(element.size!.width, greaterThan(100));
       }
     });
   });

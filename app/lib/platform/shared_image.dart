@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'device_kind.dart';
+
 abstract interface class SharedImages {
   Future<Uint8List?> take();
 }
@@ -24,5 +26,5 @@ class ChannelSharedImages implements SharedImages {
 }
 
 final sharedImagesProvider = Provider<SharedImages>(
-  (ref) => const ChannelSharedImages(),
+  (ref) => deviceSharedImages(),
 );

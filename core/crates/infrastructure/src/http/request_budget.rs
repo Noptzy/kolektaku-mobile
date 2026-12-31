@@ -3,11 +3,12 @@ use std::sync::{Arc, Mutex};
 use super::Pause;
 
 const MILLIS_PER_MINUTE: f64 = 60_000.0;
-const BACKGROUND_RECHECK_MILLIS: u64 = 250;
+const YIELD_RECHECK_MILLIS: u64 = 250;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lane {
     Screen,
+    Aside,
     Background,
 }
 
@@ -121,13 +122,13 @@ impl RequestBudget {
         let now = self.pause.now_millis();
         let mut bucket = self.bucket.lock().unwrap();
         self.refill(&mut bucket, now);
-        if lane == Lane::Background && bucket.screens_waiting > 0 {
-            return Turn::Wait(BACKGROUND_RECHECK_MILLIS);
+        if lane != Lane::Screen && bucket.screens_waiting > 0 {
+            return Turn::Wait(YIELD_RECHECK_MILLIS);
         }
         let affordable = cost.min(self.settings.burst);
         let needed = match lane {
             Lane::Screen => affordable,
-            Lane::Background => {
+            Lane::Aside | Lane::Background => {
                 (affordable + self.settings.screen_reserve).min(self.settings.burst)
             }
         };

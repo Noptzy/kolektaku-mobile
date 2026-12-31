@@ -19,6 +19,10 @@ pub async fn search(
     browse::search(global()?, kind, &query, page).await
 }
 
+pub async fn search_beside(kind: MediaKindDto, query: String) -> Result<CardPageDto, BridgeError> {
+    browse::search_beside(global()?, kind, &query).await
+}
+
 pub async fn genres(kind: MediaKindDto) -> Result<Vec<GenreDto>, BridgeError> {
     browse::genres(global()?, kind).await
 }

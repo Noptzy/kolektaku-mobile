@@ -12,6 +12,8 @@ pub struct MediaSummary {
     #[serde(default)]
     pub cover_hd_url: Option<String>,
     #[serde(default)]
+    pub banner_url: Option<String>,
+    #[serde(default)]
     pub synopsis: Option<String>,
     pub format: Option<MediaFormat>,
     pub status: Option<MediaStatus>,
@@ -34,6 +36,7 @@ impl MediaSummary {
             synonyms: Vec::new(),
             cover_url: None,
             cover_hd_url: None,
+            banner_url: None,
             synopsis: None,
             format: None,
             status: None,
@@ -76,6 +79,27 @@ mod tests {
         let json = serde_json::to_string(&summary).unwrap();
         assert_eq!(
             serde_json::from_str::<MediaSummary>(&json).unwrap(),
+            summary
+        );
+    }
+
+    #[test]
+    fn a_card_stored_before_wide_pictures_can_still_be_read() {
+        let summary = MediaSummary::new(
+            MediaId::new(1).unwrap(),
+            MediaKind::Anime,
+            MediaTitle::new("Naruto"),
+        );
+        let mut stored = serde_json::to_value(&summary).unwrap();
+        assert!(
+            stored
+                .as_object_mut()
+                .unwrap()
+                .remove("banner_url")
+                .is_some()
+        );
+        assert_eq!(
+            serde_json::from_value::<MediaSummary>(stored).unwrap(),
             summary
         );
     }

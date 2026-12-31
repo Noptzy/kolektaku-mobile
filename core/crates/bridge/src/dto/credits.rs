@@ -5,6 +5,7 @@ use domain::media::{
 use super::episodes::EpisodeInfoDto;
 use super::links::ExternalLinkDto;
 use super::media::{MediaSummaryDto, tag};
+use super::standing::StandingDto;
 use super::studio::StudioRefDto;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -150,6 +151,11 @@ pub struct MediaDetailDto {
     pub next_airing: Option<NextAiringDto>,
     pub episodes: Vec<EpisodeInfoDto>,
     pub links: Vec<ExternalLinkDto>,
+    pub standing: Option<StandingDto>,
+    pub fans: Option<u32>,
+    pub likes: Option<u32>,
+    pub themes: Vec<String>,
+    pub volumes: Option<u32>,
 }
 
 impl From<&MediaDetail> for MediaDetailDto {
@@ -173,6 +179,11 @@ impl From<&MediaDetail> for MediaDetailDto {
             next_airing: detail.next_airing.map(Into::into),
             episodes: detail.episodes.iter().map(Into::into).collect(),
             links: detail.links.iter().map(Into::into).collect(),
+            standing: detail.standing.as_ref().map(Into::into),
+            fans: detail.fans,
+            likes: detail.likes,
+            themes: detail.themes.clone(),
+            volumes: detail.volumes,
         }
     }
 }

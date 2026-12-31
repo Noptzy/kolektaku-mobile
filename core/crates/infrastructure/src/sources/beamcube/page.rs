@@ -5,7 +5,13 @@ use super::urls::embed_url;
 use crate::sources::embed::{self, PageParts};
 
 const TEMPLATE: &str = include_str!("page.html");
-const FRAME_SCRIPT: &str = include_str!("frame.js");
+const FRAME_SCRIPT: &str = concat!(
+    include_str!("../embed/voice.js"),
+    "\n",
+    include_str!("../embed/hear.js"),
+    "\n",
+    include_str!("frame.js")
+);
 
 pub fn embed_page(base_url: &str, target: FilmTarget) -> Option<EmbedPage> {
     embed::embed_page(&PageParts {
@@ -43,7 +49,9 @@ mod tests {
     #[test]
     fn the_page_offers_the_controls_the_app_uses() {
         let html = page().html;
-        for control in ["open:", "play:", "pause:", "seek:", "speed:", "quality:"] {
+        for control in [
+            "open:", "play:", "pause:", "seek:", "speed:", "quality:", "follow:", "voice:",
+        ] {
             assert!(html.contains(control), "{control}");
         }
     }
@@ -68,6 +76,26 @@ mod tests {
         for part in ["find-media-player", "autoSelect()", "keep();"] {
             assert!(script.contains(part), "{part}");
         }
+    }
+
+    #[test]
+    fn spare_lines_are_matched_with_the_voice() {
+        let page = page();
+        assert!(page.frame_script.contains("event.data.follow"));
+        assert!(
+            page.html
+                .contains(r#"callHandler("embed", "shift", data.label, data.by, data.pick)"#)
+        );
+    }
+
+    #[test]
+    fn the_spoken_language_can_be_changed() {
+        let page = page();
+        assert!(page.frame_script.contains("audioTracks"));
+        assert!(
+            page.html
+                .contains(r#"callHandler("embed", "voices", data.voices)"#)
+        );
     }
 
     #[test]

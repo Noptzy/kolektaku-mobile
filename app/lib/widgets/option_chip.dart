@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../core/theme/kolektaku_color_scheme.dart';
 import '../core/theme/kolektaku_tokens.dart';
 import 'pressable.dart';
 
@@ -32,7 +33,12 @@ class OptionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     final scheme = theme.colorScheme;
-    final ink = selected ? scheme.primaryForeground : scheme.mutedForeground;
+    final ink = switch ((bare, selected)) {
+      (true, true) => scheme.onPick,
+      (true, false) => scheme.foreground,
+      (false, true) => scheme.primaryForeground,
+      (false, false) => scheme.mutedForeground,
+    };
     return Pressable(
       onTap: onTap,
       selected: selected,

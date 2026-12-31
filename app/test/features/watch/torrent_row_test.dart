@@ -28,7 +28,7 @@ void main() {
   ) async {
     await show(tester, const TorrentChoices(enabled: false));
     expect(
-      find.text('Torrent mati. Nyalakan di Pengaturan › Torrent.'),
+      find.text('Torrent mati. Nyalakan di Pengaturan › Aplikasi.'),
       findsOneWidget,
     );
   });

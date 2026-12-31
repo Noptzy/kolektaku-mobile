@@ -4,11 +4,6 @@ import 'package:video_player/video_player.dart';
 
 import 'playback_engine.dart';
 
-bool isLocalMedia(String url) =>
-    url.startsWith('content://') ||
-    url.startsWith('file://') ||
-    url.startsWith('/');
-
 VideoPlayerController controllerFor(PlayableSource source) {
   final url = source.url;
   if (url.startsWith('content://')) {

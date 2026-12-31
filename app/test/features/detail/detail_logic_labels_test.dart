@@ -3,7 +3,8 @@ import 'package:kolektaku/core/dates.dart';
 import 'package:kolektaku/core/labels.dart';
 import 'package:kolektaku/features/detail/detail_info.dart';
 import 'package:kolektaku/features/detail/episode_window.dart';
-import 'package:kolektaku/features/detail/info_section.dart';
+import 'package:kolektaku/features/detail/face/title_facts.dart';
+import 'package:kolektaku/features/detail/info/info_rows.dart';
 import 'package:kolektaku/src/rust/dto/credits.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 
@@ -23,12 +24,6 @@ void main() {
         statusLabel('NOT_YET_RELEASED', MediaKindDto.manga),
         'Belum terbit',
       );
-    });
-
-    test('unit counts name the unit by kind', () {
-      expect(unitCountLabel(12, MediaKindDto.anime), '12 eps');
-      expect(unitCountLabel(40, MediaKindDto.manga), '40 chapter');
-      expect(unitCountLabel(null, MediaKindDto.anime), '');
     });
 
     test('relations have Indonesian names and a safe fallback', () {
@@ -52,8 +47,8 @@ void main() {
     test('a catalog detail joins year, format, status and count', () {
       final info = DetailInfo.fromView(catalogView(), MediaKindDto.anime);
       expect(info.title, 'Kimi no Na wa.');
-      expect(info.altTitle, 'Your Name.');
-      expect(info.meta, '2016 · Film · Tamat · 1 eps');
+      expect(info.englishTitle, 'Your Name.');
+      expect(info.meta, '2016 · Film · 1j 47m · Tamat');
       expect(info.limited, isFalse);
       expect(info.isFilm, isTrue);
       expect(info.score, 8.6);
@@ -76,55 +71,58 @@ void main() {
         ),
         MediaKindDto.anime,
       );
-      expect(info.altTitle, isNull);
+      expect(
+        otherNames(
+          title: info.title,
+          native: info.nativeTitle,
+          english: info.englishTitle,
+          withLogo: false,
+        ),
+        isEmpty,
+      );
     });
 
     test('a site-only detail is marked limited and has no score', () {
       final info = DetailInfo.fromView(siteView(), MediaKindDto.anime);
       expect(info.limited, isTrue);
       expect(info.title, 'Judul Situs');
-      expect(info.altTitle, 'Alt');
-      expect(info.meta, '2024 · TV · 12 eps');
+      expect(info.meta, '2024 · TV · 12 episode');
       expect(info.score, isNull);
       expect(info.isFilm, isFalse);
     });
   });
   group('info rows', () {
     test('empty values are left out', () {
-      final rows = infoRows(detail(), MediaKindDto.anime);
-      final names = rows.map((row) => row.$1);
-      expect(names, containsAll(['Format', 'Status', 'Studio', 'Mulai']));
-      expect(rows.firstWhere((row) => row.$1 == 'Durasi').$2, '107 menit');
-      expect(
-        rows.firstWhere((row) => row.$1 == 'Sumber cerita').$2,
-        'Orisinal',
-      );
-      expect(rows.every((row) => row.$2.isNotEmpty), isTrue);
+      final rows = mediaInfoRows(detail(), MediaKindDto.anime);
+      final said = {for (final row in rows) row.name: row.text};
+      expect(said.keys, containsAll(['Tayang', 'Studio', 'Jumlah']));
+      expect(said.keys, isNot(contains('Volume')));
+      expect(said['Diangkat dari'], 'Cerita asli');
+      expect(said.values.every((text) => text.isNotEmpty), isTrue);
     });
 
-    test('the next airing episode is listed', () {
-      final rows = infoRows(
-        detail(
-          nextAiring: NextAiringDto(
-            episode: 5,
-            airingAtSecs: BigInt.from(1800000000),
+    test('the next airing episode is told next to the title', () {
+      final info = DetailInfo.fromView(
+        catalogView(
+          head: detail(
+            nextAiring: NextAiringDto(
+              episode: 5,
+              airingAtSecs: BigInt.from(1800000000),
+            ),
           ),
         ),
         MediaKindDto.anime,
       );
-      expect(
-        rows.firstWhere((row) => row.$1 == 'Tayang berikutnya').$2,
-        startsWith('Episode 5, '),
-      );
+      expect(info.nextUp, startsWith('Episode 5 tayang '));
     });
   });
   group('episode windows', () {
     test('a short list has no windows', () {
-      expect(windowsFor(50), isEmpty);
+      expect(windowsFor(50, 50), isEmpty);
     });
 
     test('a long list is cut in windows of fifty with a short last one', () {
-      final windows = windowsFor(120);
+      final windows = windowsFor(120, 50);
       expect(windows.length, 3);
       expect((windows[0].start, windows[0].end), (0, 50));
       expect((windows[2].start, windows[2].end), (100, 120));
@@ -132,7 +130,7 @@ void main() {
 
     test('labels show the first and last number of the window', () {
       final sorted = sortedUnits(units(120).units, descending: false);
-      expect(windowsFor(120)[1].label(sorted), '51-100');
+      expect(windowsFor(120, 50)[1].label(sorted), '51-100');
     });
 
     test('sorting never changes the source list', () {
@@ -144,16 +142,14 @@ void main() {
 
     test('finding a number gives its window and index', () {
       final sorted = sortedUnits(units(120).units, descending: false);
-      expect(windowIndexOf(sorted, 75), 1);
-      expect(windowIndexOf(sorted, 999), 0);
+      expect(windowIndexOf(sorted, 75, 50), 1);
+      expect(windowIndexOf(sorted, 999, 50), 0);
       expect(indexOfNumber(sorted, 75), 74);
       expect(indexOfNumber(sorted, 999), isNull);
     });
 
     test('first and next unit', () {
       final all = units(3).units;
-      expect(firstUnit(all)!.number, 1);
-      expect(firstUnit(const []), isNull);
       expect(unitAfter(all, 1)!.number, 2);
       expect(unitAfter(all, 3), isNull);
     });

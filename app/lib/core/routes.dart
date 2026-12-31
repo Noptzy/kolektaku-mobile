@@ -1,13 +1,12 @@
 abstract final class Routes {
   static const home = '/beranda';
+  static const schedule = '/jadwal';
   static const collection = '/koleksiku';
   static const search = '/cari';
-  static const genres = '/genre';
   static const genre = '/genre/daftar';
   static const detail = '/detail';
   static const profile = '/profil';
   static const watch = '/watch';
-  static const films = '/film';
   static const film = '/film/detail';
   static const filmWatch = '/film/tonton';
   static const read = '/baca';

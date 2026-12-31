@@ -1,45 +1,66 @@
 import 'package:flutter/painting.dart';
 
+import '../../core/reading_paper.dart';
+import '../../core/theme/kolektaku_text.dart';
 import '../../src/rust/dto/settings.dart';
 
-const readingSizeNames = {
-  ReadingSizeDto.smallest: 'Sangat kecil',
-  ReadingSizeDto.small: 'Kecil',
-  ReadingSizeDto.medium: 'Sedang',
-  ReadingSizeDto.large: 'Besar',
-  ReadingSizeDto.largest: 'Sangat besar',
-};
+const _letters = 68;
+const _letterShare = 0.56;
 
-const readingSpacingNames = {
-  ReadingSpacingDto.tight: 'Rapat',
-  ReadingSpacingDto.normal: 'Biasa',
-  ReadingSpacingDto.loose: 'Renggang',
-};
+typedef NovelLook = ({
+  ReadingSizeDto size,
+  ReadingSpacingDto spacing,
+  ReadingFaceDto face,
+  ReadingPaperDto paper,
+});
 
-const readingSample =
-    'Angin malam membawa aroma hujan ke jendela. Ia menutup buku itu pelan-pelan, lalu menatap lampu yang berkedip.';
+const plainNovelLook = (
+  size: ReadingSizeDto.medium,
+  spacing: ReadingSpacingDto.normal,
+  face: ReadingFaceDto.sans,
+  paper: ReadingPaperDto.dark,
+);
+
+NovelLook novelLookOf(SettingsDto now) => (
+  size: now.readingSize,
+  spacing: now.readingSpacing,
+  face: now.readingFace,
+  paper: now.readingPaper,
+);
 
 double fontSizeOf(ReadingSizeDto size) => switch (size) {
-  ReadingSizeDto.smallest => 14,
-  ReadingSizeDto.small => 16,
-  ReadingSizeDto.medium => 18,
-  ReadingSizeDto.large => 21,
-  ReadingSizeDto.largest => 24,
+  ReadingSizeDto.smallest => 15,
+  ReadingSizeDto.small => 17,
+  ReadingSizeDto.medium => 19,
+  ReadingSizeDto.large => 22,
+  ReadingSizeDto.largest => 25,
 };
 
 double lineHeightOf(ReadingSpacingDto spacing) => switch (spacing) {
-  ReadingSpacingDto.tight => 1.4,
-  ReadingSpacingDto.normal => 1.7,
-  ReadingSpacingDto.loose => 2.0,
+  ReadingSpacingDto.tight => 1.5,
+  ReadingSpacingDto.normal => 1.75,
+  ReadingSpacingDto.loose => 2.05,
 };
 
-TextStyle paragraphStyle(
-  TextStyle base,
-  ReadingSizeDto size,
-  ReadingSpacingDto spacing,
-) {
-  return base.copyWith(
-    fontSize: fontSizeOf(size),
-    height: lineHeightOf(spacing),
+extension NovelLookWays on NovelLook {
+  PaperTone get tone => paperTone(paper);
+
+  double get fontSize => fontSizeOf(size);
+
+  double get pageWidth => fontSize * _letters * _letterShare;
+
+  TextStyle get paragraph => inReadingFace(
+    words(
+      fontSize,
+      fontSize * lineHeightOf(spacing),
+      spacing: 0.1,
+      color: tone.ink,
+    ),
+    face,
+  );
+
+  TextStyle get heading => inReadingFace(
+    words(32, 40, weight: 800, spacing: -0.5, color: tone.ink),
+    face,
   );
 }

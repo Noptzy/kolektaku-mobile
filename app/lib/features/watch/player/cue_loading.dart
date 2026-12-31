@@ -56,10 +56,13 @@ CueLoader cueLoaderFor(PlaybackEngine engine, CueLoader plain) {
   if (engine is! LiveSubtitles) return plain;
   final live = engine as LiveSubtitles;
   return (request) async {
+    if (request.lines != null) return plain(request);
     final own = live.liveSubtitles.value.any(
       (track) => track.url == request.url,
     );
-    if (!own) return plain(request);
-    return plain(request.withLines(await live.linesOf(request.url)));
+    final lines =
+        live.betterLines.value[request.url] ??
+        (own ? await live.linesOf(request.url) : null);
+    return plain(lines == null ? request : request.withLines(lines));
   };
 }

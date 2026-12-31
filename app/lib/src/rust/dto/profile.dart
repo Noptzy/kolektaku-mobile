@@ -4,6 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'credits.dart';
 import 'links.dart';
 import 'media.dart';
 
@@ -15,18 +16,33 @@ class AppearanceDto {
   final MediaSummaryDto media;
   final String? role;
   final List<String> characters;
+  final List<VoicedCharacterDto> voiced;
+  final String? bannerUrl;
+  final String? coverHdUrl;
+  final String? synopsis;
   final String? credit;
 
   const AppearanceDto({
     required this.media,
     this.role,
     required this.characters,
+    required this.voiced,
+    this.bannerUrl,
+    this.coverHdUrl,
+    this.synopsis,
     this.credit,
   });
 
   @override
   int get hashCode =>
-      media.hashCode ^ role.hashCode ^ characters.hashCode ^ credit.hashCode;
+      media.hashCode ^
+      role.hashCode ^
+      characters.hashCode ^
+      voiced.hashCode ^
+      bannerUrl.hashCode ^
+      coverHdUrl.hashCode ^
+      synopsis.hashCode ^
+      credit.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -36,6 +52,10 @@ class AppearanceDto {
           media == other.media &&
           role == other.role &&
           characters == other.characters &&
+          voiced == other.voiced &&
+          bannerUrl == other.bannerUrl &&
+          coverHdUrl == other.coverHdUrl &&
+          synopsis == other.synopsis &&
           credit == other.credit;
 }
 
@@ -48,6 +68,7 @@ class ProfileDto {
   final List<ProfileFactDto> facts;
   final List<ExternalLinkDto> links;
   final List<AppearanceDto> appearances;
+  final VoiceActorDto? voice;
 
   const ProfileDto({
     required this.id,
@@ -58,6 +79,7 @@ class ProfileDto {
     required this.facts,
     required this.links,
     required this.appearances,
+    this.voice,
   });
 
   @override
@@ -69,7 +91,8 @@ class ProfileDto {
       description.hashCode ^
       facts.hashCode ^
       links.hashCode ^
-      appearances.hashCode;
+      appearances.hashCode ^
+      voice.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -83,7 +106,36 @@ class ProfileDto {
           description == other.description &&
           facts == other.facts &&
           links == other.links &&
-          appearances == other.appearances;
+          appearances == other.appearances &&
+          voice == other.voice;
 }
 
 enum ProfileKindDto { character, staff, studio }
+
+class VoicedCharacterDto {
+  final BigInt id;
+  final String name;
+  final String? imageUrl;
+  final String? role;
+
+  const VoicedCharacterDto({
+    required this.id,
+    required this.name,
+    this.imageUrl,
+    this.role,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ name.hashCode ^ imageUrl.hashCode ^ role.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VoicedCharacterDto &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          imageUrl == other.imageUrl &&
+          role == other.role;
+}

@@ -4,6 +4,7 @@ import '../../core/keep_for.dart';
 import '../../data/gateways/catalog_gateway.dart';
 import '../../data/providers/gateway_providers.dart';
 import '../../src/rust/dto/library.dart';
+import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/sources.dart';
 import 'detail_request.dart';
 
@@ -39,6 +40,31 @@ final detailProvider = StreamProvider.autoDispose
       }
     });
 
+final seasonChainProvider = FutureProvider.autoDispose
+    .family<List<MediaSummaryDto>, DetailRequest>((ref, request) async {
+      final reference = request.reference;
+      if (request.kind != MediaKindDto.anime ||
+          reference.kind != MediaRefKind.catalog) {
+        return const [];
+      }
+      ref.keepFor(detailKeepAlive);
+      final gateway = ref.watch(catalogGatewayProvider);
+      String? title;
+      try {
+        title = await ref.watch(
+          detailProvider(request)
+              .selectAsync((view) => view.catalog?.detail.summary.titleRomaji),
+        );
+      } on Object {
+        title = null;
+      }
+      try {
+        return await gateway.seasonChain(reference.id, title: title);
+      } on Object {
+        return const [];
+      }
+    });
+
 final storedUnitsProvider = FutureProvider.autoDispose
     .family<UnitsDto?, UnitsArgs>((ref, args) async {
       try {
@@ -70,13 +96,6 @@ final lastProgressProvider = FutureProvider.autoDispose
       (ref, request) => ref
           .watch(libraryGatewayProvider)
           .lastProgress(request.kind, request.reference),
-    );
-
-final isFavoriteProvider = FutureProvider.autoDispose
-    .family<bool, DetailRequest>(
-      (ref, request) => ref
-          .watch(libraryGatewayProvider)
-          .isFavorite(request.kind, request.reference),
     );
 
 final unitProgressProvider = FutureProvider.autoDispose

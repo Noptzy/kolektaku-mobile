@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart' show CupertinoSliverRefreshControl;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,9 +13,11 @@ import '../../src/rust/dto/settings.dart';
 import '../../widgets/dock_inset.dart';
 import '../../widgets/refresh_on_visible.dart';
 import '../../widgets/scroll_to_top_host.dart';
+import '../../widgets/status_shade.dart';
 import '../films/film_home.dart';
 import '../films/film_providers.dart';
 import 'hero_auto_play.dart';
+import 'home_busy.dart';
 import 'home_open.dart';
 import 'home_first_paint.dart';
 import 'home_leave_refresh.dart';
@@ -27,17 +31,12 @@ import 'mixed_home.dart';
 import '../../data/providers/connectivity_providers.dart';
 import '../offline/offline_home.dart';
 
-const _kinds = [MediaKindDto.anime, MediaKindDto.manga];
-
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   Future<void> _refresh(WidgetRef ref) async {
     _refreshLibrary(ref);
     ref.invalidate(filmHomeProvider);
-    for (final kind in _kinds) {
-      ref.invalidate(genresProvider(kind));
-    }
     await Future.wait([
       for (final kind in _refreshKinds(ref))
         ref.read(homeViewProvider(kind).notifier).refresh(),
@@ -48,7 +47,7 @@ class HomeScreen extends ConsumerWidget {
       settings.homeFocus == HomeFocusDto.novel;
 
   List<MediaKindDto> _refreshKinds(WidgetRef ref) => [
-    ..._kinds,
+    ...firstHomeKinds,
     if (ref.read(homeFirstPaintProvider) ||
         _novelsFirst(ref.read(currentSettingsProvider)))
       MediaKindDto.novel,
@@ -80,52 +79,56 @@ class HomeScreen extends ConsumerWidget {
     final novelsFirst = _novelsFirst(settings);
     final painted = ref.watch(homeFirstPaintProvider);
     final views = {
-      for (final kind in _kinds) kind: ref.watch(homeViewProvider(kind)),
+      for (final kind in firstHomeKinds)
+        kind: ref.watch(homeViewProvider(kind)),
       MediaKindDto.novel: painted || novelsFirst
           ? ref.watch(homeViewProvider(MediaKindDto.novel))
           : const HomeView(pending: {}),
     };
-    if (!painted && _kinds.any((kind) => views[kind]!.hasCards)) {
+    if (!painted && firstHomeKinds.any((kind) => views[kind]!.hasCards)) {
       ref.read(homeFirstPaintProvider.notifier).markPaintedAfterThisFrame();
     }
     return HomeLeaveRefresh(
       onLeave: () => _refreshStale(ref),
       child: RefreshOnVisible(
         onVisible: () => _refreshLibrary(ref),
-        child: Stack(
-          children: [
-            ScrollToTopHost(
-              signal: homeScrollToTopProvider,
-              builder: (context, controller) => CustomScrollView(
-                controller: controller,
-                physics: const BouncingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics(),
-                ),
-                slivers: [
-                  CupertinoSliverRefreshControl(onRefresh: () => _refresh(ref)),
-                  SliverToBoxAdapter(
-                    child: _body(
-                      context,
-                      ref,
-                      views,
-                      focusKind(settings.homeFocus),
-                      painted,
-                    ),
+        child: StatusShade(
+          child: Stack(
+            children: [
+              ScrollToTopHost(
+                signal: homeScrollToTopProvider,
+                builder: (context, controller) => CustomScrollView(
+                  controller: controller,
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
                   ),
-                  const SliverToBoxAdapter(child: DockSpace()),
-                ],
+                  slivers: [
+                    CupertinoSliverRefreshControl(
+                      onRefresh: () async => unawaited(_refresh(ref)),
+                    ),
+                    SliverToBoxAdapter(
+                      child: _body(
+                        context,
+                        ref,
+                        views,
+                        focusKind(settings.homeFocus),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: DockSpace()),
+                  ],
+                ),
               ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              child: HomeStatusBar(
-                views: [for (final kind in _kinds) views[kind]!],
-                now: DateTime.now(),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: HomeStatusBar(
+                  views: [for (final kind in firstHomeKinds) views[kind]!],
+                  now: DateTime.now(),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -136,7 +139,6 @@ class HomeScreen extends ConsumerWidget {
     WidgetRef ref,
     Map<MediaKindDto, HomeView> views,
     TitleKind focus,
-    bool painted,
   ) {
     final anime = views[MediaKindDto.anime]!;
     final manga = views[MediaKindDto.manga]!;
@@ -174,17 +176,7 @@ class HomeScreen extends ConsumerWidget {
       },
       focus: focus,
       resume: resume,
-      genres: {
-        for (final kind in _kinds)
-          kind: ref.watch(genresProvider(kind)).value ?? const [],
-      },
-      covers: {
-        for (final kind in _kinds)
-          kind: painted
-              ? ref.watch(genreCoversProvider(kind)).value ?? const {}
-              : const {},
-      },
-      actions: homeActions(context, onReturn: () => _refreshLibrary(ref)),
+      actions: homeActions(context, ref, onReturn: () => _refreshLibrary(ref)),
       heroAutoPlay: ref.watch(heroAutoPlayProvider),
     );
   }

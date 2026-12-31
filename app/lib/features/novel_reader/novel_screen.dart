@@ -1,14 +1,16 @@
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../data/providers/gateway_providers.dart';
+import '../../data/providers/settings_providers.dart';
 import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/novel.dart';
-import '../../src/rust/dto/sources.dart';
+import '../reader/quiet_bars.dart';
+import '../reader/reader_chapters.dart';
+import '../reader/reader_look.dart';
+import '../reader/reader_turns.dart';
 import '../watch/episodes_sheet.dart';
-import '../watch/player/standby_panel.dart';
 import 'block_scroll.dart';
 import 'highlight_actions.dart';
 import 'highlight_book.dart';
@@ -16,10 +18,13 @@ import 'novel_blocks.dart';
 import 'novel_controller.dart';
 import 'novel_failure.dart';
 import 'novel_loader.dart';
+import 'novel_moves.dart';
 import 'novel_notices.dart';
 import 'novel_progress.dart';
 import 'novel_reading.dart';
 import 'novel_request.dart';
+import 'reading_look.dart';
+import 'reading_look_sheet.dart';
 
 class NovelScreen extends ConsumerStatefulWidget {
   const NovelScreen({
@@ -63,7 +68,7 @@ class _NovelScreenState extends ConsumerState<NovelScreen> {
   final GlobalKey _listKey = GlobalKey();
   ScrollController _scroll = ScrollController();
   NovelChapterDto? _shown;
-  bool _bars = true;
+  final QuietBars _bars = QuietBars();
   bool _probing = false;
 
   @override
@@ -80,7 +85,7 @@ class _NovelScreenState extends ConsumerState<NovelScreen> {
     _shown = view;
     _scroll.dispose();
     _scroll = ScrollController();
-    _bars = true;
+    _bars.show();
     final start = _controller.startBlock;
     if (start > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -91,11 +96,7 @@ class _NovelScreenState extends ConsumerState<NovelScreen> {
   }
 
   bool _onScroll(ScrollNotification notification) {
-    if (notification is UserScrollNotification &&
-        notification.direction != ScrollDirection.idle &&
-        _bars) {
-      setState(() => _bars = false);
-    }
+    barsFollow(_bars, notification);
     if (notification is ScrollUpdateNotification ||
         notification is ScrollEndNotification) {
       _probeAfterLayout();
@@ -115,20 +116,25 @@ class _NovelScreenState extends ConsumerState<NovelScreen> {
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
-  void _showChapters() {
-    showEpisodesSheet(
-      context,
-      units: _controller.units,
-      current: _controller.current,
-      kind: MediaKindDto.novel,
-      infos: const {},
-      onPick: _controller.goTo,
-    );
+  Future<void> _during(Future<void> Function() panel) async {
+    _bars.hold(on: true);
+    await panel();
+    if (mounted) _bars.hold(on: false);
   }
 
-  void _go(UnitDto? target) {
-    if (target != null) _controller.goTo(target);
-  }
+  Future<void> _chapters() => showChapterPanel(
+    context,
+    units: _controller.units,
+    current: _controller.current,
+    kind: MediaKindDto.novel,
+    onPick: _controller.goTo,
+  );
+
+  void _seek(int block) => jumpToBlock(
+    _scroll,
+    () => _listKey.currentContext,
+    _controller.flatOf(block),
+  );
 
   String _title() =>
       '${widget.request.title}  ·  ${episodeTag(MediaKindDto.novel, _controller.current)}';
@@ -141,56 +147,54 @@ class _NovelScreenState extends ConsumerState<NovelScreen> {
     _controller.dispose();
     _book.dispose();
     _scroll.dispose();
+    _bars.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: ShadTheme.of(context).colorScheme.background,
-      child: ListenableBuilder(
-        listenable: Listenable.merge([_controller, _book]),
-        builder: (context, child) => _body(),
+    final look = novelLookOf(ref.watch(currentSettingsProvider));
+    return ListenableBuilder(
+      listenable: Listenable.merge([_controller, _book]),
+      builder: (context, child) => ColoredBox(
+        color: _controller.view == null
+            ? ShadTheme.of(context).colorScheme.background
+            : look.tone.page,
+        child: _body(look),
       ),
     );
   }
 
-  Widget _body() {
-    final view = _controller.view;
-    if (_controller.error != null) {
-      return NovelFailure(
+  Widget _body(NovelLook look) {
+    if (_controller.error != null || _controller.view == null) {
+      return novelStandby(
+        _controller,
         title: _title(),
-        error: _controller.error,
+        coverUrl: widget.request.coverUrl,
         onBack: _back,
-        onRetry: _controller.load,
-        onOtherSource: _controller.tryOtherSource,
       );
     }
-    if (view == null) {
-      return StandbyPanel(
-        title: _title(),
-        imageUrl: widget.request.coverUrl,
+    return ReaderTurns(
+      look: plainLook,
+      onTurn: (_) {},
+      onGlide: (share) => glideBy(_scroll, share),
+      onSize: (_) {},
+      onMiddle: _bars.toggle,
+      child: NovelReading(
+        controller: _controller,
+        highlights: _highlights,
+        scroll: _scroll,
+        listKey: _listKey,
+        bars: _bars,
+        look: look,
+        imageFor: widget.imageFor,
+        onScroll: _onScroll,
+        onSeek: _seek,
         onBack: _back,
-        message: 'Menyiapkan chapter…',
-      );
-    }
-    return _reading();
-  }
-
-  Widget _reading() {
-    return NovelReading(
-      controller: _controller,
-      highlights: _highlights,
-      scroll: _scroll,
-      listKey: _listKey,
-      barsVisible: _bars,
-      title: _title(),
-      imageFor: widget.imageFor,
-      onToggleBars: () => setState(() => _bars = !_bars),
-      onScroll: _onScroll,
-      onBack: _back,
-      onChapters: _showChapters,
-      onGo: _go,
+        onLook: () => _during(() => showReadingLookSheet(context)),
+        onChapters: () => _during(_chapters),
+        onGo: _controller.goTo,
+      ),
     );
   }
 }

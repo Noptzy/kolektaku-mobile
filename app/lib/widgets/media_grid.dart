@@ -1,33 +1,40 @@
 import 'package:flutter/widgets.dart';
 
-import '../core/theme/kolektaku_tokens.dart';
+import '../core/theme/screen_room.dart';
 import '../src/rust/dto/cards.dart';
 import 'media_card.dart';
 import 'media_card_height.dart';
 import 'media_card_skeleton.dart';
+import 'poster_columns.dart';
 
-const _columns = 3;
+class _Frame extends StatelessWidget {
+  const _Frame({required this.count, required this.builder});
 
-SliverPadding _frame(Widget Function(double width) build) {
-  return SliverPadding(
-    padding: const EdgeInsets.symmetric(horizontal: Spacing.screenGutter),
-    sliver: SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final gaps = Spacing.md * (_columns - 1);
-        final width = (constraints.crossAxisExtent - gaps) / _columns;
-        return build(width);
-      },
-    ),
-  );
-}
+  final int count;
+  final IndexedWidgetBuilder builder;
 
-SliverGridDelegate _delegate(double width, BuildContext context) {
-  return SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: _columns,
-    mainAxisSpacing: Spacing.lg,
-    crossAxisSpacing: Spacing.md,
-    mainAxisExtent: mediaCardHeight(width, MediaQuery.textScalerOf(context)),
-  );
+  @override
+  Widget build(BuildContext context) {
+    final room = ScreenRoom.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    return SliverPadding(
+      padding: room.sides,
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          final columns = PosterColumns.of(room, constraints.crossAxisExtent);
+          return SliverGrid(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns.count,
+              mainAxisSpacing: columns.lineGap,
+              crossAxisSpacing: columns.gap,
+              mainAxisExtent: mediaCardHeight(columns.width, scaler),
+            ),
+            delegate: SliverChildBuilderDelegate(builder, childCount: count),
+          );
+        },
+      ),
+    );
+  }
 }
 
 class MediaGridSliver extends StatelessWidget {
@@ -38,13 +45,13 @@ class MediaGridSliver extends StatelessWidget {
     this.unitLabel,
     this.progressOf,
     this.tagOf,
-    this.onRemove,
+    this.onHold,
     this.dimmedOf,
   });
 
   final String? Function(MediaCardDto card)? tagOf;
   final bool Function(MediaCardDto card)? dimmedOf;
-  final ValueChanged<MediaCardDto>? onRemove;
+  final ValueChanged<MediaCardDto>? onHold;
   final List<MediaCardDto> cards;
   final ValueChanged<MediaCardDto>? onTap;
   final String? unitLabel;
@@ -52,25 +59,20 @@ class MediaGridSliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _frame(
-      (width) => SliverGrid(
-        gridDelegate: _delegate(width, context),
-        delegate: SliverChildBuilderDelegate(childCount: cards.length, (
-          context,
-          index,
-        ) {
-          final card = cards[index];
-          return MediaCard(
-            card: card,
-            unitLabel: unitLabel,
-            progress: progressOf?.call(card),
-            tag: tagOf?.call(card),
-            dimmed: dimmedOf?.call(card) ?? false,
-            onRemove: onRemove == null ? null : () => onRemove!(card),
-            onTap: onTap == null ? null : () => onTap!(card),
-          );
-        }),
-      ),
+    return _Frame(
+      count: cards.length,
+      builder: (context, index) {
+        final card = cards[index];
+        return MediaCard(
+          card: card,
+          unitLabel: unitLabel,
+          progress: progressOf?.call(card),
+          tag: tagOf?.call(card),
+          dimmed: dimmedOf?.call(card) ?? false,
+          onHold: onHold == null ? null : () => onHold!(card),
+          onTap: onTap == null ? null : () => onTap!(card),
+        );
+      },
     );
   }
 }
@@ -82,14 +84,9 @@ class MediaGridSkeletonSliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _frame(
-      (width) => SliverGrid(
-        gridDelegate: _delegate(width, context),
-        delegate: SliverChildBuilderDelegate(
-          childCount: count,
-          (context, index) => const MediaCardSkeleton(),
-        ),
-      ),
+    return _Frame(
+      count: count,
+      builder: (context, index) => const MediaCardSkeleton(),
     );
   }
 }

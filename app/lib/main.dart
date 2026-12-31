@@ -8,6 +8,7 @@ import 'features/notifications/notification_boot.dart';
 import 'features/splash/kolektaku_boot.dart';
 import 'features/welcome/welcome_gate.dart';
 import 'features/welcome/welcome_providers.dart';
+import 'platform/desktop/desktop_exit.dart';
 
 Future<void> prepareCore() async {
   await RustLib.init();
@@ -18,6 +19,7 @@ Future<void> prepareCore() async {
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  tidyExit();
   runApp(
     KolektakuBoot(
       init: prepareCore,

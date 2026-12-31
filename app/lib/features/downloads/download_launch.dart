@@ -92,7 +92,7 @@ Future<void> openDownloadPicker(
     builder: (sheetContext) => ShadSheet(
       title: const Text('Unduh episode'),
       description: const Text(
-        'Video dan subtitle (sesuai Pengaturan › Unduhan) disimpan sebagai '
+        'Video dan subtitle (sesuai Pengaturan › Menonton) disimpan sebagai '
         'satu file MKV di Movies/Kolektaku.',
       ),
       child: EpisodePicker(

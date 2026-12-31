@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/theme/kolektaku_tokens.dart';
 import '../../widgets/source_logo.dart';
 import 'offline_titles.dart';
 
@@ -44,7 +43,7 @@ class OfflineCover extends ConsumerWidget {
       ),
     );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(Radii.card),
+      borderRadius: BorderRadius.circular(14),
       child: SizedBox(
         width: offlineCoverWidth,
         height: offlineCoverHeight,

@@ -190,7 +190,7 @@ void main() {
     (tester) async {
       final harness = WatchHarness(failToLoad: true);
       await harness.open(tester);
-      await tester.tap(find.byKey(const Key('change-server')));
+      await tester.tap(find.byKey(const Key('note-server')));
       await tester.pumpAndSettle();
       expect(find.text('Ganti server'), findsWidgets);
       expect(find.byKey(const Key('torrent-option-abc')), findsOneWidget);

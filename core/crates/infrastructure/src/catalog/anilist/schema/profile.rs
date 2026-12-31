@@ -1,7 +1,7 @@
 use domain::media::CharacterRole;
 use serde::Deserialize;
 
-use super::credits::RawName;
+use super::credits::{RawName, RawVoiceRole};
 use super::lenient::lenient;
 use super::summary::{RawDate, RawImage, RawSummary};
 
@@ -60,11 +60,15 @@ pub struct RawAppearanceEdge {
     pub role: Option<CharacterRole>,
     pub node: Option<RawSummary>,
     pub characters: Option<Vec<RawVoicedCharacter>>,
+    #[serde(rename = "voiceActorRoles")]
+    pub voice_actor_roles: Option<Vec<RawVoiceRole>>,
     #[serde(rename = "staffRole")]
     pub staff_role: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct RawVoicedCharacter {
+    pub id: Option<u64>,
     pub name: Option<RawName>,
+    pub image: Option<RawImage>,
 }

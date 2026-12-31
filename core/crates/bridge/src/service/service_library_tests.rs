@@ -12,6 +12,9 @@ async fn library_functions_round_trip_through_the_dtos() {
         kind: MediaKindDto::Anime,
         title: "Spy x Family".into(),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
         added_at_secs: 0,
     };
     assert!(library::toggle_favorite(&state, favorite).await.unwrap());

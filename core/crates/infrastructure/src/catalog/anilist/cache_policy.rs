@@ -4,6 +4,8 @@ const LIST_TTL_SECS: u64 = 30 * 60;
 const DETAIL_TTL_SECS: u64 = 60 * 60;
 const DETAIL_MARK: &str = "Media(id: $id";
 const HOUR_SECS: u64 = 60 * 60;
+const SEASON_CHAIN_MARK: &str = "query SeasonChain(";
+const SEASON_CHAIN_TTL_SECS: u64 = 24 * HOUR_SECS;
 const HOME_LISTS_MARK: &str = "query HomeLists(";
 const HOME_LIST_TTLS: [(&str, u64); 7] = [
     ("newThisWeek: Page(", 6 * HOUR_SECS),
@@ -30,6 +32,9 @@ pub fn catalog_ttl(request: &HttpRequest) -> Option<u64> {
     let body = request.body.as_deref()?;
     if body.contains(HOME_LISTS_MARK) {
         return home_lists_ttl(body).or(Some(LIST_TTL_SECS));
+    }
+    if body.contains(SEASON_CHAIN_MARK) {
+        return Some(SEASON_CHAIN_TTL_SECS);
     }
     Some(if body.contains(DETAIL_MARK) {
         DETAIL_TTL_SECS
@@ -95,6 +100,12 @@ mod tests {
         let lists = [MediaListKind::Seasonal, MediaListKind::Popular];
         let request = grouped(MediaKind::Anime, &lists);
         assert_eq!(catalog_ttl(&request), Some(12 * HOUR_SECS));
+    }
+
+    #[test]
+    fn the_seasons_of_a_title_are_kept_a_day() {
+        let request = post("\nquery SeasonChain($ids: [Int]) { x }".into());
+        assert_eq!(catalog_ttl(&request), Some(24 * HOUR_SECS));
     }
 
     #[test]

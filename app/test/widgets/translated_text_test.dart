@@ -1,11 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/data/providers/translation_providers.dart';
-import 'package:kolektaku/features/home/translated_hero.dart';
 import 'package:kolektaku/features/settings/settings_edit.dart';
 import 'package:kolektaku/data/providers/settings_providers.dart';
 import 'package:kolektaku/src/rust/dto/settings.dart';
-import 'package:kolektaku/widgets/hero_slide.dart';
 import 'package:kolektaku/widgets/translated_text.dart';
 
 import '../support/fake_translation_gateway.dart';
@@ -137,63 +135,5 @@ void main() {
     expect(const TextBatch(['a', 'b']), const TextBatch(['a', 'b']));
     expect(const TextBatch(['a']), isNot(const TextBatch(['a', 'b'])));
     expect(const TextBatch(['a']).hashCode, const TextBatch(['a']).hashCode);
-  });
-
-  group('the home hero', () {
-    List<HeroSlide> slides() => const [
-      HeroSlide(title: 'One', meta: '2024', synopsis: 'First story'),
-      HeroSlide(title: 'Two', meta: '2023', synopsis: 'Second story'),
-      HeroSlide(title: 'Three', meta: '2022'),
-    ];
-
-    testWidgets('all synopses travel in one request', (tester) async {
-      final harness = await show(
-        tester,
-        SizedBox(
-          height: 600,
-          child: TranslatedHeroCarousel(slides: slides(), onWatch: (_) {}),
-        ),
-        prepare: indonesian,
-      );
-      expect(harness.translation.asked, hasLength(1));
-      expect(harness.translation.asked.single, [
-        'First story',
-        'Second story',
-        '',
-      ]);
-    });
-
-    testWidgets('the first slide shows its translated synopsis', (
-      tester,
-    ) async {
-      await show(
-        tester,
-        SizedBox(
-          height: 600,
-          child: TranslatedHeroCarousel(slides: slides(), onWatch: (_) {}),
-        ),
-        prepare: indonesian,
-      );
-      expect(
-        tester.widget<Text>(find.byKey(const Key('hero-synopsis'))).data,
-        'ID: First story',
-      );
-    });
-
-    testWidgets('without a translation the original synopsis stays', (
-      tester,
-    ) async {
-      await show(
-        tester,
-        SizedBox(
-          height: 600,
-          child: TranslatedHeroCarousel(slides: slides(), onWatch: (_) {}),
-        ),
-      );
-      expect(
-        tester.widget<Text>(find.byKey(const Key('hero-synopsis'))).data,
-        'First story',
-      );
-    });
   });
 }

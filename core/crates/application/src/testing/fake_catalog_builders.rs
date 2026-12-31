@@ -21,6 +21,11 @@ impl FakeCatalog {
         self
     }
 
+    pub fn with_season_chain(mut self, id: MediaId, seasons: Vec<MediaSummary>) -> Self {
+        self.chains.insert(id, seasons);
+        self
+    }
+
     pub fn with_episode_titles(mut self, id: MediaId, titles: Vec<EpisodeInfo>) -> Self {
         self.titles.insert(id, titles);
         self

@@ -1,72 +1,118 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 typedef MarkSpan = (double start, double end);
 
-const seekInset = 10.0;
-const _trackHeight = 6.0;
-const _thumbRadius = 7.0;
-const _thumbActiveRadius = 10.0;
+const waveLength = 32.0;
+const waveTime = Duration(milliseconds: 1600);
+const _waveHeight = 4.0;
+const _track = 4.0;
+const _gap = 6.0;
+const _knob = Size(5, 22);
+const _white = Color(0xFFFFFFFF);
+const _restColor = Color(0x5CFFFFFF);
+const _loadedColor = Color(0x66FFFFFF);
 
 class SeekPainter extends CustomPainter {
-  const SeekPainter({
+  SeekPainter({
     required this.fraction,
+    required this.loaded,
     required this.marks,
     required this.dragging,
-    required this.trackColor,
     required this.playedColor,
     required this.markColor,
-  });
+    required this.wave,
+    required this.flow,
+  }) : super(repaint: Listenable.merge([wave, flow]));
 
   final double fraction;
+  final double loaded;
   final List<MarkSpan> marks;
   final bool dragging;
-  final Color trackColor;
   final Color playedColor;
   final Color markColor;
+  final Animation<double> wave;
+  final ValueListenable<double> flow;
 
-  RRect _bar(double left, double right, double middle) {
-    return RRect.fromLTRBR(
-      left,
-      middle - _trackHeight / 2,
-      right,
-      middle + _trackHeight / 2,
-      const Radius.circular(_trackHeight / 2),
-    );
+  RRect _bar(double left, double right, double middle) => RRect.fromLTRBR(
+    left,
+    middle - _track / 2,
+    right,
+    middle + _track / 2,
+    const Radius.circular(_track / 2),
+  );
+
+  void _line(Canvas canvas, double left, double right, double middle, Color c) {
+    if (right <= left) return;
+    canvas.drawRRect(_bar(left, right, middle), Paint()..color = c);
+  }
+
+  Path _waves(double from, double to, double middle) {
+    const half = waveLength / 2;
+    final path = Path()..moveTo(from, middle);
+    var up = true;
+    for (var x = from; x < to; x += half) {
+      final peak = middle + (up ? -2 : 2) * _waveHeight * wave.value;
+      path.quadraticBezierTo(x + half / 2, peak, x + half, middle);
+      up = !up;
+    }
+    return path;
+  }
+
+  void _stretch(
+    Canvas canvas,
+    double left,
+    double right,
+    double middle,
+    Color color,
+  ) {
+    if (right <= left) return;
+    if (wave.value == 0) return _line(canvas, left, right, middle, color);
+    final start = flow.value * waveLength - waveLength * 1.25;
+    canvas
+      ..save()
+      ..clipRect(Rect.fromLTRB(left, middle - 7, right, middle + 7))
+      ..drawPath(
+        _waves(start, right, middle),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _track
+          ..color = color,
+      )
+      ..restore();
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     final middle = size.height / 2;
-    final width = size.width - seekInset * 2;
-    final played = seekInset + width * fraction.clamp(0.0, 1.0);
-    canvas.drawRRect(
-      _bar(seekInset, seekInset + width, middle),
-      Paint()..color = trackColor,
-    );
-    canvas.drawRRect(
-      _bar(seekInset, played, middle),
-      Paint()..color = playedColor,
-    );
-    final markPaint = Paint()..color = markColor;
-    for (final mark in marks) {
-      canvas.drawRRect(
-        _bar(seekInset + width * mark.$1, seekInset + width * mark.$2, middle),
-        markPaint,
-      );
+    final at = size.width * fraction.clamp(0.0, 1.0);
+    final rest = at + _gap;
+    _stretch(canvas, rest, size.width, middle, _restColor);
+    _stretch(canvas, rest, size.width * loaded, middle, _loadedColor);
+    for (final (start, end) in marks) {
+      _stretch(canvas, size.width * start, size.width * end, middle, markColor);
     }
-    canvas.drawCircle(
-      Offset(played, middle),
-      dragging ? _thumbActiveRadius : _thumbRadius,
-      Paint()..color = playedColor,
+    _stretch(canvas, 0, at - _gap, middle, playedColor);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          at - 2,
+          middle - _knob.height / 2,
+          _knob.width,
+          _knob.height,
+        ),
+        const Radius.circular(3),
+      ),
+      Paint()..color = _white,
     );
   }
 
   @override
   bool shouldRepaint(SeekPainter old) =>
       old.fraction != fraction ||
+      old.loaded != loaded ||
       old.dragging != dragging ||
       old.marks != marks ||
-      old.trackColor != trackColor ||
       old.playedColor != playedColor ||
       old.markColor != markColor;
 }

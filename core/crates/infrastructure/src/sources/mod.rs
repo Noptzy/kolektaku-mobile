@@ -5,6 +5,7 @@ mod doh_hosts;
 mod embed;
 mod film_players;
 pub mod nyaa;
+mod opensubs;
 pub mod registry;
 pub mod seadex;
 pub(crate) mod support;
@@ -21,7 +22,7 @@ mod contract_tests;
 mod registry_tests;
 
 pub use doh_hosts::doh_hosts;
-pub use film_players::{anime_player, film_defaults, film_players};
+pub use film_players::{anime_player, film_defaults, film_players, subtitle_library};
 pub use registry::{gogoanime, hianime, komikindo, komiku, kuramanime};
 pub use support::share_page_cache;
 pub use torrent_indexes::{torrent_defaults, torrent_indexes};

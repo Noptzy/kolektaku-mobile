@@ -27,15 +27,5 @@ String sourceLabel(MediaKindDto kind, int number) {
   return 'Sumber ${kindNoun(kind)} $number';
 }
 
-String sourceHint(SourceStatusDto status) {
-  if (!status.enabled) return 'Dimatikan';
-  if (status.skipped) return 'Sedang dilewati karena bermasalah';
-  return 'Aktif';
-}
-
 bool allOff(List<SourceEntry> entries) =>
     entries.isNotEmpty && entries.every((entry) => !entry.status.enabled);
-
-String versionLabel(String? version) => version == null || version.isEmpty
-    ? 'Versi tidak diketahui'
-    : 'Versi $version';

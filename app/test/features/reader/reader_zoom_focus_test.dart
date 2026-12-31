@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/reader/reader_zoom.dart';
 import 'package:kolektaku/features/reader/scroll_anchor.dart';
 import 'package:kolektaku/features/reader/stack_metrics.dart';
+import 'package:kolektaku/features/reader/zoom_surface.dart';
 
 const _screen = 400.0;
 
@@ -79,30 +80,39 @@ void main() {
       tester,
     ) async {
       await mount(tester);
-      anchor.followZoom(scroll, 2, focalY: 300);
-      expect(scroll.offset, (400 + 300) * 2 - 300);
+      anchor.followZoom(scroll, 2, view: 600, fromY: 300, toY: 300);
+      expect((400 + 300 - scroll.offset) * 2, 300);
     });
 
-    testWidgets('without a focal point it scales from the top as before', (
+    testWidgets('without a focal point the top of the screen stays', (
       tester,
     ) async {
       await mount(tester);
-      anchor.followZoom(scroll, 2);
-      expect(scroll.offset, 800);
+      anchor.followZoom(scroll, 2, view: 600);
+      expect(scroll.offset, 400);
     });
 
     testWidgets('zooming back out undoes the move around the same point', (
       tester,
     ) async {
       await mount(tester);
-      anchor.followZoom(scroll, 2, focalY: 250);
-      anchor.followZoom(scroll, 1, focalY: 250);
+      anchor.followZoom(scroll, 2, view: 600, fromY: 250, toY: 250);
+      anchor.followZoom(scroll, 1, view: 600, fromY: 250, toY: 250);
       expect(scroll.offset, closeTo(400, 1e-9));
+    });
+
+    testWidgets('fingers that move together carry the page along', (
+      tester,
+    ) async {
+      await mount(tester);
+      anchor.followZoom(scroll, 2, view: 600, fromY: 300, toY: 300);
+      anchor.followZoom(scroll, 2, view: 600, fromY: 300, toY: 200);
+      expect((400 + 300 - scroll.offset) * 2, 200);
     });
 
     testWidgets('an unchanged zoom does not move anything', (tester) async {
       await mount(tester);
-      anchor.followZoom(scroll, 1, focalY: 300);
+      anchor.followZoom(scroll, 1, view: 600, fromY: 300, toY: 300);
       expect(scroll.offset, 400);
     });
   });
@@ -123,11 +133,8 @@ void main() {
             data: const MediaQueryData(size: Size(_screen, 800)),
             child: ZoomSurface(
               model: model,
-              builder: (context, width) => ColoredBox(
-                key: const Key('page'),
-                color: const Color(0xFF123456),
-                child: SizedBox(width: width, height: 800),
-              ),
+              builder: (context, side) =>
+                  const ColoredBox(key: Key('page'), color: Color(0xFF123456)),
             ),
           ),
         ),

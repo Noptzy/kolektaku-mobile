@@ -2,76 +2,75 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import 'accent_palette.dart';
+import 'tones.dart';
 
-const _background = Color(0xFF0E0E12);
-const _foreground = Color(0xFFF3F1EC);
-const _card = Color(0xFF17171D);
-const _popover = Color(0xFF202028);
-const _secondary = Color(0xFF202028);
-const _mutedForeground = Color(0xFFA7A6B0);
-const _surfaceAccent = Color(0xFF202028);
 const _destructive = Color(0xFFC62F34);
-const _border = Color(0xFF2A2A33);
-const _customColors = {
-  'favorite': Color(0xFFF0386B),
-  'score': Color(0xFF3DBE6A),
-  'onScore': Color(0xFF04140A),
-  'scrim': Color(0xCC0E0E12),
-};
+const _white = Color(0xFFFFFFFF);
+const starColor = Color(0xFFF5C33B);
 
-const kolektakuDarkColorScheme = ShadColorScheme(
-  background: _background,
-  foreground: _foreground,
-  card: _card,
-  cardForeground: _foreground,
-  popover: _popover,
-  popoverForeground: _foreground,
-  primary: defaultAccentColor,
-  primaryForeground: darkTextOnAccent,
-  secondary: _secondary,
-  secondaryForeground: _foreground,
-  muted: _card,
-  mutedForeground: _mutedForeground,
-  accent: _surfaceAccent,
-  accentForeground: _foreground,
-  destructive: _destructive,
-  destructiveForeground: _foreground,
-  border: _border,
-  input: _border,
-  ring: defaultAccentColor,
-  selection: Color(0x4DF5B82E),
-  custom: _customColors,
-);
-
-ShadColorScheme kolektakuColorScheme(Color accent) {
+ShadColorScheme schemeOfTones(Tones tones) {
+  final ink = tones.ink;
+  final primary = tones.primary;
   return ShadColorScheme(
-    background: _background,
-    foreground: _foreground,
-    card: _card,
-    cardForeground: _foreground,
-    popover: _popover,
-    popoverForeground: _foreground,
-    primary: accent,
-    primaryForeground: accentForegroundFor(accent),
-    secondary: _secondary,
-    secondaryForeground: _foreground,
-    muted: _card,
-    mutedForeground: _mutedForeground,
-    accent: _surfaceAccent,
-    accentForeground: _foreground,
+    background: tones.surface,
+    foreground: ink,
+    card: tones.container,
+    cardForeground: ink,
+    popover: tones.high,
+    popoverForeground: ink,
+    primary: primary,
+    primaryForeground: tones.onPrimary,
+    secondary: tones.high,
+    secondaryForeground: ink,
+    muted: tones.container,
+    mutedForeground: tones.quiet,
+    accent: tones.high,
+    accentForeground: ink,
     destructive: _destructive,
-    destructiveForeground: _foreground,
-    border: _border,
-    input: _border,
-    ring: accent,
-    selection: accentSelectionColor(accent),
-    custom: _customColors,
+    destructiveForeground: _white,
+    border: tones.faint,
+    input: tones.faint,
+    ring: primary,
+    selection: accentSelectionColor(primary),
+    custom: {
+      'favorite': const Color(0xFFF0386B),
+      'score': starColor,
+      'onScore': const Color(0xFF1A1404),
+      'scrim': const Color(0xB80C0C0E),
+      'lowest': tones.lowest,
+      'low': tones.low,
+      'highest': tones.highest,
+      'outline': tones.outline,
+      'primaryContainer': tones.primaryContainer,
+      'onPrimaryContainer': tones.onPrimaryContainer,
+      'tertiaryContainer': tones.tertiaryContainer,
+      'onTertiaryContainer': tones.onTertiaryContainer,
+      'focus': tones.focus,
+      'pick': tones.pick,
+      'onPick': tones.onPick,
+    },
   );
 }
+
+ShadColorScheme kolektakuColorScheme(Color accent) =>
+    schemeOfTones(Tones.fromAccent(accent));
+
+final kolektakuDarkColorScheme = kolektakuColorScheme(defaultAccentColor);
 
 extension KolektakuColorSchemeX on ShadColorScheme {
   Color get favorite => custom['favorite']!;
   Color get score => custom['score']!;
   Color get onScore => custom['onScore']!;
   Color get scrim => custom['scrim']!;
+  Color get lowest => custom['lowest']!;
+  Color get low => custom['low']!;
+  Color get highest => custom['highest']!;
+  Color get outline => custom['outline']!;
+  Color get primaryContainer => custom['primaryContainer']!;
+  Color get onPrimaryContainer => custom['onPrimaryContainer']!;
+  Color get tertiaryContainer => custom['tertiaryContainer']!;
+  Color get onTertiaryContainer => custom['onTertiaryContainer']!;
+  Color get focus => custom['focus']!;
+  Color get pick => custom['pick']!;
+  Color get onPick => custom['onPick']!;
 }

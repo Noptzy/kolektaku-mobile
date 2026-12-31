@@ -31,9 +31,9 @@ void main() {
   testWidgets('a movie shows its facts and plays', (tester) async {
     final harness = await _open(tester, dune);
     expect(find.text('Dune: Part Two'), findsOneWidget);
-    expect(find.textContaining('2 jam 47 menit'), findsOneWidget);
-    expect(find.byKey(const Key('pick-season')), findsNothing);
-    await tester.tap(find.text('Tonton film'));
+    expect(find.textContaining('2j 47m', findRichText: true), findsOneWidget);
+    expect(find.text('Musim'), findsNothing);
+    await tester.tap(find.text('Tonton'));
     await tester.pumpAndSettle();
     final visit = harness.visits.single;
     expect(visit.path, Routes.filmWatch);
@@ -45,7 +45,6 @@ void main() {
   ) async {
     final harness = await _open(tester, breakingBad, _twoSeasons);
     expect(harness.films.seasonsAsked, [1]);
-    await tester.ensureVisible(find.byKey(const Key('pick-season')));
     await tester.ensureVisible(find.byKey(const Key('season-2')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('season-2')));
@@ -67,7 +66,7 @@ void main() {
       films.watched = [watchedFilm(breakingBad, season: 2, episode: 1)];
     });
     expect(harness.films.seasonsAsked.last, 2);
-    expect(find.text('Lanjut musim 2 ep 1'), findsOneWidget);
+    expect(find.text('Lanjut episode 1'), findsOneWidget);
   });
 
   testWidgets('a failure can be tried again', (tester) async {
@@ -79,6 +78,6 @@ void main() {
     harness.films.error = null;
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
-    expect(find.text('Tonton film'), findsOneWidget);
+    expect(find.text('Tonton'), findsOneWidget);
   });
 }

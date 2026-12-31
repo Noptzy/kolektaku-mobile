@@ -16,7 +16,10 @@ const SUMMARY_FIELDS: &str = "
   isAdult";
 
 const RICH_COVER: &str = "coverImage { large extraLarge }";
-const RICH_EXTRA: &str = "synopsis: description(asHtml: false)";
+const RICH_EXTRA: &str = "bannerImage
+  synopsis: description(asHtml: false)";
+
+const WIDE_PICTURE: &str = "bannerImage";
 
 const PREQUELS: &str = "prequels: relations { edges { relationType(version: 2) } }";
 
@@ -31,6 +34,14 @@ pub fn named_summary_fragment(name: &str, rich: bool, prequels: bool) -> String 
         ("coverImage { large }", "")
     };
     let links = if prequels { PREQUELS } else { "" };
+    fragment_with(name, cover, extra, links)
+}
+
+fn pictured_fragment() -> String {
+    fragment_with("S", RICH_COVER, WIDE_PICTURE, "")
+}
+
+fn fragment_with(name: &str, cover: &str, extra: &str, links: &str) -> String {
     format!(
         "
 fragment {name} on Media {{{SUMMARY_FIELDS}  {cover}
@@ -45,10 +56,13 @@ query ($id: Int, $type: MediaType) {
   Media(id: $id, type: $type) {
     ...S
     externalLinks { site url type isDisabled }
-    coverImage { extraLarge }
-    bannerImage
     description(asHtml: true)
     duration
+    volumes
+    popularity
+    favourites
+    rankings { rank type allTime season year }
+    tags { name rank isMediaSpoiler isGeneralSpoiler isAdult }
     season
     source(version: 3)
     siteUrl
@@ -62,7 +76,7 @@ query ($id: Int, $type: MediaType) {
       edges {
         role
         node { id name { full } image { large } }
-        voiceActors(language: JAPANESE) { id name { full } image { large } languageV2 }
+        voiceActorRoles(language: JAPANESE) { roleNotes voiceActor { id name { full } image { large } languageV2 } }
       }
     }
     staff(sort: RELEVANCE, perPage: 12) {
@@ -102,7 +116,7 @@ pub fn discover_query() -> String {
 }
 
 pub fn detail_query() -> String {
-    format!("{DETAIL_BODY}{}", summary_fragment(false, false))
+    format!("{DETAIL_BODY}{}", pictured_fragment())
 }
 
 pub fn list_query(rich: bool, prequels: bool) -> String {

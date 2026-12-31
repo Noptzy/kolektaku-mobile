@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/routes.dart';
 import 'package:kolektaku/features/detail/detail_request.dart';
-import 'package:kolektaku/widgets/media_card.dart';
+import 'package:kolektaku/widgets/wide_card.dart';
 import 'package:kolektaku/features/profile/profile_request.dart';
 import 'package:kolektaku/features/profile/profile_screen.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/links.dart';
 import 'package:kolektaku/src/rust/dto/profile.dart';
 import 'package:kolektaku/src/rust/dto/profile_facts.dart';
-import 'package:kolektaku/widgets/skeleton.dart';
+import 'package:kolektaku/widgets/cat_loader.dart';
 
 import '../../support/screen_harness.dart';
 import '../detail/detail_support.dart';
@@ -30,11 +30,13 @@ AppearanceDto appearance(
   String? role,
   String? credit,
   List<String> characters = const [],
+  List<VoicedCharacterDto> voiced = const [],
 }) {
   return AppearanceDto(
     media: summary(id: id, year: year, title: 'Judul $id', format: 'TV'),
     role: role,
     characters: characters,
+    voiced: voiced,
     credit: credit,
   );
 }
@@ -89,12 +91,11 @@ void main() {
       settle: false,
     );
     expect(find.text('Nezuko'), findsOneWidget);
-    expect(find.text('Karakter'), findsOneWidget);
-    expect(find.byType(Skeleton), findsWidgets);
+    expect(find.byType(CatLoader), findsOneWidget);
     hold.complete(profile());
     await tester.pumpAndSettle();
     expect(find.text('Nezuko Kamado'), findsOneWidget);
-    expect(find.byType(Skeleton), findsNothing);
+    expect(find.byType(CatLoader), findsNothing);
   });
   testWidgets('asks the catalog for the kind and id of the request', (
     tester,
@@ -102,14 +103,23 @@ void main() {
     final harness = await open(tester, result: profile());
     expect(harness.catalog.profileAsks, ['character|127518']);
   });
-  testWidgets('a voice actor page is titled by the kind', (tester) async {
-    await open(
+  for (final (kind, heading) in [
+    (ProfileKindDto.character, 'Muncul di'),
+    (ProfileKindDto.staff, 'Karya'),
+    (ProfileKindDto.studio, 'Karya studio'),
+  ]) {
+    testWidgets('the titles of a ${kind.name} sit under $heading', (
       tester,
-      result: profile(),
-      asked: request(kind: ProfileKindDto.staff),
-    );
-    expect(find.text('Staf'), findsOneWidget);
-  });
+    ) async {
+      await open(
+        tester,
+        result: profile(appearances: [appearance(1, year: 2019)]),
+        asked: request(kind: kind),
+      );
+      expect(find.text(heading), findsOneWidget);
+      expect(find.text('1 judul'), findsNWidgets(2));
+    });
+  }
   testWidgets('shows the native name and the description as plain text', (
     tester,
   ) async {
@@ -134,8 +144,8 @@ void main() {
     final y2023 = tester.getTopLeft(find.text('2023')).dy;
     final y2019 = tester.getTopLeft(find.text('2019')).dy;
     expect(y2023, lessThan(y2019));
-    expect(find.byType(MediaCard), findsNWidgets(3));
-    expect(find.text('Utama'), findsOneWidget);
+    expect(find.byType(WideCard), findsNWidgets(3));
+    expect(find.text('Tokoh utama'), findsOneWidget);
     expect(find.text('Pendukung'), findsOneWidget);
   });
   testWidgets('a voice actor sees the characters voiced in each title', (
@@ -167,6 +177,7 @@ void main() {
               title: 'Komik Judul',
             ),
             characters: const [],
+            voiced: const [],
           ),
         ],
       ),

@@ -13,6 +13,9 @@ const missingSubtitleNotice =
     'Subtitle Indonesia video ini gagal dimuat, jadi dipakai terjemahan '
     'dari Inggris.';
 
+const stuckSubtitleNotice =
+    'Subtitle ini gagal dimuat. Coba pilih bahasa lain.';
+
 Duration lastLineOf(List<CueDto> cues) => cues.isEmpty
     ? Duration.zero
     : Duration(milliseconds: cues.last.endMs.toInt());

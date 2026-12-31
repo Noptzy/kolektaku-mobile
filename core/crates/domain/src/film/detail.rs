@@ -1,5 +1,5 @@
 use super::{CastMember, FilmCard, FilmFacts};
-use crate::media::Trailer;
+use crate::media::{ExternalLink, Trailer};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FilmSeason {
@@ -34,6 +34,7 @@ pub struct FilmDetail {
     pub facts: FilmFacts,
     pub cast: Vec<CastMember>,
     pub related: Vec<FilmCard>,
+    pub links: Vec<ExternalLink>,
 }
 
 impl FilmDetail {
@@ -50,6 +51,7 @@ impl FilmDetail {
             facts: FilmFacts::default(),
             cast: Vec::new(),
             related: Vec::new(),
+            links: Vec::new(),
         }
     }
 }

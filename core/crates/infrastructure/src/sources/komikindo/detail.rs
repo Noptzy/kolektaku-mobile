@@ -60,7 +60,7 @@ pub fn parse_chapter_list(html: &str) -> Vec<Unit> {
 
 fn info_value(document: &Html, label: &str) -> String {
     document
-        .select(&selector(".infox span"))
+        .select(&selector(".infox span, .ks-facts > span"))
         .map(text_of)
         .find(|text| text.contains(label))
         .map(|text| collapse(&text.replacen(label, "", 1)))
@@ -114,7 +114,7 @@ pub fn parse_detail(html: &str, item_id: &str, base: &Url) -> Result<SourceDetai
             item_id: ItemId::new(item_id),
             title: title.clone(),
             cover_url: document
-                .select(&selector(".thumb img"))
+                .select(&selector(".thumb img, .ks-volume img"))
                 .next()
                 .and_then(|image| image.value().attr("src"))
                 .and_then(|source| absolute_url(source, base)),
@@ -127,12 +127,12 @@ pub fn parse_detail(html: &str, item_id: &str, base: &Url) -> Result<SourceDetai
         origin: None,
         synopsis: collapse(
             &document
-                .select(&selector("#sinopsis .entry-content p"))
+                .select(&selector("#sinopsis .entry-content p, #sinopsis p[itemprop='description']"))
                 .map(text_of)
                 .collect::<String>(),
         ),
         genres: document
-            .select(&selector(".genre-info a"))
+            .select(&selector(".genre-info a, .ks-genres a"))
             .map(|anchor| collapse(&text_of(anchor)))
             .filter(|genre| !genre.is_empty())
             .collect(),

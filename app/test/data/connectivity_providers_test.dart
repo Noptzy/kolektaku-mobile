@@ -49,6 +49,17 @@ void main() {
     expect(container.read(offlineProvider), isFalse);
   });
 
+  test('failing sites never hide a working connection', () async {
+    final gateway = FakeNetworkGateway()..looksDown = true;
+    final online = StreamController<bool>();
+    final container = containerWith(gateway, online);
+    online.add(true);
+    await settle();
+    await container.read(networkTroubleProvider.notifier).check();
+    expect(container.read(networkTroubleProvider), isTrue);
+    expect(container.read(offlineProvider), isFalse);
+  });
+
   test(
     'failing requests count only while the core says the net looks down',
     () async {

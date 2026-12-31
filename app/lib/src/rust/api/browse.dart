@@ -27,6 +27,11 @@ Future<CardPageDto> search({
   page: page,
 );
 
+Future<CardPageDto> searchBeside({
+  required MediaKindDto kind,
+  required String query,
+}) => RustLib.instance.api.crateApiBrowseSearchBeside(kind: kind, query: query);
+
 Future<List<GenreDto>> genres({required MediaKindDto kind}) =>
     RustLib.instance.api.crateApiBrowseGenres(kind: kind);
 

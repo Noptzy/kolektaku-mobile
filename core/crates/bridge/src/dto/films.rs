@@ -104,8 +104,12 @@ pub struct FilmCardDto {
     pub reference: FilmRefDto,
     pub title: String,
     pub poster_url: Option<String>,
+    pub poster_hd_url: Option<String>,
+    pub backdrop_url: Option<String>,
     pub year: Option<u16>,
     pub score: Option<f32>,
+    pub overview: Option<String>,
+    pub genres: Vec<String>,
 }
 
 impl From<&FilmCard> for FilmCardDto {
@@ -114,8 +118,12 @@ impl From<&FilmCard> for FilmCardDto {
             reference: card.reference.into(),
             title: card.title.clone(),
             poster_url: card.poster_url.clone(),
+            poster_hd_url: card.poster_hd_url.clone(),
+            backdrop_url: card.backdrop_url.clone(),
             year: card.year,
             score: card.score,
+            overview: card.overview.clone(),
+            genres: card.genres.clone(),
         }
     }
 }

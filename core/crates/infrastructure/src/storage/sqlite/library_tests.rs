@@ -35,6 +35,9 @@ pub(super) fn favorite(id: u64, kind: MediaKind) -> FavoriteInput {
         kind,
         title: format!("title {id}"),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
     }
 }
 
@@ -147,6 +150,9 @@ async fn the_same_id_as_two_kinds_stays_apart_and_site_titles_work() {
         kind: MediaKind::Manga,
         title: "One Piece".into(),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
     };
     assert!(library.toggle_favorite(input).await.unwrap());
     assert!(library.is_favorite(MediaKind::Manga, &site).await.unwrap());

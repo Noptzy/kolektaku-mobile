@@ -5,15 +5,18 @@ import '../core/theme/kolektaku_text.dart';
 import '../core/theme/kolektaku_tokens.dart';
 import '../src/rust/dto/cards.dart';
 import 'limited_data_label.dart';
+import 'media_card_height.dart';
 import 'media_meta.dart';
 import 'new_badge.dart';
 import 'poster.dart';
 import 'pressable.dart';
 import 'remove_dot.dart';
-import 'score_meta.dart';
+import 'score_badge.dart';
 import 'tag_badge.dart';
 
 const dimmedOpacity = 0.4;
+const _wordInset = EdgeInsets.symmetric(horizontal: 2);
+const _corner = scoreBadgeInset;
 
 class MediaCard extends StatelessWidget {
   const MediaCard({
@@ -25,6 +28,7 @@ class MediaCard extends StatelessWidget {
     this.unitLabel,
     this.tag,
     this.tagDot = false,
+    this.onHold,
     this.onRemove,
     this.dimmed = false,
   });
@@ -36,6 +40,7 @@ class MediaCard extends StatelessWidget {
   final String? unitLabel;
   final String? tag;
   final bool tagDot;
+  final VoidCallback? onHold;
   final VoidCallback? onRemove;
   final bool dimmed;
 
@@ -45,43 +50,41 @@ class MediaCard extends StatelessWidget {
     final meta = mediaMeta(card, unitLabel: unitLabel);
     return Pressable(
       onTap: onTap,
+      onHold: onHold,
       child: _dim(
         Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Poster(url: card.coverUrl, overlays: _overlays()),
             const SizedBox(height: Spacing.sm),
-            Text(
-              card.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.cardTitle,
+            Padding(
+              padding: _wordInset,
+              child: Text(
+                card.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.cardTitle.copyWith(
+                  color: theme.colorScheme.foreground,
+                ),
+              ),
             ),
-            if (card.score != null)
+            if (card.limited || meta.isNotEmpty) ...[
+              const SizedBox(height: mediaCardMetaGap),
               Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: ScoreMeta(
-                  score: card.score!,
-                  rest: unitsMeta(card, unitLabel: unitLabel),
-                ),
-              )
-            else if (meta.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  meta,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.cardMeta.copyWith(
-                    color: theme.colorScheme.mutedForeground,
-                  ),
-                ),
+                padding: _wordInset,
+                child: card.limited
+                    ? const LimitedDataLabel()
+                    : Text(
+                        meta,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.cardMeta.copyWith(
+                          color: theme.colorScheme.mutedForeground,
+                        ),
+                      ),
               ),
-            if (card.limited)
-              const Padding(
-                padding: EdgeInsets.only(top: 2),
-                child: LimitedDataLabel(),
-              ),
+            ],
           ],
         ),
       ),
@@ -93,13 +96,21 @@ class MediaCard extends StatelessWidget {
 
   List<Widget> _overlays() {
     final fraction = progress;
+    final score = card.score;
     return [
-      if (isNew) const Positioned(top: 6, left: 6, child: NewBadge()),
+      if (score != null)
+        Positioned(
+          left: _corner,
+          bottom: _corner,
+          child: ScoreBadge(score: score),
+        ),
+      if (isNew)
+        const Positioned(top: _corner, left: _corner, child: NewBadge()),
       if (tag != null)
         Positioned(
-          left: 6,
-          bottom: 6,
-          right: 6,
+          top: _corner,
+          left: _corner,
+          right: _corner,
           child: TagBadge(label: tag!, dot: tagDot),
         ),
       if (onRemove != null)

@@ -20,6 +20,9 @@ fn favorite(kind: MediaKindDto) -> FavoriteDto {
         kind,
         title: "Overlord".into(),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
         added_at_secs: 0,
     }
 }
@@ -63,15 +66,24 @@ async fn searching_novels_asks_the_catalog_for_novels() {
 }
 
 #[tokio::test]
-async fn the_novel_home_has_one_popular_rail() {
+async fn the_novel_home_has_a_trending_and_a_popular_rail() {
     let folder = Folder::new();
     let catalog = FakeCatalog::new().with_list(
         MediaKind::Novel,
         MediaListKind::Popular,
         vec![novel(7, "Overlord"), novel(8, "Re:Zero")],
     );
+    let catalog = catalog.with_list(
+        MediaKind::Novel,
+        MediaListKind::Trending,
+        vec![novel(9, "Mushoku Tensei")],
+    );
     let state = state_with_catalog(&folder, catalog).await;
     let home = browse::home(&state, MediaKindDto::Novel).await.unwrap();
-    assert_eq!(home.sections.len(), 1);
-    assert_eq!(home.sections[0].cards.len(), 2);
+    let rails: Vec<(&str, usize)> = home
+        .sections
+        .iter()
+        .map(|section| (section.id.as_str(), section.cards.len()))
+        .collect();
+    assert_eq!(rails, [("trending", 1), ("popular", 2)]);
 }

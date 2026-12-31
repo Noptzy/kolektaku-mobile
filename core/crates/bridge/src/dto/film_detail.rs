@@ -3,6 +3,7 @@ use domain::film::{FilmDetail, FilmEpisode, FilmProgress, FilmSeason, FilmTarget
 use super::credits::TrailerDto;
 use super::film_facts::{CastMemberDto, FilmFactsDto, day_dto};
 use super::films::{FilmCardDto, FilmTargetDto};
+use super::links::ExternalLinkDto;
 use crate::error::BridgeError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -64,6 +65,7 @@ pub struct FilmDetailDto {
     pub facts: FilmFactsDto,
     pub cast: Vec<CastMemberDto>,
     pub related: Vec<FilmCardDto>,
+    pub links: Vec<ExternalLinkDto>,
 }
 
 impl From<&FilmDetail> for FilmDetailDto {
@@ -80,6 +82,7 @@ impl From<&FilmDetail> for FilmDetailDto {
             facts: (&detail.facts).into(),
             cast: detail.cast.iter().map(Into::into).collect(),
             related: detail.related.iter().map(Into::into).collect(),
+            links: detail.links.iter().map(Into::into).collect(),
         }
     }
 }

@@ -32,11 +32,18 @@ pub struct RawVoiceActor {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct RawVoiceRole {
+    pub role_notes: Option<String>,
+    pub voice_actor: Option<RawVoiceActor>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct RawCharacterEdge {
     #[serde(default, deserialize_with = "lenient")]
     pub role: Option<CharacterRole>,
     pub node: RawPerson,
-    pub voice_actors: Option<Vec<RawVoiceActor>>,
+    pub voice_actor_roles: Option<Vec<RawVoiceRole>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -86,6 +93,6 @@ mod tests {
             serde_json::from_str(r#"{"role":"MAIN","node":{"id":2,"name":{"full":null}}}"#)
                 .unwrap();
         assert_eq!(edge.role, Some(CharacterRole::Main));
-        assert!(edge.voice_actors.is_none());
+        assert!(edge.voice_actor_roles.is_none());
     }
 }

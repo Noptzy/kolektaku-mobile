@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../src/rust/dto/update.dart';
 import '../../platform/apk_installer.dart';
+import '../../platform/url_opener.dart';
+import '../../src/rust/error.dart';
 import '../settings/settings_logic.dart';
 import 'update_providers.dart';
 import 'update_state.dart';
@@ -30,7 +32,7 @@ class UpdateController extends Notifier<UpdateState> {
     try {
       installed = await ref.read(appVersionProvider.future);
       final abis = await ref.read(apkInstallerProvider).abis();
-      offer = await ref.read(updateGatewayProvider).check(installed, abis);
+      offer = await _offerFor(installed, abis);
     } on Object catch (error) {
       state = manual
           ? UpdateState(
@@ -52,6 +54,15 @@ class UpdateController extends Notifier<UpdateState> {
       installed: installed,
     );
     if (ref.read(autoDownloadProvider)) await download();
+  }
+
+  Future<UpdateOfferDto?> _offerFor(String installed, List<String> abis) async {
+    try {
+      return await ref.read(updateGatewayProvider).check(installed, abis);
+    } on BridgeError catch (error) {
+      if (error.kind == BridgeErrorKind.unsupported) return null;
+      rethrow;
+    }
   }
 
   Future<void> download() async {
@@ -86,6 +97,10 @@ class UpdateController extends Notifier<UpdateState> {
     } on Object catch (error) {
       state = state.copyWith(phase: UpdatePhase.failed, error: '$error');
     }
+  }
+
+  Future<void> openReleasePage() async {
+    await ref.read(urlOpenerProvider).open(releasePage);
   }
 
   Future<void> install() async {

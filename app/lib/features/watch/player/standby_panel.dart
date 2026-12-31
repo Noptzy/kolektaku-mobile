@@ -1,48 +1,95 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../core/theme/kolektaku_tokens.dart';
-import '../../../widgets/cat_loader.dart';
 import '../../../widgets/poster.dart';
+import 'player_note.dart';
+import 'player_room.dart';
+import 'player_top.dart';
 
 const slowAfter = Duration(seconds: 10);
+const slowHint = 'Agak lama, masih mencoba…';
 
-class StandbyPanel extends StatelessWidget {
+class StandbyPanel extends StatefulWidget {
   const StandbyPanel({
     super.key,
     required this.title,
     required this.onBack,
-    required this.message,
+    this.line,
+    this.message,
     this.imageUrl,
     this.detail,
     this.onRetry,
+    this.onServer,
+    this.fullscreen = false,
   });
 
   final String title;
+  final String? line;
   final VoidCallback onBack;
-  final String message;
+  final String? message;
   final String? imageUrl;
   final String? detail;
   final VoidCallback? onRetry;
+  final VoidCallback? onServer;
+  final bool fullscreen;
+
+  @override
+  State<StandbyPanel> createState() => _StandbyPanelState();
+}
+
+class _StandbyPanelState extends State<StandbyPanel> {
+  Timer? _timer;
+  bool _slow = false;
+
+  bool get _busy => widget.onRetry == null;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(slowAfter, () {
+      if (mounted) setState(() => _slow = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const ColoredBox(color: Color(0xFF000000)),
-        _Backdrop(url: imageUrl),
-        const ColoredBox(color: Color(0x99000000)),
-        _Content(
-          message: message,
-          detail: detail,
-          onRetry: onRetry,
-          busy: onRetry == null,
-        ),
-        _Bar(title: title, onBack: onBack),
-      ],
+    final room = PlayerRoom.of(context, fullscreen: widget.fullscreen);
+    final late = _busy && _slow;
+    return LayoutBuilder(
+      builder: (context, box) => Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: Color(0xFF000000)),
+          _Backdrop(url: widget.imageUrl),
+          PlayerNote(
+            busy: _busy,
+            title: widget.message,
+            text: late ? slowHint : widget.detail,
+            onRetry: widget.onRetry,
+            onServer: _busy && !late ? null : widget.onServer,
+          ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: room.top,
+              child: PlayerTop(
+                title: widget.title,
+                line: widget.line,
+                showsWords: box.maxWidth >= wordsFrom,
+                onBack: widget.onBack,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -72,123 +119,6 @@ class _Backdrop extends StatelessWidget {
           duration: Motion.regular,
           child: child,
         ),
-      ),
-    );
-  }
-}
-
-class _Bar extends StatelessWidget {
-  const _Bar({required this.title, required this.onBack});
-
-  final String title;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Row(
-          children: [
-            ShadIconButton.ghost(
-              key: const Key('back'),
-              icon: const Icon(LucideIcons.arrowLeft),
-              onPressed: onBack,
-            ),
-            Expanded(
-              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-const _figureHeight = 80.0;
-
-class _Content extends StatelessWidget {
-  const _Content({
-    required this.message,
-    required this.busy,
-    this.detail,
-    this.onRetry,
-  });
-
-  final String message;
-  final bool busy;
-  final String? detail;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: Spacing.sm,
-          children: [
-            if (busy) const CatLoader(size: _figureHeight),
-            Text(message, style: theme.textTheme.large),
-            if (busy) const _SlowHint(),
-            if (detail != null)
-              Text(
-                detail!,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.muted,
-              ),
-            if (onRetry != null)
-              ShadButton(
-                key: const Key('retry'),
-                onPressed: onRetry,
-                child: const Text('Coba lagi'),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SlowHint extends StatefulWidget {
-  const _SlowHint();
-
-  @override
-  State<_SlowHint> createState() => _SlowHintState();
-}
-
-class _SlowHintState extends State<_SlowHint> {
-  Timer? _timer;
-  bool _slow = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer(slowAfter, () {
-      if (mounted) setState(() => _slow = true);
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedOpacity(
-      opacity: _slow ? 1 : 0,
-      duration: Motion.regular,
-      child: Text(
-        'Agak lama, masih mencoba…',
-        key: const Key('slow-hint'),
-        style: ShadTheme.of(context).textTheme.muted,
       ),
     );
   }

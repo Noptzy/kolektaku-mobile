@@ -4,7 +4,7 @@ import 'package:kolektaku/data/providers/settings_providers.dart';
 import 'package:kolektaku/features/settings/settings_edit.dart';
 import 'package:kolektaku/features/watch/player/playback_engine.dart';
 import 'package:kolektaku/features/watch/player/player_session.dart';
-import 'package:kolektaku/features/watch/player/player_settings_button.dart';
+import 'package:kolektaku/features/watch/player/player_tools.dart';
 import 'package:kolektaku/features/watch/player/video_quality.dart';
 import 'package:kolektaku/src/rust/dto/settings.dart';
 
@@ -80,22 +80,21 @@ void main() {
       tester,
       Align(
         alignment: Alignment.topLeft,
-        child: PlayerSettingsButton(session: session, onInteract: () {}),
+        child: PlayerTools(session: session, onInteract: () {}),
       ),
     );
-    await openSettings(tester);
-    const row = Key('settings-row-quality');
-    expect(find.byKey(row), findsNothing);
+    const tool = Key('tool-quality');
+    expect(find.byKey(tool), findsNothing);
     engine.offer([480, 1080]);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(row));
-    await tester.pumpAndSettle();
+    await openTool(tester, 'quality');
     expect(find.byKey(const Key('option-1080p')), findsOneWidget);
     engine.offer([1080]);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('option-1080p')), findsNothing);
-    expect(find.byKey(row), findsNothing);
-    expect(find.byKey(const Key('settings-row-speed')), findsOneWidget);
+    expect(find.byKey(playerMenu), findsNothing);
+    expect(find.byKey(tool), findsNothing);
+    expect(find.byKey(const Key('tool-speed')), findsOneWidget);
     await session.close();
   });
 }

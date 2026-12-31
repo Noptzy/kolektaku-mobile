@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use domain::error::SourceError;
 use domain::film::FilmTarget;
-use domain::stream::EmbedPlayback;
+use domain::stream::{EmbedPlayback, SubtitleTrack};
 
 use crate::ports::FilmPlayer;
 
@@ -32,12 +32,20 @@ impl OpenFilm {
         }
         Err(problem)
     }
+
+    pub async fn subtitles(&self, target: FilmTarget) -> Vec<SubtitleTrack> {
+        let mut found = Vec::new();
+        for player in &self.players {
+            found.extend(player.subtitles(target).await);
+        }
+        found
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use domain::film::FilmRef;
-    use domain::stream::EmbedPage;
+    use domain::stream::{EmbedPage, SubtitleVariant};
 
     use super::*;
     use crate::ports::BoxFuture;
@@ -56,6 +64,34 @@ mod tests {
             });
             Box::pin(async move { answer })
         }
+
+        fn subtitles(&self, _target: FilmTarget) -> BoxFuture<'_, Vec<SubtitleTrack>> {
+            let label = self.0.clone().ok();
+            Box::pin(async move { label.map(track).into_iter().collect() })
+        }
+    }
+
+    fn track(label: &str) -> SubtitleTrack {
+        SubtitleTrack {
+            label: label.into(),
+            language: Some("id".into()),
+            variant: SubtitleVariant::Full,
+            url: format!("https://a.test/{label}.vtt"),
+            is_default: false,
+        }
+    }
+
+    #[tokio::test]
+    async fn every_player_adds_the_subtitles_it_knows() {
+        let players = [Player(Ok("satu")), missing(), Player(Ok("dua"))];
+        let players = players
+            .into_iter()
+            .map(|player| Arc::new(player) as Arc<dyn FilmPlayer>)
+            .collect();
+        let movie = FilmTarget::new(FilmRef::movie(1), None).unwrap();
+        let found = OpenFilm::new(players).subtitles(movie).await;
+        let labels: Vec<_> = found.iter().map(|track| track.label.as_str()).collect();
+        assert_eq!(labels, vec!["satu", "dua"]);
     }
 
     async fn open(players: Vec<Player>, attempt: u32) -> Result<String, SourceError> {

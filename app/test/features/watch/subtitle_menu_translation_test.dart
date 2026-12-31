@@ -7,6 +7,7 @@ import 'package:kolektaku/features/watch/player/player_settings.dart';
 import '../../widgets/widget_harness.dart';
 import 'fake_engine.dart';
 import 'player_extras_support.dart';
+import 'player_settings_support.dart';
 import 'subtitle_translation_support.dart' show streamWith;
 
 Future<PlayerSession> openedSession({bool translated = true}) async {
@@ -51,7 +52,7 @@ void main() {
         builder: (context) => subtitleChoice(session).page(() => closed++),
       ),
     );
-    expect(find.text('Indonesia · terjemahan otomatis  •'), findsOneWidget);
+    expect(isChosen(tester, 'Indonesia · terjemahan otomatis'), isTrue);
     expect(find.text('Tampilkan teks asli'), findsOneWidget);
     await tester.tap(find.byKey(const Key('toggle-original-subtitle')));
     await tester.pump();

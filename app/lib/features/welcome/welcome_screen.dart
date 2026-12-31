@@ -12,6 +12,8 @@ import 'welcome_gate.dart';
 import 'welcome_parts.dart';
 import 'welcome_providers.dart';
 
+const _widest = 560.0;
+
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key, this.gate});
 
@@ -68,38 +70,46 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         children: [
           const PosterWall(),
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.screenGutter,
-                Spacing.sm,
-                Spacing.screenGutter,
-                Spacing.lg,
-              ),
-              child: Column(
-                children: [
-                  WelcomeTopBar(visibleSkip: !_last, onSkip: _finish),
-                  Expanded(
-                    child: PageView(
-                      controller: _pager,
-                      onPageChanged: (index) => setState(() => _index = index),
-                      children: [
-                        for (final page in welcomePages)
-                          WelcomePageText(page: page),
-                      ],
-                    ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _widest),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.screenGutter,
+                    Spacing.sm,
+                    Spacing.screenGutter,
+                    Spacing.lg,
                   ),
-                  WelcomeDots(count: welcomePages.length, index: _index),
-                  const SizedBox(height: Spacing.lg),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ShadButton(
-                      key: const Key('welcome-next'),
-                      height: Sizes.touchTarget + 4,
-                      onPressed: _next,
-                      child: Text(_last ? welcomeStartLabel : welcomeNextLabel),
-                    ),
+                  child: Column(
+                    children: [
+                      WelcomeTopBar(visibleSkip: !_last, onSkip: _finish),
+                      Expanded(
+                        child: PageView(
+                          controller: _pager,
+                          onPageChanged: (index) =>
+                              setState(() => _index = index),
+                          children: [
+                            for (final page in welcomePages)
+                              WelcomePageText(page: page),
+                          ],
+                        ),
+                      ),
+                      WelcomeDots(count: welcomePages.length, index: _index),
+                      const SizedBox(height: Spacing.lg),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ShadButton(
+                          key: const Key('welcome-next'),
+                          height: Sizes.touchTarget + 4,
+                          onPressed: _next,
+                          child: Text(
+                            _last ? welcomeStartLabel : welcomeNextLabel,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),

@@ -1,54 +1,62 @@
 use application::ports::{BoxFuture, FilmCatalog};
 use domain::error::SourceError;
-use domain::film::{FilmDetail, FilmEpisode, FilmKind, FilmPage, FilmRef, FilmShelf};
+use domain::film::{
+    FilmDetail, FilmEpisode, FilmKind, FilmMakerKind, FilmPage, FilmProfile, FilmRef, FilmShelf,
+};
 
-use super::detail::map_detail;
+use super::detail::{RawDetail, map_detail};
+use super::facts::RawFacts;
 use super::listing::{RawPage, map_page};
-use super::readable::{is_readable, use_readable_titles};
+use super::people_names::name_crew;
 use super::url::{film_search_url, film_url, shelf_url};
 use crate::catalog::day::since_epoch;
 use crate::catalog::tmdb::TmdbClient;
+use crate::catalog::tmdb::title::written;
 use crate::catalog::tmdb::url::{ENGLISH, INDONESIAN};
 
 impl TmdbClient {
     async fn film_page(&self, url: String, kind: FilmKind) -> Result<FilmPage, SourceError> {
-        let english = url.replace(INDONESIAN, ENGLISH);
-        let mut page = map_page(self.read::<RawPage>(url).await?, kind);
-        if page.cards.iter().any(|card| !is_readable(&card.title))
-            && let Ok(raw) = self.read::<RawPage>(english).await
-        {
-            use_readable_titles(&mut page.cards, &map_page(raw, kind).cards);
-        }
-        Ok(page)
+        Ok(map_page(self.named_page(url).await?, kind))
     }
 
-    async fn film_in(&self, reference: FilmRef, language: &str) -> Result<FilmDetail, SourceError> {
+    pub(super) async fn named_page(&self, url: String) -> Result<RawPage, SourceError> {
+        let english = url.replace(INDONESIAN, ENGLISH);
+        let page: RawPage = self.read(url).await?;
+        let names: Option<RawPage> = match page.lacks_names() {
+            true => self.read(english).await.ok(),
+            false => None,
+        };
+        Ok(page.named_like(names.as_ref()))
+    }
+
+    async fn film_in(
+        &self,
+        reference: FilmRef,
+        language: &str,
+    ) -> Result<(RawDetail, RawFacts), SourceError> {
         let raw: serde_json::Value = self
             .read(film_url(self.base(), reference, language))
             .await?;
         let changed = |error: serde_json::Error| SourceError::MarkupChanged(error.to_string());
         let facts = serde_json::from_value(raw.clone()).map_err(changed)?;
-        let detail = serde_json::from_value(raw).map_err(changed)?;
-        map_detail(detail, facts, reference)
-            .ok_or_else(|| SourceError::MarkupChanged("film tanpa judul".into()))
+        Ok((serde_json::from_value(raw).map_err(changed)?, facts))
     }
 
     async fn whole_film(&self, reference: FilmRef) -> Result<FilmDetail, SourceError> {
-        let mut film = self.film_in(reference, INDONESIAN).await?;
-        let foreign = !is_readable(&film.card.title);
-        let unreadable = film.related.iter().any(|card| !is_readable(&card.title));
-        if (foreign || unreadable || film.overview.is_empty())
-            && let Ok(english) = self.film_in(reference, ENGLISH).await
-        {
-            if film.overview.is_empty() {
-                film.overview = english.overview;
-            }
-            if foreign {
-                film.card.title = english.card.title;
-            }
-            use_readable_titles(&mut film.related, &english.related);
+        let (mut film, mut facts) = self.film_in(reference, INDONESIAN).await?;
+        film.overview = written(film.overview);
+        let english = match film.lacks_names() || film.overview.is_none() {
+            true => self.film_in(reference, ENGLISH).await.ok(),
+            false => None,
+        };
+        if let Some((_, others)) = &english {
+            name_crew(&mut facts.created_by, &others.created_by);
         }
-        Ok(film)
+        let english = english.map(|(detail, _)| detail);
+        let story = english.as_ref().and_then(|other| other.overview.clone());
+        film.overview = film.overview.or(story);
+        map_detail(film.named_like(english.as_ref()), facts, reference)
+            .ok_or_else(|| SourceError::MarkupChanged("film tanpa judul".into()))
     }
 
     async fn film_episodes(
@@ -104,5 +112,13 @@ impl FilmCatalog for TmdbClient {
         season: u32,
     ) -> BoxFuture<'_, Result<Vec<FilmEpisode>, SourceError>> {
         Box::pin(self.film_episodes(series, season))
+    }
+
+    fn maker(
+        &self,
+        kind: FilmMakerKind,
+        id: u64,
+    ) -> BoxFuture<'_, Result<FilmProfile, SourceError>> {
+        Box::pin(self.film_maker(kind, id))
     }
 }

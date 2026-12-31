@@ -13,6 +13,7 @@ pub enum FactKindDto {
     Language,
     Nicknames,
     StudioType,
+    Headquarters,
     Favourites,
 }
 
@@ -30,6 +31,7 @@ impl From<FactKind> for FactKindDto {
             FactKind::Language => Self::Language,
             FactKind::Nicknames => Self::Nicknames,
             FactKind::StudioType => Self::StudioType,
+            FactKind::Headquarters => Self::Headquarters,
             FactKind::Favourites => Self::Favourites,
         }
     }

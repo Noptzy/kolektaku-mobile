@@ -7,9 +7,17 @@ import '../../src/rust/dto/sources.dart';
 import '../../src/rust/dto/stream.dart';
 import '../watch/episode_loader.dart';
 import '../watch/player/embed/embed_stream.dart';
+import '../watch/player/embed/embed_web_view.dart';
+import '../watch/player/spoken_language.dart';
 import '../watch/watch_request.dart';
+import 'film_turns.dart';
 
 const filmSource = 'film';
+const filmDub = 'Cari dub Inggris';
+const _dubServer = 'dub';
+const _dubTurn = 1;
+const _dubLanguage = 'en';
+const _languageWait = Duration(milliseconds: 600);
 
 FilmTargetDto filmTarget(FilmPlace place, double episode) {
   final movie = place.reference.kind == FilmKindDto.movie;
@@ -25,13 +33,19 @@ class FilmLoader {
     required this.gateway,
     required this.place,
     required this.episodes,
-  });
+    Future<String?> Function()? original,
+    FilmTurns? turns,
+  }) : spoken = SpokenLanguage(original: original),
+       _turns = turns ?? FilmTurns.shared;
 
   final FilmGateway gateway;
   final FilmPlace place;
   final Future<List<FilmEpisodeDto>> Function() episodes;
+  final SpokenLanguage spoken;
   final EmbedPages pages = EmbedPages();
-  final Map<String, int> _attempts = {};
+  final FilmTurns _turns;
+  final Set<String> _asked = {};
+  bool _dubbed = false;
 
   late final EpisodeLoader loader = EpisodeLoader(
     open: _open,
@@ -39,6 +53,13 @@ class FilmLoader {
     units: _units,
     maxSources: 2,
   );
+
+  EmbedPage? pageOf(String url) {
+    final dubbed = url.startsWith('$_dubServer:');
+    if (dubbed != _dubbed) spoken.pick(dubbed ? _dubLanguage : null);
+    _dubbed = dubbed;
+    return pages.pageOf(url);
+  }
 
   UnitDto _unit(int number) => UnitDto(
     id: '$number',
@@ -54,12 +75,17 @@ class FilmLoader {
     String? audio,
   }) async {
     if (exclude.isNotEmpty) throw StateError('films have one source');
+    final language = await spoken.originalWithin(_languageWait);
+    final dub = language == _dubLanguage ? null : audio;
     return PlaybackDto(
       source: filmSource,
       item: reference.item,
       unit: _unit(episode.round()),
-      servers: const [ServerDto(id: filmSource, label: 'Otomatis')],
-      audioOptions: const [],
+      servers: [
+        ServerDto(id: dub == null ? filmSource : _dubServer, label: 'Otomatis'),
+      ],
+      audio: dub,
+      audioOptions: [if (language != _dubLanguage) filmDub],
     );
   }
 
@@ -68,16 +94,18 @@ class FilmLoader {
     required String episodeId,
     required String server,
   }) async {
-    final attempt = _attempts.update(
-      episodeId,
-      (tries) => tries + 1,
-      ifAbsent: () => 0,
+    final turn = server == _dubServer
+        ? _dubTurn
+        : _turns.next(again: !_asked.add(episodeId));
+    final target = filmTarget(place, double.parse(episodeId));
+    final playback = await gateway.open(target, turn);
+    return pages.keep(
+      '$server:$episodeId',
+      playback,
+      spare: () => gateway.subtitles(target),
+      versions: (language, shown) =>
+          gateway.subtitleVersions(target, language, shown),
     );
-    final playback = await gateway.open(
-      filmTarget(place, double.parse(episodeId)),
-      attempt,
-    );
-    return pages.keep('$filmSource:$episodeId', playback);
   }
 
   Future<UnitsDto> _units({

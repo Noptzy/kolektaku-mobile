@@ -18,12 +18,12 @@ void main() {
     expect(filterButtonLabel(2), 'Filter (2)');
   });
 
-  testWidgets('is a 48 dp square with no badge when nothing is filtered', (
+  testWidgets('fills the bar height with no badge when nothing is filtered', (
     tester,
   ) async {
     await pumpAtSize(tester, _button(0, () {}));
     final size = tester.getSize(find.byType(SearchFilterButton));
-    expect(size, const Size(48, 48));
+    expect(size, const Size(40, 48));
     expect(find.byKey(const Key('filter-badge')), findsNothing);
   });
 
@@ -45,6 +45,6 @@ void main() {
     tester,
   ) async {
     await pumpAtSize(tester, _button(3, () {}));
-    expect(tester.getSize(find.byType(SearchFilterButton)), const Size(48, 48));
+    expect(tester.getSize(find.byType(SearchFilterButton)), const Size(40, 48));
   });
 }

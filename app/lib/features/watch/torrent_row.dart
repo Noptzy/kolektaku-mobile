@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../platform/device_kind.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/torrent.dart';
 import '../../widgets/pressable.dart';
@@ -31,9 +32,9 @@ class TorrentOptions extends StatelessWidget {
             'Rilis torrent belum bisa dicari.',
           (_, null) => 'Mencari rilis torrent…',
           (_, TorrentChoices(enabled: false)) =>
-            'Torrent mati. Nyalakan di Pengaturan › Torrent.',
+            'Torrent mati. Nyalakan di Pengaturan › Aplikasi.',
           (_, TorrentChoices(choices: [])) =>
-            'Belum ada rilis torrent yang bisa diputar HP ini.',
+            'Belum ada rilis torrent yang bisa diputar $deviceName ini.',
           _ => null,
         };
         return Column(

@@ -1,13 +1,14 @@
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/novel.dart';
-import '../../src/rust/dto/settings.dart';
 import 'highlight_ranges.dart';
 import 'illustration_view.dart';
 import 'marked_paragraph.dart';
 import 'reading_look.dart';
+
+const _side = 24.0;
+const _headingGap = 28.0;
+const _paragraphGap = 1.1;
 
 typedef NovelImageFactory = ImageProvider Function(String url);
 
@@ -17,8 +18,8 @@ class NovelBlock extends StatelessWidget {
   const NovelBlock({
     super.key,
     required this.block,
-    required this.size,
-    required this.spacing,
+    required this.look,
+    this.heading,
     this.imageFor = networkIllustration,
     this.marks = const [],
     this.onHighlight,
@@ -26,47 +27,65 @@ class NovelBlock extends StatelessWidget {
   });
 
   final NovelBlockDto block;
-  final ReadingSizeDto size;
-  final ReadingSpacingDto spacing;
+  final NovelLook look;
+  final String? heading;
   final NovelImageFactory imageFor;
   final List<Marked> marks;
   final HighlightPicked? onHighlight;
   final ValueChanged<int>? onTapMark;
 
+  Widget _content(BuildContext context) => block.isImage
+      ? GestureDetector(
+          key: const Key('illustration'),
+          onTap: () => showIllustration(context, imageFor(block.text)),
+          child: Image(
+            image: imageFor(block.text),
+            fit: BoxFit.fitWidth,
+            errorBuilder: (context, error, stack) =>
+                Text('Gambar tidak bisa dimuat.', style: look.paragraph),
+          ),
+        )
+      : MarkedParagraph(
+          text: block.text,
+          style: look.paragraph,
+          marks: marks,
+          onHighlight: onHighlight,
+          onTapMark: onTapMark,
+        );
+
   @override
   Widget build(BuildContext context) {
-    final style = paragraphStyle(
-      ShadTheme.of(context).textTheme.p,
-      size,
-      spacing,
-    );
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        Spacing.screenGutter,
-        0,
-        Spacing.screenGutter,
-        fontSizeOf(size) * 0.9,
-      ),
-      child: block.isImage
-          ? GestureDetector(
-              key: const Key('illustration'),
-              onTap: () => showIllustration(context, imageFor(block.text)),
-              child: Image(
-                image: imageFor(block.text),
-                fit: BoxFit.fitWidth,
-                errorBuilder: (context, error, stack) => Text(
-                  'Gambar tidak bisa dimuat.',
-                  style: ShadTheme.of(context).textTheme.muted,
+    final title = heading;
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: look.pageWidth),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            _side,
+            0,
+            _side,
+            look.fontSize * _paragraphGap,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: _headingGap),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      key: const Key('chapter-heading'),
+                      style: look.heading,
+                    ),
+                  ),
                 ),
-              ),
-            )
-          : MarkedParagraph(
-              text: block.text,
-              style: style,
-              marks: marks,
-              onHighlight: onHighlight,
-              onTapMark: onTapMark,
-            ),
+              _content(context),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -77,8 +96,8 @@ class NovelBlockList extends StatelessWidget {
     required this.listKey,
     required this.scroll,
     required this.chapters,
-    required this.size,
-    required this.spacing,
+    required this.look,
+    required this.headingOf,
     required this.dividerAt,
     required this.onTap,
     this.imageFor = networkIllustration,
@@ -90,8 +109,8 @@ class NovelBlockList extends StatelessWidget {
   final Key listKey;
   final ScrollController scroll;
   final List<List<NovelBlockDto>> chapters;
-  final ReadingSizeDto size;
-  final ReadingSpacingDto spacing;
+  final NovelLook look;
+  final String Function(int chapter) headingOf;
   final Widget Function(int chapter) dividerAt;
   final VoidCallback onTap;
   final NovelImageFactory imageFor;
@@ -110,7 +129,7 @@ class NovelBlockList extends StatelessWidget {
         key: listKey,
         controller: scroll,
         padding: EdgeInsets.only(
-          top: inset.top + 88,
+          top: inset.top + 96,
           bottom: inset.bottom + 96,
         ),
         itemCount: chapters.fold<int>(
@@ -128,8 +147,8 @@ class NovelBlockList extends StatelessWidget {
               return NovelBlock(
                 key: ValueKey('block-$owner-$index'),
                 block: block,
-                size: size,
-                spacing: spacing,
+                look: look,
+                heading: index == 0 ? headingOf(owner) : null,
                 imageFor: imageFor,
                 marks: block.isImage
                     ? const []

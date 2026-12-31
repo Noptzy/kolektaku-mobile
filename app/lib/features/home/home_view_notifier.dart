@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/gateways/catalog_gateway.dart';
 import '../../data/providers/gateway_providers.dart';
+import '../../data/providers/home_providers.dart';
 import '../../src/rust/dto/home.dart';
 import '../../src/rust/dto/media.dart';
 import 'home_view.dart';
@@ -63,6 +64,7 @@ class HomeViewNotifier extends Notifier<HomeView> {
     try {
       final outcome = await _gateway.homePart(kind, part, force: force);
       _put(part, outcome);
+      if (ref.mounted) ref.invalidate(homeProvider(kind));
       _noteNetwork(reached: outcome.fresh);
     } on Object catch (error) {
       if (ref.mounted) state = state.failedWith(error);

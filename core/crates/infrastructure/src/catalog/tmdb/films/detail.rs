@@ -3,7 +3,9 @@ use serde::Deserialize;
 
 use super::credits::{RawCredits, cast_of};
 use super::facts::{RawFacts, map_facts};
-use super::listing::{RawPage, map_page, poster_url, score_of, year_of};
+use super::genres::genre_names;
+use super::links::{RawLinks, links_of};
+use super::listing::{RawPage, map_page, poster_hd_url, poster_url, score_of, wide_url, year_of};
 use crate::catalog::tmdb::schema::RawVideos;
 use crate::catalog::tmdb::title::{pick_trailer, written};
 use crate::catalog::tmdb::url::backdrop_url;
@@ -14,6 +16,7 @@ pub struct RawDetail {
     pub title: Option<String>,
     #[serde(alias = "original_name")]
     pub original_title: Option<String>,
+    pub original_language: Option<String>,
     pub overview: Option<String>,
     pub poster_path: Option<String>,
     pub backdrop_path: Option<String>,
@@ -30,6 +33,8 @@ pub struct RawDetail {
     pub credits: Option<RawCredits>,
     pub recommendations: Option<RawPage>,
     pub last_episode_to_air: Option<RawLength>,
+    #[serde(flatten)]
+    pub links: RawLinks,
 }
 
 #[derive(Debug, Deserialize)]
@@ -39,6 +44,8 @@ pub struct RawLength {
 
 #[derive(Debug, Deserialize)]
 pub struct RawGenre {
+    #[serde(default)]
+    pub id: u32,
     pub name: String,
 }
 
@@ -70,19 +77,22 @@ pub fn map_detail(raw: RawDetail, facts: RawFacts, reference: FilmRef) -> Option
     let title = written(raw.title)?;
     let mut card = FilmCard::new(reference, title.clone());
     card.poster_url = poster_url(raw.poster_path.as_deref());
+    card.poster_hd_url = poster_hd_url(raw.poster_path.as_deref());
+    card.backdrop_url = wide_url(raw.backdrop_path.as_deref());
     card.year = year_of(raw.release_date.as_deref());
     card.score = score_of(raw.vote_average);
     let mut detail = FilmDetail::new(card);
     detail.original_title = written(raw.original_title).filter(|original| *original != title);
     detail.backdrop_url = backdrop_url(raw.backdrop_path.as_deref());
     detail.overview = written(raw.overview).unwrap_or_default();
-    detail.genres = raw.genres.into_iter().map(|genre| genre.name).collect();
+    detail.genres = genres_of(raw.genres);
     detail.minutes = raw
         .runtime
         .or_else(|| raw.last_episode_to_air?.runtime)
         .filter(|minutes| *minutes > 0);
     detail.trailer = raw.videos.and_then(|videos| pick_trailer(videos.results));
     detail.seasons = seasons_of(raw.seasons);
+    detail.links = links_of(raw.links);
     let credits = raw.credits.unwrap_or_default();
     detail.cast = cast_of(credits.cast);
     detail.facts = map_facts(facts, credits.crew);
@@ -91,6 +101,24 @@ pub fn map_detail(raw: RawDetail, facts: RawFacts, reference: FilmRef) -> Option
         .map(|page| map_page(page, reference.kind).cards)
         .unwrap_or_default();
     Some(detail)
+}
+
+fn genres_of(raw: Vec<RawGenre>) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    for genre in raw {
+        let known = genre_names(&[genre.id]);
+        let found = if known.is_empty() {
+            vec![genre.name]
+        } else {
+            known
+        };
+        for name in found {
+            if !names.contains(&name) {
+                names.push(name);
+            }
+        }
+    }
+    names
 }
 
 #[cfg(test)]
@@ -112,7 +140,7 @@ mod tests {
         assert_eq!(film.card.title, "Dune: Bagian Dua");
         assert_eq!(film.original_title.as_deref(), Some("Dune: Part Two"));
         assert_eq!(film.minutes, Some(167));
-        assert_eq!(film.genres, vec!["Cerita Fiksi", "Petualangan"]);
+        assert_eq!(film.genres, vec!["Sci-Fi", "Adventure"]);
         assert_eq!(film.trailer.unwrap().video_id, "uji-trailer");
         assert!(film.seasons.is_empty());
         assert_eq!(film.facts.makers, vec!["Denis Villeneuve"]);

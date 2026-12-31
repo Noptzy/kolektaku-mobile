@@ -1,4 +1,7 @@
-use super::service_support::{Folder, catalog_ref, state};
+use application::testing::FakeCatalog;
+use domain::media::MediaId;
+
+use super::service_support::{Folder, catalog_ref, spy, state, state_with_catalog};
 use super::{browse, detail, people, play};
 use crate::dto::discover::{DiscoverFilterDto, DiscoverSortDto};
 use crate::dto::media::{MediaKindDto, MediaRefDto};
@@ -49,39 +52,6 @@ async fn search_returns_catalog_cards_with_their_site_links() {
 }
 
 #[tokio::test]
-async fn detail_and_units_follow_the_resolved_source() {
-    let folder = Folder::new();
-    let state = state(&folder).await;
-    let view = detail::media_detail(&state, MediaKindDto::Anime, &catalog_ref())
-        .await
-        .unwrap()
-        .catalog
-        .expect("expected the catalog view");
-    let (shown, sources, resolve_error) = (view.detail, view.sources, view.resolve_error);
-    assert_eq!(shown.summary.title_romaji, "Spy x Family");
-    assert_eq!(sources.len(), 1);
-    assert_eq!(
-        (sources[0].source.as_str(), sources[0].source_name.as_str()),
-        ("a", "a")
-    );
-    assert!(resolve_error.is_none());
-    let units = detail::units(&state, &catalog_ref(), None).await.unwrap();
-    assert_eq!(units.source, "a");
-    assert_eq!(units.units.len(), 2);
-}
-
-#[tokio::test]
-async fn a_site_only_reference_opens_with_limited_data() {
-    let folder = Folder::new();
-    let state = state(&folder).await;
-    let target = MediaRefDto::site("a", "a-spy");
-    let view = detail::media_detail(&state, MediaKindDto::Anime, &target)
-        .await
-        .unwrap();
-    assert!(view.site.is_some() && view.catalog.is_none());
-}
-
-#[tokio::test]
 async fn an_invalid_reference_is_not_found() {
     let folder = Folder::new();
     let state = state(&folder).await;
@@ -108,6 +78,7 @@ async fn an_episode_opens_with_servers_then_a_plan_and_a_payload() {
         .await
         .unwrap();
     assert_eq!(plan.kind, StreamPlanKind::NeedsWebView);
+    assert_eq!(plan.address, "");
     let set = play::parse_stream_payload(
         &state,
         "a",
@@ -155,22 +126,13 @@ async fn discovering_by_genre_and_year_returns_catalog_cards() {
 }
 
 #[tokio::test]
-async fn a_catalog_episode_opens_quickly_without_any_matched_source() {
+async fn the_season_chain_is_passed_on_and_needs_an_id() {
     let folder = Folder::new();
-    let state = state(&folder).await;
-    let page = play::open_quick_episode(&state, &catalog_ref(), 3.0, false).unwrap();
-    assert!(page.html.contains("<iframe") && !page.allowed_hosts.is_empty());
-    assert!(play::open_quick_episode(&state, &catalog_ref(), 3.5, false).is_err());
-}
-
-#[tokio::test]
-async fn a_glance_says_that_the_sources_are_still_being_matched() {
-    let folder = Folder::new();
-    let state = state(&folder).await;
-    let kind = MediaKindDto::Anime;
-    let glance = detail::glance(&state, kind, &catalog_ref()).await.unwrap();
-    let glance = glance.unwrap().catalog.unwrap();
-    assert!(glance.matching && glance.sources.is_empty());
-    let whole = detail::media_detail(&state, kind, &catalog_ref()).await;
-    assert!(!whole.unwrap().catalog.unwrap().matching);
+    let id = MediaId::new(140_960).unwrap();
+    let catalog = FakeCatalog::default().with_season_chain(id, vec![spy()]);
+    let state = state_with_catalog(&folder, catalog).await;
+    let seasons = detail::season_chain(&state, 140_960, None).await.unwrap();
+    assert_eq!(seasons[0].title_romaji, "Spy x Family");
+    let error = detail::season_chain(&state, 0, None).await.unwrap_err();
+    assert_eq!(error.kind, BridgeErrorKind::NotFound);
 }

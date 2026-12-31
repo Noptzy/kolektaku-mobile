@@ -34,6 +34,26 @@ pub struct FilmFacts {
     pub age_rating: Option<String>,
     pub episode_count: Option<u32>,
     pub upcoming: Option<UpcomingEpisode>,
+    pub crew: Vec<CrewMember>,
+    pub firms: Vec<FilmFirm>,
+    pub cost: Option<u64>,
+    pub gross: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CrewMember {
+    pub id: u64,
+    pub name: String,
+    pub jobs: Vec<String>,
+    pub photo_url: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FilmFirm {
+    pub id: u64,
+    pub name: String,
+    pub logo_url: Option<String>,
+    pub is_network: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

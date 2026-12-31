@@ -15,22 +15,37 @@ const frame = document.getElementById("player");
 const tell = (name, data) => window.flutter_inappwebview.callHandler("embed", name, data.time || 0, data.duration || 0);
 const send = (command, extra) => frame.contentWindow.postMessage({ player: "beamcube", command, ...extra }, origin);
 const ask = (wish) => frame.contentWindow.postMessage({ player: "kolektaku", ...wish }, origin);
+let followed = null;
 window.addEventListener("message", (event) => {
 const data = event.data;
 if (event.source !== frame.contentWindow || event.origin !== origin) return;
 if (!data) return;
+if (data.player === "kolektaku" && data.event === "deep") return window.flutter_inappwebview.callHandler("embed", "deep");
 if (data.player === "kolektaku" && data.event === "qualities") return window.flutter_inappwebview.callHandler("embed", "qualities", data.heights);
+if (data.player === "kolektaku" && data.event === "voices") return window.flutter_inappwebview.callHandler("embed", "voices", data.voices);
+if (data.player === "kolektaku" && data.event === "shift") {
+if (followed && followed.label === data.label) Object.assign(followed, { by: data.by, pick: data.pick });
+return window.flutter_inappwebview.callHandler("embed", "shift", data.label, data.by, data.pick);
+}
 if (data.player !== "beamcube") return;
+if (data.event === "ready" && followed) ask({ follow: followed });
 if (data.event === "ready" || data.event === "play") send("unmute");
 tell(data.event, data);
 });
+const shine = (light) => { for (let one = 0; one < window.frames.length; one += 1) window.frames[one].postMessage({ player: "kolektaku", light }, "*"); };
 window.embed = {
+light: shine,
 open: (seconds) => { frame.src = address + "&start=" + Math.max(0, Math.floor(seconds)); },
 play: () => send("play"),
 pause: () => send("pause"),
 seek: (seconds) => send("seek", { time: seconds }),
 speed: (rate) => ask({ rate }),
 quality: (height) => ask({ quality: height }),
+voice: (language) => ask({ voice: language }),
+follow: (label, versions, by) => {
+followed = { label, versions, by, pick: 0 };
+ask({ follow: followed });
+},
 };
 })();
 </script>

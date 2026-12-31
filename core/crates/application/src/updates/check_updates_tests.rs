@@ -57,6 +57,9 @@ async fn favorite(rig: &Rig, id: u64, kind: MediaKind, item: &str) {
         kind,
         title: format!("title {id}"),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
     };
     rig.library.toggle_favorite(input).await.unwrap();
     let link = SourceLink::matched(
@@ -132,6 +135,9 @@ async fn a_favourite_with_no_link_is_left_alone() {
         kind: MediaKind::Manga,
         title: "unlinked".into(),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
     };
     rig.library.toggle_favorite(input).await.unwrap();
     assert!(rig.use_case.execute().await.is_empty());
@@ -162,4 +168,25 @@ async fn at_most_thirty_titles_are_checked_in_a_round_oldest_first() {
         .ledger
         .entry(MediaKind::Anime, &media(MAX_PER_ROUND as u64 + 5));
     assert_eq!(skipped.unwrap().checked_at, MAX_PER_ROUND as u64 + 5);
+}
+
+#[tokio::test]
+async fn saved_titles_no_source_can_follow_never_use_up_a_round() {
+    let rig = rig(source_with("x", 5));
+    for id in 1..=(MAX_PER_ROUND as u64 + 5) {
+        let input = FavoriteInput {
+            media: MediaRef::source(SourceId::new("films"), ItemId::new(id.to_string())),
+            kind: MediaKind::Anime,
+            title: format!("film {id}"),
+            cover_url: None,
+            score: None,
+            year: None,
+            format: None,
+        };
+        rig.library.toggle_favorite(input).await.unwrap();
+    }
+    favorite(&rig, 1, MediaKind::Anime, "x").await;
+    rig.use_case.execute().await;
+    let entry = rig.ledger.entry(MediaKind::Anime, &media(1)).unwrap();
+    assert_eq!(entry.checked_at, 1_000);
 }

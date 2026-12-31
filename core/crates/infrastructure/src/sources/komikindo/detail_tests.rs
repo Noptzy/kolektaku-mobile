@@ -78,3 +78,25 @@ fn a_page_without_a_title_is_a_markup_change() {
     let error = parse_detail("<main></main>", "x", &base()).unwrap_err();
     assert!(matches!(error, SourceError::MarkupChanged(_)));
 }
+
+#[test]
+fn reads_the_redesigned_detail_page() {
+    let html = fixtures::komikindo("detail_k3.html");
+    let detail = parse_detail(&html, "berserk", &base()).unwrap();
+    assert_eq!(detail.item.title, "Berserk");
+    assert!(
+        detail
+            .alternative_titles
+            .contains(&"ベルセルク".to_string())
+    );
+    assert_eq!(detail.type_text.as_deref(), Some("Manga"));
+    assert_eq!(detail.genres.len(), 8);
+    assert!(detail.synopsis.starts_with("Berserk menceritakan"));
+    assert!(detail.item.cover_url.unwrap().ends_with(".jpg"));
+    let chapters: Vec<(String, f64)> = parse_chapter_list(&html)
+        .into_iter()
+        .map(|chapter| (chapter.id, chapter.number))
+        .collect();
+    assert_eq!(chapters.len(), 3);
+    assert_eq!(chapters[2], ("berserk-chapter-386".to_string(), 386.0));
+}

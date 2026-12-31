@@ -59,6 +59,7 @@ class WatchController extends ChangeNotifier {
 
   WatchRequest request;
   PlayerSession? session;
+  bool get isPlaying => session?.engine.snapshot.value.playing ?? false;
   WatchPip? _watchPip;
   LoadedEpisode? loaded;
   Object? error;

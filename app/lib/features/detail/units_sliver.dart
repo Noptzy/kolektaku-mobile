@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import '../../src/rust/dto/library.dart';
 import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/sources.dart';
@@ -29,10 +29,11 @@ class UnitsSliver extends StatelessWidget {
     this.onDownload,
     this.unreleased = false,
     this.releaseLabel,
+    this.sides,
   });
 
   final AsyncValue<UnitsDto> units;
-  final DetailViewDto view;
+  final DetailViewDto? view;
   final MediaKindDto kind;
   final Map<double, ProgressDto> progress;
   final bool descending;
@@ -44,6 +45,7 @@ class UnitsSliver extends StatelessWidget {
   final ValueChanged<List<UnitDto>>? onDownload;
   final bool unreleased;
   final String? releaseLabel;
+  final EdgeInsets? sides;
 
   Widget _failure(Object error) {
     if (_isMissing(error)) {
@@ -88,7 +90,7 @@ class UnitsSliver extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return units.when(
-      loading: () => const UnitsLoading(),
+      loading: () => UnitsLoading(sides: sides),
       error: (error, stack) =>
           SliverToBoxAdapter(child: _Roomy(child: _failure(error))),
       data: (data) => data.units.isEmpty
@@ -105,6 +107,7 @@ class UnitsSliver extends StatelessWidget {
                 art: artOf(view),
                 onToggleOrder: onToggleOrder,
                 onOpen: onPlay,
+                sides: sides,
               ),
             ),
     );
@@ -156,19 +159,20 @@ class _Roomy extends StatelessWidget {
 }
 
 class UnitsLoading extends StatelessWidget {
-  const UnitsLoading({super.key});
+  const UnitsLoading({super.key, this.sides});
+
+  final EdgeInsets? sides;
 
   @override
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
       key: const Key('units-loading'),
       child: Padding(
-        padding: const EdgeInsets.all(Spacing.screenGutter),
+        padding: sides ?? ScreenRoom.of(context).sides,
         child: Column(
-          spacing: Spacing.md,
+          spacing: 2,
           children: [
-            for (var i = 0; i < 4; i++)
-              const Skeleton(height: 88, radius: Radii.card),
+            for (var i = 0; i < 4; i++) const Skeleton(height: 88, radius: 20),
           ],
         ),
       ),

@@ -23,7 +23,7 @@ void main() {
       ReadingSpacingDto.loose,
     );
     expect(
-      changed.withDefaultSubtitleLook().readingSize,
+      changed.withSubtitleLookOf(defaultSettings).readingSize,
       ReadingSizeDto.largest,
     );
   });

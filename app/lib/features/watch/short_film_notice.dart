@@ -48,7 +48,7 @@ class ShortFilmNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Spacing.lg, 0, Spacing.lg, Spacing.sm),
+      padding: const EdgeInsets.only(top: Spacing.md),
       child: Column(
         key: const Key('short-film-notice'),
         crossAxisAlignment: CrossAxisAlignment.start,

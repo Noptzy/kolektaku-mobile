@@ -1,4 +1,5 @@
 import '../../data/gateways/torrent_gateway.dart';
+import '../../platform/device_kind.dart';
 import '../../platform/device_media.dart';
 import '../../platform/stream_resolver.dart';
 import '../../src/rust/dto/sources.dart';
@@ -29,11 +30,13 @@ class TorrentChoices {
 class TorrentOffer {
   const TorrentOffer({
     this.gateway = const BridgeTorrentGateway(),
-    this.device = const ChannelDeviceMedia(),
+    this._device,
   });
 
   final TorrentGateway gateway;
-  final DeviceMedia device;
+  final DeviceMedia? _device;
+
+  DeviceMedia get device => _device ?? deviceMedia();
 
   Future<TorrentChoices> choicesFor(
     WatchRequest request,

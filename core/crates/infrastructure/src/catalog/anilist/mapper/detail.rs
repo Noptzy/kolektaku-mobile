@@ -6,6 +6,7 @@ use super::credits::{map_characters, map_staff};
 use super::episodes::map_episodes;
 use super::links::map_links;
 use super::related::{map_recommendations, map_relations};
+use super::standing::{best_standing, themes_of};
 use super::summary::map_summary;
 use crate::catalog::anilist::sanitize::sanitize_description;
 use crate::catalog::anilist::schema::{RawDate, RawDetail, RawTrailer};
@@ -38,7 +39,7 @@ pub fn map_detail(raw: RawDetail) -> MediaDetail {
     let total_episodes = raw.summary.episodes;
     let mal_id = raw.id_mal;
     MediaDetail {
-        banner_url: raw.banner_image,
+        banner_url: raw.summary.banner_image.clone(),
         description: sanitize_description(&raw.description.unwrap_or_default()),
         studios: raw
             .studios
@@ -68,6 +69,11 @@ pub fn map_detail(raw: RawDetail) -> MediaDetail {
         episodes: map_episodes(raw.streaming_episodes, total_episodes),
         mal_id,
         links: map_links(raw.external_links),
+        standing: best_standing(raw.rankings),
+        fans: raw.popularity.filter(|count| *count > 0),
+        likes: raw.favourites.filter(|count| *count > 0),
+        themes: themes_of(raw.tags),
+        volumes: raw.volumes,
         summary: sharp_cover(map_summary(raw.summary)),
     }
 }

@@ -11,6 +11,10 @@ pub fn written(text: Option<String>) -> Option<String> {
         .filter(|text| !text.is_empty())
 }
 
+pub fn is_readable(title: &str) -> bool {
+    title.chars().any(|sign| sign.is_ascii_alphanumeric())
+}
+
 fn rank(video: &RawVideo) -> Option<u8> {
     let kind = match video.kind.as_deref()? {
         "Trailer" => 0,
@@ -94,6 +98,12 @@ mod tests {
         assert_eq!(read(r#"{"id":1,"overview":"  "}"#), TmdbTitle::default());
         let undated = read(r#"{"id":1,"seasons":[{"season_number":1,"air_date":null}]}"#);
         assert!(undated.seasons.is_empty());
+    }
+
+    #[test]
+    fn numbers_and_latin_letters_are_readable() {
+        assert!(is_readable("1917") && is_readable("Amélie"));
+        assert!(!is_readable("기생충"));
     }
 
     #[test]

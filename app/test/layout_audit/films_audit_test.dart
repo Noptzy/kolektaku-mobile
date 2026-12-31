@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/films/film_detail_screen.dart';
-import 'package:kolektaku/features/films/films_screen.dart';
 import 'package:kolektaku/src/rust/dto/film_detail.dart';
 
 import '../support/fake_film_gateway.dart';
@@ -11,17 +10,6 @@ const _long =
     'Hate de Hajimaru Mono Gatari yang Judulnya Sangat Panjang Sekali';
 
 void main() {
-  testWidgets('the list of films with something to go on with', (tester) async {
-    await auditScreen(
-      tester,
-      name: 'film',
-      screen: () => const FilmsScreen(),
-      prepare: (harness) => harness.films
-        ..cards = [filmNamed(_long, dune), filmNamed('Dune', breakingBad)]
-        ..watched = [watchedFilm(breakingBad, season: 1, episode: 2)],
-    );
-  });
-
   testWidgets('detail of a series with a long season name', (tester) async {
     await auditScreen(
       tester,

@@ -19,6 +19,7 @@ enum FactKindDto {
   language,
   nicknames,
   studioType,
+  headquarters,
   favourites,
 }
 

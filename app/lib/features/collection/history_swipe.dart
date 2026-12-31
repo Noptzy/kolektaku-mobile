@@ -21,8 +21,10 @@ class HistorySwipe extends ConsumerWidget {
     required this.id,
     required this.onRemoved,
     required this.child,
+    required this.corners,
   });
 
+  final BorderRadius corners;
   final String id;
   final VoidCallback onRemoved;
   final Widget child;
@@ -48,9 +50,13 @@ class HistorySwipe extends ConsumerWidget {
             haptics.light();
             onRemoved();
           },
-          background: const _RemoveBackground(alignment: Alignment.centerLeft),
-          secondaryBackground: const _RemoveBackground(
+          background: _RemoveBackground(
+            alignment: Alignment.centerLeft,
+            corners: corners,
+          ),
+          secondaryBackground: _RemoveBackground(
             alignment: Alignment.centerRight,
+            corners: corners,
           ),
           direction: DismissDirection.horizontal,
           child: child,
@@ -61,29 +67,27 @@ class HistorySwipe extends ConsumerWidget {
 }
 
 class _RemoveBackground extends StatelessWidget {
-  const _RemoveBackground({required this.alignment});
+  const _RemoveBackground({required this.alignment, required this.corners});
 
+  final BorderRadius corners;
   final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
     final scheme = ShadTheme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.destructive,
-          borderRadius: BorderRadius.circular(Radii.poster),
-        ),
-        child: Align(
-          alignment: alignment,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.xl),
-            child: Icon(
-              LucideIcons.trash2,
-              color: scheme.destructiveForeground,
-              semanticLabel: 'Hapus dari riwayat',
-            ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.destructive,
+        borderRadius: corners,
+      ),
+      child: Align(
+        alignment: alignment,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.xl),
+          child: Icon(
+            LucideIcons.trash2,
+            color: scheme.destructiveForeground,
+            semanticLabel: 'Hapus dari riwayat',
           ),
         ),
       ),

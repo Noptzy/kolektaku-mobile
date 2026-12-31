@@ -1,19 +1,22 @@
-import 'package:flutter/widgets.dart';
-
+import '../../src/rust/dto/films.dart';
 import '../../src/rust/dto/media.dart';
-import '../../widgets/scope_chips.dart';
 
 enum SearchScope {
-  all('Semua', MediaKindDto.anime),
-  anime('Anime', MediaKindDto.anime),
-  film('Film & series', null),
-  manga('Komik', MediaKindDto.manga),
-  novel('Novel', MediaKindDto.novel);
+  all('Semua', media: MediaKindDto.anime),
+  anime('Anime', media: MediaKindDto.anime),
+  film('Film', films: FilmKindDto.movie),
+  series('Series', films: FilmKindDto.series),
+  manga('Komik', media: MediaKindDto.manga),
+  novel('Novel', media: MediaKindDto.novel);
 
-  const SearchScope(this.label, this.media);
+  const SearchScope(this.label, {this.media, this.films});
 
   final String label;
   final MediaKindDto? media;
+  final FilmKindDto? films;
+
+  String get browseTitle =>
+      this == all ? 'Banyak dicari' : 'Jelajahi ${label.toLowerCase()}';
 }
 
 SearchScope seedScope(MediaKindDto kind) => switch (kind) {
@@ -21,30 +24,3 @@ SearchScope seedScope(MediaKindDto kind) => switch (kind) {
   MediaKindDto.manga => SearchScope.manga,
   MediaKindDto.novel => SearchScope.novel,
 };
-
-class SearchScopeTabs extends StatelessWidget {
-  const SearchScopeTabs({
-    super.key,
-    required this.selected,
-    required this.onChanged,
-  });
-
-  final SearchScope selected;
-  final ValueChanged<SearchScope> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return ScopeChips(
-      options: [
-        for (final scope in SearchScope.values)
-          (
-            key: Key('search-scope-${scope.name}'),
-            value: scope,
-            label: scope.label,
-          ),
-      ],
-      selected: selected,
-      onChanged: onChanged,
-    );
-  }
-}

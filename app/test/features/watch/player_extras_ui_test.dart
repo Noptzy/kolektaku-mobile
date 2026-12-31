@@ -4,6 +4,7 @@ import 'package:kolektaku/data/providers/settings_providers.dart';
 import 'package:kolektaku/features/settings/settings_edit.dart';
 import 'package:kolektaku/src/rust/dto/settings.dart';
 
+import 'player_settings_support.dart';
 import 'player_extras_ui_support.dart';
 
 void main() {
@@ -77,12 +78,9 @@ void main() {
         sub('English - Forced', 'en', variant: 'forced'),
       ],
     );
-    await tester.tap(find.byKey(const Key('player-settings')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settings-row-subtitle')));
-    await tester.pumpAndSettle();
+    await openTool(tester, 'subtitle');
     expect(find.byKey(const Key('option-Mati')), findsOneWidget);
-    expect(find.text('Indonesia  •'), findsOneWidget);
+    expect(isChosen(tester, 'Indonesia'), isTrue);
     expect(find.byKey(const Key('option-Inggris')), findsOneWidget);
     expect(
       find.byKey(const Key('option-Inggris (dialog asing)')),
@@ -100,10 +98,7 @@ void main() {
       tester,
       subtitles: [sub('Indonesian', 'id')],
     );
-    await tester.tap(find.byKey(const Key('player-settings')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settings-row-subtitle')));
-    await tester.pumpAndSettle();
+    await openTool(tester, 'subtitle');
     await tester.tap(find.byKey(const Key('option-Mati')));
     await tester.pumpAndSettle();
     engine.emit(position: const Duration(milliseconds: 1500), playing: true);

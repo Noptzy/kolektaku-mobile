@@ -1,7 +1,7 @@
 use domain::media::{MediaFormat, MediaId, MediaStatus};
 use serde::Deserialize;
 
-use super::lenient::lenient;
+use super::lenient::{lenient, real_picture};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -20,7 +20,9 @@ pub struct RawTitle {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RawImage {
+    #[serde(default, deserialize_with = "real_picture")]
     pub large: Option<String>,
+    #[serde(default, deserialize_with = "real_picture")]
     pub extra_large: Option<String>,
 }
 
@@ -52,6 +54,7 @@ pub struct RawSummary {
     pub title: RawTitle,
     pub synonyms: Option<Vec<String>>,
     pub cover_image: Option<RawImage>,
+    pub banner_image: Option<String>,
     pub synopsis: Option<String>,
     pub prequels: Option<RawPrequelEdges>,
     #[serde(default, deserialize_with = "lenient")]

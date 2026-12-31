@@ -5,15 +5,17 @@ import '../../data/providers/download_providers.dart';
 import '../../data/providers/gateway_providers.dart';
 import '../../data/providers/settings_providers.dart';
 import '../../src/rust/dto/downloads.dart';
+import '../../widgets/page_tones.dart';
 import '../detail/detail_providers.dart';
 import '../detail/detail_request.dart';
 import '../detail/episode_info_map.dart';
 import 'local_cues.dart';
 import 'local_playback.dart';
 import 'player/cue_loading.dart';
+import 'watch_providers.dart';
 import 'watch_request.dart';
 import 'watch_screen.dart';
-import 'watch_shelf.dart';
+import 'title_shelf.dart';
 
 bool sameTitle(DownloadDto job, WatchRequest request) =>
     job.target.reference == request.reference &&
@@ -49,17 +51,19 @@ class _LocalWatchRouteState extends ConsumerState<LocalWatchRoute> {
       reference: request.reference,
     );
     final detail = ref.watch(detailProvider(title));
-    return WatchScreen(
-      request: request,
-      loader: _loader,
-      cueLoader: _cues.loader(loadCuesFromCore),
-      episodeInfos: episodeInfosOf(detail.value),
-      episodeArt: artOf(detail.value),
-      settings: ref.watch(currentSettingsProvider),
-      sourceNames: const {localSource: localSourceName},
-      shelf: WatchShelf(
-        progress: ref.watch(unitProgressProvider(title)).value ?? const {},
-        onEpisode: () => ref.invalidate(unitProgressProvider(title)),
+    return PageTones(
+      coverUrl: request.coverUrl,
+      child: WatchScreen(
+        request: request,
+        loader: _loader,
+        engineFactory: ref.watch(playbackEngineProvider),
+        progress: ref.watch(watchProgressProvider),
+        cueLoader: _cues.loader(loadCuesFromCore),
+        episodeInfos: episodeInfosOf(detail.value),
+        episodeArt: artOf(detail.value),
+        settings: ref.watch(currentSettingsProvider),
+        sourceNames: const {localSource: localSourceName},
+        shelf: titleShelf(context, ref, title, detail.value),
       ),
     );
   }

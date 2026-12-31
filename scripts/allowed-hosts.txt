@@ -14,8 +14,7 @@ trace.moe
 github.com
 objects.githubusercontent.com
 release-assets.githubusercontent.com
-komiku.org
-api.komiku.org
+komiku.to
 komikindo.ch
 meionovels.com
 novelphoenix.com

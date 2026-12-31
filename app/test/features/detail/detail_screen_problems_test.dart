@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/detail/detail_request.dart';
 import 'package:kolektaku/features/detail/detail_screen.dart';
+import 'package:kolektaku/features/detail/page/title_tools.dart';
 import 'package:kolektaku/platform/url_opener.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/sources.dart';
@@ -76,9 +77,11 @@ void main() {
       expect(find.text('Kimi no Na wa.'), findsOneWidget);
     });
 
-    testWidgets('no episodes disables the button and explains', (tester) async {
+    testWidgets('no episodes offers the rest of the page and explains', (
+      tester,
+    ) async {
       await open(tester, unitCount: 0);
-      expect(find.text('Belum ada sumber'), findsOneWidget);
+      expect(find.text(moreLabel), findsOneWidget);
       await scrollTo(tester, find.text('Belum ada daftar'));
       expect(find.text('Belum ada daftar'), findsOneWidget);
     });

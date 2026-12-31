@@ -14,8 +14,8 @@ use infrastructure::http::{
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::{SourceEnv, SourceRegistry, all_defaults};
 use infrastructure::sources::{
-    anime_player, doh_hosts, film_defaults, film_players, share_page_cache, torrent_defaults,
-    torrent_indexes,
+    anime_player, doh_hosts, film_defaults, film_players, share_page_cache, subtitle_library,
+    torrent_defaults, torrent_indexes,
 };
 use infrastructure::torrent::RqbitEngine;
 
@@ -59,8 +59,9 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<BlendedCatalog
         .with_cost(catalog_cost),
     );
     let limited: Arc<dyn HttpClient> = rate_limited.clone();
-    let background: Arc<dyn HttpClient> =
-        Arc::new(LanedClient::new(rate_limited, Lane::Background));
+    let in_lane =
+        |lane| -> Arc<dyn HttpClient> { Arc::new(LanedClient::new(rate_limited.clone(), lane)) };
+    let (aside, background) = (in_lane(Lane::Aside), in_lane(Lane::Background));
     let database = open_database(data_dir).await?;
     let _ = plant_home_seed(&database, HOME_SEED).await;
     network.set_offline(saved_offline_mode(&database, &clock).await);
@@ -73,6 +74,7 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<BlendedCatalog
     doh.set_hosts(doh_hosts(&every_site));
     let embeds = merge(&film_defaults(), cached.as_ref()).settings;
     let films = film_players(&plain, &embeds);
+    let subtitles = subtitle_library(&plain, &embeds);
     let env = SourceEnv {
         http: plain.clone(),
         clock: clock.clone(),
@@ -107,6 +109,8 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<BlendedCatalog
         Arc::new(CachedHttp::new(limited, cache.clone(), catalog_refetch));
     let patient: Arc<dyn HttpClient> =
         Arc::new(CachedHttp::new(background, cache.clone(), catalog_ttl));
+    let yielding: Arc<dyn HttpClient> =
+        Arc::new(CachedHttp::new(aside, cache.clone(), catalog_ttl));
     let titles = Arc::new(ResponseCache::in_database(
         database.clone(),
         "titles",
@@ -119,9 +123,11 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<BlendedCatalog
     });
     let kit = CatalogKit::assemble(&database, &plain, &clock, cached.as_ref()).await;
     let base = |http| anilist(http, &plain, &clock).with_title_cache(titles.clone());
+    let anime_calendar = Arc::new(base(remembered.clone()));
     let catalog = Arc::new(kit.blend(base(remembered)));
     let fresh_catalog = Arc::new(kit.blend_refreshing(base(refetching)));
     let background_catalog = Arc::new(kit.blend(base(patient)));
+    let aside_catalog = Arc::new(kit.blend(base(yielding)));
     let torrents = torrent_indexes(&plain, &torrent_sites);
     let state =
         AppState::assemble_in(database, catalog, registry, clock, scene, plain, network).await?;
@@ -133,9 +139,13 @@ pub async fn build_production(data_dir: &Path) -> Result<AppState<BlendedCatalog
     Ok(state
         .with_fresh_catalog(fresh_catalog)
         .with_background_catalog(background_catalog)
+        .with_aside_catalog(aside_catalog)
         .with_catalog_access(kit.access)
-        .with_embed_players(films, anime_player(&embeds))
+        .with_calendars(vec![anime_calendar, kit.stored.clone()])
+        .with_catalog_extras(kit.stored)
+        .with_embed_players(films, anime_player(&embeds), subtitles)
         .with_source_sites(every_site)
+        .with_safe_names(doh)
         .with_torrent(
             torrents,
             Arc::new(RqbitEngine::new(data_dir.join("torrent"))),

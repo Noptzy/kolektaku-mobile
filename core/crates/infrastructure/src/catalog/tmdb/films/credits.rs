@@ -1,12 +1,12 @@
 use domain::film::CastMember;
 use serde::Deserialize;
 
+use super::makers::RawCrew;
 use crate::catalog::tmdb::title::written;
 use crate::catalog::tmdb::url::image_url;
 
-const PHOTO_SIZE: &str = "w185";
+pub const PHOTO_SIZE: &str = "w185";
 const MOST_CAST: usize = 24;
-const DIRECTOR: &str = "Director";
 
 #[derive(Debug, Default, Deserialize)]
 pub struct RawCredits {
@@ -31,12 +31,6 @@ pub struct RawRole {
     pub character: Option<String>,
 }
 
-#[derive(Debug, Deserialize)]
-pub struct RawCrew {
-    pub name: Option<String>,
-    pub job: Option<String>,
-}
-
 fn member(raw: RawCast) -> Option<CastMember> {
     let first_role = raw.roles.into_iter().next().and_then(|role| role.character);
     Some(CastMember {
@@ -49,17 +43,6 @@ fn member(raw: RawCast) -> Option<CastMember> {
 
 pub fn cast_of(raw: Vec<RawCast>) -> Vec<CastMember> {
     raw.into_iter().filter_map(member).take(MOST_CAST).collect()
-}
-
-pub fn directors_of(raw: Vec<RawCrew>) -> Vec<String> {
-    let mut names: Vec<String> = Vec::new();
-    for person in raw {
-        let directs = person.job.as_deref() == Some(DIRECTOR);
-        if let Some(name) = written(person.name).filter(|name| directs && !names.contains(name)) {
-            names.push(name);
-        }
-    }
-    names
 }
 
 #[cfg(test)]
@@ -87,14 +70,5 @@ mod tests {
                 .ends_with("/w185/a.jpg")
         );
         assert_eq!(cast[1].character.as_deref(), Some("Walter"));
-    }
-
-    #[test]
-    fn only_directors_are_kept_and_once() {
-        let credits = read(
-            r#"{"crew":[{"name":"D","job":"Director"},{"name":"D","job":"Director"},
-            {"name":"E","job":"Editor"}]}"#,
-        );
-        assert_eq!(directors_of(credits.crew), vec!["D"]);
     }
 }

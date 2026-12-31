@@ -44,6 +44,11 @@ class EmbedClock {
     _running = true;
   }
 
+  void rest(Duration at) {
+    stop();
+    hear(at);
+  }
+
   void stop() {
     _known = position;
     _running = false;

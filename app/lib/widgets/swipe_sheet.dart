@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../core/theme/screen_room.dart';
+
 const sheetDismissDistance = 96.0;
 const sheetDismissVelocity = 700.0;
+const _widest = 560.0;
 const _settleDuration = Duration(milliseconds: 180);
 
 bool shouldDismiss({required double distance, required double velocity}) =>
@@ -12,12 +15,36 @@ Future<T?> showSwipeSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
 }) {
+  final theme = ShadTheme.of(context, listen: false);
   return showShadSheet<T>(
     context: context,
     side: ShadSheetSide.bottom,
     useRootNavigator: true,
-    builder: (sheetContext) => SwipeDismiss(child: builder(sheetContext)),
+    builder: (sheetContext) => ShadTheme(
+      data: theme,
+      child: SwipeDismiss(
+        child: _SheetRoom(child: Builder(builder: builder)),
+      ),
+    ),
   );
+}
+
+class _SheetRoom extends StatelessWidget {
+  const _SheetRoom({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ScreenRoom.of(context).wide
+      ? Align(
+          alignment: Alignment.bottomCenter,
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _widest),
+            child: child,
+          ),
+        )
+      : child;
 }
 
 class SwipeDismiss extends StatefulWidget {

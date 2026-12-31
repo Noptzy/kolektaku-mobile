@@ -1,66 +1,69 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../../core/theme/kolektaku_text.dart';
 import 'clock_format.dart';
 
-const seekBubbleWidth = 112.0;
+const _above = 36.0;
 
 class SeekBubble extends StatelessWidget {
   const SeekBubble({
     super.key,
     required this.target,
-    required this.current,
     required this.thumbX,
-    required this.trackWidth,
+    this.current,
   });
 
   final Duration target;
-  final Duration current;
+  final Duration? current;
   final double thumbX;
-  final double trackWidth;
 
-  String _delta() {
-    final change = target - current;
-    final sign = change.isNegative ? '-' : '+';
-    return '$sign${formatClock(change.abs())}';
+  String _change(Duration from) {
+    final change = target - from;
+    return '${change.isNegative ? '−' : '+'}${formatClock(change.abs())}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final left = (thumbX - seekBubbleWidth / 2).clamp(
-      0.0,
-      (trackWidth - seekBubbleWidth).clamp(0.0, double.infinity),
-    );
-    final muted = ShadTheme.of(context).colorScheme.mutedForeground;
+    final scheme = ShadTheme.of(context).colorScheme;
     return Positioned(
-      left: left,
-      top: -40,
-      width: seekBubbleWidth,
-      child: IgnorePointer(
-        child: DecoratedBox(
-          key: const Key('seek-bubble'),
-          decoration: BoxDecoration(
-            color: const Color(0xCC000000),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 6,
-                children: [
+      left: thumbX,
+      bottom: _above,
+      child: FractionalTranslation(
+        translation: const Offset(-0.5, 0),
+        child: IgnorePointer(
+          child: Container(
+            key: const Key('seek-bubble'),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: ShapeDecoration(
+              color: scheme.foreground,
+              shape: const StadiumBorder(),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                Text(
+                  formatClock(target),
+                  style: words(
+                    14,
+                    20,
+                    weight: 500,
+                    even: true,
+                    color: scheme.background,
+                  ),
+                ),
+                if (current case final from?)
                   Text(
-                    formatClock(target),
-                    style: const TextStyle(
-                      color: Color(0xFFFFFFFF),
-                      fontWeight: FontWeight.w700,
+                    _change(from),
+                    style: words(
+                      12,
+                      16,
+                      even: true,
+                      color: scheme.background.withValues(alpha: 0.65),
                     ),
                   ),
-                  Text(_delta(), style: TextStyle(color: muted, fontSize: 12)),
-                ],
-              ),
+              ],
             ),
           ),
         ),

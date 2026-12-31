@@ -46,3 +46,17 @@ async fn only_flagged_hosts_are_handled_and_failures_give_way_to_the_system() {
     assert!(!resolver.handles("other.test"));
     assert_eq!(resolver.addresses("site.test").await, None);
 }
+
+#[tokio::test]
+async fn a_page_on_a_flagged_host_gives_its_safe_address() {
+    let clock = Arc::new(FakeClock::at(1_000));
+    let http = Arc::new(FakeHttp::always(HttpResponse::new(200, ANSWER)));
+    let resolver = resolver(http, clock);
+    let found = |page: &'static str| resolver.safe_address(page);
+    assert_eq!(
+        found("https://v20.site.test/anime/1").await.as_deref(),
+        Some("104.21.66.92")
+    );
+    assert_eq!(found("https://other.test/").await, None);
+    assert_eq!(found("bukan alamat").await, None);
+}

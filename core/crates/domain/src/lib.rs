@@ -1,4 +1,3 @@
-pub mod app_info;
 pub mod download;
 pub mod error;
 pub mod film;
@@ -7,10 +6,9 @@ pub mod library;
 pub mod matching;
 pub mod media;
 pub mod scene;
+pub mod schedule;
 pub mod settings;
 pub mod source;
 pub mod stream;
 pub mod torrent;
 pub mod translation;
-
-pub use app_info::AppInfo;

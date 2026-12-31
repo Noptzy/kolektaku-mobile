@@ -61,4 +61,21 @@ void main() {
       expect(allowed('about:blank'), isTrue);
     });
   });
+
+  group('mirrors of the same site', () {
+    bool allowed(String target, {String host = 'v20.situsku.ing'}) =>
+        mirrorAllowed(target: Uri.parse(target), allowedHost: host);
+
+    test('may use another ending of the same name', () {
+      expect(allowed('https://v10.situsku.blog/a'), isTrue);
+      expect(allowed('https://s3.situsku.ing/a'), isTrue);
+    });
+
+    test('other names, plain http, and short names are refused', () {
+      expect(allowed('https://iklan.blog/situsku.ing'), isFalse);
+      expect(allowed('https://situsku.iklan.blog/'), isFalse);
+      expect(allowed('http://v10.situsku.blog/a'), isFalse);
+      expect(allowed('https://a.co.id/', host: 'b.co.uk'), isFalse);
+    });
+  });
 }

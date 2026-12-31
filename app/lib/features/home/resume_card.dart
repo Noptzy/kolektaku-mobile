@@ -1,9 +1,6 @@
-import '../../core/kind_names.dart';
-import '../../src/rust/dto/cards.dart';
 import '../../src/rust/dto/library.dart';
 import '../../src/rust/dto/media.dart';
 import '../films/film_cards.dart';
-import '../films/film_kind_switch.dart';
 import '../films/film_progress.dart';
 
 String unitText(double number) =>
@@ -21,24 +18,8 @@ String progressMeta(ProgressDto progress) {
       : filmSpotLabel(film);
 }
 
-String progressKindLabel(ProgressDto progress) {
-  final film = filmTargetIn(progress)?.reference.kind;
-  return film == null ? kindTitle(progress.kind) : filmKindLabel(film);
-}
-
 double? resumeFraction(ProgressDto progress) {
+  if (progress.completed) return 1;
   if (progress.length <= 0) return null;
   return (progress.position / progress.length).clamp(0.0, 1.0);
-}
-
-MediaCardDto resumeCard(ProgressDto progress) {
-  return MediaCardDto(
-    reference: progress.reference,
-    title: progress.title,
-    coverUrl: progress.coverUrl,
-    latestLabel: progressMeta(progress),
-    genres: const [],
-    limited: false,
-    sources: const [],
-  );
 }

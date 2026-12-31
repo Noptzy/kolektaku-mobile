@@ -1,7 +1,9 @@
 import 'package:kolektaku/data/gateways/film_gateway.dart';
+import 'package:kolektaku/src/rust/dto/cues.dart';
 import 'package:kolektaku/src/rust/dto/embed.dart';
 import 'package:kolektaku/src/rust/dto/film_detail.dart';
 import 'package:kolektaku/src/rust/dto/film_facts.dart';
+import 'package:kolektaku/src/rust/dto/film_profile.dart';
 import 'package:kolektaku/src/rust/dto/films.dart';
 import 'package:kolektaku/src/rust/dto/stream_extras.dart';
 
@@ -9,14 +11,21 @@ const dune = FilmRefDto(kind: FilmKindDto.movie, id: 693134);
 const breakingBad = FilmRefDto(kind: FilmKindDto.series, id: 1396);
 
 const noFacts = FilmFactsDto(
+  crew: [],
+  firms: [],
   makers: [],
   networks: [],
   studios: [],
   countries: [],
 );
 
-FilmCardDto filmNamed(String title, FilmRefDto reference) =>
-    FilmCardDto(reference: reference, title: title, year: 2024, score: 8.1);
+FilmCardDto filmNamed(String title, FilmRefDto reference) => FilmCardDto(
+  reference: reference,
+  title: title,
+  year: 2024,
+  score: 8.1,
+  genres: const [],
+);
 
 FilmProgressDto watchedFilm(
   FilmRefDto reference, {
@@ -52,7 +61,8 @@ class FakeFilmGateway implements FilmGateway {
   FilmFactsDto facts = noFacts;
   List<CastMemberDto> cast = const [];
   List<FilmCardDto> related = const [];
-  List<SubtitleDto> subtitles = const [];
+  List<SubtitleDto> ownSubtitles = const [];
+  List<SubtitleDto> spareSubtitles = const [];
   List<FilmProgressDto> watched = [];
   final List<BrowseCall> browsed = [];
   final List<FilmTargetDto> opened = [];
@@ -60,6 +70,8 @@ class FakeFilmGateway implements FilmGateway {
   final List<FilmProgressDto> saved = [];
   final List<FilmRefDto> forgotten = [];
   final List<int> seasonsAsked = [];
+  final List<(FilmMakerKindDto, int)> makersAsked = [];
+  FilmProfileDto? makerResult;
 
   void _check() {
     final problem = error;
@@ -93,6 +105,7 @@ class FakeFilmGateway implements FilmGateway {
       facts: facts,
       cast: cast,
       related: related,
+      links: const [],
     );
   }
 
@@ -100,6 +113,13 @@ class FakeFilmGateway implements FilmGateway {
   Future<List<FilmEpisodeDto>> episodes(int series, int season) async {
     seasonsAsked.add(season);
     return episodeList;
+  }
+
+  @override
+  Future<FilmProfileDto> maker(FilmMakerKindDto kind, BigInt id) async {
+    makersAsked.add((kind, id.toInt()));
+    _check();
+    return makerResult!;
   }
 
   @override
@@ -112,9 +132,20 @@ class FakeFilmGateway implements FilmGateway {
       html: '<html></html>',
       allowedHosts: const ['player.test'],
       frameScript: 'dress()',
-      subtitles: subtitles,
+      subtitles: ownSubtitles,
     );
   }
+
+  @override
+  Future<List<SubtitleDto>> subtitles(FilmTargetDto target) async =>
+      spareSubtitles;
+
+  @override
+  Future<List<List<CueDto>>> subtitleVersions(
+    FilmTargetDto target,
+    String language,
+    List<CueDto> shown,
+  ) async => const [];
 
   @override
   Future<void> saveProgress(FilmProgressDto progress) async =>

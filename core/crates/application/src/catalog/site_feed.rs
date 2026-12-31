@@ -1,5 +1,6 @@
 use domain::error::SourceError;
-use domain::media::{MediaKind, MediaSummary};
+use domain::media::{MediaId, MediaKind, MediaSummary};
+use domain::source::{SourceId, SourceItem};
 
 use super::MediaCard;
 use super::compose::SiteItems;
@@ -38,6 +39,20 @@ pub async fn cards_for_sites<C: MetadataCatalog>(
         Err(error) => (Vec::new(), Some(error)),
     };
     (compose_feed(candidates, &sites, now_secs), failure)
+}
+
+pub async fn known_title_of<C: MetadataCatalog>(
+    catalog: &C,
+    kind: MediaKind,
+    source: &SourceId,
+    item: &SourceItem,
+) -> Option<MediaId> {
+    let site = SiteItems {
+        source: source.clone(),
+        items: vec![item.clone()],
+    };
+    let (cards, _) = cards_for_sites(catalog, kind, vec![site], 0, 1).await;
+    cards.iter().find_map(|card| card.reference.catalog_id())
 }
 
 pub fn site_only_cards(

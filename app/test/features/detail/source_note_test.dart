@@ -8,6 +8,7 @@ import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/sources.dart';
 
 import '../../support/screen_harness.dart';
+import 'detail_opening.dart' show pickFromMenu;
 import 'detail_support.dart';
 
 SourceStatusDto status(String id, {String summary = ''}) => SourceStatusDto(
@@ -175,8 +176,7 @@ void main() {
           status('b', summary: 'Kebanyakan subtitle Inggris.'),
         ],
       );
-      await tester.tap(find.text('Ganti sumber'));
-      await tester.pumpAndSettle();
+      await pickFromMenu(tester, 'Ganti sumber');
       expect(find.text('Sumber anime 1'), findsWidgets);
       expect(find.text('Sumber anime 2'), findsWidgets);
       expect(find.byKey(const Key('source-summary-kura')), findsOneWidget);

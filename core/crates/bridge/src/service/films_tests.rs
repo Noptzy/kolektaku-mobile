@@ -81,8 +81,8 @@ async fn a_film_opens_with_a_page_for_the_player() {
     let second = films::open(&state, target, 1).await.unwrap();
     assert_ne!(first.allowed_hosts, second.allowed_hosts);
     let state = answering(&folder, r#"{"available":false}"#).await;
-    let spare = films::open(&state, target, 0).await.unwrap();
-    assert_eq!(spare.allowed_hosts, second.allowed_hosts);
+    let passed_over = films::open(&state, target, 0).await.unwrap();
+    assert_eq!(passed_over.allowed_hosts, second.allowed_hosts);
 }
 
 #[tokio::test]

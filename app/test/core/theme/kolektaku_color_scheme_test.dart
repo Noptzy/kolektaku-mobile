@@ -1,11 +1,12 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kolektaku/core/theme/accent_palette.dart';
 import 'package:kolektaku/core/theme/kolektaku_color_scheme.dart';
 
 void main() {
   test('building the scheme with the default accent matches the fixed one', () {
-    const defaultScheme = kolektakuDarkColorScheme;
-    final built = kolektakuColorScheme(defaultScheme.primary);
+    final defaultScheme = kolektakuDarkColorScheme;
+    final built = kolektakuColorScheme(defaultAccentColor);
     expect(built.background, defaultScheme.background);
     expect(built.foreground, defaultScheme.foreground);
     expect(built.card, defaultScheme.card);
@@ -22,8 +23,8 @@ void main() {
     () {
       const otherAccent = Color(0xFF3B82F6);
       final built = kolektakuColorScheme(otherAccent);
-      expect(built.primary, otherAccent);
-      expect(built.ring, otherAccent);
+      expect(built.primary, isNot(kolektakuDarkColorScheme.primary));
+      expect(built.ring, built.primary);
       expect(built.background, kolektakuDarkColorScheme.background);
       expect(built.card, kolektakuDarkColorScheme.card);
       expect(built.foreground, kolektakuDarkColorScheme.foreground);
