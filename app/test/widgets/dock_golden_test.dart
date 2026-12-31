@@ -6,6 +6,7 @@ import 'package:kolektaku/core/theme/kolektaku_tokens.dart';
 import 'package:kolektaku/widgets/floating_dock.dart';
 import 'package:kolektaku/widgets/swipe_toast.dart';
 
+import '../support/screen_shots.dart';
 import 'widget_harness.dart';
 
 const _sizes = {'390x844': phoneLarge, '360x780': phoneSmall};
@@ -92,6 +93,8 @@ Widget _sceneWithToast() {
 }
 
 void main() {
+  setUpAll(loadDesignFonts);
+
   _sizes.forEach((label, size) {
     testWidgets('dock over bright content at $label', (tester) async {
       await pumpAtSize(tester, _scene(1), size: size);

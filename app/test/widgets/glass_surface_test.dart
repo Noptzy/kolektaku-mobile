@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kolektaku/core/theme/glass_tokens.dart';
+import 'package:kolektaku/core/theme/kolektaku_color_scheme.dart';
 import 'package:kolektaku/widgets/glass_budget.dart';
 import 'package:kolektaku/widgets/glass_surface.dart';
 
@@ -34,7 +34,10 @@ void main() {
           )
           .first,
     );
-    expect((box.decoration as BoxDecoration).color, Glass.solid);
+    expect(
+      (box.decoration as BoxDecoration).color,
+      kolektakuDarkColorScheme.popover,
+    );
   });
 
   testWidgets('drops the blur once the frame budget trips', (tester) async {
