@@ -27,8 +27,12 @@ class ConnectivityPlugin(
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
+    private val report = Runnable { sink?.success(online()) }
+
     private fun send() {
-        main.post { sink?.success(online()) }
+        main.removeCallbacks(report)
+        main.post(report)
+        main.postDelayed(report, SETTLE_MILLIS)
     }
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
@@ -43,6 +47,8 @@ class ConnectivityPlugin(
                 network: Network,
                 capabilities: NetworkCapabilities,
             ) = send()
+
+            override fun onBlockedStatusChanged(network: Network, blocked: Boolean) = send()
         }
         callback = watcher
         runCatching { manager?.registerDefaultNetworkCallback(watcher) }
@@ -55,10 +61,12 @@ class ConnectivityPlugin(
     fun release() {
         callback?.let { runCatching { manager?.unregisterNetworkCallback(it) } }
         callback = null
+        main.removeCallbacks(report)
         sink = null
     }
 
     companion object {
+        private const val SETTLE_MILLIS = 1_000L
         const val CHANNEL_NAME = "app.kolektaku.mobile/connectivity"
     }
 }
