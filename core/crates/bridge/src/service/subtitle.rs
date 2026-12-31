@@ -19,6 +19,10 @@ fn secure(address: &str) -> bool {
         .is_some_and(|rest| rest.split('/').next().is_some_and(|host| !host.is_empty()))
 }
 
+pub fn read_cues(body: &str) -> Vec<Cue> {
+    parse_vtt(body)
+}
+
 async fn download<C: MetadataCatalog>(
     state: &AppState<C>,
     url: &str,
@@ -45,7 +49,7 @@ async fn download<C: MetadataCatalog>(
         status if !(200..300).contains(&status) => {
             Err(SourceError::Unavailable(format!("subtitle returned HTTP {status}")).into())
         }
-        _ => Ok(parse_vtt(&response.body)),
+        _ => Ok(read_cues(&response.body)),
     }
 }
 
