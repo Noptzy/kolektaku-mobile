@@ -8,6 +8,9 @@ pub struct FavoriteDto {
     pub kind: MediaKindDto,
     pub title: String,
     pub cover_url: Option<String>,
+    pub score: Option<f32>,
+    pub year: Option<u16>,
+    pub format: Option<String>,
     pub added_at_secs: u64,
 }
 
@@ -18,6 +21,9 @@ impl From<&Favorite> for FavoriteDto {
             kind: favorite.entry.kind.into(),
             title: favorite.entry.title.clone(),
             cover_url: favorite.entry.cover_url.clone(),
+            score: favorite.entry.score,
+            year: favorite.entry.year,
+            format: favorite.entry.format.clone(),
             added_at_secs: favorite.added_at_secs,
         }
     }
@@ -30,6 +36,9 @@ impl FavoriteDto {
             kind: self.kind.into(),
             title: self.title.clone(),
             cover_url: self.cover_url.clone(),
+            score: self.score,
+            year: self.year,
+            format: self.format.clone(),
         })
     }
 }
@@ -137,6 +146,9 @@ mod tests {
             kind: MediaKind::Manga,
             title: "Berserk".into(),
             cover_url: Some("c".into()),
+            score: None,
+            year: None,
+            format: None,
         };
         let dto = FavoriteDto::from(&Favorite::added(entry.clone(), 5));
         assert_eq!(dto.added_at_secs, 5);

@@ -1,3 +1,4 @@
+use super::film_makers::{CrewMemberDto, FilmFirmDto};
 use domain::film::{CastMember, FilmCountry, FilmFacts, FilmStatus, UpcomingEpisode};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,6 +73,10 @@ pub struct FilmFactsDto {
     pub age_rating: Option<String>,
     pub episode_count: Option<u32>,
     pub upcoming: Option<UpcomingEpisodeDto>,
+    pub crew: Vec<CrewMemberDto>,
+    pub firms: Vec<FilmFirmDto>,
+    pub cost: Option<i64>,
+    pub gross: Option<i64>,
 }
 
 impl From<&FilmFacts> for FilmFactsDto {
@@ -88,6 +93,10 @@ impl From<&FilmFacts> for FilmFactsDto {
             age_rating: facts.age_rating.clone(),
             episode_count: facts.episode_count,
             upcoming: facts.upcoming.as_ref().map(Into::into),
+            crew: facts.crew.iter().map(Into::into).collect(),
+            firms: facts.firms.iter().map(Into::into).collect(),
+            cost: facts.cost.and_then(|dollars| dollars.try_into().ok()),
+            gross: facts.gross.and_then(|dollars| dollars.try_into().ok()),
         }
     }
 }

@@ -1,5 +1,6 @@
-use domain::media::{Appearance, Profile, ProfileKind};
+use domain::media::{Appearance, Profile, ProfileKind, VoicedCharacter};
 
+use super::credits::VoiceActorDto;
 use super::links::ExternalLinkDto;
 use super::media::{MediaSummaryDto, tag};
 use super::profile_facts::ProfileFactDto;
@@ -21,11 +22,34 @@ impl From<ProfileKindDto> for ProfileKind {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VoicedCharacterDto {
+    pub id: u64,
+    pub name: String,
+    pub image_url: Option<String>,
+    pub role: Option<String>,
+}
+
+impl From<&VoicedCharacter> for VoicedCharacterDto {
+    fn from(one: &VoicedCharacter) -> Self {
+        Self {
+            id: one.id,
+            name: one.name.clone(),
+            image_url: one.image_url.clone(),
+            role: one.role.as_ref().map(tag),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct AppearanceDto {
     pub media: MediaSummaryDto,
     pub role: Option<String>,
     pub characters: Vec<String>,
+    pub voiced: Vec<VoicedCharacterDto>,
+    pub banner_url: Option<String>,
+    pub cover_hd_url: Option<String>,
+    pub synopsis: Option<String>,
     pub credit: Option<String>,
 }
 
@@ -35,6 +59,10 @@ impl From<&Appearance> for AppearanceDto {
             media: MediaSummaryDto::from(&appearance.media),
             role: appearance.role.as_ref().map(tag),
             characters: appearance.characters.clone(),
+            voiced: appearance.voiced.iter().map(Into::into).collect(),
+            banner_url: appearance.media.banner_url.clone(),
+            cover_hd_url: appearance.media.cover_hd_url.clone(),
+            synopsis: appearance.media.synopsis.clone(),
             credit: appearance.credit.clone(),
         }
     }
@@ -50,6 +78,7 @@ pub struct ProfileDto {
     pub facts: Vec<ProfileFactDto>,
     pub links: Vec<ExternalLinkDto>,
     pub appearances: Vec<AppearanceDto>,
+    pub voice: Option<VoiceActorDto>,
 }
 
 impl From<&Profile> for ProfileDto {
@@ -63,6 +92,7 @@ impl From<&Profile> for ProfileDto {
             facts: profile.facts.iter().map(Into::into).collect(),
             links: profile.links.iter().map(Into::into).collect(),
             appearances: profile.appearances.iter().map(Into::into).collect(),
+            voice: profile.voice.as_ref().map(Into::into),
         }
     }
 }

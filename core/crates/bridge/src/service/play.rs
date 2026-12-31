@@ -31,7 +31,7 @@ pub async fn open_episode<C: MetadataCatalog>(
         state.health.clone(),
     );
     let preferred = preferred.map(SourceId::new);
-    let playback = open
+    let mut playback = open
         .execute_audio(
             &target.require()?,
             episode,
@@ -40,6 +40,7 @@ pub async fn open_episode<C: MetadataCatalog>(
             audio.as_deref(),
         )
         .await?;
+    playback.servers = state.settings.get().voice.first(playback.servers);
     Ok(PlaybackDto::from(&playback))
 }
 
@@ -64,9 +65,11 @@ pub async fn stream_plan<C: MetadataCatalog>(
     server: String,
 ) -> Result<StreamPlanDto, BridgeError> {
     let video = state.directory.video(&SourceId::new(source))?;
-    Ok(StreamPlanDto::from(
-        &video.stream_plan(episode_id, server).await?,
-    ))
+    let mut plan = StreamPlanDto::from(&video.stream_plan(episode_id, server).await?);
+    if let Some(names) = &state.safe_names {
+        plan.address = names.safe_address(&plan.url).await.unwrap_or_default();
+    }
+    Ok(plan)
 }
 
 pub fn parse_stream_payload<C: MetadataCatalog>(

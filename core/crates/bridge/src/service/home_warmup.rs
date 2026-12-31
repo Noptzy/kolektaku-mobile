@@ -1,4 +1,3 @@
-use application::catalog::HomePart;
 use application::ports::MetadataCatalog;
 
 use super::home::refresh;
@@ -8,14 +7,6 @@ use crate::state::AppState;
 
 const WARM_KINDS: [MediaKindDto; 2] = [MediaKindDto::Anime, MediaKindDto::Manga];
 const LIST_PARTS: [HomePartDto; 2] = [HomePartDto::Top, HomePartDto::Rest];
-
-pub fn part_dto(part: HomePart) -> HomePartDto {
-    match part {
-        HomePart::Top => HomePartDto::Top,
-        HomePart::Rest => HomePartDto::Rest,
-        HomePart::Latest => HomePartDto::Latest,
-    }
-}
 
 async fn warm_in_order<C: MetadataCatalog + 'static>(state: &'static AppState<C>) {
     let mut lists = Vec::new();

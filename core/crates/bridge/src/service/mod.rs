@@ -1,8 +1,10 @@
+pub mod art;
 pub mod browse;
 pub mod catalog_keys;
 pub mod detail;
 pub mod detail_stored;
 pub mod downloads;
+pub mod film_subtitles;
 pub mod films;
 pub mod follow;
 pub mod highlights;
@@ -20,6 +22,8 @@ pub mod play;
 pub mod prepare;
 pub mod prepare_targets;
 pub mod scene;
+pub mod schedule;
+pub mod search_turns;
 pub mod settings;
 pub mod sources;
 pub mod subtitle;
@@ -27,6 +31,8 @@ pub mod torrent;
 pub mod translate;
 pub mod update;
 
+#[cfg(test)]
+mod art_tests;
 #[cfg(test)]
 mod catalog_keys_tests;
 #[cfg(test)]
@@ -50,11 +56,15 @@ mod offline_cues_tests;
 #[cfg(test)]
 mod offline_title_tests;
 #[cfg(test)]
+mod open_title_tests;
+#[cfg(test)]
 mod people_search_tests;
 #[cfg(test)]
 mod prepare_tests;
 #[cfg(test)]
 mod scene_tests;
+#[cfg(test)]
+mod schedule_tests;
 #[cfg(test)]
 mod service_library_tests;
 #[cfg(test)]

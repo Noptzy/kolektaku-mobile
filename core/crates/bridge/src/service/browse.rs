@@ -1,5 +1,8 @@
+use std::sync::Arc;
+
 use application::catalog::{DiscoverMedia, GenreBrowse, GenreCovers, HomeFeed, SearchMedia};
 use application::ports::MetadataCatalog;
+use domain::media::MediaKind;
 use domain::source::{SourceId, SourceOrder, SourceSearch};
 
 use crate::dto::cards::{CardPageDto, HomeDto};
@@ -49,8 +52,36 @@ pub async fn search<C: MetadataCatalog + 'static>(
     page: u32,
 ) -> Result<CardPageDto, BridgeError> {
     let kind = kind.into();
+    let turns = &state.search_turns;
+    turns
+        .newest(
+            MediaKind::as_str(kind),
+            query,
+            find(state, &state.catalog, kind, query, page),
+        )
+        .await
+}
+
+pub async fn search_beside<C: MetadataCatalog + 'static>(
+    state: &AppState<C>,
+    kind: MediaKindDto,
+    query: &str,
+) -> Result<CardPageDto, BridgeError> {
+    let kind = kind.into();
+    let group = format!("beside {}", MediaKind::as_str(kind));
+    let found = find(state, &state.aside_catalog, kind, query, 1);
+    state.search_turns.newest(&group, query, found).await
+}
+
+async fn find<C: MetadataCatalog + 'static>(
+    state: &AppState<C>,
+    catalog: &Arc<C>,
+    kind: MediaKind,
+    query: &str,
+    page: u32,
+) -> Result<CardPageDto, BridgeError> {
     let search = SearchMedia::new(
-        state.catalog.clone(),
+        catalog.clone(),
         state.active_sources(kind),
         state.clock.clone(),
     );

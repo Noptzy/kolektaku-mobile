@@ -19,6 +19,13 @@ pub async fn search<C: MetadataCatalog>(
     kind: ProfileKindDto,
     query: &str,
 ) -> Result<Vec<ProfileSummaryDto>, BridgeError> {
-    let found = state.catalog.search_profiles(kind.into(), query).await?;
-    Ok(found.iter().map(Into::into).collect())
+    let search = async {
+        let found = state
+            .aside_catalog
+            .search_profiles(kind.into(), query)
+            .await?;
+        Ok(found.iter().map(Into::into).collect())
+    };
+    let group = format!("people {kind:?}");
+    state.search_turns.newest(&group, query, search).await
 }

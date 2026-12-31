@@ -3,7 +3,7 @@ use application::library::ContinueList;
 use application::ports::{HomeSnapshots, MetadataCatalog};
 use application::prepare::{Pick, featured_from};
 use domain::library::LibraryRepository;
-use domain::media::MediaKind;
+use domain::media::{MediaKind, MediaRef};
 
 use crate::state::AppState;
 
@@ -27,9 +27,20 @@ pub async fn favorite_picks<C: MetadataCatalog>(state: &AppState<C>) -> Vec<Pick
     let mut picks = Vec::new();
     for kind in ALL_KINDS {
         let list = state.library.favorites(kind).await.unwrap_or_default();
-        picks.extend(list.into_iter().map(|item| (kind, item.entry.media)));
+        let known = list
+            .into_iter()
+            .map(|item| item.entry.media)
+            .filter(|media| can_prepare(state, media));
+        picks.extend(known.map(|media| (kind, media)));
     }
     picks
+}
+
+fn can_prepare<C: MetadataCatalog>(state: &AppState<C>, media: &MediaRef) -> bool {
+    match media {
+        MediaRef::Catalog { .. } => true,
+        MediaRef::Source { source, .. } => state.directory.get(source).is_ok(),
+    }
 }
 
 pub async fn featured_picks<C: MetadataCatalog>(state: &AppState<C>) -> Vec<Pick> {
