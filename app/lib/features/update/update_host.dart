@@ -6,6 +6,7 @@ import '../../core/theme/kolektaku_tokens.dart';
 import '../../widgets/swipe_sheet.dart';
 import 'update_controller.dart';
 import 'update_panel.dart';
+import 'update_providers.dart';
 import 'update_state.dart';
 
 class UpdateHost extends ConsumerStatefulWidget {
@@ -43,7 +44,11 @@ class _UpdateHostState extends ConsumerState<UpdateHost> {
       context: context,
       builder: (sheetContext) => ShadSheet(
         title: Text('Pembaruan ${offer.version}'),
-        description: const Text('Versi baru Kolektaku siap dipasang.'),
+        description: Text(
+          ref.read(updatesInPlaceProvider)
+              ? 'Versi baru Kolektaku siap dipasang.'
+              : 'Unduh versi barunya, lalu pasang seperti biasa.',
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: Spacing.md),
           child: Column(

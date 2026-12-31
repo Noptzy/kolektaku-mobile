@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import '../../data/providers/connectivity_providers.dart';
 
 const offlineBannerText = 'Mode offline · hanya unduhan yang bisa diputar';
@@ -16,7 +17,7 @@ class OfflineBanner extends ConsumerWidget {
     final manual = ref.watch(offlineModeProvider);
     return Container(
       key: const Key('offline-banner'),
-      margin: const EdgeInsets.symmetric(horizontal: Spacing.screenGutter),
+      margin: ScreenRoom.of(context).sides,
       padding: const EdgeInsets.fromLTRB(
         Spacing.md,
         Spacing.xs,
@@ -24,7 +25,7 @@ class OfflineBanner extends ConsumerWidget {
         Spacing.xs,
       ),
       decoration: BoxDecoration(
-        color: theme.colorScheme.muted,
+        color: theme.colorScheme.secondary,
         borderRadius: BorderRadius.circular(Radii.card),
       ),
       child: Row(

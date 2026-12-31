@@ -38,11 +38,6 @@ class GalleryScreen extends StatelessWidget {
             const RailSamples(),
             const SizedBox(height: Spacing.xl),
             const GallerySection(
-              title: 'Genre',
-              titleInset: Spacing.screenGutter,
-              child: GenreSamples(),
-            ),
-            const GallerySection(
               title: 'Memuat',
               titleInset: Spacing.screenGutter,
               child: SkeletonSamples(),

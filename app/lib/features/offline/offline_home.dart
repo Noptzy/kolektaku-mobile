@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import '../../data/providers/download_providers.dart';
 import '../../data/providers/library_providers.dart';
 import '../../src/rust/dto/library.dart';
@@ -32,15 +34,12 @@ class OfflineHome extends ConsumerWidget {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Spacing.screenGutter,
-                  Spacing.lg,
-                  Spacing.screenGutter,
-                  Spacing.md,
-                ),
+                padding:
+                    ScreenRoom.of(context).sides +
+                    const EdgeInsets.only(top: 24, bottom: Spacing.lg),
                 child: Text(
                   'Tontonan offline',
-                  style: ShadTheme.of(context).textTheme.h3,
+                  style: ShadTheme.of(context).textTheme.headline,
                 ),
               ),
             ),
