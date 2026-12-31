@@ -1,14 +1,11 @@
 import '../../src/rust/dto/catalog_keys.dart';
 
-const tmdbNotice =
-    'This application uses TMDB and the TMDB APIs but is not endorsed, '
-    'certified, or otherwise approved by TMDB.';
-
 typedef CatalogKeyCopy = ({
   String title,
   String gives,
   String keyName,
   String page,
+  List<String> steps,
 });
 
 CatalogKeyCopy catalogKeyCopy(CatalogServiceDto service) => switch (service) {
@@ -19,12 +16,24 @@ CatalogKeyCopy catalogKeyCopy(CatalogServiceDto service) => switch (service) {
         'dan layanan resmi di Indonesia.',
     keyName: 'API Read Access Token',
     page: 'https://www.themoviedb.org/settings/api',
+    steps: [
+      'Ketuk Ambil kunci, lalu masuk atau daftar akun TMDB. Gratis.',
+      'Setujui syaratnya dan isi data yang diminta. Kalau halamannya sulit '
+          'dipakai di HP, buka lewat laptop.',
+      'Salin API Read Access Token, lalu tempel di bawah.',
+    ],
   ),
   CatalogServiceDto.mal => (
     title: 'MyAnimeList',
     gives: 'Sinopsis anime dan data yang belum ada di AniList.',
     keyName: 'Client ID',
     page: 'https://myanimelist.net/apiconfig',
+    steps: [
+      'Ketuk Ambil kunci, lalu masuk atau daftar akun MyAnimeList. Gratis.',
+      'Pilih Create ID. Isi App Type dengan Other dan App Redirect URL '
+          'dengan http://localhost/oauth.',
+      'Salin Client ID, lalu tempel di bawah.',
+    ],
   ),
 };
 
@@ -33,15 +42,6 @@ bool keyIsSet(CatalogKeysDto keys, CatalogServiceDto service) =>
       CatalogServiceDto.tmdb => keys.tmdb,
       CatalogServiceDto.mal => keys.mal,
     };
-
-String catalogKeySummary(CatalogKeysDto? keys) {
-  final active = [
-    for (final service in CatalogServiceDto.values)
-      if (keys != null && keyIsSet(keys, service))
-        catalogKeyCopy(service).title,
-  ];
-  return active.isEmpty ? 'Kunci belum diisi' : active.join(' · ');
-}
 
 String verdictMessage(KeyVerdictDto verdict, CatalogServiceDto service) {
   final copy = catalogKeyCopy(service);
