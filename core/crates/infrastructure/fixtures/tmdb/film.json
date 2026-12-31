@@ -82,7 +82,8 @@
         "genre_ids": [
           878
         ],
-        "adult": false
+        "adult": false,
+        "original_title": "Dune"
       }
     ],
     "total_pages": 1,
