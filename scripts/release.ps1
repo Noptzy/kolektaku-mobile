@@ -63,7 +63,7 @@ if (-not (Test-Path -LiteralPath $source)) {
     Write-Error "APK rilis tidak ditemukan di $source"
     exit 1
 }
-$name = "kolektaku-mobile-$Version.apk"
+$name = "kolektaku.apk"
 $target = Join-Path $dist $name
 Copy-Item -LiteralPath $source -Destination $target
 $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLower()
@@ -78,7 +78,7 @@ Invoke-Step "periksa $name" {
     & "$PSScriptRoot\check-apk.ps1" -Apk $target
 }
 
-$setupName = "kolektaku-$Version-setup.exe"
+$setupName = "kolektaku_windows.exe"
 $setup = Join-Path $dist $setupName
 Invoke-Step "build pemasang Windows" {
     & "$PSScriptRoot\build-setup.ps1" -Version ($Version -replace "-.*$", "") -Output $setup

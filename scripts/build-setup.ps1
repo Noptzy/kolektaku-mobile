@@ -20,7 +20,7 @@ if ($Version -eq "") {
     }
     $Version = $Matches[1]
 }
-if ($Output -eq "") { $Output = Join-Path $root "dist\kolektaku-$Version-setup.exe" }
+if ($Output -eq "") { $Output = Join-Path $root "dist\kolektaku_windows.exe" }
 
 if (-not $SkipBuild) {
     Push-Location $app
