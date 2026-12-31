@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import '../../src/rust/dto/scene.dart';
 import '../../widgets/poster.dart';
 import '../../widgets/pressable.dart';
@@ -24,10 +25,9 @@ class SceneCandidateRow extends StatelessWidget {
     final theme = ShadTheme.of(context);
     final scheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.screenGutter,
-        vertical: Spacing.xs,
-      ),
+      padding:
+          ScreenRoom.of(context).sides +
+          const EdgeInsets.symmetric(vertical: Spacing.xs),
       child: Pressable(
         onTap: onTap,
         minSize: Sizes.touchTarget,
@@ -35,10 +35,7 @@ class SceneCandidateRow extends StatelessWidget {
           decoration: BoxDecoration(
             color: scheme.card,
             borderRadius: Radii.cardShape,
-            border: Border.all(
-              color: best ? scheme.primary : scheme.border,
-              width: best ? 2 : 1,
-            ),
+            border: best ? Border.all(color: scheme.primary, width: 2) : null,
           ),
           child: Padding(
             padding: const EdgeInsets.all(Spacing.md),
@@ -50,7 +47,7 @@ class SceneCandidateRow extends StatelessWidget {
                   child: Poster(
                     url: match.previewImageUrl,
                     aspectRatio: 16 / 9,
-                    radius: 8,
+                    radius: 16,
                   ),
                 ),
                 Expanded(

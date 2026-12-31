@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import 'picture_buttons.dart';
 import 'quota_note.dart';
 import 'scene_examples.dart';
@@ -23,37 +24,34 @@ class SceneStartView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
+    final muted = ShadTheme.of(context).textTheme.muted;
+    final room = ScreenRoom.of(context);
     return Padding(
-      padding: const EdgeInsets.all(Spacing.screenGutter),
+      padding: room.sides + const EdgeInsets.only(bottom: Spacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Spacing.lg,
+        spacing: room.sectionGap,
         children: [
-          Text(
-            'Pilih tangkapan layar dari anime, lalu kami carikan judul, '
-            'episode, dan menitnya.',
-            style: theme.textTheme.muted,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Spacing.lg,
+            children: [
+              Text(
+                'Pilih tangkapan layar dari anime, lalu kami carikan judul, '
+                'episode, dan menitnya. Hanya frame anime asli yang dikenali.',
+                style: muted,
+              ),
+              PictureButtons(
+                onCamera: onCamera,
+                onFiles: onFiles,
+                onSample: onSample,
+                alignment: WrapAlignment.start,
+              ),
+              QuotaNote(left: quotaLeft, padded: false),
+            ],
           ),
-          Center(
-            child: PictureButtons(onCamera: onCamera, onFiles: onFiles),
-          ),
-          Center(
-            child: ShadButton.ghost(
-              key: const Key('try-sample'),
-              onPressed: onSample,
-              leading: const Icon(LucideIcons.sparkles, size: 18),
-              child: const Text('Coba dengan contoh'),
-            ),
-          ),
-          QuotaNote(left: quotaLeft, padded: false),
           const SceneSteps(),
           const SceneExamples(),
-          Text(
-            'Hanya frame anime asli yang dikenali. Foto layar miring atau '
-            'gambar buatan penggemar sering gagal.',
-            style: theme.textTheme.small,
-          ),
         ],
       ),
     );

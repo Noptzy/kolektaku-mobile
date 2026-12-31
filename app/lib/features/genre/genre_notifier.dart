@@ -50,7 +50,7 @@ class GenreNotifier extends Notifier<GenreState> {
     try {
       final gateway = ref.read(catalogGatewayProvider);
       final year = state.year;
-      final result = year == null
+      final result = year == null && args.slug.isNotEmpty
           ? await gateway.byGenre(args.kind, args.slug, page, state.order)
           : await gateway.discover(
               kind: args.kind,

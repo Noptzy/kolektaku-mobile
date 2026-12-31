@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import 'scene_format.dart';
 
 class QuotaNote extends StatelessWidget {
@@ -20,7 +21,9 @@ class QuotaNote extends StatelessWidget {
     );
     if (!padded) return label;
     return Padding(
-      padding: const EdgeInsets.all(Spacing.screenGutter),
+      padding:
+          ScreenRoom.of(context).sides +
+          const EdgeInsets.symmetric(vertical: Spacing.lg),
       child: label,
     );
   }
