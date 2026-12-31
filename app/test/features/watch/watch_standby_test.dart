@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kolektaku/features/detail/episode_section.dart';
 import 'package:kolektaku/features/watch/player/standby_panel.dart';
 import 'package:kolektaku/widgets/cat_loader.dart';
 import 'package:kolektaku/src/rust/dto/episodes.dart';
@@ -23,20 +24,18 @@ void main() {
   ) async {
     final hold = Completer<void>();
     await opening(tester, WatchHarness(hold: hold));
-    expect(find.text('Menyiapkan video…'), findsOneWidget);
     expect(find.byType(CatLoader), findsOneWidget);
     expect(find.byKey(const Key('back')), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(StandbyPanel),
-        matching: find.textContaining('Kimi no Na wa.'),
+        matching: find.byKey(const Key('standby-backdrop')),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     hold.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Menyiapkan video…'), findsNothing);
     expect(find.byType(CatLoader), findsNothing);
   });
 
@@ -45,25 +44,26 @@ void main() {
   ) async {
     final hold = Completer<void>();
     await opening(tester, WatchHarness(hold: hold, unitCount: 8));
-    expect(find.text('Menyiapkan video…'), findsOneWidget);
-    expect(find.text('Semua episode'), findsOneWidget);
-    expect(find.text('Episode 2'), findsWidgets);
-    expect(find.text('Selanjutnya'), findsOneWidget);
+    expect(find.byType(CatLoader), findsOneWidget);
+    expect(find.text('8 episode'), findsOneWidget);
+    expect(find.text('2'), findsWidgets);
     hold.complete();
     await tester.pump();
   });
 
-  testWidgets('while the stream loads the source and episodes stay usable', (
+  testWidgets('a slow load lets the server and the episodes be used', (
     tester,
   ) async {
     final hold = Completer<void>();
     await opening(tester, WatchHarness(hold: hold, unitCount: 8));
-    expect(find.text('Pilih server'), findsOneWidget);
-    expect(find.text('Semua episode'), findsOneWidget);
+    expect(find.byKey(const Key('note-server')), findsNothing);
+    await tester.pump(slowAfter);
+    expect(find.byKey(const Key('note-server')), findsOneWidget);
+    expect(find.byType(EpisodeSection), findsOneWidget);
     hold.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const Key('change-server')), findsOneWidget);
+    expect(find.byKey(const Key('tool-more')), findsOneWidget);
   });
 
   testWidgets('the episode picture sits behind the spinner', (tester) async {
@@ -95,18 +95,9 @@ void main() {
   testWidgets('a slow load says so after ten seconds', (tester) async {
     final hold = Completer<void>();
     await opening(tester, WatchHarness(hold: hold));
-    double hint() => tester
-        .widget<AnimatedOpacity>(
-          find.ancestor(
-            of: find.byKey(const Key('slow-hint')),
-            matching: find.byType(AnimatedOpacity),
-          ),
-        )
-        .opacity;
-    expect(hint(), 0);
+    expect(find.text(slowHint), findsNothing);
     await tester.pump(slowAfter);
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(hint(), 1);
+    expect(find.text(slowHint), findsOneWidget);
     hold.complete();
     await tester.pump();
   });
@@ -119,7 +110,7 @@ void main() {
     expect(find.text('Episode tidak bisa dibuka'), findsOneWidget);
     expect(find.byKey(const Key('retry')), findsOneWidget);
     expect(find.byType(CatLoader), findsNothing);
-    expect(find.text('Semua episode'), findsOneWidget);
+    expect(find.byType(EpisodeSection), findsOneWidget);
   });
 
   testWidgets('reduced motion keeps the spinner still', (tester) async {
