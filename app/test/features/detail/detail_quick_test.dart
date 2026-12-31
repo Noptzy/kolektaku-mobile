@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/detail/detail_request.dart';
 import 'package:kolektaku/features/detail/detail_screen.dart';
@@ -8,6 +9,7 @@ import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/sources.dart';
 
 import '../../support/screen_harness.dart';
+import 'detail_opening.dart' show scrollTo;
 import 'detail_support.dart';
 
 DetailViewDto _series({
@@ -38,7 +40,7 @@ Future<ScreenHarness> _open(WidgetTester tester, DetailViewDto view) async {
 }
 
 Future<WatchRequest> _play(WidgetTester tester, ScreenHarness harness) async {
-  await tester.tap(find.text('Tonton Episode 1'));
+  await tester.tap(find.byKey(const Key('title-play')));
   await tester.pumpAndSettle();
   return harness.visits.single.extra! as WatchRequest;
 }
@@ -58,6 +60,7 @@ void main() {
   ) async {
     final view = _series(sources: const [], matching: true);
     final harness = await _open(tester, view);
+    await scrollTo(tester, find.textContaining(quickLabel));
     expect(find.textContaining(quickLabel), findsOneWidget);
     final request = await _play(tester, harness);
     expect(request.preferredSource, isNull);

@@ -16,6 +16,15 @@ List<int> _ids(List<MediaSummaryDto> seasons) => [
 ];
 
 void main() {
+  test('the whole chain is listed before any season is opened', () {
+    final open = detail(
+      head: _season(2),
+      relations: [_link('SEQUEL', _season(3)), _link('PREQUEL', _season(1))],
+    );
+    final chain = [for (var id = 1; id <= 6; id++) _season(id)];
+    expect(_ids(titleSeasons([open], known: chain)), [1, 2, 3, 4, 5, 6]);
+  });
+
   test('earlier and later seasons stand around the open one', () {
     final open = detail(
       head: _season(2),

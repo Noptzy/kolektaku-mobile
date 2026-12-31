@@ -1,12 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/theme/kolektaku_tokens.dart';
+import '../../platform/device_kind.dart';
 import '../../platform/trailer_embed.dart';
 import '../../src/rust/dto/credits.dart';
 import '../watch/player/stream_spinner.dart';
+import 'trailer_cover.dart';
+import 'trailer_windows_player.dart';
 
 typedef TrailerPlayerBuilder = Widget Function(
   BuildContext context,
@@ -15,10 +16,9 @@ typedef TrailerPlayerBuilder = Widget Function(
 
 final trailerPlayerProvider = Provider<TrailerPlayerBuilder>(
   (ref) =>
-      (context, trailer) => InAppTrailerPlayer(
-        key: const Key('trailer-player'),
-        trailer: trailer,
-      ),
+      (context, trailer) => onWindows
+      ? WindowsTrailerPlayer(key: const Key('trailer-player'), trailer: trailer)
+      : InAppTrailerPlayer(key: const Key('trailer-player'), trailer: trailer),
 );
 
 class InAppTrailerPlayer extends StatefulWidget {
@@ -80,12 +80,12 @@ class _InAppTrailerPlayerState extends State<InAppTrailerPlayer> {
   @override
   Widget build(BuildContext context) {
     final embed = trailerEmbedUrl(_site, widget.trailer.videoId);
-    if (embed == null || _failed) return _Unavailable(code: _code);
+    if (embed == null || _failed) return TrailerUnavailable(code: _code);
     return Stack(
       fit: StackFit.expand,
       children: [
         const ColoredBox(color: Color(0xFF000000)),
-        _Backdrop(url: widget.trailer.thumbnailUrl, visible: !_ready),
+        TrailerBackdrop(url: widget.trailer.thumbnailUrl, visible: !_ready),
         InAppWebView(
           key: const Key('trailer-webview'),
           initialUrlRequest: _youtube
@@ -132,68 +132,6 @@ class _InAppTrailerPlayerState extends State<InAppTrailerPlayer> {
         ),
         if (!_ready) const Center(child: StreamSpinner()),
       ],
-    );
-  }
-}
-
-class _Backdrop extends StatelessWidget {
-  const _Backdrop({required this.url, required this.visible});
-
-  final String? url;
-  final bool visible;
-
-  @override
-  Widget build(BuildContext context) {
-    final address = url;
-    if (!visible || address == null || address.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Opacity(
-      opacity: 0.5,
-      child: Image.network(
-        address,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stack) => const SizedBox.shrink(),
-      ),
-    );
-  }
-}
-
-class _Unavailable extends StatelessWidget {
-  const _Unavailable({this.code});
-
-  final Object? code;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-    return ColoredBox(
-      color: const Color(0xFF000000),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(Spacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: Spacing.sm,
-            children: [
-              Text(
-                'Trailer ini tidak bisa diputar di dalam aplikasi.',
-                key: const Key('trailer-unavailable'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.muted,
-              ),
-              if (code != null)
-                Text(
-                  'Kode galat: $code',
-                  key: const Key('trailer-error-code'),
-                  style: theme.textTheme.small.copyWith(
-                    color: theme.colorScheme.mutedForeground,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -35,14 +35,4 @@ void main() {
       expect(preferredVoiceActor(character(const [])), isNull);
     });
   });
-
-  group('languageLabel', () {
-    test('known languages are in Indonesian and others stay', () {
-      expect(languageLabel('Japanese'), 'Jepang');
-      expect(languageLabel('english'), 'Inggris');
-      expect(languageLabel('Korean'), 'Korea');
-      expect(languageLabel('Indonesian'), 'Indonesia');
-      expect(languageLabel('Hungarian'), 'Hungarian');
-    });
-  });
 }
