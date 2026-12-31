@@ -1,19 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kolektaku/features/home/home_actions.dart';
 import 'package:kolektaku/features/home/resume_rail.dart';
+import 'package:kolektaku/features/home/resume_tile.dart';
 import 'package:kolektaku/src/rust/dto/library.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 
 import '../../support/screen_harness.dart';
 import '../collection/collection_support.dart';
-
-HomeActions noActions(List<ProgressDto> opened) => HomeActions(
-  onOpen: (kind, card) {},
-  onResume: opened.add,
-  onGenre: (kind, genre) {},
-  onAllGenres: (kind) {},
-);
 
 List<ProgressDto> mixed() => [
   progress(1, title: 'Tontonan Satu'),
@@ -24,14 +17,23 @@ List<ProgressDto> mixed() => [
 
 void main() {
   group('ResumeRail', () {
-    Future<List<ProgressDto>> show(WidgetTester tester) async {
+    Future<List<ProgressDto>> show(
+      WidgetTester tester, {
+      Size size = const Size(390, 844),
+      List<ProgressDto>? titles,
+    }) async {
       final opened = <ProgressDto>[];
       await ScreenHarness().pump(
         tester,
         Align(
           alignment: Alignment.topCenter,
-          child: ResumeRail(items: mixed(), actions: noActions(opened)),
+          child: ResumeRail(
+            items: mixed(),
+            onOpen: opened.add,
+            onHold: (item) => titles?.add(item),
+          ),
         ),
+        size: size,
       );
       return opened;
     }
@@ -70,13 +72,26 @@ void main() {
       expect(opened.single.kind, MediaKindDto.manga);
     });
 
-    testWidgets('each kind carries its own label on its card', (tester) async {
+    testWidgets('a card is 256 wide, or 68 percent of a small phone', (
+      tester,
+    ) async {
       await show(tester);
-      expect(find.text('Anime'), findsOneWidget);
-      expect(find.text('Komik'), findsOneWidget);
-      await tester.drag(find.byType(ListView), const Offset(-900, 0));
-      await tester.pumpAndSettle();
-      expect(find.text('Novel'), findsOneWidget);
+      expect(tester.getSize(find.byType(ResumeTile).first).width, 256);
+      await show(tester, size: const Size(360, 780));
+      expect(
+        tester.getSize(find.byType(ResumeTile).first).width,
+        closeTo(244.8, 0.1),
+      );
+      await show(tester, size: const Size(1440, 900));
+      expect(tester.getSize(find.byType(ResumeTile).first).width, 300);
+    });
+
+    testWidgets('holding a card opens its title instead', (tester) async {
+      final titles = <ProgressDto>[];
+      final opened = await show(tester, titles: titles);
+      await tester.longPress(find.text('Tontonan Satu'));
+      expect(titles.single.title, 'Tontonan Satu');
+      expect(opened, isEmpty);
     });
   });
 }

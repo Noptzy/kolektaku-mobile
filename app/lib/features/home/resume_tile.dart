@@ -1,36 +1,22 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/library.dart';
-import '../../widgets/poster.dart';
-import '../../widgets/pressable.dart';
-import 'resume_card.dart';
+import '../../widgets/media_card.dart' show dimmedOpacity;
+import '../../widgets/touch_feel.dart';
+import '../../widgets/wide_art.dart' show wideAspect;
 import 'resume_labels.dart';
+import 'resume_picture.dart';
 
-const resumeTileWidth = 304.0;
-const _posterWidth = 64.0;
-const _playSize = 40.0;
-const _padding = 8.0;
+const _titleLine = 20.0;
+const _detailLine = 18.0;
+const _pressScale = 0.98;
 
-double resumeTileHeight(TextScaler scaler) {
-  final text =
-      scaler.scale(16) +
-      scaler.scale(20) +
-      scaler.scale(16) +
-      scaler.scale(16) +
-      3 * Spacing.xs;
-  final poster = _posterWidth / Sizes.posterAspect;
-  return 2 * _padding + math.max(poster, text.ceilToDouble());
-}
-
-String resumeDetail(ProgressDto progress) {
-  final unit = progressMeta(progress);
-  final left = remainingLabel(progress);
-  return left == null ? unit : '$unit · $left';
+double resumeTileHeight(double width, TextScaler scaler) {
+  final lines = scaler.scale(_titleLine) + scaler.scale(_detailLine);
+  return width / wideAspect + Spacing.sm + lines.ceilToDouble();
 }
 
 class ResumeTile extends StatelessWidget {
@@ -38,159 +24,75 @@ class ResumeTile extends StatelessWidget {
     super.key,
     required this.progress,
     required this.onTap,
-    this.now,
+    this.onHold,
+    this.dimmed = false,
   });
 
   final ProgressDto progress;
   final VoidCallback onTap;
-  final DateTime? now;
+  final VoidCallback? onHold;
+  final bool dimmed;
 
   @override
   Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-    final scheme = theme.colorScheme;
-    return Pressable(
+    final scheme = ShadTheme.of(context).colorScheme;
+    final detail = resumeDetail(progress);
+    return TouchFeel(
       onTap: onTap,
-      label: 'Lanjutkan ${progress.title}, ${resumeDetail(progress)}',
-      child: SizedBox(
-        width: resumeTileWidth,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: scheme.card,
-            borderRadius: Radii.cardShape,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(_padding),
-            child: Row(
-              spacing: Spacing.md,
-              children: [
-                SizedBox(
-                  width: _posterWidth,
-                  child: Poster(url: progress.coverUrl, radius: 10),
-                ),
-                Expanded(
-                  child: _Info(progress: progress, now: now),
-                ),
-                _PlayButton(
-                  color: scheme.primary,
-                  icon: scheme.primaryForeground,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Info extends StatelessWidget {
-  const _Info({required this.progress, required this.now});
-
-  final ProgressDto progress;
-  final DateTime? now;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-    final scheme = theme.colorScheme;
-    final muted = theme.textTheme.cardMeta.copyWith(
-      color: scheme.mutedForeground,
-    );
-    final fraction = resumeFraction(progress) ?? 0;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      spacing: Spacing.xs,
-      children: [
-        Row(
-          spacing: Spacing.sm,
-          children: [
-            _KindBadge(label: progressKindLabel(progress)),
-            Expanded(
-              child: Text(
-                agoLabel(now ?? DateTime.now(), progress.updatedAtSecs),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: muted,
+      onHold: onHold,
+      label: 'Lanjutkan ${progress.title}, $detail',
+      builder: (context, {required pressed, required hovered}) =>
+          ExcludeSemantics(
+            child: Opacity(
+              opacity: dimmed ? dimmedOpacity : 1,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AnimatedScale(
+                    scale: pressed ? _pressScale : 1,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : Motion.quick,
+                    child: ResumePicture(progress: progress),
+                  ),
+                  const SizedBox(height: Spacing.sm),
+                  _Line(
+                    progress.title,
+                    words(
+                      15,
+                      _titleLine,
+                      weight: 500,
+                      spacing: 0.15,
+                      color: scheme.foreground,
+                    ),
+                  ),
+                  _Line(
+                    detail,
+                    words(13, _detailLine, color: scheme.mutedForeground),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-        Text(
-          progress.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.cardTitle.copyWith(fontSize: 14),
-        ),
-        Text(
-          resumeDetail(progress),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: muted,
-        ),
-        Row(
-          spacing: Spacing.sm,
-          children: [
-            Expanded(
-              child: ShadProgress(
-                value: fraction,
-                minHeight: 4,
-                borderRadius: Radii.chipShape,
-                innerBorderRadius: Radii.chipShape,
-              ),
-            ),
-            Text('${percentDone(progress)}%', style: muted),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _KindBadge extends StatelessWidget {
-  const _KindBadge({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.secondary,
-        borderRadius: BorderRadius.circular(5),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-        child: Text(
-          label,
-          maxLines: 1,
-          style: theme.textTheme.badge.copyWith(
-            color: theme.colorScheme.foreground.withValues(alpha: 0.85),
           ),
-        ),
-      ),
     );
   }
 }
 
-class _PlayButton extends StatelessWidget {
-  const _PlayButton({required this.color, required this.icon});
+class _Line extends StatelessWidget {
+  const _Line(this.text, this.style);
 
-  final Color color;
-  final Color icon;
+  final String text;
+  final TextStyle style;
 
   @override
-  Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        child: SizedBox.square(
-          dimension: _playSize,
-          child: Icon(LucideIcons.play, size: 18, color: icon),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
+    child: Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    ),
+  );
 }

@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/src/rust/dto/home.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/error.dart';
-import 'package:kolektaku/widgets/hero_carousel.dart';
+import 'package:kolektaku/widgets/faded_art.dart';
+import 'package:kolektaku/features/home/hero/home_hero.dart';
 
 import 'home_support.dart';
 
@@ -28,7 +29,7 @@ void main() {
       prepare: (harness) => harness.catalog.homeError = unavailable(),
     );
     expect(find.text('Coba lagi'), findsOneWidget);
-    expect(find.byType(HeroCarousel), findsNothing);
+    expect(find.byType(HomeHero), findsNothing);
   });
 
   testWidgets('one failing kind does not hide the other', (tester) async {
@@ -39,10 +40,10 @@ void main() {
         return homeOf('A');
       },
     );
-    expect(find.text('Top 10 hari ini'), findsOneWidget);
-    expect(find.byKey(const Key('top10-switch-manga')), findsNothing);
+    expect(find.text('Peringkat teratas'), findsOneWidget);
+    expect(find.textContaining('Komik '), findsNothing);
     expect(find.text('Coba lagi'), findsNothing);
-    expect(find.text('Tonton'), findsOneWidget);
+    expect(find.text('Mulai nonton'), findsOneWidget);
   });
 
   testWidgets('pulling down refreshes every feed', (tester) async {
@@ -62,11 +63,11 @@ void main() {
     );
   });
 
-  testWidgets('a small phone still keeps the hero within 55 percent', (
+  testWidgets('a small phone gives the hero art 60 percent of its height', (
     tester,
   ) async {
     await openHome(tester, size: const Size(360, 780));
-    final height = tester.getSize(find.byType(HeroCarousel)).height;
-    expect(height, lessThanOrEqualTo(780 * 0.55));
+    final height = tester.getSize(find.byType(FadedArt)).height;
+    expect(height, 780 * 0.6);
   });
 }

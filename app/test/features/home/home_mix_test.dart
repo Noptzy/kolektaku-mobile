@@ -167,17 +167,4 @@ void main() {
       expect(mergeResume([many, const []]).length, resumeLimit);
     });
   });
-
-  test(
-    'rail titles name the kind and the verb on the hero button follows it',
-    () {
-      expect(railTitle(TitleKind.anime, 'trending'), 'Top 10 anime');
-      expect(railTitle(TitleKind.manga, 'popular'), 'Komik populer');
-      expect(railTitle(TitleKind.novel, 'popular'), 'Novel populer');
-      expect(railTitle(TitleKind.anime, 'latest'), 'Episode baru');
-      expect(railTitle(TitleKind.manga, 'latest'), 'Chapter baru');
-      expect(actionLabelFor(TitleKind.anime), 'Tonton');
-      expect(actionLabelFor(TitleKind.manga), 'Baca');
-    },
-  );
 }
