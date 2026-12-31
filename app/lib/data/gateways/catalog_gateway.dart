@@ -22,6 +22,8 @@ abstract interface class CatalogGateway {
 
   Future<CardPageDto> search(MediaKindDto kind, String query, int page);
 
+  Future<CardPageDto> searchBeside(MediaKindDto kind, String query);
+
   Future<List<GenreDto>> genres(MediaKindDto kind);
 
   Future<CardPageDto> discover({
@@ -53,6 +55,8 @@ abstract interface class CatalogGateway {
   Future<DetailViewDto?> detailGlance(MediaKindDto kind, MediaRefDto reference);
 
   Future<DetailViewDto?> detailStored(MediaKindDto kind, MediaRefDto reference);
+
+  Future<List<MediaSummaryDto>> seasonChain(BigInt id, {String? title});
 
   Future<UnitsDto?> unitsStored(MediaRefDto reference);
 

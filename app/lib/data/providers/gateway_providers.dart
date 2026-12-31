@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../gateways/art_gateway.dart';
 import '../gateways/bridge_catalog_gateway.dart';
 import '../gateways/bridge_library_gateway.dart';
 import '../gateways/catalog_gateway.dart';
@@ -10,6 +11,7 @@ import '../gateways/library_gateway.dart';
 import '../gateways/network_gateway.dart';
 import '../gateways/offline_gateway.dart';
 import '../gateways/scene_gateway.dart';
+import '../gateways/schedule_gateway.dart';
 import '../gateways/settings_gateway.dart';
 import '../gateways/source_gateway.dart';
 import '../gateways/torrent_gateway.dart';
@@ -17,6 +19,10 @@ import '../gateways/translation_gateway.dart';
 
 final catalogGatewayProvider = Provider<CatalogGateway>(
   (ref) => const BridgeCatalogGateway(),
+);
+
+final artGatewayProvider = Provider<ArtGateway>(
+  (ref) => const BridgeArtGateway(),
 );
 
 final catalogKeyGatewayProvider = Provider<CatalogKeyGateway>(
@@ -49,6 +55,10 @@ final offlineGatewayProvider = Provider<OfflineGateway>(
 
 final sceneGatewayProvider = Provider<SceneGateway>(
   (ref) => const BridgeSceneGateway(),
+);
+
+final scheduleGatewayProvider = Provider<ScheduleGateway>(
+  (ref) => const BridgeScheduleGateway(),
 );
 
 final settingsGatewayProvider = Provider<SettingsGateway>(

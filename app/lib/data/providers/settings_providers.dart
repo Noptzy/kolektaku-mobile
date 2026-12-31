@@ -19,6 +19,13 @@ const defaultSettings = SettingsDto(
   readingSize: ReadingSizeDto.medium,
   readingSpacing: ReadingSpacingDto.normal,
   continuousReading: true,
+  voice: VoiceLanguageDto.japanese,
+  glassEffect: true,
+  comicView: ComicViewDto.scroll,
+  comicDirection: ComicDirectionDto.leftToRight,
+  readingFace: ReadingFaceDto.sans,
+  readingPaper: ReadingPaperDto.dark,
+  pictureLight: PictureLightDto.auto,
 );
 
 class SettingsNotifier extends AsyncNotifier<SettingsDto> {
