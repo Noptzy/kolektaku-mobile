@@ -1,22 +1,24 @@
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/widgets.dart';
 
+import '../../core/theme/screen_room.dart';
 import '../../src/rust/dto/sources.dart';
 import '../../src/rust/dto/stream.dart';
 import 'chapter_loader.dart';
 import 'page_image.dart';
+import 'quiet_bars.dart';
 import 'read_progress.dart';
 import 'read_request.dart';
 import 'reader_actions.dart';
 import 'reader_controller.dart';
-import 'reader_divider.dart';
-import 'reader_layers.dart';
+import 'reader_look.dart';
+import 'reader_look_panel.dart';
 import 'reader_notices.dart';
-import 'reader_pages.dart';
+import 'reader_place.dart';
 import 'reader_standby.dart';
+import 'reader_turns.dart';
+import 'reader_view.dart';
 import 'reader_zoom.dart';
-import 'scroll_anchor.dart';
-import 'stack_metrics.dart';
+import 'stack_metrics.dart' show StackSpot;
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({
@@ -27,6 +29,7 @@ class ReaderScreen extends StatefulWidget {
     this.imageFor = networkPageImage,
     this.saveDelay = const Duration(seconds: 1),
     this.autoContinue = true,
+    this.look = plainLook,
   });
 
   final bool autoContinue;
@@ -35,6 +38,7 @@ class ReaderScreen extends StatefulWidget {
   final ReadProgress progress;
   final PageImageFactory imageFor;
   final Duration saveDelay;
+  final ReaderLook look;
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -48,13 +52,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
     saveDelay: widget.saveDelay,
     autoContinue: widget.autoContinue,
   );
-  ScrollController _scroll = ScrollController();
-  final StackMetrics _metrics = StackMetrics();
+  late final ReaderPlace _place = ReaderPlace(onSpot: _controller.onSpot)
+    ..look = widget.look;
   final ReaderZoom _zoom = ReaderZoom();
-  late final ScrollAnchor _anchor = ScrollAnchor(metrics: _metrics);
+  final QuietBars _bars = QuietBars();
   ChapterViewDto? _shown;
   int _known = 0;
-  bool _bars = true;
+
+  Size get _screen => MediaQuery.sizeOf(context);
+
+  StackSpot get _reading =>
+      (chapter: _controller.visible, page: _controller.page);
+
+  double get _width => _zoom.pageWidthOf(_screen.width);
 
   @override
   void initState() {
@@ -64,10 +74,26 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _controller.load();
   }
 
-  double get _width => _zoom.widthOf(MediaQuery.sizeOf(context).width);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final wide = ScreenRoom.of(context).wide;
+    _zoom.fit(
+      readerPageWidth(_screen, wide: wide) / _screen.width,
+      least: wide ? leastWideZoom : 1,
+    );
+    _place.resize(_width);
+  }
 
-  void _onZoom() =>
-      _anchor.followZoom(_scroll, _zoom.zoom, focalY: _zoom.focalY);
+  @override
+  void didUpdateWidget(ReaderScreen old) {
+    super.didUpdateWidget(old);
+    _place.dress(widget.look, at: _reading);
+  }
+
+  void _onZoom() {
+    _place.follow(_zoom, view: _screen.height);
+  }
 
   void _onChange() {
     final chapters = _controller.chapters;
@@ -75,18 +101,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final first = chapters.first;
     if (identical(first, _shown)) {
       while (_known < chapters.length) {
-        _metrics.append(chapters[_known++].pages.length);
+        _place.append(chapters[_known++].pages.length);
       }
       return;
     }
     _shown = first;
-    _metrics.reset(first.pages.length);
     _known = 1;
-    _scroll.dispose();
-    _scroll = ScrollController(
-      initialScrollOffset: _metrics.offsetOf(0, _controller.startPage, _width),
-    );
-    _bars = true;
+    _place.open(first.pages.length, at: _controller.startPage);
+    _bars.show();
     announceReaderStart(
       context,
       switchedFrom: first.switchedFrom,
@@ -94,38 +116,27 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
-  void _onAspect(int chapter, int index, double aspect) {
-    _anchor.keepPlace(
-      scroll: _scroll,
-      width: _width,
-      chapter: chapter,
-      index: index,
-      aspect: aspect,
-      above:
-          chapter < _controller.visible ||
-          (chapter == _controller.visible && index < _controller.page),
-    );
-  }
+  void _onAspect(int chapter, int page, double aspect) =>
+      _place.learn((chapter: chapter, page: page), aspect, reading: _reading);
 
-  bool _onScroll(ScrollNotification notification) {
-    if (notification is UserScrollNotification &&
-        notification.direction != ScrollDirection.idle &&
-        _bars) {
-      setState(() => _bars = false);
-    }
-    if (notification is ScrollUpdateNotification ||
-        notification is ScrollEndNotification) {
-      final spot = _metrics.spotAt(notification.metrics, _width);
-      _controller.onSpot(spot.chapter, spot.page);
-    }
+  bool _onScroll(ScrollNotification notice) {
+    if (startsMoving(notice)) _bars.hide();
+    _place.heard(notice);
     return false;
   }
 
-  void _go(UnitDto? target) {
-    if (target != null) _controller.goTo(target);
+  void _turn(int step) {
+    if (_place.turn(step)) _bars.hide();
   }
 
-  String _title() => readerTitle(widget.request, _controller.current);
+  Future<void> _during(Future<void> Function() panel) async {
+    _bars.hold(on: true);
+    await panel();
+    if (mounted) _bars.hold(on: false);
+  }
+
+  VoidCallback? _opening(UnitDto? target) =>
+      target == null ? null : () => _controller.goTo(target);
 
   void _back() => Navigator.of(context).maybePop();
 
@@ -135,60 +146,53 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _zoom.removeListener(_onZoom);
     _zoom.dispose();
     _controller.dispose();
-    _scroll.dispose();
+    _place.dispose();
+    _bars.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: const Color(0xFF000000),
+  Widget build(BuildContext context) => ColoredBox(
+    color: const Color(0xFF000000),
+    child: ReaderTurns(
+      look: widget.look,
+      onTurn: _turn,
+      onGlide: _place.glide,
+      onSize: (by) {
+        if (!widget.look.paged) _zoom.step(by, _screen);
+      },
+      onMiddle: _bars.toggle,
       child: ListenableBuilder(
         listenable: _controller,
         builder: (context, child) => _body(),
       ),
-    );
-  }
+    ),
+  );
 
   Widget _body() {
-    final view = _controller.view;
-    if (_controller.error != null || view == null) {
+    if (_controller.error != null || _controller.view == null) {
       return readerStandby(
-        title: _title(),
+        title: readerTitle(widget.request, _controller.current),
         coverUrl: widget.request.coverUrl,
         onBack: _back,
         error: _controller.error,
         onRetry: _controller.load,
       );
     }
-    return ReaderLayers(
-      title: _title(),
-      barsVisible: _bars,
-      page: _controller.page,
-      total: _controller.total,
+    return ReaderView(
+      controller: _controller,
+      place: _place,
+      zoom: _zoom,
+      bars: _bars,
+      imageFor: widget.imageFor,
+      onAspect: _onAspect,
+      onScroll: _onScroll,
+      onSide: (side) => _turn(widget.look.back ? -side : side),
       onBack: _back,
-      onChapters: _controller.units.isEmpty
-          ? null
-          : () => showReaderChapters(context, _controller),
-      onPrevious: _controller.previous == null
-          ? null
-          : () => _go(_controller.previous),
-      onNext: _controller.next == null ? null : () => _go(_controller.next),
-      pages: ZoomSurface(
-        model: _zoom,
-        builder: (context, width) => ReaderPages(
-          chapters: _controller.chapters,
-          scroll: _scroll,
-          metrics: _metrics,
-          imageFor: widget.imageFor,
-          dividerAt: (chapter) => readerDivider(_controller, chapter),
-          onAspect: _onAspect,
-          onTap: () => setState(() => _bars = !_bars),
-          onScroll: _onScroll,
-          decodeScale: _zoom.decodeScale,
-          physics: _zoom.pinching ? const NeverScrollableScrollPhysics() : null,
-        ),
-      ),
+      onLook: () => _during(() => showReaderLook(context, _zoom)),
+      onChapters: () => _during(() => showReaderChapters(context, _controller)),
+      onPrevious: _opening(_controller.previous),
+      onNext: _opening(_controller.next),
     );
   }
 }

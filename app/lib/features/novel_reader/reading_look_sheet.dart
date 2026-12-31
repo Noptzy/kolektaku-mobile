@@ -1,76 +1,14 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/theme/kolektaku_tokens.dart';
-import '../../data/providers/settings_providers.dart';
-import '../../src/rust/dto/settings.dart';
-import '../../widgets/choice_wrap.dart';
-import '../settings/settings_edit.dart';
-import 'reading_look.dart';
+import '../settings/parts/setting_group.dart';
+import '../settings/sheets/settings_sheet.dart';
+import 'novel_rows.dart';
 
-Future<void> showReadingLookSheet(BuildContext context) {
-  return showShadSheet<void>(
-    context: context,
-    side: ShadSheetSide.bottom,
-    builder: (sheetContext) => const ReadingLookSheet(),
-  );
-}
-
-class ReadingLookSheet extends ConsumerWidget {
-  const ReadingLookSheet({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(currentSettingsProvider);
-    final notifier = ref.read(settingsProvider.notifier);
-    final theme = ShadTheme.of(context);
-    return ShadSheet(
-      title: const Text('Tampilan baca'),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Spacing.md,
-        children: [
-          Text(
-            readingSample,
-            key: const Key('look-sample'),
-            style: paragraphStyle(
-              theme.textTheme.p,
-              settings.readingSize,
-              settings.readingSpacing,
-            ),
-          ),
-          Text('Ukuran huruf', style: theme.textTheme.small),
-          ChoiceWrap(
-            choices: [
-              for (final size in ReadingSizeDto.values)
-                (
-                  key: Key('size-${size.name}'),
-                  value: size,
-                  label: readingSizeNames[size]!,
-                ),
-            ],
-            selected: settings.readingSize,
-            onPick: (size) =>
-                notifier.change((now) => now.copyWith(readingSize: size)),
-          ),
-          Text('Jarak baris', style: theme.textTheme.small),
-          ChoiceWrap(
-            choices: [
-              for (final spacing in ReadingSpacingDto.values)
-                (
-                  key: Key('spacing-${spacing.name}'),
-                  value: spacing,
-                  label: readingSpacingNames[spacing]!,
-                ),
-            ],
-            selected: settings.readingSpacing,
-            onPick: (spacing) =>
-                notifier.change((now) => now.copyWith(readingSpacing: spacing)),
-          ),
-        ],
-      ),
+Future<void> showReadingLookSheet(BuildContext context) =>
+    showSettingsSheet<void>(
+      context: context,
+      title: 'Tampilan baca',
+      beside: true,
+      builder: (context) =>
+          SingleChildScrollView(child: SettingGroup(children: novelRows())),
     );
-  }
-}

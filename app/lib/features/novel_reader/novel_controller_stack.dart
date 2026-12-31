@@ -29,6 +29,14 @@ extension NovelStack on NovelController {
     return translated ? opened.translatedLanguage ?? 'id' : opened.language;
   }
 
+  int flatOf(int block) {
+    var before = 0;
+    for (final count in counts.take(visible)) {
+      before += count + 1;
+    }
+    return before + block;
+  }
+
   UnitDto? get afterStack =>
       chapters.isEmpty ? null : unitAfter(units, chapters.last.unit.number);
 
