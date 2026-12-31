@@ -81,7 +81,9 @@ where
     async fn queue(&self) -> Vec<Favorite> {
         let mut waiting: Vec<(u64, Favorite)> = Vec::new();
         for kind in [MediaKind::Anime, MediaKind::Manga, MediaKind::Novel] {
-            for favorite in self.library.favorites(kind).await.unwrap_or_default() {
+            let mut favorites = self.library.favorites(kind).await.unwrap_or_default();
+            favorites.retain(|favorite| self.can_follow(&favorite.entry.media));
+            for favorite in favorites {
                 let checked = self
                     .ledger
                     .seen(kind, &favorite.entry.media)
@@ -98,6 +100,13 @@ where
             .take(MAX_PER_ROUND)
             .map(|(_, favorite)| favorite)
             .collect()
+    }
+
+    fn can_follow(&self, media: &MediaRef) -> bool {
+        match media {
+            MediaRef::Catalog { .. } => true,
+            MediaRef::Source { source, .. } => self.directory.get(source).is_ok(),
+        }
     }
 
     fn worker(&self) -> Worker<S, U> {
