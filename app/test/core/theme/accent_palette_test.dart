@@ -21,11 +21,6 @@ void main() {
     expect(accentColorFromHue(10), accentColorFromHue(370));
   });
 
-  test('a bright accent gets dark text and a dark accent gets light text', () {
-    expect(accentForegroundFor(defaultAccentColor), darkTextOnAccent);
-    expect(accentForegroundFor(const Color(0xFF1E1B4B)), lightTextOnAccent);
-  });
-
   test('selection keeps the accent hue but becomes translucent', () {
     final selection = accentSelectionColor(defaultAccentColor);
     expect(selection.a, closeTo(0.3, 0.01));

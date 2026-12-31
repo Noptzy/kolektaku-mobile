@@ -24,7 +24,7 @@ double contrastRatio(Color a, Color b) {
 }
 
 void main() {
-  const scheme = kolektakuDarkColorScheme;
+  final scheme = kolektakuDarkColorScheme;
 
   group('text pairs reach WCAG AA 4.5:1', () {
     final pairs = <String, (Color, Color)>{

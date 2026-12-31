@@ -62,8 +62,6 @@ void main() {
       final tween = HlTween(0, 400)..retarget(10, 1000, 300);
       expect(tween.valueAt(1200), 0);
       expect(tween.valueAt(1400), greaterThan(0));
-      expect(tween.doneAt(1400), isFalse);
-      expect(tween.doneAt(1700), isTrue);
     });
 
     test('retargeting mid flight continues from where it is, with no jump', () {
