@@ -78,6 +78,17 @@ Invoke-Step "periksa $name" {
     & "$PSScriptRoot\check-apk.ps1" -Apk $target
 }
 
+$setupName = "kolektaku-$Version-setup.exe"
+$setup = Join-Path $dist $setupName
+Invoke-Step "build pemasang Windows" {
+    & "$PSScriptRoot\build-setup.ps1" -Version ($Version -replace "-.*$", "") -Output $setup
+}
+$assets["windows-x64"] = [ordered]@{
+    url    = "https://github.com/$repo/releases/download/v$Version/$setupName"
+    size   = (Get-Item -LiteralPath $setup).Length
+    sha256 = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLower()
+}
+
 $manifest = [ordered]@{
     version      = $Version
     minSupported = $MinSupported
@@ -102,7 +113,7 @@ Invoke-Step "push tag" {
     git -C $root push origin "v$Version"
 }
 Invoke-Step "rilis GitHub" {
-    $files = @(Get-ChildItem $dist -Filter *.apk | ForEach-Object { $_.FullName }) + $manifestPath
+    $files = @(Get-ChildItem $dist -File | Where-Object Extension -in ".apk", ".exe" | ForEach-Object { $_.FullName }) + $manifestPath
     $arguments = @("release", "create", "v$Version", "--repo", $repo, "--title", "Kolektaku $Version")
     if ($notes -ne "") { $arguments += @("--notes", $notes) } else { $arguments += @("--generate-notes") }
     if ($Version -like "*-*") { $arguments += "--prerelease" }
