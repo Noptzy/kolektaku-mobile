@@ -1,4 +1,3 @@
-import '../../core/country_names.dart';
 import '../../core/dates.dart';
 import '../../src/rust/dto/episodes.dart';
 import '../../src/rust/dto/film_detail.dart';
@@ -8,31 +7,48 @@ import '../../src/rust/dto/library.dart';
 import '../../src/rust/dto/media.dart';
 import '../detail/detail_info.dart';
 import '../detail/episode_info_map.dart';
+import '../detail/face/title_facts.dart';
 import '../detail/season_card.dart';
-import '../watch/player/subtitle_language_names.dart';
 import 'film_cards.dart';
 
 DetailInfo filmInfo(FilmDetailDto detail) {
   final card = detail.card;
-  final minutes = detail.minutes;
-  final seasons = detail.seasons.length;
   return DetailInfo(
     kind: MediaKindDto.anime,
     title: card.title,
-    altTitle: detail.originalTitle,
-    coverUrl: card.posterUrl,
+    nativeTitle: detail.originalTitle,
+    coverUrl: card.posterHdUrl ?? card.posterUrl,
     bannerUrl: detail.backdropUrl,
-    meta: [
-      if (card.year != null) '${card.year}',
-      if (minutes != null) formatLength(minutes),
-      if (seasons > 0) '$seasons musim',
-    ].join(' · '),
+    facts: _faceFacts(detail),
+    nextUp: switch (detail.facts.upcoming) {
+      final upcoming? =>
+        'Episode ${upcoming.number} musim ${upcoming.season} '
+            'tayang ${formatDay(upcoming.airDay)}',
+      null => null,
+    },
     score: card.score,
     synopsis: detail.overview,
     genres: detail.genres,
     limited: false,
     trailer: detail.trailer,
+    links: detail.links,
   );
+}
+
+List<TitleFact> _faceFacts(FilmDetailDto detail) {
+  final kind = detail.card.reference.kind;
+  final minutes = detail.minutes;
+  final status = detail.facts.status;
+  return plainFacts([
+    detail.card.year?.toString(),
+    kind == FilmKindDto.series ? 'Series' : 'Film',
+    if (detail.seasons.isNotEmpty) '${detail.seasons.length} musim',
+    if (minutes != null && minutes > 0) briefLength(minutes),
+    if (status == FilmStatusDto.released)
+      'Tamat'
+    else if (status != null)
+      filmStatusLabel(status, kind),
+  ]);
 }
 
 String filmStatusLabel(FilmStatusDto status, FilmKindDto kind) =>
@@ -40,54 +56,11 @@ String filmStatusLabel(FilmStatusDto status, FilmKindDto kind) =>
       FilmStatusDto.planned => 'Direncanakan',
       FilmStatusDto.inProduction => 'Sedang dibuat',
       FilmStatusDto.released => 'Sudah tayang',
-      FilmStatusDto.running => 'Masih berlanjut',
+      FilmStatusDto.running => 'Tayang',
       FilmStatusDto.ended => 'Tamat',
       FilmStatusDto.cancelled =>
         kind == FilmKindDto.movie ? 'Batal dibuat' : 'Dihentikan',
     };
-
-String upcomingLabel(UpcomingEpisodeDto episode) =>
-    'Musim ${episode.season} episode ${episode.number}, '
-    '${formatDay(episode.airDay)}';
-
-List<(String, String)> filmInfoRows(FilmDetailDto detail) {
-  final facts = detail.facts;
-  final kind = detail.card.reference.kind;
-  final series = kind == FilmKindDto.series;
-  final status = facts.status;
-  final minutes = detail.minutes;
-  final score = detail.card.score;
-  final upcoming = facts.upcoming;
-  final first = facts.firstDay;
-  final last = facts.lastDay;
-  final over =
-      status == FilmStatusDto.ended || status == FilmStatusDto.cancelled;
-  final rows = <(String, String)>[
-    ('Format', series ? 'Series' : 'Film'),
-    ('Status', status == null ? '' : filmStatusLabel(status, kind)),
-    if (upcoming != null) ('Tayang berikutnya', upcomingLabel(upcoming)),
-    (series ? 'Mulai' : 'Rilis', first == null ? '' : formatDay(first)),
-    if (series && over && last != null) ('Selesai', formatDay(last)),
-    if (series && detail.seasons.isNotEmpty)
-      ('Musim', '${detail.seasons.length}'),
-    if (series && facts.episodeCount != null)
-      ('Episode', '${facts.episodeCount}'),
-    ('Durasi', minutes == null ? '' : formatLength(minutes)),
-    (series ? 'Kreator' : 'Sutradara', facts.makers.join(', ')),
-    ('Batas usia', facts.ageRating ?? ''),
-    ('Tayang di', facts.networks.join(', ')),
-    ('Studio', facts.studios.join(', ')),
-    (
-      'Negara',
-      facts.countries
-          .map((country) => countryName(country.code, country.name))
-          .join(', '),
-    ),
-    ('Bahasa asli', subtitleLanguageNames[facts.language] ?? ''),
-    ('Skor', score == null ? '' : score.toStringAsFixed(1)),
-  ];
-  return rows.where((row) => row.$2.isNotEmpty).toList();
-}
 
 EpisodeInfos filmInfos(List<FilmEpisodeDto> episodes) => {
   for (final episode in episodes)
@@ -105,7 +78,10 @@ EpisodeInfos filmInfos(List<FilmEpisodeDto> episodes) => {
 String filmSeasonLabel(FilmSeasonDto season) {
   final name = season.name.trim();
   final plain = 'Musim ${season.number}';
-  final generic = RegExp(r'^(season|musim)\s*\d+$', caseSensitive: false);
+  final generic = RegExp(
+    r'^(season|musim)\s*(ke[-\s]*)?\d+$',
+    caseSensitive: false,
+  );
   return name.isEmpty || generic.hasMatch(name) ? plain : '$plain: $name';
 }
 

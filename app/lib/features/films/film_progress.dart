@@ -26,14 +26,17 @@ ProgressDto filmAsProgress(FilmProgressDto film) {
   );
 }
 
-FilmTargetDto? filmTargetIn(ProgressDto progress) {
-  final film = filmRefOf(progress.reference);
+FilmTargetDto? filmTargetIn(ProgressDto progress) =>
+    filmTargetOf(progress.reference, progress.unitNumber);
+
+FilmTargetDto? filmTargetOf(MediaRefDto reference, double unit) {
+  final film = filmRefOf(reference);
   if (film == null) return null;
-  final season = progress.reference.item.split(':').elementAtOrNull(2);
+  final season = reference.item.split(':').elementAtOrNull(2);
   return FilmTargetDto(
     reference: film,
     season: int.tryParse(season ?? '') ?? 0,
-    episode: progress.unitNumber.round(),
+    episode: unit.round(),
   );
 }
 

@@ -1,19 +1,17 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/film_detail.dart';
 import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/sources.dart';
-import '../../widgets/skeleton.dart';
 import '../../widgets/state_view.dart';
 import '../detail/episode_section.dart';
+import '../detail/units_sliver.dart';
 import 'film_failure.dart';
 import 'film_info.dart';
 import 'film_providers.dart';
 
 const _stateHeight = 280.0;
-const _skeletonRows = 4;
 
 class FilmEpisodesSliver extends ConsumerStatefulWidget {
   const FilmEpisodesSliver({
@@ -22,12 +20,14 @@ class FilmEpisodesSliver extends ConsumerStatefulWidget {
     required this.watched,
     required this.onPlay,
     this.art,
+    this.sides,
   });
 
   final SeasonArgs season;
   final List<FilmProgressDto> watched;
   final ValueChanged<int> onPlay;
   final String? art;
+  final EdgeInsets? sides;
 
   @override
   ConsumerState<FilmEpisodesSliver> createState() => _FilmEpisodesSliverState();
@@ -40,16 +40,7 @@ class _FilmEpisodesSliverState extends ConsumerState<FilmEpisodesSliver> {
     child: SizedBox(height: _stateHeight, child: child),
   );
 
-  Widget _loading() => SliverList.builder(
-    itemCount: _skeletonRows,
-    itemBuilder: (context, index) => const Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: Spacing.screenGutter,
-        vertical: Spacing.sm,
-      ),
-      child: Skeleton(height: 64),
-    ),
-  );
+  Widget _loading() => UnitsLoading(sides: widget.sides);
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +81,7 @@ class _FilmEpisodesSliverState extends ConsumerState<FilmEpisodesSliver> {
       kind: MediaKindDto.anime,
       infos: filmInfos(episodes),
       art: widget.art,
+      sides: widget.sides,
       progress: seasonProgress(widget.watched, widget.season.season),
       focus: last?.season == widget.season.season
           ? last?.episode.toDouble()

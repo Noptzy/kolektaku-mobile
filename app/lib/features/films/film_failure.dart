@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../platform/device_kind.dart';
 import '../../src/rust/error.dart';
 import '../../widgets/error_state_view.dart';
 import '../../widgets/state_view.dart';
@@ -29,7 +30,7 @@ class FilmFailure extends StatelessWidget {
         title: 'Isi kunci TMDB dulu',
         message:
             'Daftar film dan series memakai data TMDB. Kuncinya gratis dan '
-            'hanya disimpan di HP ini.',
+            'hanya disimpan di $deviceName ini.',
         actionLabel: 'Isi kunci',
         onAction: () => _fillKey(context),
       );
