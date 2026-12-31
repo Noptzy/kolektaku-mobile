@@ -23,6 +23,9 @@ async fn old_data(folder: &TempFolder) {
             kind: MediaKind::Anime,
             title: format!("title {id}"),
             cover_url: None,
+            score: None,
+            year: None,
+            format: None,
         };
         library.toggle_favorite(favorite).await.unwrap();
     }

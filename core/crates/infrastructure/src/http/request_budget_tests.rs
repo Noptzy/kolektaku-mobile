@@ -248,3 +248,14 @@ async fn the_screen_is_not_slowed_by_the_background_pace() {
     budget.take_cost(Lane::Screen, 3).await;
     assert!(pause.sleeps().is_empty());
 }
+
+#[tokio::test]
+async fn work_beside_the_screen_leaves_the_same_reserve_but_has_no_slow_pace() {
+    let (budget, pause) = budget();
+    take_many(&budget, Lane::Aside, 7).await;
+    assert!(pause.sleeps().is_empty());
+    take_many(&budget, Lane::Screen, 3).await;
+    assert!(pause.sleeps().is_empty());
+    budget.take(Lane::Aside).await;
+    assert!(pause.sleeps().iter().sum::<u64>() >= 4 * REFILL_MILLIS);
+}

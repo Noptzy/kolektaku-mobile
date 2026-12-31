@@ -34,6 +34,9 @@ fn favorite(id: u64) -> FavoriteInput {
         kind: MediaKind::Anime,
         title: format!("title {id}"),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
     }
 }
 

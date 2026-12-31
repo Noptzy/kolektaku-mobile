@@ -43,6 +43,9 @@ mod tests {
             kind,
             title: title.into(),
             cover_url: None,
+            score: None,
+            year: None,
+            format: None,
         }
     }
 
@@ -95,6 +98,9 @@ mod tests {
             kind: MediaKind::Manga,
             title: "One Piece".into(),
             cover_url: None,
+            score: None,
+            year: None,
+            format: None,
         };
         assert!(document.toggle_favorite(favorite, 1));
         assert!(document.is_favorite(MediaKind::Manga, &reference));
