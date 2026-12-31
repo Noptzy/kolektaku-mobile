@@ -75,8 +75,14 @@ MediaDetailDto detail({
     episodes: episodes,
     bannerUrl: banner,
     links: links,
+    themes: const [],
   );
 }
+
+List<EpisodeInfoDto> told(int count) => [
+  for (var number = 1; number <= count; number++)
+    EpisodeInfoDto(number: number.toDouble(), title: 'Judul $number'),
+];
 
 SourceLinkDto link(
   String id, {

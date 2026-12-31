@@ -6,6 +6,8 @@ import '../../src/rust/dto/sources.dart';
 import 'season_card.dart';
 import 'season_picker.dart';
 
+const _noYear = 9999;
+
 List<MediaSummaryDto> _linked(MediaDetailDto detail, String relation) => [
   for (final entry in detail.relations)
     if (entry.relationType.toUpperCase() == relation &&
@@ -13,19 +15,32 @@ List<MediaSummaryDto> _linked(MediaDetailDto detail, String relation) => [
       entry.media,
 ];
 
-List<MediaSummaryDto> titleSeasons(Iterable<MediaDetailDto> details) {
-  final chain = <MediaSummaryDto>[];
-  bool known(MediaSummaryDto media) => chain.any((one) => one.id == media.id);
+List<MediaSummaryDto> titleSeasons(
+  Iterable<MediaDetailDto> details, {
+  List<MediaSummaryDto> known = const [],
+}) {
+  final chain = [...known];
+  bool listed(MediaSummaryDto media) => chain.any((one) => one.id == media.id);
   for (final detail in details) {
     if (detail.summary.kind != MediaKindDto.anime) continue;
-    if (!known(detail.summary)) chain.add(detail.summary);
+    if (!listed(detail.summary)) chain.add(detail.summary);
     final at = chain.indexWhere((one) => one.id == detail.summary.id);
-    final after = _linked(detail, 'SEQUEL').where((one) => !known(one));
+    final after = _linked(detail, 'SEQUEL').where((one) => !listed(one));
     chain.insertAll(at + 1, after.toList());
-    final before = _linked(detail, 'PREQUEL').where((one) => !known(one));
+    final before = _linked(detail, 'PREQUEL').where((one) => !listed(one));
     chain.insertAll(at, before.toList());
   }
-  return chain;
+  return _byYear(chain);
+}
+
+List<MediaSummaryDto> _byYear(List<MediaSummaryDto> chain) {
+  int yearOf(MediaSummaryDto one) => one.year ?? _noYear;
+  final order = chain.indexed.toList()
+    ..sort((a, b) {
+      final years = yearOf(a.$2).compareTo(yearOf(b.$2));
+      return years == 0 ? a.$1.compareTo(b.$1) : years;
+    });
+  return [for (final (_, one) in order) one];
 }
 
 List<SeasonOption<BigInt>> titleSeasonOptions(List<MediaSummaryDto> seasons) =>

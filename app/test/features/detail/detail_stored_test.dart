@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/detail/detail_skeleton.dart';
 import 'package:kolektaku/src/rust/error.dart';
 
-import 'detail_screen_basics_test.dart' show open;
+import 'detail_opening.dart' show open, scrollTo;
 import 'detail_support.dart';
 
 void main() {
@@ -56,7 +56,7 @@ void main() {
           harness.catalog.unitsGate = gate.future;
         },
       );
-      expect(find.byKey(const Key('units-checking')), findsOneWidget);
+      await scrollTo(tester, find.byKey(const Key('units-checking')));
       gate.complete();
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('units-checking')), findsNothing);
