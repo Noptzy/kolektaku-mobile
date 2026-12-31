@@ -1,113 +1,66 @@
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme/kolektaku_text.dart';
-import '../../core/theme/kolektaku_tokens.dart';
-import '../../widgets/pressable.dart';
+import '../../core/theme/screen_room.dart';
+import '../../core/title_kind.dart';
+import '../../data/providers/library_providers.dart';
+import '../../src/rust/dto/media.dart';
+import 'recent_searches.dart';
+import 'search_browse.dart';
+import 'search_note.dart';
+import 'search_scope.dart';
+import 'title_grid.dart';
 
-class SearchIdle extends StatelessWidget {
+class SearchIdle extends ConsumerWidget {
   const SearchIdle({
     super.key,
-    required this.recent,
-    required this.suggestions,
+    required this.scope,
+    required this.kind,
     required this.onPick,
     required this.onClear,
   });
 
-  final List<String> recent;
-  final List<String> suggestions;
+  final SearchScope scope;
+  final MediaKindDto kind;
   final ValueChanged<String> onPick;
   final VoidCallback onClear;
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.screenGutter),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Spacing.lg,
-        children: [
-          if (recent.isNotEmpty) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Pencarian terakhir',
-                    style: theme.textTheme.sectionTitle,
-                  ),
-                ),
-                ShadButton.ghost(
-                  onPressed: onClear,
-                  size: ShadButtonSize.sm,
-                  child: const Text('Hapus semua'),
-                ),
-              ],
-            ),
-            _Tags(items: recent, onPick: onPick, icon: LucideIcons.history),
-          ],
-          if (suggestions.isNotEmpty) ...[
-            Text('Coba cari', style: theme.textTheme.sectionTitle),
-            _Tags(items: suggestions, onPick: onPick, icon: LucideIcons.search),
-          ],
-          if (recent.isEmpty && suggestions.isEmpty)
-            Text(
-              'Ketik judul untuk mulai mencari.',
-              style: theme.textTheme.muted,
-            ),
-        ],
-      ),
+  Widget _browse(BuildContext context, WidgetRef ref) {
+    final only = scope == SearchScope.all ? null : titleKindOf(kind);
+    final browse = ref.watch(searchBrowseProvider(only));
+    if (browse.loading) return const SearchWait();
+    if (browse.titles.isNotEmpty) {
+      return TitleGrid(
+        title: scope.browseTitle,
+        titles: browse.titles,
+        onOpen: (title) => openFound(context, title),
+      );
+    }
+    final error = browse.error;
+    if (error == null) return const SearchNote.hint();
+    return SearchNote.failed(
+      error: error,
+      onRetry: () => retryBrowse(ref, only),
     );
   }
-}
-
-class _Tags extends StatelessWidget {
-  const _Tags({required this.items, required this.onPick, required this.icon});
-
-  final List<String> items;
-  final ValueChanged<String> onPick;
-  final IconData icon;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = ShadTheme.of(context).colorScheme;
-    return Wrap(
-      spacing: Spacing.sm,
-      runSpacing: Spacing.sm,
-      children: [
-        for (final item in items)
-          Pressable(
-            onTap: () => onPick(item),
-            label: item,
-            minSize: 40,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: scheme.card,
-                borderRadius: Radii.chipShape,
-                border: Border.all(color: scheme.border),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Spacing.md,
-                  vertical: Spacing.sm,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 14, color: scheme.mutedForeground),
-                    const SizedBox(width: Spacing.xs + 2),
-                    Flexible(
-                      child: Text(
-                        item,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recent = ref.watch(recentSearchesProvider(kind)).value ?? const [];
+    return SliverMainAxisGroup(
+      slivers: [
+        if (recent.isNotEmpty)
+          SliverPadding(
+            padding: EdgeInsets.only(bottom: ScreenRoom.of(context).sectionGap),
+            sliver: SliverToBoxAdapter(
+              child: RecentSearches(
+                recent: recent,
+                onPick: onPick,
+                onClear: onClear,
               ),
             ),
           ),
+        _browse(context, ref),
       ],
     );
   }

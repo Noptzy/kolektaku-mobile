@@ -128,21 +128,6 @@ class SearchNotifier extends Notifier<SearchState> {
     await _run(state.query, page: 1);
   }
 
-  void resetFilters() {
-    final hadFacets = state.hasFacets;
-    _timer?.cancel();
-    state = state.copyWith(
-      format: SearchFormat.all,
-      order: SearchOrder.relevance,
-      clearYear: true,
-      clearGenre: true,
-      airing: SearchAiring.all,
-      origin: SearchOrigin.all,
-      barrenPages: 0,
-    );
-    if (hadFacets) unawaited(_rerun());
-  }
-
   void setOrder(SearchOrder order) {
     state = state.copyWith(order: order);
   }

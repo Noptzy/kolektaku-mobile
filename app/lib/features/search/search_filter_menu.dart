@@ -1,14 +1,17 @@
 import '../../core/genre_names.dart';
 import '../../core/year_filter.dart';
 import '../../src/rust/dto/media.dart';
-import '../../widgets/filter_bar.dart';
 import '../../widgets/filter_links.dart';
 import '../../widgets/filter_sheet.dart';
 import 'search_facets.dart';
 import 'search_filters.dart';
 import 'search_notifier.dart';
+import 'search_scope.dart';
 import 'search_state.dart';
 
+export 'search_active_filters.dart';
+
+const _scopeKey = 'scope';
 const _formatKey = 'format';
 const _genreKey = 'genre';
 const _airingKey = 'airing';
@@ -19,6 +22,7 @@ const _anyYear = 'all';
 const _any = 'all';
 
 const searchInitialChoice = {
+  _scopeKey: 'all',
   _formatKey: 'all',
   _genreKey: _any,
   _airingKey: 'all',
@@ -26,6 +30,35 @@ const searchInitialChoice = {
   _orderKey: 'relevance',
   _yearKey: _anyYear,
 };
+
+final _scopeSection = FilterSection(
+  key: _scopeKey,
+  title: 'Jenis',
+  asChips: true,
+  options: [
+    for (final scope in SearchScope.values)
+      FilterOption(scope.name, scope.label),
+  ],
+);
+
+SearchScope scopeOfChoice(FilterChoice choice) =>
+    _pick(SearchScope.values, choice[_scopeKey], SearchScope.all);
+
+FilterMenu searchMenu(
+  FilterChoice draft, {
+  required SearchScope now,
+  required int year,
+  required void Function(String name) onStudio,
+}) {
+  final scope = scopeOfChoice(draft);
+  final kind = scope.media;
+  return (
+    sections: [_scopeSection, if (kind != null) ...searchSections(kind, year)],
+    links: scope == now && kind == MediaKindDto.anime
+        ? studioLinks(onStudio)
+        : null,
+  );
+}
 
 List<FilterSection> searchSections(MediaKindDto kind, int currentYear) {
   final anime = kind == MediaKindDto.anime;
@@ -94,7 +127,8 @@ FilterLinkSection studioLinks(void Function(String name) onOpen) {
   );
 }
 
-FilterChoice searchChoice(SearchState state) => {
+FilterChoice searchChoice(SearchScope scope, SearchState state) => {
+  _scopeKey: scope.name,
   _formatKey: state.format.name,
   _genreKey: state.genre ?? _any,
   _airingKey: state.airing.name,
@@ -124,54 +158,4 @@ Future<void> applySearchChoice(
     airing: _pick(SearchAiring.values, choice[_airingKey], SearchAiring.all),
     origin: _pick(SearchOrigin.values, choice[_originKey], SearchOrigin.all),
   );
-}
-
-List<ActiveFilter> activeSearchFilters(
-  SearchState state,
-  SearchNotifier notifier,
-) {
-  return [
-    if (state.genre != null)
-      ActiveFilter(
-        label: genreLabel(state.genre!),
-        onRemove: () => notifier.setFacets(
-          year: state.year,
-          airing: state.airing,
-          origin: state.origin,
-        ),
-      ),
-    if (state.format != SearchFormat.all)
-      ActiveFilter(
-        label: state.format.label,
-        onRemove: () => notifier.setFormat(SearchFormat.all),
-      ),
-    if (state.airing != SearchAiring.all)
-      ActiveFilter(
-        label: state.airing.label,
-        onRemove: () => notifier.setFacets(
-          year: state.year,
-          genre: state.genre,
-          origin: state.origin,
-        ),
-      ),
-    if (state.origin != SearchOrigin.all)
-      ActiveFilter(
-        label: 'Dari ${state.origin.label.toLowerCase()}',
-        onRemove: () => notifier.setFacets(
-          year: state.year,
-          genre: state.genre,
-          airing: state.airing,
-        ),
-      ),
-    if (state.order != SearchOrder.relevance)
-      ActiveFilter(
-        label: state.order.label,
-        onRemove: () => notifier.setOrder(SearchOrder.relevance),
-      ),
-    if (state.year != null)
-      ActiveFilter(
-        label: state.year!.label,
-        onRemove: () => notifier.setYear(null),
-      ),
-  ];
 }
