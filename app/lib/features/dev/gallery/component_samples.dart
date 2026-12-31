@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/kolektaku_tokens.dart';
-import '../../../widgets/genre_card.dart';
 import '../../../widgets/hero_carousel.dart';
 import '../../../widgets/hero_slide.dart';
 import '../../../widgets/media_card_skeleton.dart';
@@ -47,27 +46,6 @@ class RailSamples extends StatelessWidget {
         Top10Rail(title: 'Top 10 hari ini', cards: cards),
         MediaRail(title: 'Episode baru', cards: cards, newOnly: true),
       ],
-    );
-  }
-}
-
-class GenreSamples extends StatelessWidget {
-  const GenreSamples({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    const names = ['Aksi', 'Komedi', 'Drama', 'Fantasi'];
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.screenGutter),
-      child: GridView.count(
-        crossAxisCount: 2,
-        mainAxisSpacing: Spacing.md,
-        crossAxisSpacing: Spacing.md,
-        childAspectRatio: 1.7,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        children: [for (final name in names) GenreCard(label: name)],
-      ),
     );
   }
 }

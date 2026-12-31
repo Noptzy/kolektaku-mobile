@@ -4,6 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import '../downloads/download_play.dart';
 import 'offline_cover.dart';
 import 'offline_titles.dart';
@@ -22,10 +23,9 @@ class OfflineShelfView extends ConsumerWidget {
     final theme = ShadTheme.of(context);
     final count = shelf.episodes.length;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.screenGutter,
-        vertical: Spacing.sm,
-      ),
+      padding:
+          ScreenRoom.of(context).sides +
+          const EdgeInsets.symmetric(vertical: Spacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

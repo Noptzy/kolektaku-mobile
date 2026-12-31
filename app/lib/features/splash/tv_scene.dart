@@ -5,8 +5,6 @@ import 'package:flutter/widgets.dart';
 const channelCount = 4;
 const channelSeconds = 0.8;
 const staticShare = 0.14;
-const sceneLoopSeconds = channelCount * channelSeconds;
-
 const _channels = [
   [Color(0xFF3B82F6), Color(0xFF1E1B4B)],
   [Color(0xFFEC4899), Color(0xFF4C1D95)],

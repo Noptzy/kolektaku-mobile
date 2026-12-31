@@ -31,20 +31,3 @@ String updateStatus(UpdateState state) {
       'Pembaruan belum berhasil. Periksa koneksi, lalu coba lagi.',
   };
 }
-
-String updateSummary(UpdateState state, String? installed) {
-  final version = state.offer?.version;
-  return switch (state.phase) {
-    UpdatePhase.available ||
-    UpdatePhase.downloading ||
-    UpdatePhase.ready ||
-    UpdatePhase.installing => 'Versi $version tersedia',
-    UpdatePhase.checking => 'Memeriksa…',
-    UpdatePhase.upToDate => 'Sudah versi terbaru',
-    UpdatePhase.failed => 'Belum berhasil, coba lagi',
-    UpdatePhase.idle =>
-      installed == null || installed.isEmpty
-          ? 'Cek versi baru'
-          : 'Versi $installed · cek versi baru',
-  };
-}

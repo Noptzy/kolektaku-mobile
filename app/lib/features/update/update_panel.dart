@@ -5,6 +5,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import 'update_controller.dart';
 import 'update_labels.dart';
+import 'update_providers.dart';
 import 'update_state.dart';
 
 class UpdatePanel extends ConsumerWidget {
@@ -43,9 +44,8 @@ class _Notes extends StatelessWidget {
     final theme = ShadTheme.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.colorScheme.background,
+        color: theme.colorScheme.secondary,
         borderRadius: Radii.cardShape,
-        border: Border.all(color: theme.colorScheme.border),
       ),
       child: Padding(
         padding: const EdgeInsets.all(Spacing.md),
@@ -124,6 +124,12 @@ class _Action extends ConsumerWidget {
       UpdatePhase.installing => const _Button(
         label: 'Memasang…',
         keyName: 'update-busy',
+      ),
+      UpdatePhase.available when !ref.watch(updatesInPlaceProvider) => _Button(
+        label: 'Buka halaman unduhan',
+        keyName: 'update-open-page',
+        primary: true,
+        onPressed: controller.openReleasePage,
       ),
       UpdatePhase.available => _Button(
         label: 'Unduh · ${megabytes(offer!.size.toInt())}',

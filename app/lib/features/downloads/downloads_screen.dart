@@ -4,6 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../data/providers/download_providers.dart';
+import '../../platform/device_kind.dart';
 import '../../src/rust/dto/downloads.dart';
 import '../../widgets/screen_header.dart';
 import '../../widgets/state_view.dart';
@@ -51,7 +52,8 @@ class DownloadsScreen extends ConsumerWidget {
       context,
       title: 'Hapus unduhan?',
       message:
-          'File videonya juga dihapus dari HP dan tidak bisa dikembalikan.',
+          'File videonya juga dihapus dari $deviceName dan tidak bisa '
+          'dikembalikan.',
       confirmLabel: 'Hapus',
     );
     if (agreed) await board.remove(job, deleteFile: true);
@@ -80,12 +82,13 @@ class DownloadsScreen extends ConsumerWidget {
             const ScreenHeader(title: 'Unduhan'),
             Expanded(
               child: jobs.isEmpty
-                  ? const StateView.empty(
-                      key: Key('downloads-empty'),
+                  ? StateView.empty(
+                      key: const Key('downloads-empty'),
                       title: 'Belum ada unduhan',
                       message:
                           'Tekan Unduh di halaman detail anime untuk menyimpan '
-                          'episode ke HP. File tersimpan di Movies/Kolektaku.',
+                          'episode ke $deviceName. File tersimpan di folder '
+                          '${onWindows ? 'Downloads' : 'Movies'}/Kolektaku.',
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.only(bottom: Spacing.xxl),

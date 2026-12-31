@@ -1,7 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../core/theme/app_icons.dart';
+import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import '../../src/rust/dto/downloads.dart';
 import '../../widgets/poster.dart';
 import 'download_logic.dart';
@@ -27,22 +30,21 @@ class DownloadRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
-    final muted = theme.textTheme.muted.copyWith(fontSize: 12);
+    final muted = words(13, 18, color: theme.colorScheme.mutedForeground);
     final failed = job.phase == DownloadPhaseDto.failed;
     final status = job.bytes > BigInt.zero && isActive(job)
         ? '${phaseLabel(job)} · ${sizeLabel(job.bytes)}'
         : phaseLabel(job);
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.screenGutter,
-        vertical: Spacing.sm,
-      ),
+      padding:
+          ScreenRoom.of(context).sides +
+          const EdgeInsets.symmetric(vertical: Spacing.sm),
       child: Row(
         spacing: Spacing.md,
         children: [
           SizedBox(
             width: 52,
-            child: Poster(url: job.target.coverUrl, radius: Radii.poster - 4),
+            child: Poster(url: job.target.coverUrl, radius: 12),
           ),
           Expanded(
             child: Column(
@@ -53,8 +55,12 @@ class DownloadRow extends StatelessWidget {
                   job.target.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.small.copyWith(
-                    fontWeight: FontWeight.w700,
+                  style: words(
+                    15,
+                    20,
+                    weight: 500,
+                    spacing: 0.15,
+                    color: theme.colorScheme.foreground,
                   ),
                 ),
                 Text(episodeLabel(job.target), style: muted),
@@ -78,29 +84,28 @@ class DownloadRow extends StatelessWidget {
               ],
             ),
           ),
-          ..._actions(),
+          ..._actions(theme.colorScheme.mutedForeground),
         ],
       ),
     );
   }
 
-  List<Widget> _actions() {
+  List<Widget> _actions(Color ink) {
     Widget button(String key, IconData icon, VoidCallback onPressed) =>
         ShadIconButton.ghost(
           key: Key('$key-${job.id}'),
-          icon: Icon(icon, size: 20),
+          icon: Icon(icon, size: 24),
+          foregroundColor: ink,
           onPressed: onPressed,
         );
     return [
-      if (isActive(job)) button('download-cancel', LucideIcons.x, onCancel),
-      if (canRetry(job))
-        button('download-retry', LucideIcons.rotateCw, onRetry),
+      if (isActive(job)) button('download-cancel', AppIcons.close, onCancel),
+      if (canRetry(job)) button('download-retry', AppIcons.refresh, onRetry),
       if (job.phase == DownloadPhaseDto.done) ...[
-        button('download-play', LucideIcons.play, onPlay ?? onOpen),
+        button('download-play', AppIcons.play, onPlay ?? onOpen),
         button('download-open', LucideIcons.externalLink, onOpen),
       ],
-      if (!isActive(job))
-        button('download-remove', LucideIcons.trash2, onRemove),
+      if (!isActive(job)) button('download-remove', AppIcons.delete, onRemove),
     ];
   }
 }
