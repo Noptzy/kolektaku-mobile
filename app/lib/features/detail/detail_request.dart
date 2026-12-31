@@ -23,6 +23,9 @@ class DetailRequest {
   final MediaRefDto reference;
   final String? notice;
 
+  ({MediaKindDto kind, MediaRefDto reference}) get saved =>
+      (kind: kind, reference: reference);
+
   @override
   bool operator ==(Object other) =>
       other is DetailRequest &&

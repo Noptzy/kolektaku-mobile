@@ -5,13 +5,9 @@ import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../widgets/poster.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/season_carousel/season_slide.dart';
 
-typedef SeasonOption<T> = ({
-  T value,
-  String label,
-  String detail,
-  String? posterUrl,
-});
+export '../../widgets/season_carousel/season_slide.dart' show SeasonOption;
 
 String seasonFacts(int? year, int? episodes) => [
   if (year != null) '$year',

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import '../../src/rust/dto/sources.dart';
 import 'maybe_match.dart';
 
@@ -21,12 +22,7 @@ class MaybeMatchNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.screenGutter,
-        0,
-        Spacing.screenGutter,
-        Spacing.md,
-      ),
+      padding: ScreenRoom.of(context).sides.copyWith(bottom: Spacing.md),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: theme.colorScheme.card,
