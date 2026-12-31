@@ -78,7 +78,7 @@ class SubtitleLookSection extends ConsumerWidget {
           child: ShadButton.outline(
             key: const Key('subtitle-reset'),
             onPressed: () =>
-                _change(ref, (current) => current.withDefaultSubtitleLook()),
+                _change(ref, (now) => now.withSubtitleLookOf(defaultSettings)),
             child: const Text('Kembalikan bawaan'),
           ),
         ),
