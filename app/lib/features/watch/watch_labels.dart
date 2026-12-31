@@ -16,24 +16,32 @@ String unitTag(WatchRequest request, double current) {
   };
 }
 
-String watchTitle(WatchRequest request, double current) {
-  final tag = unitTag(request, current);
-  return '${request.title}  ·  $tag';
+bool isMovie(WatchRequest request) =>
+    request.film?.reference.kind == FilmKindDto.movie;
+
+String unitName(WatchRequest request, double current) {
+  if (isMovie(request)) return '';
+  final episode = 'Episode ${numberBadge(current)}';
+  final film = request.film;
+  return film == null ? episode : 'Musim ${film.season} · $episode';
+}
+
+String playerLine(
+  WatchRequest request,
+  EpisodeInfos infos,
+  double current, {
+  int? year,
+}) {
+  final parts = [
+    unitName(request, current),
+    ?episodeName(infos, current),
+  ].where((part) => part.isNotEmpty).join(' · ');
+  return parts.isEmpty ? year?.toString() ?? '' : parts;
 }
 
 String? episodeName(EpisodeInfos infos, double current) {
   final named = infos[current]?.title.trim() ?? '';
   return named.isEmpty ? null : named;
-}
-
-String watchEpisodeLine(
-  WatchRequest request,
-  EpisodeInfos infos,
-  double current,
-) {
-  final tag = unitTag(request, current);
-  final name = episodeName(infos, current);
-  return name == null ? tag : '$tag  ·  $name';
 }
 
 typedef PlayingParts = ({String? source, String? server});

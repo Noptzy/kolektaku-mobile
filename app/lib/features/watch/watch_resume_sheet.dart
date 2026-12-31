@@ -6,6 +6,7 @@ import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/media.dart';
 import '../../widgets/poster.dart';
 import '../../widgets/swipe_sheet.dart';
+import '../../widgets/tonal_button.dart';
 import '../home/resume_card.dart';
 import 'player/clock_format.dart';
 import 'watch_controller.dart';
@@ -70,15 +71,16 @@ Future<bool?> showResumeSheet(
                 padding: const EdgeInsets.only(bottom: Spacing.sm),
                 child: _Summary(info: info, position: position, length: length),
               ),
-            ShadButton(
+            TonalButton(
               key: const Key('resume-continue'),
-              onPressed: () => Navigator.of(sheet).pop(true),
-              child: Text('Lanjut dari ${formatClock(position)}'),
+              filled: true,
+              label: 'Lanjut dari ${formatClock(position)}',
+              onTap: () => Navigator.of(sheet).pop(true),
             ),
-            ShadButton.outline(
+            TonalButton(
               key: const Key('resume-restart'),
-              onPressed: () => Navigator.of(sheet).pop(false),
-              child: const Text('Mulai dari awal'),
+              label: 'Mulai dari awal',
+              onTap: () => Navigator.of(sheet).pop(false),
             ),
           ],
         ),

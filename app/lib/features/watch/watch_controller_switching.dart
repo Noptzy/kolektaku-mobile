@@ -9,6 +9,8 @@ extension WatchSwitching on WatchController {
 
   UnitDto? get previous => unitBefore(units, current);
 
+  Future<void> comeBack() async => error == null ? session?.comeBack() : load();
+
   Future<void> goTo(UnitDto unit) async {
     autoNext.cancel();
     request = request.copyWith(episode: unit.number, clearStart: true);

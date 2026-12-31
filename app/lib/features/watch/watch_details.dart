@@ -1,166 +1,170 @@
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
+import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/sources.dart';
+import '../../widgets/near_tile.dart';
+import '../../widgets/section_box.dart';
 import '../detail/episode_info_map.dart';
-import '../detail/episode_row.dart';
 import '../detail/episode_section.dart';
-import '../downloads/download_playing_button.dart';
+import '../detail/episode_window.dart';
+import '../detail/page/season_part.dart';
+import 'episodes_sheet.dart';
 import 'scene_estimate_bar.dart';
-import 'watch_section_heading.dart';
-import 'watch_shelf.dart';
-import 'episode_follower.dart';
-import 'server_flow.dart';
-import 'watch_controller.dart';
-import 'watch_info.dart';
 import 'short_film_notice.dart';
+import 'title_shelf.dart' show similarTitle;
+import 'watch_controller.dart';
+import 'watch_heading.dart';
 import 'watch_labels.dart';
+import 'watch_layout.dart';
+import 'watch_shelf.dart';
+import 'watch_switched_note.dart';
 
-class WatchDetails extends StatefulWidget {
+const briefSeason = 8;
+
+bool isBriefShelf(
+  WatchController controller,
+  WatchShelf shelf,
+  EpisodeInfos infos,
+) {
+  if (isMovie(controller.request)) return true;
+  final units = controller.units;
+  final count = shelf.shownCount ?? units.length;
+  if (count <= briefSeason) return true;
+  return shelf.away == null && isBareList(units, infos, MediaKindDto.anime);
+}
+
+class WatchDetails {
   const WatchDetails({
-    super.key,
     required this.controller,
-    this.infos = const {},
-    this.art,
-    this.sourceNames = const {},
-    this.sourceSummaries = const {},
-    this.linkedSources = const [],
-    this.shelf = const WatchShelf(),
+    required this.infos,
+    required this.art,
+    required this.shelf,
+    required this.playing,
+    required this.descending,
+    required this.onToggleOrder,
+    required this.onLeave,
   });
 
   final WatchController controller;
   final EpisodeInfos infos;
   final String? art;
-  final Map<String, String> sourceNames;
-  final Map<String, String> sourceSummaries;
-  final List<String> linkedSources;
   final WatchShelf shelf;
+  final Key playing;
+  final bool descending;
+  final VoidCallback onToggleOrder;
+  final VoidCallback onLeave;
 
-  @override
-  State<WatchDetails> createState() => _WatchDetailsState();
+  VoidCallback? get onDetail => shelf.onDetail == null
+      ? null
+      : () {
+          onLeave();
+          shelf.onDetail!();
+        };
+
+  Future<void> showAll(BuildContext context) => showEpisodesSheet(
+    context,
+    units: controller.units,
+    current: controller.current,
+    kind: controller.request.kind,
+    infos: infos,
+    art: art,
+    onPick: controller.goTo,
+  );
+
+  WatchParts partsFor(BuildContext context) {
+    final panelled = hasWatchPanel(context);
+    final brief = isBriefShelf(controller, shelf, infos);
+    final list = _shelf();
+    final nears = brief && (panelled || list == null) && shelf.near.isNotEmpty;
+    final alike = shelf.alike;
+    return (
+      head: _Head(details: this),
+      side: [?list, if (nears) _nears()],
+      more: [
+        ...shelf.parts,
+        if (!nears && alike != null) SliverToBoxAdapter(child: alike),
+      ],
+    );
+  }
+
+  Widget? _shelf() {
+    if (isMovie(controller.request)) return null;
+    final units = controller.units;
+    final picker = shelf.picker;
+    final list = shelf.away ?? (units.isEmpty ? null : _episodes(units));
+    if (picker == null && list == null) return null;
+    return SliverMainAxisGroup(
+      slivers: [
+        if (picker != null) SeasonPart(child: picker),
+        ?list,
+      ],
+    );
+  }
+
+  Widget _episodes(List<UnitDto> units) => EpisodeSection(
+    units: units,
+    kind: controller.request.kind,
+    infos: infos,
+    art: art,
+    progress: shelf.progress,
+    focus: controller.current,
+    nowPlaying: controller.current,
+    playingKey: playing,
+    descending: descending,
+    onToggleOrder: onToggleOrder,
+    onOpen: controller.goTo,
+  );
+
+  Widget _nears() => SliverToBoxAdapter(
+    child: SectionBox(
+      title: similarTitle,
+      child: NearList(titles: shelf.near),
+    ),
+  );
 }
 
-class _WatchDetailsState extends State<WatchDetails> {
-  final EpisodeFollower _follower = EpisodeFollower();
-  bool _descending = false;
+class _Head extends StatelessWidget {
+  const _Head({required this.details});
 
-  WatchController get _controller => widget.controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.addListener(_follow);
-    _follow();
-  }
-
-  @override
-  void dispose() {
-    _controller.removeListener(_follow);
-    _follower.dispose();
-    super.dispose();
-  }
-
-  void _follow() {
-    if (widget.shelf.away != null) return;
-    _follower.follow(_controller.current, _controller.units);
-  }
-
-  void _go(UnitDto? unit) {
-    if (unit != null) _controller.goTo(unit);
-  }
-
-  Future<void> _changeServer() => changeServer(
-    context,
-    _controller,
-    linkedSources: widget.linkedSources,
-    sourceNames: widget.sourceNames,
-    sourceSummaries: widget.sourceSummaries,
-  );
-
-  Widget _next(UnitDto unit) => EpisodeRow(
-    art: widget.art,
-    unit: unit,
-    kind: _controller.request.kind,
-    info: widget.infos[unit.number],
-    progress: widget.shelf.progress[unit.number],
-    brief: true,
-    onTap: () => _go(unit),
-  );
-
-  Widget _playingSeason() => EpisodeSection(
-    units: _controller.units,
-    kind: _controller.request.kind,
-    infos: widget.infos,
-    art: widget.art,
-    progress: widget.shelf.progress,
-    focus: _controller.current,
-    nowPlaying: _controller.current,
-    playingKey: _follower.playing,
-    descending: _descending,
-    onToggleOrder: () => setState(() => _descending = !_descending),
-    onOpen: _go,
-  );
+  final WatchDetails details;
 
   @override
   Widget build(BuildContext context) {
-    final units = _controller.units;
-    final picker = widget.shelf.picker;
-    final next = _controller.next;
-    final theme = ShadTheme.of(context);
-    return ColoredBox(
-      color: theme.colorScheme.background,
+    final controller = details.controller;
+    final request = controller.request;
+    final session = controller.session;
+    final scene = request.scene;
+    final shelf = details.shelf;
+    return Padding(
+      padding: ScreenRoom.of(context).sides,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          WatchInfo(
-            loaded: _controller.loaded,
-            title: _controller.request.title,
-            episodeLine: watchEpisodeLine(
-              _controller.request,
-              widget.infos,
-              _controller.current,
+          WatchHeading(
+            words: watchWords(
+              request: request,
+              infos: details.infos,
+              current: controller.current,
+              count: controller.units.length,
+              shelf: shelf,
             ),
-            synopsis: _controller.request.synopsis,
-            playing: playingParts(_controller.loaded, widget.sourceNames),
-            onChangeServer: _changeServer,
-            downloadTarget: playingTarget(_controller.request),
-            showSource: !_controller.request.isFilm,
+            logo: shelf.logo,
+            isMovie: isMovie(request),
+            onDetail: details.onDetail,
           ),
-          ShortFilmGuard(controller: _controller),
-          Expanded(
-            child: CustomScrollView(
-              controller: _follower.scroll,
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (_controller.request.scene != null &&
-                          _controller.session != null)
-                        SceneEstimateBar(
-                          session: _controller.session!,
-                          estimate: _controller.request.scene!,
-                          onOthers: () => Navigator.of(context).maybePop(),
-                        ),
-                      if (next != null) ...[
-                        const WatchSectionHeading(text: 'Selanjutnya'),
-                        _next(next),
-                      ],
-                      if (units.isNotEmpty)
-                        const WatchSectionHeading(text: 'Semua episode'),
-                    ],
-                  ),
-                ),
-                if (picker != null) SliverToBoxAdapter(child: picker),
-                if (widget.shelf.away case final away?)
-                  away
-                else if (units.isNotEmpty)
-                  _playingSeason(),
-                const SliverToBoxAdapter(child: SizedBox(height: Spacing.xl)),
-              ],
+          if (controller.loaded?.switchedFrom != null)
+            const Padding(
+              padding: EdgeInsets.only(top: 12),
+              child: SwitchedNote(),
             ),
-          ),
+          ShortFilmGuard(controller: controller),
+          if (scene != null && session != null)
+            SceneEstimateBar(
+              session: session,
+              estimate: scene,
+              onOthers: () => Navigator.of(context).maybePop(),
+            ),
         ],
       ),
     );
