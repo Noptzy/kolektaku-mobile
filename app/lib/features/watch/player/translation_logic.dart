@@ -1,5 +1,6 @@
 import '../../../core/translation_labels.dart';
 import '../../../src/rust/dto/settings.dart';
+import '../../../src/rust/dto/stream_extras.dart';
 
 enum TranslationStatus { none, working, translated, failed }
 
@@ -28,6 +29,11 @@ String? trackLanguageOf(TranslationLanguageDto language) =>
 
 bool translationIsOn(TranslationLanguageDto language) =>
     language != TranslationLanguageDto.off;
+
+bool wantsTranslation(SubtitleDto? track, SettingsDto settings) =>
+    track != null &&
+    translationIsOn(settings.translation) &&
+    track.language != trackLanguageOf(settings.translation);
 
 String translatedTitle(TranslationLanguageDto target) =>
     '${translationLanguageNames[target]} · terjemahan otomatis';

@@ -1,22 +1,26 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme/kolektaku_tokens.dart';
+import '../../data/providers/connectivity_providers.dart';
 import '../../data/providers/settings_providers.dart';
 import '../../data/providers/source_providers.dart';
 import '../../src/rust/dto/media.dart';
+import '../../src/rust/dto/settings.dart';
 import '../../src/rust/dto/sources.dart';
+import '../../widgets/page_tones.dart';
+import '../../widgets/season_carousel/season_carousel.dart';
 import '../detail/detail_providers.dart';
 import '../detail/detail_request.dart';
 import '../detail/detail_units.dart';
 import '../detail/episode_info_map.dart';
-import '../detail/season_picker.dart';
 import '../detail/source_names.dart';
 import '../detail/title_seasons.dart';
 import 'episode_loader.dart';
 import 'quick/quick_episode_loader.dart';
 import 'quick/quick_source.dart';
 import 'title_season_sliver.dart';
+import 'title_shelf.dart';
+import 'watch_providers.dart';
 import 'watch_request.dart';
 import 'watch_screen.dart';
 import 'watch_shelf.dart';
@@ -42,15 +46,28 @@ class _TitleWatchState extends ConsumerState<TitleWatch> {
   final List<DetailRequest> _visited = [];
   MediaSummaryDto? _shown;
 
-  late final EpisodeLoader _loader = QuickEpisodeLoader(
-    rest: EpisodeLoader(),
-    wanted: () =>
-        ref.read(quickAnimeProvider) &&
-        !hasManualSource(ref.read(_detail).value),
-    counted: () async =>
-        quickUnitsOf(await ref.read(_detail.future), _request.kind)?.units ??
-        const [],
+  late final EpisodeLoader _loader = _loaderFor(
+    ProviderScope.containerOf(context, listen: false),
+    _playing,
   );
+
+  static EpisodeLoader _loaderFor(
+    ProviderContainer store,
+    DetailRequest playing,
+  ) {
+    final detail = detailProvider(playing);
+    return QuickEpisodeLoader(
+      rest: store.read(episodeLoaderProvider),
+      wanted: () =>
+          store.read(quickAnimeProvider) &&
+          !hasManualSource(store.read(detail).value),
+      dubbed: () =>
+          store.read(currentSettingsProvider).voice == VoiceLanguageDto.english,
+      counted: () async =>
+          quickUnitsOf(await store.read(detail.future), playing.kind)?.units ??
+          const [],
+    );
+  }
 
   void _browse(MediaSummaryDto season) {
     final request = DetailRequest.catalog(season);
@@ -66,16 +83,18 @@ class _TitleWatchState extends ConsumerState<TitleWatch> {
       ?playing,
       for (final request in _visited)
         ?ref.watch(detailProvider(request)).value?.catalog?.detail,
-    ]);
+    ], known: ref.watch(seasonChainProvider(_playing)).value ?? const []);
     final shown = _shown;
     final away = shown != null && shown.id != playing?.summary.id;
-    return WatchShelf(
-      progress: ref.watch(unitProgressProvider(_playing)).value ?? const {},
-      onEpisode: () => ref.invalidate(unitProgressProvider(_playing)),
+    return titleShelf(
+      context,
+      ref,
+      _playing,
+      view,
+      shownCount: away ? shown.unitCount : null,
       picker: playing == null || seasons.length < 2
           ? null
-          : SeasonPicker<BigInt>(
-              top: Spacing.sm,
+          : SeasonCarousel<BigInt>(
               options: titleSeasonOptions(seasons),
               selected: shown?.id ?? playing.summary.id,
               onPicked: (id) =>
@@ -98,20 +117,26 @@ class _TitleWatchState extends ConsumerState<TitleWatch> {
       _request.kind,
     );
     final detail = ref.watch(_detail).value;
-    return WatchScreen(
-      request: _request,
-      loader: _loader,
-      episodeInfos: episodeInfosOf(detail),
-      episodeArt: artOf(detail),
-      settings: ref.watch(currentSettingsProvider),
-      sourceNames: names.labels,
-      sourceSummaries: names.summaries,
-      linkedSources: [
-        if (detail != null)
-          for (final link in pickableLinks(ref, detail, _request.kind))
-            link.source,
-      ],
-      shelf: _shelf(detail),
+    return PageTones(
+      coverUrl: _request.coverUrl,
+      child: WatchScreen(
+        request: _request,
+        loader: _loader,
+        engineFactory: ref.watch(playbackEngineProvider),
+        progress: ref.watch(watchProgressProvider),
+        episodeInfos: episodeInfosOf(detail),
+        episodeArt: artOf(detail),
+        settings: ref.watch(currentSettingsProvider),
+        sourceNames: names.labels,
+        sourceSummaries: names.summaries,
+        linkedSources: [
+          if (detail != null)
+            for (final link in pickableLinks(ref, detail, _request.kind))
+              link.source,
+        ],
+        shelf: _shelf(detail),
+        online: ref.watch(platformOnlineProvider).value ?? true,
+      ),
     );
   }
 }

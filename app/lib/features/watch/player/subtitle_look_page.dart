@@ -5,9 +5,10 @@ import '../../../core/subtitle_text.dart';
 import '../../../core/theme/kolektaku_tokens.dart';
 import '../../../data/providers/settings_providers.dart';
 import '../../settings/subtitle_look_section.dart';
-import '../../settings/subtitle_preview.dart';
 
 const _maxHeightFraction = 0.6;
+
+const subtitleSample = 'Ini contoh teks subtitle.';
 
 class SubtitleLookPage extends ConsumerWidget {
   const SubtitleLookPage({super.key});

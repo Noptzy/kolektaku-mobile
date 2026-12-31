@@ -131,3 +131,30 @@ class TapGestureLogic {
     });
   }
 }
+
+class ClickLogic {
+  ClickLogic({required this.onClick, required this.onDouble});
+
+  final VoidCallback onClick;
+  final VoidCallback onDouble;
+
+  Offset? _origin;
+  Duration? _last;
+
+  void down(int buttons, Offset position) =>
+      _origin = buttons == 1 ? position : null;
+
+  void up(Duration at, Offset position) {
+    final origin = _origin;
+    _origin = null;
+    if (origin == null || (position - origin).distance > tapSlop) return;
+    onClick();
+    final last = _last;
+    if (last != null && at - last < doubleTapWindow) {
+      _last = null;
+      onDouble();
+    } else {
+      _last = at;
+    }
+  }
+}

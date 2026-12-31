@@ -8,11 +8,20 @@ const _waits = [
   Duration(seconds: 8),
   Duration(seconds: 15),
 ];
+const _returnWaits = [
+  Duration(seconds: 8),
+  Duration(seconds: 15),
+  Duration(seconds: 30),
+  Duration(seconds: 60),
+];
 const _shortestPause = Duration(seconds: 20);
 const _longestPause = Duration(minutes: 10);
 
 Duration fetchWait(int tries) =>
     _waits[tries < _waits.length ? tries : _waits.length - 1];
+
+Duration? returnWait(int tries) =>
+    tries < _returnWaits.length ? _returnWaits[tries] : null;
 
 Duration translationWait(BigInt? retryAtSecs, DateTime now) {
   if (retryAtSecs == null) return _shortestPause;

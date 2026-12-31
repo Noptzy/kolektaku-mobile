@@ -85,6 +85,9 @@ class VideoPlayerEngine implements PlaybackEngine {
         playing: value.isPlaying,
         buffering: value.isBuffering,
         speed: value.playbackSpeed,
+        loaded: loadedUpTo(value.position, [
+          for (final part in value.buffered) (part.start, part.end),
+        ]),
         failure: value.hasError ? value.errorDescription : null,
       ),
     );

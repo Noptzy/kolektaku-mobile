@@ -30,7 +30,7 @@ class SceneEstimateBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.all(Spacing.lg),
+      padding: const EdgeInsets.only(top: Spacing.md),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: theme.colorScheme.card,

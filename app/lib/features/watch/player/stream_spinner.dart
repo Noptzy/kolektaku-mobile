@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../../core/loop_clock.dart';
+
 class StreamSpinner extends StatefulWidget {
   const StreamSpinner({super.key, this.size = 44});
 
@@ -12,21 +14,13 @@ class StreamSpinner extends StatefulWidget {
   State<StreamSpinner> createState() => _StreamSpinnerState();
 }
 
-class _StreamSpinnerState extends State<StreamSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turns = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
+class _StreamSpinnerState extends State<StreamSpinner> {
+  final LoopClock _turns = LoopClock(const Duration(milliseconds: 1100));
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _turns.stop();
-    } else if (!_turns.isAnimating) {
-      _turns.repeat();
-    }
+    _turns.follow(context);
   }
 
   @override
@@ -41,8 +35,8 @@ class _StreamSpinnerState extends State<StreamSpinner>
     return Semantics(
       label: 'Memuat',
       child: ExcludeSemantics(
-        child: AnimatedBuilder(
-          animation: _turns,
+        child: ListenableBuilder(
+          listenable: _turns,
           builder: (context, child) => CustomPaint(
             size: Size.square(widget.size),
             painter: SpinnerPainter(turn: _turns.value, color: color),

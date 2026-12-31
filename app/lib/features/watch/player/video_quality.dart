@@ -20,6 +20,13 @@ class VideoQuality {
   int get hashCode => Object.hash(id, height);
 }
 
+String heightLabel(int height) => switch (height) {
+  4320 => '8K',
+  2160 => '4K',
+  1440 => '2K',
+  _ => '${height}p',
+};
+
 typedef RawTrack = ({String id, int? height, int? bitrate});
 
 List<VideoQuality> qualityChoices(Iterable<RawTrack> tracks) {
@@ -35,7 +42,11 @@ List<VideoQuality> qualityChoices(Iterable<RawTrack> tracks) {
   final heights = best.keys.toList()..sort((a, b) => b.compareTo(a));
   return [
     for (final height in heights)
-      VideoQuality(id: best[height]!.id, height: height, label: '${height}p'),
+      VideoQuality(
+        id: best[height]!.id,
+        height: height,
+        label: heightLabel(height),
+      ),
   ];
 }
 

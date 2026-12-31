@@ -8,6 +8,7 @@ import '../../../src/rust/dto/stream.dart';
 import '../../../src/rust/dto/stream_extras.dart';
 import 'cue_fetch.dart';
 import 'cue_loading.dart';
+import 'slow_sign.dart';
 import 'subtitle_retry.dart';
 import 'translation_logic.dart';
 
@@ -20,54 +21,56 @@ class SubtitleCues {
     required this.settings,
     required Duration Function() position,
     this.onStuck,
-  }) : fetch = CueFetch(loader: loader, position: position);
+    this.better,
+    this.onShown,
+  }) : fetch = CueFetch(loader: loader, position: position) {
+    better?.addListener(_reopen);
+  }
 
   final CueFetch fetch;
   final SettingsDto settings;
   final void Function(SubtitleDto track)? onStuck;
+  final ValueListenable<Map<String, List<CueDto>>>? better;
+  final void Function(SubtitleDto track, List<CueDto> lines)? onShown;
 
   final ValueNotifier<List<CueDto>> cues = ValueNotifier(const []);
   final ValueNotifier<TranslationStatus> status = ValueNotifier(
     TranslationStatus.none,
   );
-  final ValueNotifier<bool> showingOriginal = ValueNotifier(false);
+  final ValueNotifier<bool> showingOriginal = ValueNotifier(false),
+      waiting = ValueNotifier(false);
   final ValueNotifier<String?> notice = ValueNotifier(null);
-  final ValueNotifier<bool> waiting = ValueNotifier(false);
+  final SlowSign slow = SlowSign();
 
-  List<CueDto> _original = const [];
-  List<CueDto> _translated = const [];
+  List<CueDto> _original = const [], _translated = const [];
   SubtitleDto? _track;
   List<HeaderDto> _headers = const [];
   int _request = 0;
-  bool _closed = false;
+  bool _closed = false, _translates = true;
   Timer? _growing;
   final SubtitleRetry _retry = SubtitleRetry();
 
   bool get canToggleOriginal => status.value == TranslationStatus.translated;
 
-  bool get canTranslate {
-    final track = _track;
-    return track != null &&
-        status.value == TranslationStatus.none &&
-        _wantsTranslation(track);
-  }
+  bool get canTranslate =>
+      status.value == TranslationStatus.none &&
+      wantsTranslation(_track, settings);
 
-  void newEpisode() {
-    notice.value = null;
-  }
-
+  void newEpisode() => notice.value = null;
   void clear() {
     _growing?.cancel();
-    _growing = null;
-    _retry.reset();
-    waiting.value = false;
+    _arrived();
     _request++;
     _track = null;
-    _original = const [];
-    _translated = const [];
-    cues.value = const [];
+    cues.value = _original = _translated = const [];
     showingOriginal.value = false;
     status.value = TranslationStatus.none;
+  }
+
+  void _arrived() {
+    _retry.reset();
+    slow.stop();
+    waiting.value = false;
   }
 
   bool _isCurrent(int request) => request == _request && !_closed;
@@ -80,7 +83,15 @@ class SubtitleCues {
     clear();
     _track = track;
     _headers = headers;
+    _translates = translate;
+    slow.start();
     await _open(track, _request, translate: translate);
+  }
+
+  void _reopen() {
+    final track = _track;
+    if (track == null || !better!.value.containsKey(track.url)) return;
+    unawaited(load(track, _headers, translate: _translates));
   }
 
   Future<void> _open(
@@ -97,23 +108,19 @@ class SubtitleCues {
         fetchWait(_retry.tries),
         () => _open(track, request, translate: translate),
       );
-      if (_retry.tries == triesBeforeEnglish) onStuck?.call(track);
+      if (_retry.tries >= triesBeforeEnglish) onStuck?.call(track);
       return;
     }
-    waiting.value = false;
-    _retry.reset();
+    _arrived();
     _original = found;
     _publish();
-    if (growing) {
-      _growing = Timer.periodic(growingEvery, (_) => _grow(request));
-    }
+    onShown?.call(track, found);
+    if (growing) _growing = Timer.periodic(growingEvery, (_) => _grow(request));
     if (translate) await _translate(request);
   }
 
-  Future<void> translateNow() async {
-    if (!canTranslate) return;
-    await _translate(_request);
-  }
+  Future<void> translateNow() async =>
+      canTranslate ? await _translate(_request) : null;
 
   Future<void> _grow(int request) async {
     final track = _track;
@@ -131,8 +138,10 @@ class SubtitleCues {
 
   Future<void> _translate(int request) async {
     final track = _track;
-    if (track == null || !_wantsTranslation(track)) return;
+    if (track == null || !wantsTranslation(track, settings)) return;
     status.value = TranslationStatus.working;
+    await _translateNearby(track, request);
+    if (!_isCurrent(request)) return;
     final plan = await fetch.translated(track, _headers, _original);
     if (!_isCurrent(request)) return;
     _settle(plan);
@@ -143,9 +152,12 @@ class SubtitleCues {
     );
   }
 
-  bool _wantsTranslation(SubtitleDto track) {
-    return translationIsOn(settings.translation) &&
-        track.language != trackLanguageOf(settings.translation);
+  Future<void> _translateNearby(SubtitleDto track, int request) async {
+    final mixed = await fetch.nearby(track, _headers, _original);
+    if (mixed == null || !_isCurrent(request)) return;
+    _translated = mixed;
+    status.value = TranslationStatus.translated;
+    _publish();
   }
 
   void _settle(CuePlanDto plan) {
@@ -158,11 +170,10 @@ class SubtitleCues {
     status.value = plan.failed
         ? TranslationStatus.failed
         : TranslationStatus.none;
-    if (plan.failed && notice.value == null) {
-      notice.value = translationFailedNotice(
-        retryAtSecs: plan.retryAtSecs?.toInt(),
-      );
-    }
+    if (!plan.failed) return;
+    notice.value ??= translationFailedNotice(
+      retryAtSecs: plan.retryAtSecs?.toInt(),
+    );
   }
 
   void toggleOriginal() {
@@ -172,18 +183,18 @@ class SubtitleCues {
   }
 
   void _publish() {
-    final translated = status.value == TranslationStatus.translated;
-    cues.value = translated && !showingOriginal.value ? _translated : _original;
+    final shown = canToggleOriginal && !showingOriginal.value;
+    cues.value = shown ? _translated : _original;
   }
 
   void dispose() {
     _closed = true;
     _growing?.cancel();
     _retry.reset();
-    waiting.dispose();
-    cues.dispose();
-    status.dispose();
-    showingOriginal.dispose();
-    notice.dispose();
+    better?.removeListener(_reopen);
+    slow.dispose();
+    for (final one in [waiting, cues, status, showingOriginal, notice]) {
+      one.dispose();
+    }
   }
 }

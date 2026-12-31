@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
-import '../../widgets/sheet_scroll.dart';
 import 'server_choice.dart';
 import 'torrent_offer.dart';
 import 'server_options.dart';
@@ -12,14 +11,6 @@ import 'watch_controller.dart';
 void announceSwitch(BuildContext context) =>
     ShadToaster.of(context)
         .show(const ShadToast(description: Text('Diputar dari sumber lain.')));
-
-String? currentAudioLabel(WatchController controller) {
-  final loaded = controller.loaded;
-  if (loaded == null) return null;
-  final servers = loaded.playback.servers;
-  final index = servers.indexWhere((server) => server.id == loaded.serverId);
-  return index < 0 ? null : serverLabel(servers, index);
-}
 
 CurrentSource? _currentOf(
   WatchController controller, {
@@ -111,11 +102,13 @@ Widget serverPage(
   required Map<String, String> sourceNames,
   required Map<String, String> sourceSummaries,
   required ValueChanged<ServerChoice> onChoice,
+  Future<TorrentChoices>? torrents,
 }) {
   final loaded = controller.loaded;
   if (loaded == null) return const SizedBox.shrink();
   final servers = loaded.playback.servers;
-  return SheetScroll(
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -126,7 +119,6 @@ Widget serverPage(
             style: ShadTheme.of(context).textTheme.muted.copyWith(fontSize: 12),
           ),
         ),
-        const SizedBox(height: Spacing.sm),
         ServerOptions(
           servers: servers,
           current: loaded.serverId,
@@ -141,6 +133,7 @@ Widget serverPage(
             sourceNames: sourceNames,
             sourceSummaries: sourceSummaries,
           ),
+          torrents: torrents,
           onChoice: onChoice,
         ),
       ],
