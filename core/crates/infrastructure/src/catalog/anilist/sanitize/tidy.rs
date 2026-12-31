@@ -44,8 +44,8 @@ pub fn collapse_breaks(text: &str) -> String {
     let mut rest = text;
     while !rest.is_empty() {
         let (count, consumed) = break_run(rest);
-        if count >= 3 {
-            result.push_str("<br><br>");
+        if count > 0 {
+            result.push_str(&BREAK.repeat(count.min(2)));
             rest = &rest[consumed..];
         } else if let Some(character) = rest.chars().next() {
             result.push(character);

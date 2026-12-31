@@ -6,7 +6,9 @@ fragment S on Media {
   type
   title { romaji english native }
   synonyms
-  coverImage { large }
+  coverImage { large extraLarge }
+  bannerImage
+  synopsis: description(asHtml: false)
   format
   status
   seasonYear
@@ -33,7 +35,11 @@ query ($id: Int) {
     favourites
     siteUrl
     media(sort: START_DATE_DESC, perPage: 50) {
-      edges { characterRole node { ...S } }
+      edges {
+        characterRole
+        voiceActorRoles(language: JAPANESE) { roleNotes voiceActor { id name { full } image { large } languageV2 } }
+        node { ...S }
+      }
     }
   }
 }";
@@ -57,7 +63,7 @@ query ($id: Int) {
     favourites
     siteUrl
     characterMedia(sort: START_DATE_DESC, perPage: 50) {
-      edges { characterRole node { ...S } characters { name { full } } }
+      edges { characterRole node { ...S } characters { id name { full } image { large } } }
     }
     staffMedia(sort: START_DATE_DESC, perPage: 50) {
       edges { staffRole node { ...S } }
@@ -99,6 +105,8 @@ mod tests {
         assert!(document.contains("characterRole"));
         assert!(document.contains("dateOfBirth { year month day }"));
         assert!(document.contains("alternative"));
+        assert!(document.contains("voiceActorRoles(language: JAPANESE)"));
+        assert!(document.contains("bannerImage"));
         assert!(document.contains("fragment S on Media"));
         assert!(!document.contains("Staff("));
     }
@@ -120,7 +128,7 @@ mod tests {
         let document = profile_query(ProfileKind::Staff);
         assert!(document.contains("Staff(id: $id)"));
         assert!(document.contains("characterMedia("));
-        assert!(document.contains("characters { name { full } }"));
+        assert!(document.contains("characters { id name { full } image { large } }"));
         assert!(document.contains("staffMedia("));
         assert!(document.contains("primaryOccupations"));
         assert!(document.contains("yearsActive"));

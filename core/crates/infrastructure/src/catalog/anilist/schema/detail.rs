@@ -3,6 +3,7 @@ use serde::Deserialize;
 use super::credits::{
     RawCharacterEdge, RawEdges, RawRecommendations, RawRelationEdge, RawStaffEdge,
 };
+use super::standing::{RawRanking, RawTag};
 use super::summary::{RawDate, RawSummary};
 
 #[derive(Debug, Deserialize)]
@@ -53,8 +54,12 @@ pub struct RawDetail {
     #[serde(flatten)]
     pub summary: RawSummary,
     pub id_mal: Option<u64>,
-    pub banner_image: Option<String>,
     pub description: Option<String>,
+    pub rankings: Option<Vec<RawRanking>>,
+    pub popularity: Option<u32>,
+    pub favourites: Option<u32>,
+    pub tags: Option<Vec<RawTag>>,
+    pub volumes: Option<u32>,
     pub duration: Option<u32>,
     pub season: Option<String>,
     pub source: Option<String>,
@@ -81,7 +86,7 @@ mod tests {
             "nextAiringEpisode":{"episode":3,"airingAt":1700000000},"trailer":{"id":"abc","site":"youtube","thumbnail":null}}"#;
         let raw: RawDetail = serde_json::from_str(json).unwrap();
         assert_eq!(raw.summary.id.get(), 5);
-        assert_eq!(raw.banner_image.as_deref(), Some("b"));
+        assert_eq!(raw.summary.banner_image.as_deref(), Some("b"));
         assert_eq!(raw.duration, Some(24));
         assert_eq!(
             raw.next_airing_episode.map(|airing| airing.episode),

@@ -20,10 +20,11 @@ pub fn is_visible(raw: &RawSummary) -> bool {
 }
 
 pub fn visible_summaries(raw: Vec<RawSummary>) -> Vec<MediaSummary> {
-    raw.into_iter()
-        .filter(is_visible)
-        .map(map_summary)
-        .collect()
+    raw.into_iter().filter_map(visible_summary).collect()
+}
+
+pub fn visible_summary(raw: RawSummary) -> Option<MediaSummary> {
+    is_visible(&raw).then(|| map_summary(raw))
 }
 
 pub fn map_summary(raw: RawSummary) -> MediaSummary {
@@ -61,6 +62,7 @@ pub fn map_summary(raw: RawSummary) -> MediaSummary {
         cover_url: raw
             .cover_image
             .and_then(|image| image.large.or(image.extra_large)),
+        banner_url: raw.banner_image,
         synopsis: raw
             .synopsis
             .as_deref()
@@ -114,12 +116,13 @@ mod tests {
     fn manga_counts_chapters_and_keeps_both_cover_sizes() {
         let summary = map_summary(raw(
             r#"{"id":2,"type":"MANGA","title":{"romaji":"Berserk"},"episodes":9,"chapters":364,
-            "coverImage":{"large":"l","extraLarge":"xl"},"startDate":{"year":1989}}"#,
+            "coverImage":{"large":"l","extraLarge":"xl"},"bannerImage":"wide","startDate":{"year":1989}}"#,
         ));
         assert_eq!(summary.kind, MediaKind::Manga);
         assert_eq!(summary.unit_count, Some(364));
         assert_eq!(summary.cover_url.as_deref(), Some("l"));
         assert_eq!(summary.cover_hd_url.as_deref(), Some("xl"));
+        assert_eq!(summary.banner_url.as_deref(), Some("wide"));
         assert_eq!(summary.year, Some(1989));
     }
 
@@ -154,6 +157,7 @@ mod tests {
         let summary = map_summary(raw(r#"{"id":5,"type":"ANIME","title":{"romaji":"X"}}"#));
         assert_eq!(summary.synopsis, None);
         assert_eq!(summary.cover_hd_url, None);
+        assert_eq!(summary.banner_url, None);
     }
 
     #[test]
