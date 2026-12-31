@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/routes.dart';
-import 'package:kolektaku/widgets/media_card.dart';
 import 'package:kolektaku/features/reader/read_request.dart';
 import 'package:kolektaku/features/watch/watch_request.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
@@ -50,42 +49,20 @@ void main() {
     expect((visit.extra! as ReadRequest).chapter, 7);
   });
 
-  testWidgets('history is a list with the watch time beside the episode', (
+  testWidgets('a long history is reached by scrolling the page', (
     tester,
   ) async {
     await open(
       tester,
-      history: [progress(1, title: 'Satu')],
-      favorites: [favorite(2, title: 'Dua')],
-    );
-    expect(find.byType(MediaCard), findsOneWidget);
-    final episode = tester.getCenter(find.text('Anime · Episode 2'));
-    final time = tester.getCenter(find.text('10:00 / 20:00'));
-    expect((episode.dy - time.dy).abs(), lessThan(2));
-    expect(time.dx, greaterThan(episode.dx));
-  });
-
-  testWidgets('a long history scrolls inside its own box', (tester) async {
-    await open(
-      tester,
       history: [for (var i = 1; i <= 30; i++) progress(i, title: 'Judul $i')],
     );
-    final box = find.byKey(const Key('history-list'));
-    expect(box, findsOneWidget);
-    expect(tester.getSize(box).height, lessThan(7 * 80));
+    await openWhole(tester);
     expect(find.text('Judul 30'), findsNothing);
     await tester.scrollUntilVisible(
       find.text('Judul 30'),
       300,
-      scrollable: find.descendant(of: box, matching: find.byType(Scrollable)),
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Judul 30'), findsOneWidget);
-  });
-
-  testWidgets('the settings button moves to the settings tab', (tester) async {
-    final harness = await open(tester);
-    await tester.tap(find.byKey(const Key('open-settings')));
-    await tester.pumpAndSettle();
-    expect(harness.visits.single.path, Routes.settings);
   });
 }

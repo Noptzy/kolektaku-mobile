@@ -41,10 +41,17 @@ FavoriteDto favorite(
 }
 
 Future<void> pickKind(WidgetTester tester, String kind) async {
-  final chip = find.byKey(Key('kind-$kind'));
-  await tester.ensureVisible(chip);
-  await tester.pumpAndSettle();
-  await tester.tap(chip);
+  for (final key in ['open-filters', 'kind-$kind', 'filter-apply']) {
+    final target = find.byKey(Key(key));
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+}
+
+Future<void> openWhole(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel('Lihat semua Riwayat'));
   await tester.pumpAndSettle();
 }
 

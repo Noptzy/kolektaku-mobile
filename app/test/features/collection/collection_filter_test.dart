@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/title_kind.dart';
 import 'package:kolektaku/features/collection/collection_filter.dart';
 import 'package:kolektaku/features/collection/collection_screen.dart';
-import 'package:kolektaku/features/films/film_progress.dart';
+import 'package:kolektaku/features/collection/history_tile.dart';
 import 'package:kolektaku/src/rust/dto/library.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 
@@ -74,17 +74,13 @@ void main() {
   test('a choice survives a change of kind and can be cleared', () {
     final filter = const CollectionFilter()
         .withChoice({'state': 'finished'})
-        .withKind(TitleKind.manga);
+        .withChoice({'kind': 'manga'});
     expect(filter.kind, TitleKind.manga);
-    expect(filter.active.single.$1, 'Selesai');
-    final cleared = filter.withChoice(filter.active.single.$2);
-    expect(cleared.active, isEmpty);
+    expect([for (final one in filter.active) one.$1], ['Komik', 'Selesai']);
+    final cleared = filter.withChoice(filter.active.last.$2);
+    expect(cleared.active.single.$1, 'Komik');
     expect(cleared.kind, TitleKind.manga);
-  });
-
-  test('a film is told apart from an anime', () {
-    expect(kindOfProgress(progress(1)), TitleKind.anime);
-    expect(kindOfProgress(filmAsProgress(watchedFilm(dune))), TitleKind.film);
+    expect(cleared.withChoice(cleared.active.single.$2).kind, isNull);
   });
 
   testWidgets('films stand between the other titles, newest first', (
@@ -97,8 +93,8 @@ void main() {
     ];
     harness.films.watched = [watchedFilm(dune, updated: 9)];
     await harness.pump(tester, const CollectionScreen());
-    final rows = find.byKey(const Key('history-time'));
-    expect(rows, findsNWidgets(3));
+    await openWhole(tester);
+    expect(find.byType(HistoryTile), findsNWidgets(3));
     double top(String title) => tester.getTopLeft(find.text(title).last).dy;
     expect(top('Judul tersimpan'), lessThan(top('Anime Lama')));
     expect(top('Anime Lama'), lessThan(top('Novel Kuno')));
@@ -118,7 +114,10 @@ void main() {
     await _filter(tester, 'Selesai');
     expect(find.text('Sudah'), findsOneWidget);
     expect(find.text('Belum'), findsNothing);
+    await openWhole(tester);
     expect(find.byKey(const Key('clear-history')), findsNothing);
+    await tester.tap(find.byKey(const Key('close-history')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('active-Selesai')));
     await tester.pumpAndSettle();
     expect(find.text('Belum'), findsOneWidget);
@@ -134,7 +133,7 @@ void main() {
     harness.library.historyResult = [progress(1, title: 'Anime')];
     harness.films.watched = [watchedFilm(dune)];
     await harness.pump(tester, const CollectionScreen());
-    await tester.ensureVisible(find.byKey(const Key('clear-history')));
+    await openWhole(tester);
     await tester.tap(find.byKey(const Key('clear-history')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('confirm-ok')));

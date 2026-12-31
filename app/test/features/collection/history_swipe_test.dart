@@ -24,6 +24,7 @@ Future<({FakeHaptics haptics, List<String> removed})> _show(
           overrides: [hapticsProvider.overrideWithValue(haptics)],
           child: HistorySwipe(
             id: 'a',
+            corners: BorderRadius.zero,
             onRemoved: () => removed.add('a'),
             child: const SizedBox(height: 66, child: Text('riwayat')),
           ),

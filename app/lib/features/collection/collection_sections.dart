@@ -1,166 +1,99 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
-import '../../core/title_kind.dart';
+import '../../core/theme/screen_room.dart';
 import '../../src/rust/dto/cards.dart';
 import '../../src/rust/dto/library.dart';
 import '../../widgets/media_grid.dart';
 import '../../widgets/media_rail.dart';
-import '../../widgets/skeleton.dart';
-import '../home/resume_card.dart';
-import 'collection_logic.dart';
-import 'history_panel.dart';
+import '../../widgets/shelf.dart';
 import '../offline/offline_titles.dart';
+import 'collection_logic.dart';
 
 class SectionTitle extends StatelessWidget {
-  const SectionTitle({super.key, required this.text, this.trailing});
+  const SectionTitle({super.key, required this.text, this.tools = const []});
 
   final String text;
-  final Widget? trailing;
+  final List<Widget> tools;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.screenGutter,
-        Spacing.xl,
-        Spacing.screenGutter,
-        Spacing.md,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: ShadTheme.of(context).textTheme.sectionTitle,
-            ),
-          ),
-          ?trailing,
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding:
+        ScreenRoom.of(context).sides +
+        const EdgeInsets.only(bottom: Spacing.md),
+    child: ShelfHead(title: text, tools: tools),
+  );
 }
 
 class EmptyNote extends StatelessWidget {
-  const EmptyNote({super.key, required this.text, this.inset = true});
+  const EmptyNote({super.key, required this.text});
 
   final String text;
-  final bool inset;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: ScreenRoom.of(context).sides,
+    child: Text(text, style: ShadTheme.of(context).textTheme.muted),
+  );
+}
+
+class SavedGrid extends StatelessWidget {
+  const SavedGrid({
+    super.key,
+    required this.items,
+    required this.onOpen,
+    required this.onHold,
+    this.needsNetwork,
+  });
+
+  final List<FavoriteDto> items;
+  final ValueChanged<FavoriteDto> onOpen;
+  final ValueChanged<FavoriteDto> onHold;
+  final bool Function(FavoriteDto item)? needsNetwork;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: inset ? Spacing.screenGutter : 0,
-      ),
-      child: Text(text, style: ShadTheme.of(context).textTheme.muted),
-    );
-  }
-}
-
-class SectionLoading extends StatelessWidget {
-  const SectionLoading({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: Spacing.screenGutter),
-      child: Skeleton(height: 96, radius: Radii.card),
-    );
-  }
-}
-
-List<Widget> continueSection(
-  TitleKind? kind,
-  List<ProgressDto> items,
-  ValueChanged<ProgressDto> onOpen, {
-  bool Function(ProgressDto item)? needsNetwork,
-}) {
-  if (items.isEmpty) return const [];
-  final cards = [for (final item in items) resumeCard(item)];
-  return [
-    SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.only(top: Spacing.xl),
-        child: MediaRail(
-          title: waitingTitle(kind),
+    final cards = [for (final item in items) favoriteCard(item)];
+    FavoriteDto itemOf(MediaCardDto card) =>
+        items[cards.indexWhere((one) => identical(one, card))];
+    bool away(MediaCardDto card) => needsNetwork?.call(itemOf(card)) ?? false;
+    return SliverMainAxisGroup(
+      slivers: [
+        const SliverToBoxAdapter(child: SectionTitle(text: 'Disimpan')),
+        MediaGridSliver(
           cards: cards,
-          progressOf: (card) => resumeFraction(items[cards.indexOf(card)]),
-          dimmedOf: needsNetwork == null
-              ? null
-              : (card) => needsNetwork(items[cards.indexOf(card)]),
-          dimmedTag: needsInternet,
-          onTap: (card) => onOpen(items[cards.indexOf(card)]),
+          dimmedOf: away,
+          tagOf: (card) => away(card) ? needsInternet : null,
+          onTap: (card) => onOpen(itemOf(card)),
+          onHold: (card) => onHold(itemOf(card)),
         ),
-      ),
-    ),
-  ];
-}
-
-List<Widget> favoritesSection(
-  TitleKind? kind,
-  List<FavoriteDto> items,
-  ValueChanged<FavoriteDto> onOpen,
-  ValueChanged<FavoriteDto> onRemove, {
-  bool Function(FavoriteDto item)? needsNetwork,
-}) {
-  final cards = [for (final item in items) favoriteCard(item)];
-  FavoriteDto itemOf(MediaCardDto card) => items[cards.indexOf(card)];
-  bool away(MediaCardDto card) => needsNetwork?.call(itemOf(card)) ?? false;
-  String? tagOf(MediaCardDto card) {
-    if (away(card)) return needsInternet;
-    return kind == null ? titleKindLabel(titleKindOf(itemOf(card).kind)) : null;
+      ],
+    );
   }
-
-  return [
-    const SliverToBoxAdapter(child: SectionTitle(text: 'Favorit')),
-    if (items.isEmpty)
-      SliverToBoxAdapter(child: EmptyNote(text: emptyFavorites(kind)))
-    else
-      MediaGridSliver(
-        cards: cards,
-        dimmedOf: away,
-        tagOf: tagOf,
-        onTap: (card) => onOpen(itemOf(card)),
-        onRemove: (card) => onRemove(itemOf(card)),
-      ),
-  ];
 }
 
-List<Widget> historySection(
-  TitleKind? kind,
-  List<ProgressDto> items,
-  ValueChanged<ProgressDto> onOpen,
-  ValueChanged<ProgressDto> onRemove,
-  VoidCallback onClear, {
-  bool filtered = false,
-}) {
-  return [
-    SliverToBoxAdapter(
-      child: SectionTitle(
-        text: 'Riwayat',
-        trailing: items.isEmpty || filtered
-            ? null
-            : ShadButton.link(
-                key: const Key('clear-history'),
-                onPressed: onClear,
-                size: ShadButtonSize.sm,
-                child: const Text('Hapus semua'),
-              ),
-      ),
-    ),
-    SliverToBoxAdapter(
-      child: items.isEmpty
-          ? EmptyNote(text: emptyHistory(kind, filtered: filtered))
-          : HistoryPanel(
-              kind: kind,
-              items: items,
-              onOpen: onOpen,
-              onRemove: onRemove,
-            ),
-    ),
-  ];
+class DownloadedRail extends StatelessWidget {
+  const DownloadedRail({
+    super.key,
+    required this.shelves,
+    required this.onOpen,
+    required this.onAll,
+  });
+
+  final List<OfflineShelf> shelves;
+  final ValueChanged<OfflineShelf> onOpen;
+  final VoidCallback onAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = [for (final shelf in shelves) downloadedCard(shelf)];
+    return MediaRail(
+      title: 'Unduhan',
+      cards: cards,
+      onAll: onAll,
+      onTap: (card) =>
+          onOpen(shelves[cards.indexWhere((one) => identical(one, card))]),
+    );
+  }
 }
