@@ -17,8 +17,14 @@ class StreamRecovery {
   bool _watched = false;
   bool _running = false;
   bool _closed = false;
+  String? _missed;
 
-  void startFrom(Duration position) => _from = position;
+  bool get busy => _running;
+
+  void startFrom(Duration position) {
+    _from = position;
+    _missed = null;
+  }
 
   void forgive() => _tries = 0;
 
@@ -34,6 +40,7 @@ class StreamRecovery {
     String reason, {
     required void Function(String problem) onGiveUp,
   }) async {
+    if (_running) _missed = reason;
     if (_running || _closed) return;
     _running = true;
     final problem = await _tryAgain(reason);
@@ -53,8 +60,11 @@ class StreamRecovery {
       if (wait > Duration.zero) await Future<void>.delayed(wait);
       if (_closed) return null;
       try {
+        _missed = null;
         await reopen();
-        return null;
+        final missed = _missed;
+        if (missed == null) return null;
+        problem = missed;
       } on BridgeError catch (error) {
         problem = error.toString();
         if (error.kind == BridgeErrorKind.notFound) return problem;

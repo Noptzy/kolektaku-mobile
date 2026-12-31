@@ -11,11 +11,13 @@ class SubtitleOffer {
   final ValueNotifier<List<SubtitleDto>> tracks = ValueNotifier(const []);
   List<SubtitleDto> _own = const [];
   List<SubtitleDto> _live = const [];
+  List<SubtitleDto> _spare = const [];
   SubtitleDto? _choice;
   bool _decided = false;
 
   void useOwn(List<SubtitleDto> found) {
     _own = found;
+    _spare = const [];
     _merge();
   }
 
@@ -24,7 +26,20 @@ class SubtitleOffer {
     _merge();
   }
 
-  void _merge() => tracks.value = [..._own, ..._live];
+  void useSpare(List<SubtitleDto> found) {
+    _spare = found;
+    _merge();
+  }
+
+  void _merge() {
+    final known = [..._own, ..._live];
+    final spoken = {for (final track in known) track.language};
+    tracks.value = [
+      ...known,
+      for (final track in _spare)
+        if (!spoken.contains(track.language)) track,
+    ];
+  }
 
   void decide(SubtitleDto? choice) {
     _decided = true;

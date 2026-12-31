@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../src/rust/dto/settings.dart';
 import '../../settings/settings_labels.dart';
 import 'player_menus.dart';
@@ -10,6 +11,8 @@ import 'subtitle_logic.dart';
 import 'subtitle_look_page.dart';
 import 'subtitle_shift_page.dart';
 import 'translation_logic.dart';
+
+const _lateNote = 'masih dimuat';
 
 List<SettingChoice> subtitleChoices(
   PlayerSession session,
@@ -21,7 +24,7 @@ List<SettingChoice> subtitleChoices(
   return [
     (
       id: 'subtitle',
-      icon: LucideIcons.captions,
+      icon: AppIcons.subtitle,
       label: 'Subtitle',
       title: 'Subtitle',
       value: _subtitleValue(session),
@@ -64,8 +67,18 @@ String _subtitleValue(PlayerSession session) {
   final current = session.extras.subtitle.value;
   if (current == null) return 'Mati';
   final title = _translationLabel(session) ?? subtitleTitle(current);
-  final waiting = session.extras.subtitleCues.waiting.value;
-  return waiting ? '$title · masih dicoba' : title;
+  return _isLate(session) ? '$title · $_lateNote' : title;
+}
+
+bool _isLate(PlayerSession session) {
+  final cues = session.extras.subtitleCues;
+  return cues.waiting.value || cues.slow.value;
+}
+
+String? _currentLabel(PlayerSession session) {
+  final current = session.extras.subtitle.value;
+  if (current == null || !_isLate(session)) return _translationLabel(session);
+  return '${subtitleTitle(current)} · $_lateNote';
 }
 
 Widget? _translationButton(
@@ -101,7 +114,7 @@ Widget _subtitlePage(
   return subtitleOptions(
     tracks: session.extras.available,
     current: session.extras.subtitle.value,
-    currentLabel: _translationLabel(session),
+    currentLabel: _currentLabel(session),
     originalToggle: _translationButton(session, onInteract, close),
     onPicked: (track) {
       session.extras.pickSubtitle(track);
