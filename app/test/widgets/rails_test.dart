@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/dev/gallery/sample_media.dart';
 import 'package:kolektaku/src/rust/dto/cards.dart';
-import 'package:kolektaku/widgets/genre_card.dart';
 import 'package:kolektaku/widgets/media_card.dart';
 import 'package:kolektaku/widgets/media_rail.dart';
 import 'package:kolektaku/widgets/rank_number.dart';
@@ -148,22 +147,6 @@ void main() {
 
     test('a two digit rank takes more room', () {
       expect(RankNumber.widthFor(10), greaterThan(RankNumber.widthFor(9)));
-    });
-  });
-
-  group('GenreCard', () {
-    testWidgets('shows the label and reports taps', (tester) async {
-      var taps = 0;
-      await pumpAtSize(
-        tester,
-        SizedBox(
-          width: 170,
-          child: GenreCard(label: 'Aksi', onTap: () => taps++),
-        ),
-      );
-      expect(find.text('Aksi'), findsOneWidget);
-      await tester.tap(find.byType(GenreCard));
-      expect(taps, 1);
     });
   });
 }

@@ -3,10 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/dev/gallery/sample_media.dart';
 import 'package:kolektaku/widgets/media_card.dart';
+import 'package:kolektaku/widgets/media_card_height.dart';
 import 'package:kolektaku/widgets/media_meta.dart';
 import 'package:kolektaku/widgets/poster.dart';
 import 'package:kolektaku/widgets/score_badge.dart';
-import 'package:kolektaku/widgets/score_meta.dart';
 import 'package:kolektaku/widgets/tag_badge.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -24,12 +24,15 @@ Future<void> show(WidgetTester tester, Widget card) {
 
 void main() {
   group('mediaMeta', () {
-    test('joins year and unit count', () {
-      expect(mediaMeta(sampleCard(1)), '2016 · 12 eps');
+    test('joins year and format, the two facts the design shows', () {
+      expect(mediaMeta(sampleCard(1)), '2016 · TV');
     });
 
     test('uses the given unit label', () {
-      expect(mediaMeta(sampleCard(1), unitLabel: 'ch'), '2016 · 12 ch');
+      expect(
+        mediaMeta(sampleCard(1, format: null), unitLabel: 'ch'),
+        '2016 · 12 ch',
+      );
     });
 
     test('counts chapters for comics and episodes for everything else', () {
@@ -40,13 +43,19 @@ void main() {
       expect(unitLabelOf(sampleCard(1, format: null)), 'eps');
     });
 
-    test('a comic card names its chapters without being told to', () {
-      expect(mediaMeta(sampleCard(1, format: 'MANGA')), '2016 · 12 chapter');
+    test('a comic card without a year still names its chapters', () {
+      expect(
+        mediaMeta(sampleCard(1, format: 'MANGA', year: null)),
+        'Komik · 12 chapter',
+      );
     });
 
     test('skips what is unknown', () {
-      expect(mediaMeta(sampleCard(1, units: null)), '2016');
-      expect(mediaMeta(sampleCard(1, year: null, units: null)), '');
+      expect(mediaMeta(sampleCard(1, format: null, units: null)), '2016');
+      expect(
+        mediaMeta(sampleCard(1, year: null, format: null, units: null)),
+        '',
+      );
     });
   });
 
@@ -62,10 +71,8 @@ void main() {
       await show(tester, MediaCard(card: sampleCard(7, title: 'Judul')));
       expect(find.text('Judul'), findsOneWidget);
       expect(find.text('8.6'), findsOneWidget);
-      expect(find.text(' · 12 eps'), findsOneWidget);
-      expect(find.textContaining('2016'), findsNothing);
-      expect(find.byType(ScoreBadge), findsNothing);
-      expect(find.byType(ScoreMeta), findsOneWidget);
+      expect(find.text('2016 · TV'), findsOneWidget);
+      expect(find.byType(ScoreBadge), findsOneWidget);
       expect(find.text('Baru'), findsNothing);
       expect(find.text('Data terbatas'), findsNothing);
       expect(find.byType(ShadProgress), findsNothing);
@@ -93,19 +100,33 @@ void main() {
         tester,
         MediaCard(card: sampleCard(7, title: 'Judul', score: null)),
       );
-      expect(find.text('2016 · 12 eps'), findsOneWidget);
-      expect(find.byType(ScoreMeta), findsNothing);
+      expect(find.text('2016 · TV'), findsOneWidget);
+      expect(find.byType(ScoreBadge), findsNothing);
     });
 
-    testWidgets('the poster carries no score badge any more', (tester) async {
+    testWidgets('the score sits in the lower left corner of the poster', (
+      tester,
+    ) async {
       await show(tester, MediaCard(card: sampleCard(7)));
-      expect(
-        find.descendant(
-          of: find.byType(Poster),
-          matching: find.byType(ScoreBadge),
+      final poster = tester.getRect(find.byType(Poster));
+      final badge = tester.getRect(find.byType(ScoreBadge));
+      expect(badge.left - poster.left, 7);
+      expect(poster.bottom - badge.bottom, 7);
+      expect(badge.height, 22);
+    });
+
+    testWidgets('a card measures what the grid reserves for it', (
+      tester,
+    ) async {
+      await pumpAtSize(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: 126, child: MediaCard(card: sampleCard(7))),
         ),
-        findsNothing,
       );
+      expect(tester.getSize(find.byType(MediaCard)).height, 251);
+      expect(mediaCardHeight(126, TextScaler.noScaling), 251);
     });
 
     testWidgets('a fresh label becomes a chip with a dot, not the Baru badge', (
@@ -143,7 +164,7 @@ void main() {
         ),
       );
       final node = tester.getSemantics(find.byType(MediaCard));
-      expect(node.label, 'Judul\nSkor 8.6, 12 eps');
+      expect(node.label, 'Skor 8.6\nJudul\n2016 · TV');
       expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
     });
