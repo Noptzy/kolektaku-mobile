@@ -24,11 +24,13 @@ AppearanceDto appearance(
   String? role,
   String? credit,
   List<String> characters = const [],
+  List<VoicedCharacterDto> voiced = const [],
 }) {
   return AppearanceDto(
     media: summary(id: id, year: year, title: 'Judul $id', format: 'TV'),
     role: role,
     characters: characters,
+    voiced: voiced,
     credit: credit,
   );
 }

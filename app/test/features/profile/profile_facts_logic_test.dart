@@ -45,13 +45,6 @@ void main() {
     });
   });
 
-  test('big counts get thousands separators and text is untouched', () {
-    expect(groupThousands('4021'), '4.021');
-    expect(groupThousands('1234567'), '1.234.567');
-    expect(groupThousands('12'), '12');
-    expect(groupThousands('banyak'), 'banyak');
-  });
-
   group('factValue', () {
     test('gender, language and studio kind are translated', () {
       expect(factValue(fact(FactKindDto.gender, 'Female')), 'Perempuan');
@@ -81,11 +74,11 @@ void main() {
       );
       expect(factValue(fact(FactKindDto.died, '2020')), '2020');
       expect(factValue(fact(FactKindDto.yearsActive, '2001-')), 'Sejak 2001');
-      expect(factValue(fact(FactKindDto.favourites, '4021')), '4.021');
+      expect(factValue(fact(FactKindDto.favourites, '4021')), '4 rb orang');
     });
 
     test('plain facts are shown as they are', () {
-      expect(factValue(fact(FactKindDto.age, '14-15')), '14-15');
+      expect(factValue(fact(FactKindDto.age, '14-15')), '14-15 tahun');
       expect(factValue(fact(FactKindDto.bloodType, 'AB')), 'AB');
       expect(factValue(fact(FactKindDto.homeTown, 'Tokyo')), 'Tokyo');
       expect(factValue(fact(FactKindDto.nicknames, 'Nezu-chan')), 'Nezu-chan');
@@ -108,12 +101,6 @@ void main() {
           name: 'N',
           subtitle: subtitle,
         );
-
-    test('each kind has its own page title', () {
-      expect(profileTitle(ProfileKindDto.character), 'Karakter');
-      expect(profileTitle(ProfileKindDto.staff), 'Staf');
-      expect(profileTitle(ProfileKindDto.studio), 'Studio');
-    });
 
     test('staff subtitles translate each occupation', () {
       expect(

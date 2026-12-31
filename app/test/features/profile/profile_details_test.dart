@@ -67,20 +67,20 @@ void main() {
       ),
     );
     for (final text in [
-      'Profesi',
+      'Pekerjaan',
       'Pengisi suara, Penyanyi',
       'Lahir',
       '12 Juni 1980',
-      'Usia',
-      '46',
+      'Umur',
+      '46 tahun',
       'Jenis kelamin',
       'Perempuan',
       'Asal',
       'Tokyo',
       'Aktif',
       'Sejak 2001',
-      'Favorit',
-      '4.021',
+      'Disukai',
+      '4 rb orang',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
@@ -100,7 +100,7 @@ void main() {
         ],
       ),
     );
-    expect(find.text('Twitter'), findsOneWidget);
+    expect(find.text('X'), findsOneWidget);
     expect(find.text('Instagram'), findsOneWidget);
     expect(find.text('AniList'), findsOneWidget);
     await tester.tap(find.byKey(const Key('link-https://twitter.com/chiwa')));
@@ -121,7 +121,7 @@ void main() {
     );
     expect(find.text('Berbahaya'), findsNothing);
     expect(find.text('Aneh'), findsNothing);
-    expect(find.text('Twitter'), findsOneWidget);
+    expect(find.text('X'), findsOneWidget);
   });
 
   testWidgets('a studio page shows its kind and popularity', (tester) async {
@@ -140,9 +140,8 @@ void main() {
       ),
       kind: ProfileKindDto.studio,
     );
-    expect(find.text('Studio'), findsOneWidget);
     expect(find.text('Studio animasi'), findsOneWidget);
-    expect(find.text('1.234'), findsOneWidget);
+    expect(find.text('1,2 rb orang'), findsOneWidget);
     expect(find.text('AniList'), findsOneWidget);
   });
 
@@ -150,7 +149,7 @@ void main() {
     tester,
   ) async {
     await open(tester, staffProfile());
-    expect(find.text('Profesi'), findsNothing);
+    expect(find.text('Pekerjaan'), findsNothing);
     expect(find.byKey(const Key('fact-age')), findsNothing);
   });
 }

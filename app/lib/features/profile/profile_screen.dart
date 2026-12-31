@@ -1,173 +1,156 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/routes.dart';
-import '../../core/theme/kolektaku_text.dart';
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import '../../src/rust/dto/profile.dart';
 import '../../src/rust/error.dart';
+import '../../widgets/cat_loader.dart';
 import '../../widgets/error_state_view.dart';
-import '../../src/rust/dto/cards.dart';
-import '../../widgets/media_grid.dart';
-import '../../widgets/screen_header.dart';
-import '../../widgets/skeleton.dart';
 import '../../widgets/state_view.dart';
-import '../detail/detail_request.dart';
-import '../../platform/url_opener.dart';
-import 'profile_details.dart';
-import 'profile_header.dart';
-import 'profile_logic.dart';
+import '../detail/page/phone_title_tools.dart';
+import 'known_logic.dart';
+import 'profile_backdrop.dart';
+import 'profile_head.dart';
 import 'profile_providers.dart';
 import 'profile_request.dart';
+import 'works_board.dart';
+import 'works_logic.dart';
 
-class ProfileScreen extends ConsumerWidget {
+const _wideTop = 20.0;
+const _phoneBackInset = 12.0;
+const _stateHeight = 360.0;
+
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key, required this.request});
 
   final ProfileRequest request;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final request = widget.request;
     final profile = ref.watch(profileProvider(request));
     final data = profile.value;
-    final scheme = ShadTheme.of(context).colorScheme;
+    final room = ScreenRoom.of(context);
+    final safe = MediaQuery.paddingOf(context);
+    final art = bestOf(data?.appearances ?? const []).firstOrNull?.bannerUrl;
     return ColoredBox(
-      color: scheme.background,
-      child: SafeArea(
-        child: Column(
-          children: [
-            ScreenHeader(title: profileTitle(request.kind)),
-            Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: ProfileHeader(
-                      name: data?.name ?? request.name,
-                      nativeName: data?.nativeName,
-                      imageUrl: data?.imageUrl ?? request.imageUrl,
-                    ),
+      color: ShadTheme.of(context).colorScheme.background,
+      child: Stack(
+        children: [
+          if (art != null) _followScroll(ProfileArt(url: art)),
+          CustomScrollView(
+            controller: _scroll,
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: safe.top + (room.wide ? _wideTop : phoneVeilHeight),
                   ),
-                  ...profile.when(
-                    loading: () => [const _Loading()],
-                    error: (error, stack) => [
-                      _Failure(
-                        error: error,
-                        onRetry: () => ref.invalidate(profileProvider(request)),
-                      ),
-                    ],
-                    data: (loaded) => _content(context, ref, loaded),
-                  ),
-                  const SliverToBoxAdapter(child: SizedBox(height: Spacing.xl)),
-                ],
+                  child: ProfileHead(request: request, data: data),
+                ),
               ),
+              ...profile.when(
+                loading: () => [_state(const Center(child: CatLoader()))],
+                error: (error, stack) => [_state(_failure(error))],
+                data: _boards,
+              ),
+              SliverToBoxAdapter(
+                child: SizedBox(height: Spacing.xl + safe.bottom),
+              ),
+            ],
+          ),
+          if (room.wide)
+            _followScroll(
+              const GlassBackButton(),
+              left: room.left,
+              top: safe.top + _wideTop,
+            )
+          else ...[
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: ProfileVeil(scroll: _scroll),
+            ),
+            Positioned(
+              left: _phoneBackInset,
+              top: safe.top + _phoneBackInset,
+              child: const GlassBackButton(),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _groupGrid(BuildContext context, List<AppearanceDto> items) {
-    final cards = [for (final item in items) appearanceCard(item)];
-    AppearanceDto itemOf(MediaCardDto card) => items[cards.indexOf(card)];
-    return MediaGridSliver(
-      cards: cards,
-      tagOf: (card) => appearanceTag(itemOf(card)),
-      onTap: (card) => context.push(
-        Routes.detail,
-        extra: DetailRequest.catalog(itemOf(card).media),
-      ),
-    );
-  }
-
-  List<Widget> _content(BuildContext context, WidgetRef ref, ProfileDto data) {
-    final groups = groupByYear(data.appearances);
-    return [
-      SliverToBoxAdapter(
-        child: ProfileDetails(
-          facts: data.facts,
-          links: data.links,
-          onOpenLink: (url) => ref.read(urlOpenerProvider).open(url),
-        ),
-      ),
-      SliverToBoxAdapter(child: ProfileDescription(markup: data.description)),
-      if (groups.isEmpty)
-        const SliverToBoxAdapter(
-          child: StateView.empty(title: 'Belum ada judul untuk ditampilkan'),
-        )
-      else
-        for (final group in groups) ...[
-          _Heading(text: yearHeading(group.year)),
-          _groupGrid(context, group.items),
         ],
-    ];
+      ),
+    );
   }
-}
 
-class _Heading extends StatelessWidget {
-  const _Heading({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          Spacing.screenGutter,
-          Spacing.lg,
-          Spacing.screenGutter,
-          Spacing.sm,
+  Widget _followScroll(Widget child, {double? left, double top = 0}) =>
+      AnimatedBuilder(
+        animation: _scroll,
+        builder: (context, child) => Positioned(
+          left: left ?? 0,
+          right: left == null ? 0 : null,
+          top: top - (_scroll.hasClients ? _scroll.offset : 0),
+          child: child!,
         ),
-        child: Text(text, style: theme.textTheme.sectionTitle),
-      ),
-    );
+        child: child,
+      );
+
+  Widget _state(Widget child) => SliverToBoxAdapter(
+    child: SizedBox(height: _stateHeight, child: child),
+  );
+
+  Widget _failure(Object error) {
+    void retry() => ref.invalidate(profileProvider(widget.request));
+    return error is BridgeError
+        ? ErrorStateView(error: error, onRetry: retry)
+        : StateView.error(
+            title: 'Ada yang tidak beres',
+            message: 'Profil belum bisa dimuat.',
+            actionLabel: 'Coba lagi',
+            onAction: retry,
+          );
   }
-}
 
-class _Loading extends StatelessWidget {
-  const _Loading();
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverList.list(
-      children: [
-        for (var i = 0; i < 4; i++)
-          const Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: Spacing.screenGutter,
-              vertical: Spacing.xs,
-            ),
-            child: Skeleton(height: 84, radius: Radii.card),
-          ),
-      ],
-    );
-  }
-}
-
-class _Failure extends StatelessWidget {
-  const _Failure({required this.error, required this.onRetry});
-
-  final Object error;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final failure = error;
-    return SliverToBoxAdapter(
-      child: SizedBox(
-        height: 360,
-        child: failure is BridgeError
-            ? ErrorStateView(error: failure, onRetry: onRetry)
-            : StateView.error(
-                title: 'Ada yang tidak beres',
-                message: 'Profil belum bisa dimuat.',
-                actionLabel: 'Coba lagi',
-                onAction: onRetry,
-              ),
-      ),
-    );
+  List<Widget> _boards(ProfileDto data) {
+    final voices = voicedRows(data.appearances);
+    final works = workRows(data.appearances);
+    if (voices.isEmpty && works.isEmpty) {
+      return const [
+        SliverToBoxAdapter(
+          child: StateView.empty(title: 'Belum ada judul untuk ditampilkan'),
+        ),
+      ];
+    }
+    return [
+      if (voices.isNotEmpty)
+        WorksBoard(
+          title: 'Mengisi suara',
+          unit: 'karakter',
+          rows: voices,
+          from: widget.request,
+        ),
+      if (works.isNotEmpty)
+        WorksBoard(
+          title: worksHeading(widget.request.kind, voices: voices.isNotEmpty),
+          unit: 'judul',
+          rows: works,
+          from: widget.request,
+        ),
+    ];
   }
 }
