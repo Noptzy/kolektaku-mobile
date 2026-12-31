@@ -13,6 +13,7 @@ analyzer:
   exclude:
     - build/**
     - android/**
+    - windows/**
 
   errors:
     # shadcn_ui 0.59.0's ShadApp.router still types `themeMode` as the
