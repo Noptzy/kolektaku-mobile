@@ -15,7 +15,7 @@ Tanpa server sendiri: semua pekerjaan berjalan di ponsel, dan pembaruan diambil 
 
 Kolektaku dibagikan lewat halaman [Releases](https://github.com/Noptzy/kolektaku-mobile/releases) repo ini.
 
-1. Buka rilis terbaru lalu unduh satu berkas `kolektaku-mobile-<versi>.apk`. Berkas itu berjalan di ponsel Android 64-bit maupun 32-bit, jadi tidak ada pilihan lain yang perlu dipikirkan. Untuk Windows, unduh `kolektaku-<versi>-setup.exe` lalu jalankan; tidak perlu izin administrator.
+1. Buka rilis terbaru lalu unduh satu berkas `kolektaku.apk`. Berkas itu berjalan di ponsel Android 64-bit maupun 32-bit, jadi tidak ada pilihan lain yang perlu dipikirkan. Untuk Windows, unduh `kolektaku_windows.exe` lalu jalankan; tidak perlu izin administrator.
 2. Buka berkas yang terunduh. Saat diminta, izinkan pemasangan dari sumber ini ("instal aplikasi tidak dikenal").
 3. Pasang, lalu buka Kolektaku.
 
@@ -90,7 +90,7 @@ pwsh scripts/release.ps1 -Version 0.3.0              # uji: bangun dan siapkan d
 pwsh scripts/release.ps1 -Version 0.3.0 -Publish     # tag, push, dan buat rilis GitHub
 ```
 
-Versi pada `app/pubspec.yaml` harus sama dengan `-Version`. Skrip berhenti di kegagalan pertama dan menghasilkan satu berkas `kolektaku-mobile-<versi>.apk` (ARM 64-bit dan 32-bit, tanpa varian emulator) beserta `latest.json` yang dibaca aplikasi untuk memeriksa pembaruan.
+Versi pada `app/pubspec.yaml` harus sama dengan `-Version`. Skrip berhenti di kegagalan pertama dan menghasilkan satu berkas `kolektaku.apk` (ARM 64-bit dan 32-bit, tanpa varian emulator) beserta `latest.json` yang dibaca aplikasi untuk memeriksa pembaruan.
 
 ## Menambah sumber baru
 
