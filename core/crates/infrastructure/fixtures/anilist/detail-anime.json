@@ -88,26 +88,32 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b126071-BTNEc1nRIv68.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 111635,
-        "name": {
-         "full": "Natsuki Hanae"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n111635-L385UcjTKCBq.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 111635,
+         "name": {
+          "full": "Natsuki Hanae"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n111635-L385UcjTKCBq.png"
+         },
+         "languageV2": "Japanese"
+        }
        },
        {
-        "id": 101560,
-        "name": {
-         "full": "Satomi Satou"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n101560-YN8w6EZZtIhb.jpg"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 101560,
+         "name": {
+          "full": "Satomi Satou"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n101560-YN8w6EZZtIhb.jpg"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -122,16 +128,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b127518-NRlq1CQ1v1ro.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 119722,
-        "name": {
-         "full": "Akari Kitou"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n119722-Ls7ORfBejJEP.jpg"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 119722,
+         "name": {
+          "full": "Akari Kitou"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n119722-Ls7ORfBejJEP.jpg"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -146,16 +155,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/n129130-SJC0Kn1DU39E.jpg"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 106817,
-        "name": {
-         "full": "Yoshitsugu Matsuoka"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n106817-mioGQjbTWWQ6.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 106817,
+         "name": {
+          "full": "Yoshitsugu Matsuoka"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n106817-mioGQjbTWWQ6.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -170,16 +182,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b129131-FZrQ7lSlxmEr.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95356,
-        "name": {
-         "full": "Hiro Shimono"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95356-PFaZRlI9oJ56.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95356,
+         "name": {
+          "full": "Hiro Shimono"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95356-PFaZRlI9oJ56.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -194,16 +209,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b129132-4nIZakUZ1o8W.jpg"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95129,
-        "name": {
-         "full": "Toshihiko Seki"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95129-AAL7kfwAPpgR.jpg"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95129,
+         "name": {
+          "full": "Toshihiko Seki"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95129-AAL7kfwAPpgR.jpg"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -218,16 +236,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b129133-VlTPowwt68rJ.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95245,
-        "name": {
-         "full": "Satoshi Hino"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95245-prBoWpg0HaGX.jpg"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95245,
+         "name": {
+          "full": "Satoshi Hino"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95245-prBoWpg0HaGX.jpg"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -242,16 +263,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b130050-qsLThJs5VIbz.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95079,
-        "name": {
-         "full": "Takahiro Sakurai"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95079-MdbWTLxPUvFf.jpg"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95079,
+         "name": {
+          "full": "Takahiro Sakurai"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95079-MdbWTLxPUvFf.jpg"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -266,16 +290,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b136069-6PLglx4tETUX.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 110877,
-        "name": {
-         "full": "Kengo Kawanishi"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n110877-8mqVadVTaFl4.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 110877,
+         "name": {
+          "full": "Kengo Kawanishi"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n110877-8mqVadVTaFl4.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -290,16 +317,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b136070-MC9LLxJsHyHE.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95869,
-        "name": {
-         "full": "Saori Hayami"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95869-qCQ0EaWpq1QT.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95869,
+         "name": {
+          "full": "Saori Hayami"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95869-qCQ0EaWpq1QT.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -314,16 +344,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b136071-99Kexnnn2PiV.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95020,
-        "name": {
-         "full": "Katsuyuki Konishi"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95020-uOJO2IlwpcX0.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95020,
+         "name": {
+          "full": "Katsuyuki Konishi"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95020-uOJO2IlwpcX0.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -338,16 +371,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b136072-xVwyRUKdpybi.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95185,
-        "name": {
-         "full": "Kana Hanazawa"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95185-x8ZYvtN7SegC.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95185,
+         "name": {
+          "full": "Kana Hanazawa"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95185-x8ZYvtN7SegC.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -362,16 +398,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b137773-N4O52f73dJKZ.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95337,
-        "name": {
-         "full": "Houchuu Ootsuka"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95337-NnvEQEBKV2dR.jpg"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95337,
+         "name": {
+          "full": "Houchuu Ootsuka"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95337-NnvEQEBKV2dR.jpg"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -386,16 +425,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b137774-O1iYrnGLB71l.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95001,
-        "name": {
-         "full": "Tomokazu Seki"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95001-vm0RtZhmlzhK.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95001,
+         "name": {
+          "full": "Tomokazu Seki"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95001-vm0RtZhmlzhK.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -410,16 +452,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b137775-WVj9nyVaYo45.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95255,
-        "name": {
-         "full": "Shigeru Chiba"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95255-VOwYfPMZuZGQ.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95255,
+         "name": {
+          "full": "Shigeru Chiba"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95255-VOwYfPMZuZGQ.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -434,16 +479,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b137776-E0QuFD7y19OQ.jpg"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95270,
-        "name": {
-         "full": "Nobuhiko Okamoto"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95270-LqNIF238L59u.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95270,
+         "name": {
+          "full": "Nobuhiko Okamoto"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95270-LqNIF238L59u.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -458,16 +506,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b137777-kGViiNyx0wa7.jpg"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95005,
-        "name": {
-         "full": "Kenichi Suzumura"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95005-SkoVN02iOglr.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95005,
+         "name": {
+          "full": "Kenichi Suzumura"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95005-SkoVN02iOglr.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -482,16 +533,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b137778-H4Uzb9cSCvZ6.jpg"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95002,
-        "name": {
-         "full": "Tomokazu Sugita"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95002-nDIvHaynicEg.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95002,
+         "name": {
+          "full": "Tomokazu Sugita"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95002-nDIvHaynicEg.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -506,16 +560,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b137806-43Lqae34Vzqu.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 113511,
-        "name": {
-         "full": "Ai Kakuma"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n113511-F58Tk4OFKs1w.jpg"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 113511,
+         "name": {
+          "full": "Ai Kakuma"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n113511-F58Tk4OFKs1w.jpg"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -530,16 +587,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b137808-4yA8XQUDrAho.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95006,
-        "name": {
-         "full": "Toshiyuki Morikawa"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95006-hoLuiZANeD3Q.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95006,
+         "name": {
+          "full": "Toshiyuki Morikawa"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95006-hoLuiZANeD3Q.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -554,16 +614,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b137809-6Tkle99lCBl8.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95672,
-        "name": {
-         "full": "Yuuki Kaji"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95672-T33YV7yCDKnL.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95672,
+         "name": {
+          "full": "Yuuki Kaji"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95672-T33YV7yCDKnL.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -578,16 +641,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b137810-x5JEOQTuxd86.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95346,
-        "name": {
-         "full": "Takumi Yamazaki"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95346-YNXEZtXvJttr.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95346,
+         "name": {
+          "full": "Takumi Yamazaki"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95346-YNXEZtXvJttr.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -602,16 +668,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b138810-1d6mUy8lzr8K.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 105071,
-        "name": {
-         "full": "Mikako Komatsu"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n105071-Hcj0X2gcliPq.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 105071,
+         "name": {
+          "full": "Mikako Komatsu"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n105071-Hcj0X2gcliPq.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -626,16 +695,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b138811-V9NNgNp9dAjq.png"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 95086,
-        "name": {
-         "full": "Jun Fukuyama"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95086-cwKYmhOFNtH5.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 95086,
+         "name": {
+          "full": "Jun Fukuyama"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95086-cwKYmhOFNtH5.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -650,16 +722,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b138812-Imqj3sSfpcso.jpg"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 96762,
-        "name": {
-         "full": "Ryouhei Kimura"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96762-DNKMFBA2vWRr.jpg"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 96762,
+         "name": {
+          "full": "Ryouhei Kimura"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96762-DNKMFBA2vWRr.jpg"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      },
@@ -674,16 +749,19 @@
         "large": "https://s4.anilist.co/file/anilistcdn/character/large/b138846-i8frJEl8baly.jpg"
        }
       },
-      "voiceActors": [
+      "voiceActorRoles": [
        {
-        "id": 116971,
-        "name": {
-         "full": "Daiki Yamashita"
-        },
-        "image": {
-         "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n116971-KDHjlYPO4HrS.png"
-        },
-        "languageV2": "Japanese"
+        "roleNotes": null,
+        "voiceActor": {
+         "id": 116971,
+         "name": {
+          "full": "Daiki Yamashita"
+         },
+         "image": {
+          "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n116971-KDHjlYPO4HrS.png"
+         },
+         "languageV2": "Japanese"
+        }
        }
       ]
      }

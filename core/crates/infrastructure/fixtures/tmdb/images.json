@@ -1,0 +1,119 @@
+{
+ "id": 37854,
+ "backdrops": [
+  {
+   "aspect_ratio": 1.778,
+   "height": 720,
+   "iso_3166_1": "US",
+   "iso_639_1": "en",
+   "file_path": "/hRb50fOGcXic3NO6kUnL9hRXwsg.jpg",
+   "vote_average": 5.786,
+   "vote_count": 7,
+   "width": 1280
+  },
+  {
+   "aspect_ratio": 1.778,
+   "height": 2160,
+   "iso_3166_1": null,
+   "iso_639_1": null,
+   "file_path": "/2rmK7mnchw9Xr3XdiTFSxTTLXqv.jpg",
+   "vote_average": 5.25,
+   "vote_count": 28,
+   "width": 3840
+  },
+  {
+   "aspect_ratio": 1.778,
+   "height": 1394,
+   "iso_3166_1": null,
+   "iso_639_1": null,
+   "file_path": "/4Mt7WHox67uJ1yErwTBFcV8KWgG.jpg",
+   "vote_average": 5.012,
+   "vote_count": 40,
+   "width": 2478
+  }
+ ],
+ "logos": [
+  {
+   "aspect_ratio": 2.711,
+   "height": 228,
+   "iso_3166_1": "JP",
+   "iso_639_1": "ja",
+   "file_path": "/30PewfXICRJyg0FQfBeNCuniUrH.png",
+   "vote_average": 3.334,
+   "vote_count": 2,
+   "width": 618
+  },
+  {
+   "aspect_ratio": 2.742,
+   "height": 93,
+   "iso_3166_1": "JP",
+   "iso_639_1": "ja",
+   "file_path": "/fOtSIjkHW22CBj61tQqGdmSbVWL.svg",
+   "vote_average": 3.334,
+   "vote_count": 1,
+   "width": 255
+  },
+  {
+   "aspect_ratio": 7.812,
+   "height": 320,
+   "iso_3166_1": "US",
+   "iso_639_1": "en",
+   "file_path": "/zlegZ8WCkr2xaovtv99QsjCUBrB.svg",
+   "vote_average": 2.278,
+   "vote_count": 3,
+   "width": 2500
+  },
+  {
+   "aspect_ratio": 2.883,
+   "height": 443,
+   "iso_3166_1": "US",
+   "iso_639_1": "en",
+   "file_path": "/9F7daAmibx8ZHTE17CdM5FAwiHE.png",
+   "vote_average": 7.466,
+   "vote_count": 15,
+   "width": 1277
+  },
+  {
+   "aspect_ratio": 2.816,
+   "height": 851,
+   "iso_3166_1": "US",
+   "iso_639_1": "en",
+   "file_path": "/ur3luprdGZFBlQZzRguvtILY5Ur.png",
+   "vote_average": 3.334,
+   "vote_count": 3,
+   "width": 2396
+  }
+ ],
+ "posters": [
+  {
+   "aspect_ratio": 0.667,
+   "height": 3000,
+   "iso_3166_1": "US",
+   "iso_639_1": "en",
+   "file_path": "/dB4EDhre2dsC2kxYDavyKWqLQwi.jpg",
+   "vote_average": 4.572,
+   "vote_count": 14,
+   "width": 2000
+  },
+  {
+   "aspect_ratio": 0.667,
+   "height": 3000,
+   "iso_3166_1": "JP",
+   "iso_639_1": "ja",
+   "file_path": "/8f33Q5AuM2G5ZqFeusbIqDjr3cI.jpg",
+   "vote_average": 0.5,
+   "vote_count": 4,
+   "width": 2000
+  },
+  {
+   "aspect_ratio": 0.667,
+   "height": 3000,
+   "iso_3166_1": "JP",
+   "iso_639_1": "ja",
+   "file_path": "/sl7dCJ4VriRhullk8zPGf2JdOkB.jpg",
+   "vote_average": 8.596,
+   "vote_count": 7,
+   "width": 2000
+  }
+ ]
+}
