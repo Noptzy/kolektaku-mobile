@@ -1,50 +1,51 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kolektaku/features/settings/settings_page_screen.dart';
-import 'package:kolektaku/features/settings/settings_pages.dart';
+import 'package:kolektaku/features/settings/setting_id.dart';
 import 'package:kolektaku/src/rust/dto/settings.dart';
-import 'package:kolektaku/widgets/option_chip.dart';
 
-import '../../support/screen_harness.dart';
-
-Future<ScreenHarness> open(WidgetTester tester) async {
-  final harness = ScreenHarness();
-  await harness.pump(
-    tester,
-    const SettingsPageScreen(page: SettingsPage.player),
-    size: const Size(390, 1200),
-  );
-  return harness;
-}
-
-Future<void> tapChip(WidgetTester tester, String label) async {
-  await tester.tap(find.widgetWithText(OptionChip, label));
-  await tester.pumpAndSettle();
-}
+import 'settings_support.dart';
 
 void main() {
   testWidgets('a starting quality is saved', (tester) async {
-    final harness = await open(tester);
-    await tapChip(tester, '720p');
+    final harness = await openPage(tester, 'pemutar');
+    await choose(tester, SettingId.quality, '720p');
     expect(harness.settings.saves.single.quality, QualityDto.p720);
+  });
+
+  testWidgets('a brighter picture for dark films is saved', (tester) async {
+    final harness = await openPage(tester, 'menonton');
+    await choose(tester, SettingId.pictureLight, 'Lebih terang');
+    expect(
+      harness.settings.saves.single.pictureLight,
+      PictureLightDto.brighter,
+    );
+  });
+
+  testWidgets('the voice is Japanese until another one is chosen', (
+    tester,
+  ) async {
+    final harness = await openPage(tester, 'menonton');
+    expect(
+      chosen<VoiceLanguageDto>(tester, SettingId.voice),
+      VoiceLanguageDto.japanese,
+    );
+    await choose(tester, SettingId.voice, 'Inggris');
+    expect(harness.settings.saves.single.voice, VoiceLanguageDto.english);
   });
 
   testWidgets('the two switches change auto-next and auto-skip', (
     tester,
   ) async {
-    final harness = await open(tester);
-    await tester.tap(find.text('Putar episode berikutnya otomatis'));
-    await tester.pumpAndSettle();
+    final harness = await openPage(tester, 'pemutar');
+    await openRow(tester, SettingId.autoNext);
     expect(harness.settings.saves.last.autoNext, isFalse);
-    await tester.tap(find.text('Lewati intro dan outro otomatis'));
-    await tester.pumpAndSettle();
+    await openRow(tester, SettingId.autoSkip);
     expect(harness.settings.saves.last.autoSkip, isTrue);
   });
 
-  testWidgets('the page explains itself and has a back button', (tester) async {
-    await open(tester);
-    expect(find.text('Pemutar'), findsOneWidget);
-    expect(find.text(SettingsPage.player.intro), findsOneWidget);
+  testWidgets('the page has its name and a back button', (tester) async {
+    await openPage(tester, 'pemutar');
+    expect(find.text('Menonton'), findsOneWidget);
     expect(find.byKey(const Key('settings-back')), findsOneWidget);
   });
 }

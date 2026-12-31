@@ -1,161 +1,142 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/data/providers/settings_providers.dart';
+import 'package:kolektaku/features/settings/setting_id.dart';
 import 'package:kolektaku/features/settings/settings_edit.dart';
-import 'package:kolektaku/features/settings/settings_page_screen.dart';
-import 'package:kolektaku/features/settings/settings_pages.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/settings.dart';
-import 'package:kolektaku/src/rust/dto/sources.dart';
-import 'package:kolektaku/widgets/option_chip.dart';
 
 import '../../support/screen_harness.dart';
-
-SourceStatusDto anime(String id, String summary) => SourceStatusDto(
-  id: id,
-  name: 'Rahasia $id',
-  kind: MediaKindDto.anime,
-  enabled: true,
-  skipped: false,
-  summary: summary,
-);
-
-Future<ScreenHarness> open(
-  WidgetTester tester, {
-  List<SourceStatusDto> sources = const [],
-  SettingsPage page = SettingsPage.preference,
-  SettingsDto? stored,
-}) async {
-  final harness = ScreenHarness();
-  harness.sources.statuses = sources;
-  if (stored != null) harness.settings.stored = stored;
-  await harness.pump(
-    tester,
-    SettingsPageScreen(page: page),
-    size: const Size(390, 3200),
-  );
-  return harness;
-}
-
-bool selected(WidgetTester tester, String label) =>
-    tester.widget<OptionChip>(find.widgetWithText(OptionChip, label)).selected;
-
-Future<void> tapChip(WidgetTester tester, String label) async {
-  await tester.tap(find.widgetWithText(OptionChip, label));
-  await tester.pumpAndSettle();
-}
+import 'settings_support.dart';
 
 void main() {
   group('home preference', () {
     testWidgets('anime is the default choice', (tester) async {
-      await open(tester);
-      expect(selected(tester, 'Anime'), isTrue);
-      expect(selected(tester, 'Komik'), isFalse);
+      await openPage(tester, 'beranda');
+      expect(
+        chosen<HomeFocusDto>(tester, SettingId.homeFocus),
+        HomeFocusDto.anime,
+      );
     });
 
     testWidgets('choosing manga is saved', (tester) async {
-      final harness = await open(tester);
-      await tapChip(tester, 'Komik');
+      final harness = await openPage(tester, 'beranda');
+      await choose(tester, SettingId.homeFocus, 'Komik');
       expect(harness.settings.saves.single.homeFocus, HomeFocusDto.manga);
-      expect(selected(tester, 'Komik'), isTrue);
+      expect(
+        chosen<HomeFocusDto>(tester, SettingId.homeFocus),
+        HomeFocusDto.manga,
+      );
     });
 
     testWidgets('a stored choice is shown when the screen opens', (
       tester,
     ) async {
-      await open(
+      await openPage(
         tester,
+        'beranda',
         stored: defaultSettings.copyWith(homeFocus: HomeFocusDto.manga),
       );
-      expect(selected(tester, 'Komik'), isTrue);
-      expect(selected(tester, 'Anime'), isFalse);
+      expect(
+        chosen<HomeFocusDto>(tester, SettingId.homeFocus),
+        HomeFocusDto.manga,
+      );
     });
 
     testWidgets('a failed save puts the old choice back', (tester) async {
-      final harness = await open(tester);
+      final harness = await openPage(tester, 'beranda');
       harness.settings.failSaves = true;
-      await tapChip(tester, 'Komik');
-      expect(selected(tester, 'Anime'), isTrue);
+      await choose(tester, SettingId.homeFocus, 'Komik');
+      expect(
+        chosen<HomeFocusDto>(tester, SettingId.homeFocus),
+        HomeFocusDto.anime,
+      );
     });
   });
 
   group('preferred anime source', () {
     final sources = [
-      anime('first', 'Subtitle Indonesia selalu tersedia.'),
-      anime('second', 'Kebanyakan subtitle Inggris.'),
+      status('first', summary: 'Subtitle Indonesia selalu tersedia.'),
+      status('second', summary: 'Kebanyakan subtitle Inggris.'),
+      status('komik', kind: MediaKindDto.manga),
     ];
 
-    testWidgets('automatic is chosen until the user picks one', (tester) async {
-      await open(tester, sources: sources, page: SettingsPage.sourceChoice);
+    Future<ScreenHarness> open(
+      WidgetTester tester, {
+      SettingsDto? stored,
+    }) async {
+      final harness = await openPage(
+        tester,
+        'sumber-video',
+        sources: sources,
+        stored: stored,
+      );
+      await openRow(tester, SettingId.animeSources);
+      return harness;
+    }
+
+    Future<void> pick(WidgetTester tester, String id) async {
+      await tester.tap(find.byKey(Key('main-$id')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('automatic is offered and each difference is explained', (
+      tester,
+    ) async {
+      await open(tester);
       expect(find.text('Otomatis'), findsWidgets);
       expect(find.text('Subtitle Indonesia selalu tersedia.'), findsOneWidget);
       expect(find.text('Kebanyakan subtitle Inggris.'), findsOneWidget);
-    });
-
-    testWidgets('each source is numbered and its difference is explained', (
-      tester,
-    ) async {
-      await open(tester, sources: sources, page: SettingsPage.sourceChoice);
-      expect(find.byKey(const Key('source-choice-first')), findsOneWidget);
-      expect(find.byKey(const Key('source-choice-second')), findsOneWidget);
       expect(find.textContaining('Rahasia'), findsNothing);
     });
 
     testWidgets('choosing the second source saves its id', (tester) async {
-      final harness = await open(
-        tester,
-        sources: sources,
-        page: SettingsPage.sourceChoice,
-      );
-      await tester.tap(find.byKey(const Key('source-choice-second')));
-      await tester.pumpAndSettle();
+      final harness = await open(tester);
+      await pick(tester, 'second');
       expect(harness.settings.saves.single.animeSource, 'second');
+      expect(find.text('Dicoba dulu'), findsOneWidget);
     });
 
     testWidgets('choosing automatic clears the preference', (tester) async {
-      final harness = await open(
-        tester,
-        sources: sources,
-        page: SettingsPage.sourceChoice,
-      );
-      await tester.tap(find.byKey(const Key('source-choice-second')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('source-choice-auto')));
-      await tester.pumpAndSettle();
+      final harness = await open(tester);
+      await pick(tester, 'second');
+      await pick(tester, 'auto');
       expect(harness.settings.saves.last.animeSource, isNull);
     });
 
     testWidgets('the other settings survive a source change', (tester) async {
       final harness = await open(
         tester,
-        sources: sources,
-        page: SettingsPage.sourceChoice,
         stored: defaultSettings.copyWith(homeFocus: HomeFocusDto.manga),
       );
-      await tester.tap(find.byKey(const Key('source-choice-first')));
-      await tester.pumpAndSettle();
+      await pick(tester, 'first');
       expect(harness.settings.saves.last.homeFocus, HomeFocusDto.manga);
       expect(harness.settings.saves.last.animeSource, 'first');
     });
 
-    testWidgets('manga sources are not offered as a video source', (
+    testWidgets('switching the chosen source off returns to automatic', (
       tester,
     ) async {
-      await open(
+      final harness = await open(
         tester,
-        sources: [
-          SourceStatusDto(
-            id: 'm',
-            name: 'x',
-            kind: MediaKindDto.manga,
-            enabled: true,
-            skipped: false,
-            summary: '',
-          ),
-        ],
-        page: SettingsPage.sourceChoice,
+        stored: defaultSettings.withAnimeSource('second'),
       );
-      expect(find.byKey(const Key('source-choice-auto')), findsNothing);
+      await tester.tap(find.byKey(const Key('switch-second')));
+      await tester.pumpAndSettle();
+      expect(harness.sources.toggles, ['second|false']);
+      expect(harness.settings.saves.last.animeSource, isNull);
+    });
+
+    testWidgets('comic sources are not offered as a video source', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.byKey(const Key('main-komik')), findsNothing);
+      Navigator.of(tester.element(find.text('Sumber anime'))).pop();
+      await tester.pumpAndSettle();
+      await openRow(tester, SettingId.comicSources);
+      expect(find.byKey(const Key('main-komik')), findsOneWidget);
+      expect(find.text('Otomatis'), findsNothing);
     });
   });
 }

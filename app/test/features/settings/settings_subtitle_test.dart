@@ -2,44 +2,29 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/subtitle_style.dart';
 import 'package:kolektaku/data/providers/settings_providers.dart';
+import 'package:kolektaku/features/settings/setting_id.dart';
 import 'package:kolektaku/features/settings/settings_edit.dart';
-import 'package:kolektaku/features/settings/settings_page_screen.dart';
-import 'package:kolektaku/features/settings/settings_pages.dart';
-import 'package:kolektaku/features/settings/subtitle_preview.dart';
+import 'package:kolektaku/features/settings/stage/watch_moment.dart';
 import 'package:kolektaku/src/rust/dto/settings.dart';
-import 'package:kolektaku/widgets/option_chip.dart';
 
-import '../../support/screen_harness.dart';
+import 'settings_support.dart';
 
-Future<ScreenHarness> open(WidgetTester tester, {SettingsDto? stored}) async {
-  final harness = ScreenHarness();
-  if (stored != null) harness.settings.stored = stored;
-  await harness.pump(
-    tester,
-    const SettingsPageScreen(page: SettingsPage.subtitle),
-    size: const Size(390, 1800),
-  );
-  return harness;
-}
-
-Future<void> tapChip(WidgetTester tester, String label) async {
-  await tester.tap(find.widgetWithText(OptionChip, label));
-  await tester.pumpAndSettle();
-}
-
-Future<void> tapSwatch(WidgetTester tester, Object value) async {
-  await tester.tap(find.byKey(Key('swatch-$value')));
-  await tester.pumpAndSettle();
-}
+final _line = find.text(indonesianLines[1]);
 
 TextStyle previewStyle(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(const Key('subtitle-preview'))).style!;
+    DefaultTextStyle.of(tester.element(_line)).style;
+
+double previewOpacity(WidgetTester tester) => tester
+    .widget<AnimatedOpacity>(
+      find.ancestor(of: _line, matching: find.byType(AnimatedOpacity)).first,
+    )
+    .opacity;
 
 void main() {
   testWidgets('language and size are saved', (tester) async {
-    final harness = await open(tester);
-    await tapChip(tester, 'Inggris');
-    await tapChip(tester, 'Besar');
+    final harness = await openPage(tester, 'subtitle');
+    await choose(tester, SettingId.subtitle, 'Inggris');
+    await choose(tester, SettingId.subtitleSize, 'Besar');
     final saved = harness.settings.saves.last;
     expect(saved.subtitleLanguage, SubtitleLanguageDto.english);
     expect(saved.subtitleSize, SubtitleSizeDto.large);
@@ -48,26 +33,26 @@ void main() {
   testWidgets('every size is offered, including a very large one', (
     tester,
   ) async {
-    final harness = await open(tester);
-    await tapChip(tester, 'Sangat besar');
+    final harness = await openPage(tester, 'subtitle');
+    await choose(tester, SettingId.subtitleSize, 'Sangat besar');
     expect(harness.settings.saves.single.subtitleSize, SubtitleSizeDto.huge);
   });
 
   testWidgets('the preview grows with the size', (tester) async {
-    await open(tester);
+    await openPage(tester, 'subtitle');
     final medium = previewStyle(tester).fontSize!;
-    await tapChip(tester, 'Besar');
+    await choose(tester, SettingId.subtitleSize, 'Besar');
     expect(previewStyle(tester).fontSize, greaterThan(medium));
-    await tapChip(tester, 'Kecil');
+    await choose(tester, SettingId.subtitleSize, 'Kecil');
     expect(previewStyle(tester).fontSize, lessThan(medium));
   });
 
   testWidgets('the text colour is picked from swatches and shown live', (
     tester,
   ) async {
-    final harness = await open(tester);
+    final harness = await openPage(tester, 'subtitle');
     expect(previewStyle(tester).color, subtitleInk(SubtitleColorDto.white));
-    await tapSwatch(tester, SubtitleColorDto.yellow);
+    await pickSwatch(tester, SettingId.subtitleInk, SubtitleColorDto.yellow);
     expect(previewStyle(tester).color, subtitleInk(SubtitleColorDto.yellow));
     expect(
       harness.settings.saves.single.subtitleColor,
@@ -78,52 +63,72 @@ void main() {
   testWidgets('the edge is a dark outline until another style is chosen', (
     tester,
   ) async {
-    final harness = await open(tester);
+    final harness = await openPage(tester, 'subtitle');
     final outline = previewStyle(tester).shadows!;
     expect(outline.length, greaterThan(4));
     expect(
       outline.every((shadow) => shadow.color == const Color(0xFF000000)),
       isTrue,
     );
-    await tapChip(tester, 'Bayangan');
+    await choose(tester, SettingId.subtitleEdge, 'Bayangan');
     expect(previewStyle(tester).shadows!.length, lessThan(outline.length));
-    await tapChip(tester, 'Tanpa');
-    expect(previewStyle(tester).shadows, isNull);
+    await choose(tester, SettingId.subtitleEdge, 'Tanpa');
+    expect(previewStyle(tester).shadows ?? const [], isEmpty);
     expect(harness.settings.saves.last.subtitleEdge, SubtitleEdgeDto.none);
   });
 
-  testWidgets('the background has a colour and a strength', (tester) async {
-    final harness = await open(tester);
-    DecoratedBox box() => tester.widget<DecoratedBox>(
-      find
-          .ancestor(
-            of: find.byKey(const Key('subtitle-preview')),
-            matching: find.byType(DecoratedBox),
-          )
-          .first,
+  testWidgets('the background has a strength, and then a colour', (
+    tester,
+  ) async {
+    final harness = await openPage(tester, 'subtitle');
+    BoxDecoration box() =>
+        tester
+                .widget<AnimatedContainer>(
+                  find
+                      .ancestor(
+                        of: _line,
+                        matching: find.byType(AnimatedContainer),
+                      )
+                      .first,
+                )
+                .decoration!
+            as BoxDecoration;
+    expect(box().color, isNull);
+    expect(settingRow(SettingId.subtitleBoxInk), findsNothing);
+    await choose(tester, SettingId.subtitleBox, 'Sedang');
+    await pickSwatch(
+      tester,
+      SettingId.subtitleBoxInk,
+      SubtitleBoxColorDto.navy,
     );
-    expect((box().decoration as BoxDecoration).color, isNull);
-    await tester.tap(find.widgetWithText(OptionChip, 'Sedang').last);
-    await tester.pumpAndSettle();
-    await tapSwatch(tester, SubtitleBoxColorDto.navy);
-    final decoration = box().decoration as BoxDecoration;
-    expect(decoration.color, isNotNull);
-    expect(decoration.color!.a, closeTo(0.7, 0.01));
+    expect(box().color!.a, closeTo(0.7, 0.01));
     final saved = harness.settings.saves.last;
     expect(saved.subtitleBoxColor, SubtitleBoxColorDto.navy);
     expect(saved.subtitleBoxOpacity, SubtitleBoxOpacityDto.medium);
   });
 
-  testWidgets('turning subtitles off replaces the preview', (tester) async {
-    await open(tester);
-    await tapChip(tester, 'Mati');
-    expect(find.byKey(const Key('subtitle-preview')), findsNothing);
-    expect(find.text(subtitleOffText), findsOneWidget);
+  testWidgets('turning subtitles off hides the line and rests its looks', (
+    tester,
+  ) async {
+    final harness = await openPage(tester, 'subtitle');
+    expect(previewOpacity(tester), 1);
+    await choose(tester, SettingId.subtitle, 'Mati');
+    expect(previewOpacity(tester), 0);
+    final saves = harness.settings.saves.length;
+    await tester.tap(
+      find.byKey(const Key('segment-Kecil')),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(harness.settings.saves, hasLength(saves));
   });
 
-  testWidgets('the reset button brings the default look back', (tester) async {
-    final harness = await open(
+  testWidgets('the default look comes back and that can be undone', (
+    tester,
+  ) async {
+    final harness = await openPage(
       tester,
+      'subtitle',
       stored: defaultSettings.copyWith(
         subtitleSize: SubtitleSizeDto.huge,
         subtitleColor: SubtitleColorDto.pink,
@@ -131,7 +136,6 @@ void main() {
         subtitleBoxOpacity: SubtitleBoxOpacityDto.full,
       ),
     );
-    await tester.ensureVisible(find.byKey(const Key('subtitle-reset')));
     await tester.tap(find.byKey(const Key('subtitle-reset')));
     await tester.pumpAndSettle();
     final saved = harness.settings.saves.last;
@@ -139,13 +143,24 @@ void main() {
     expect(saved.subtitleColor, SubtitleColorDto.white);
     expect(saved.subtitleEdge, SubtitleEdgeDto.outline);
     expect(saved.subtitleBoxOpacity, SubtitleBoxOpacityDto.off);
+    await tester.tap(find.text('Urungkan'));
+    await tester.pumpAndSettle();
+    final undone = harness.settings.saves.last;
+    expect(undone.subtitleSize, SubtitleSizeDto.huge);
+    expect(undone.subtitleColor, SubtitleColorDto.pink);
   });
 
   testWidgets('the preview stays on screen while the options scroll', (
     tester,
   ) async {
-    await open(tester);
-    expect(find.byKey(const Key('subtitle-preview')), findsOneWidget);
+    await openPage(tester, 'subtitle', size: const Size(390, 844));
+    final before = tester.getTopLeft(_line);
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(_line), before);
     expect(find.byKey(const Key('settings-back')), findsOneWidget);
   });
 
