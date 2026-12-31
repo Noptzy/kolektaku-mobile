@@ -2,13 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kolektaku/features/settings/setting_id.dart';
 import 'package:kolektaku/features/settings/source_ping_board.dart';
 import 'package:kolektaku/features/settings/source_ping_labels.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/sources.dart';
 
 import '../../support/fake_source_gateway.dart';
-import 'settings_screen_test.dart' show open, status;
+import 'settings_screen_test.dart' show openSources;
+import 'settings_support.dart';
 
 SourcePingDto ping(PingVerdictDto verdict, int millis) =>
     SourcePingDto(id: 'a', verdict: verdict, millis: millis);
@@ -96,65 +98,60 @@ void main() {
     });
   });
 
-  group('page', () {
-    testWidgets(
-      'the button checks every source that is on and shows each answer',
-      (tester) async {
-        final harness = await open(tester, [
-          status('a'),
-          status('b'),
-          status('c', enabled: false),
-        ]);
-        harness.sources.verdicts = {'b': PingVerdictDto.offline};
-        await tester.tap(find.byKey(const Key('ping-all')));
-        await tester.pumpAndSettle();
-        expect(harness.sources.pinged, ['a', 'b']);
-        final lines = tester
-            .widgetList<Text>(find.byKey(const Key('source-ping')))
-            .map((text) => text.data)
-            .toList();
-        expect(lines, ['Aktif · 320 ms', 'Tidak bisa dijangkau']);
-      },
-    );
+  group('sheet', () {
+    testWidgets('one button checks every source that is on', (tester) async {
+      final harness = await openSources(tester, [
+        status('a'),
+        status('b'),
+        status('c', enabled: false),
+      ]);
+      harness.sources.verdicts = {'b': PingVerdictDto.offline};
+      await tester.tap(find.byKey(const Key('ping-all')));
+      await tester.pumpAndSettle();
+      expect(harness.sources.pinged, ['a', 'b']);
+      String? note(String id) =>
+          tester.widget<Text>(find.byKey(Key('note-$id'))).data;
+      expect(note('a'), 'Aktif · 320 ms');
+      expect(note('b'), 'Tidak bisa dijangkau');
+      expect(find.byKey(const Key('note-c')), findsNothing);
+    });
 
     testWidgets('every source row carries its logo', (tester) async {
-      final harness = await open(tester, [status('a'), status('b')]);
+      final harness = await openSources(tester, [status('a'), status('b')]);
       expect(find.byKey(const Key('source-logo-a')), findsOneWidget);
       expect(find.byKey(const Key('source-logo-b')), findsOneWidget);
       expect(harness.sources.logoAsks, containsAll(['a', 'b']));
     });
 
-    testWidgets('a source that is off is never checked or labelled', (
-      tester,
-    ) async {
-      final harness = await open(tester, [
-        status('c', enabled: false),
-        status('d', kind: MediaKindDto.manga, enabled: true),
-      ]);
+    testWidgets('sources of another kind are left alone', (tester) async {
+      final harness = await openSources(tester, [
+        status('a'),
+        status('d', kind: MediaKindDto.manga),
+      ], id: SettingId.comicSources);
       await tester.tap(find.byKey(const Key('ping-all')));
       await tester.pumpAndSettle();
       expect(harness.sources.pinged, ['d']);
     });
 
-    testWidgets('with every source off there is nothing to check', (
-      tester,
-    ) async {
-      await open(tester, [status('c', enabled: false)]);
-      expect(find.byKey(const Key('ping-all')), findsNothing);
+    testWidgets('with every source off nothing is checked', (tester) async {
+      final harness = await openSources(tester, [status('c', enabled: false)]);
+      await tester.tap(find.byKey(const Key('ping-all')), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(harness.sources.pinged, isEmpty);
     });
 
     testWidgets('while checking the rows say so and the button waits', (
       tester,
     ) async {
       final gate = Completer<void>();
-      final harness = await open(tester, [status('a')]);
+      final harness = await openSources(tester, [status('a')]);
       harness.sources.gates = {'a': gate};
       await tester.tap(find.byKey(const Key('ping-all')));
       await tester.pump();
       expect(find.text('Mengecek…'), findsNWidgets(2));
       gate.complete();
       await tester.pumpAndSettle();
-      expect(find.text('Cek koneksi semua sumber'), findsOneWidget);
+      expect(find.text('Cek koneksi'), findsOneWidget);
     });
   });
 }

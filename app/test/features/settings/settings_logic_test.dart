@@ -48,21 +48,6 @@ void main() {
     });
   });
 
-  group('sourceHint', () {
-    test('tells off, skipped and active apart', () {
-      expect(sourceHint(status('a', enabled: false)), 'Dimatikan');
-      expect(sourceHint(status('a', skipped: true)), contains('dilewati'));
-      expect(sourceHint(status('a')), 'Aktif');
-    });
-
-    test('switched off wins over skipped', () {
-      expect(
-        sourceHint(status('a', enabled: false, skipped: true)),
-        'Dimatikan',
-      );
-    });
-  });
-
   group('allOff', () {
     List<SourceEntry> entries(List<bool> flags) => numberedSources([
       for (var i = 0; i < flags.length; i++) status('s$i', enabled: flags[i]),
@@ -73,11 +58,5 @@ void main() {
       expect(allOff(entries([false, true])), isFalse);
       expect(allOff(entries(const [])), isFalse);
     });
-  });
-
-  test('the version line handles a missing version', () {
-    expect(versionLabel('2.0.0'), 'Versi 2.0.0');
-    expect(versionLabel(null), 'Versi tidak diketahui');
-    expect(versionLabel(''), 'Versi tidak diketahui');
   });
 }
