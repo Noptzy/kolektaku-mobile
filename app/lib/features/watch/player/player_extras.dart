@@ -10,11 +10,13 @@ import 'cue_loading.dart';
 import 'english_swap.dart';
 import 'playback_engine.dart';
 import 'skip_logic.dart';
+import 'spare_subtitles.dart';
 import 'subtitle_cues.dart';
 import 'subtitle_offer.dart';
 import 'video_quality.dart';
 
 export 'cue_loading.dart';
+export 'spare_subtitles.dart' show SpareSubtitles;
 
 class PlayerExtras {
   PlayerExtras({
@@ -37,7 +39,6 @@ class PlayerExtras {
   final ValueNotifier<SubtitleDto?> subtitle = ValueNotifier(null);
   final ValueNotifier<SkipDto?> current = ValueNotifier(null);
   final ValueNotifier<List<SkipDto>> marks = ValueNotifier(const []);
-
   final ValueNotifier<Duration> subtitleShift = ValueNotifier(Duration.zero);
 
   late final ValueListenable<List<VideoQuality>>? _live = liveQualitiesOf(
@@ -54,7 +55,11 @@ class PlayerExtras {
     settings: settings,
     position: () => engine.snapshot.value.position,
     onStuck: (track) => unawaited(_english.onStuck(track)),
+    better: betterLinesOf(engine),
+    onShown: followOn(engine),
   );
+
+  late final SpareTurn _spare = SpareTurn(offer, onChanged: _choose);
 
   late final EnglishSwap _english = EnglishSwap(
     cues: () => subtitleCues,
@@ -75,15 +80,16 @@ class PlayerExtras {
 
   bool get hasSubtitles => available.isNotEmpty;
 
-  void load(StreamSetDto set) {
+  void load(StreamSetDto set, {SpareSubtitles? spare}) {
     offer.useOwn(set.subtitles);
+    unawaited(_spare.start(spare));
     _skips = set.skips;
     marks.value = set.skips;
     _headers = set.headers;
     _taken.clear();
     current.value = null;
     subtitleCues.newEpisode();
-    _english.due = true;
+    _english.allow();
     unawaited(selectSubtitle(offer.wanted));
   }
 
@@ -95,9 +101,10 @@ class PlayerExtras {
     await _offer(found);
   }
 
-  void _onLiveSubtitles() {
-    if (_closed) return;
-    offer.useLive(_liveSubtitles!.value);
+  void _onLiveSubtitles() =>
+      _closed ? null : _spare.hearLive(_liveSubtitles!.value);
+
+  void _choose() {
     final wanted = offer.wanted;
     if (wanted != subtitle.value) unawaited(selectSubtitle(wanted));
   }
@@ -144,7 +151,7 @@ class PlayerExtras {
 
   Future<void> pickSubtitle(SubtitleDto? track) async {
     offer.decide(track);
-    _english.due = false;
+    _english.forbid();
     final same = track != null && track == subtitle.value;
     if (same && !subtitleCues.waiting.value) return;
     await selectSubtitle(track, translate: false);
@@ -176,13 +183,18 @@ class PlayerExtras {
     _live?.removeListener(_onLive);
     _liveSubtitles?.removeListener(_onLiveSubtitles);
     _english.dispose();
+    _spare.stop();
     offer.dispose();
-    subtitleShift.dispose();
-    tracks.dispose();
-    trackId.dispose();
-    subtitle.dispose();
     subtitleCues.dispose();
-    current.dispose();
-    marks.dispose();
+    for (final one in [
+      subtitleShift,
+      tracks,
+      trackId,
+      subtitle,
+      current,
+      marks,
+    ]) {
+      one.dispose();
+    }
   }
 }

@@ -7,7 +7,7 @@ import 'player/playback_engine.dart';
 class ControlsVisibility extends ChangeNotifier {
   ControlsVisibility({
     required this.isPlaying,
-    this.hideAfter = const Duration(seconds: 3),
+    this.hideAfter = const Duration(milliseconds: 2600),
   });
 
   final bool Function() isPlaying;
@@ -15,6 +15,7 @@ class ControlsVisibility extends ChangeNotifier {
   Timer? _timer;
   bool _visible = true;
   bool _disposed = false;
+  bool _pinned = false;
   ValueListenable<PlaybackSnapshot>? _source;
   bool _wasPlaying = false;
 
@@ -37,7 +38,7 @@ class ControlsVisibility extends ChangeNotifier {
   void schedule() {
     _timer?.cancel();
     _timer = Timer(hideAfter, () {
-      if (isPlaying()) _set(false);
+      if (isPlaying() && !_pinned) _set(false);
     });
   }
 
@@ -49,6 +50,11 @@ class ControlsVisibility extends ChangeNotifier {
   void interacted() {
     if (!_visible) _set(true);
     schedule();
+  }
+
+  void pin(bool value) {
+    _pinned = value;
+    if (!value) schedule();
   }
 
   void _set(bool value) {

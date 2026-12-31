@@ -1,70 +1,60 @@
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/app_icons.dart';
 import 'auto_next.dart';
+import 'player/glass_pill.dart';
+import 'player/player_button.dart';
+import 'player/player_room.dart';
+
+const _aboveLow = 50.0;
 
 class AutoNextBanner extends StatelessWidget {
   const AutoNextBanner({
     super.key,
     required this.autoNext,
     required this.label,
+    required this.room,
   });
 
   final AutoNext autoNext;
   final String label;
+  final PlayerRoom room;
 
   @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: autoNext,
-      builder: (context, child) {
-        if (!autoNext.active) return const SizedBox.shrink();
-        final theme = ShadTheme.of(context);
-        return Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.all(Spacing.md),
-            child: DecoratedBox(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: autoNext,
+    builder: (context, child) {
+      if (!autoNext.active) return const SizedBox.shrink();
+      return Align(
+        alignment: Alignment.bottomRight,
+        child: Padding(
+          padding: room.low + const EdgeInsets.only(bottom: _aboveLow),
+          child: BackdropGroup(
+            child: Row(
               key: const Key('auto-next'),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.popover,
-                borderRadius: Radii.cardShape,
-                border: Border.all(color: theme.colorScheme.border),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(Spacing.md),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: Spacing.sm,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        '$label dalam ${autoNext.remaining} dtk',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.small,
-                      ),
-                    ),
-                    ShadButton(
-                      size: ShadButtonSize.sm,
-                      key: const Key('auto-next-now'),
-                      onPressed: autoNext.now,
-                      child: const Text('Putar'),
-                    ),
-                    ShadButton.ghost(
-                      key: const Key('auto-next-cancel'),
-                      size: ShadButtonSize.sm,
-                      onPressed: autoNext.cancel,
-                      child: const Text('Batal'),
-                    ),
-                  ],
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                PlayerButton(
+                  key: const Key('auto-next-cancel'),
+                  icon: AppIcons.close,
+                  label: 'Batal',
+                  glass: true,
+                  onTap: autoNext.cancel,
                 ),
-              ),
+                Flexible(
+                  child: GlassPill(
+                    key: const Key('auto-next-now'),
+                    icon: AppIcons.next,
+                    label: '$label dalam ${autoNext.remaining} dtk',
+                    onTap: autoNext.now,
+                  ),
+                ),
+              ],
             ),
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
 }

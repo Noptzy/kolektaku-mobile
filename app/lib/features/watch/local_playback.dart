@@ -1,3 +1,4 @@
+import '../../platform/device_kind.dart';
 import '../../platform/stream_resolver.dart';
 import '../../src/rust/dto/downloads.dart';
 import '../../src/rust/dto/media.dart';
@@ -8,7 +9,7 @@ import 'local_cues.dart';
 
 const localSource = 'local';
 const localSourceName = 'Unduhan';
-const _fileLabel = 'File di HP';
+String get _fileLabel => 'File di $deviceName';
 
 Never _online() => throw StateError('a download plays without the network');
 
@@ -84,7 +85,7 @@ class LocalEpisodeLoader extends EpisodeLoader {
         source: localSource,
         item: '${job.id}',
         unit: localUnitOf(job),
-        servers: const [ServerDto(id: localSource, label: _fileLabel)],
+        servers: [ServerDto(id: localSource, label: _fileLabel)],
         audioOptions: const [],
       ),
       stream: ResolvedStream(set: set, headers: const {}),
