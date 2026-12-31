@@ -3,8 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/country_names.dart';
 import 'package:kolektaku/core/dates.dart';
 import 'package:kolektaku/core/routes.dart';
+import 'package:kolektaku/features/detail/units/episode_tile.dart';
 import 'package:kolektaku/features/films/film_detail_screen.dart';
-import 'package:kolektaku/features/films/film_info.dart';
+import 'package:kolektaku/features/films/film_info_rows.dart';
 import 'package:kolektaku/src/rust/dto/film_detail.dart';
 import 'package:kolektaku/src/rust/dto/film_facts.dart';
 import 'package:kolektaku/src/rust/dto/films.dart';
@@ -13,6 +14,8 @@ import '../../support/fake_film_gateway.dart';
 import '../../support/screen_harness.dart';
 
 const _running = FilmFactsDto(
+  crew: [],
+  firms: [],
   status: FilmStatusDto.running,
   firstDay: 20190,
   lastDay: 20220,
@@ -35,6 +38,7 @@ FilmDetailDto _detail(FilmRefDto film, FilmFactsDto facts) => FilmDetailDto(
   facts: facts,
   cast: const [],
   related: const [],
+  links: const [],
 );
 
 Future<ScreenHarness> _open(WidgetTester tester, FilmRefDto film) async {
@@ -77,13 +81,6 @@ Future<void> _reach(WidgetTester tester, Finder wanted) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _tab(WidgetTester tester, String label) async {
-  await tester.ensureVisible(find.text(label));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(label));
-  await tester.pumpAndSettle();
-}
-
 void main() {
   test('days since 1970 read as a date', () {
     expect(formatDay(0), '1 Jan 1970');
@@ -98,19 +95,23 @@ void main() {
   test('the info of a running series has no end date', () {
     final rows = Map.fromEntries([
       for (final row in filmInfoRows(_detail(breakingBad, _running)))
-        MapEntry(row.$1, row.$2),
+        MapEntry(row.name, row.text),
     ]);
-    expect(rows['Status'], 'Masih berlanjut');
+    expect(rows['Tayang'], 'Sejak 12 Apr 2025');
+    expect(rows['Jumlah'], '12 episode');
+    expect(rows['Jaringan'], 'tvN');
+    expect(rows['Studio'], 'Egg Is Coming');
+    expect(rows['Batas usia'], '15');
     expect(rows['Tayang berikutnya'], 'Musim 1 episode 5, 2 Mei 2025');
     expect(rows['Kreator'], 'Shin Won-ho');
     expect(rows['Negara'], 'Korea Selatan');
-    expect(rows['Bahasa asli'], 'Korea');
-    expect(rows['Durasi'], '1 jam 20 menit');
-    expect(rows.containsKey('Selesai'), isFalse);
+    expect(rows['Bahasa'], 'Korea');
   });
 
   test('a movie names its director and unknown facts are left out', () {
     const facts = FilmFactsDto(
+      crew: [],
+      firms: [],
       status: FilmStatusDto.released,
       makers: ['Denis Villeneuve'],
       networks: [],
@@ -118,33 +119,28 @@ void main() {
       countries: [],
     );
     final labels = [
-      for (final row in filmInfoRows(_detail(dune, facts))) row.$1,
+      for (final row in filmInfoRows(_detail(dune, facts))) row.name,
     ];
-    expect(labels, ['Format', 'Status', 'Durasi', 'Sutradara', 'Skor']);
+    expect(labels, ['Rilis', 'Sutradara']);
   });
 
   testWidgets('episodes tell their length, date, and story', (tester) async {
     await _open(tester, breakingBad);
-    expect(
-      find.text('Berikutnya: Musim 1 episode 5, 2 Mei 2025'),
-      findsOneWidget,
-    );
+    expect(find.text('Episode 5 musim 1 tayang 2 Mei 2025'), findsOneWidget);
     await _reach(tester, find.text('Hari pertama di rumah sakit.'));
-    expect(
-      find.text('Episode 1 · 1 jam 20 menit · 12 Apr 2025'),
-      findsOneWidget,
-    );
+    expect(find.text('Episode 1 · 80 mnt · 12 Apr 2025'), findsOneWidget);
     expect(find.text('Hari pertama di rumah sakit.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a movie starts at its cast and has no episodes', (tester) async {
+  testWidgets('a movie goes from its info to its cast without episodes', (
+    tester,
+  ) async {
     final harness = await _open(tester, dune);
-    expect(find.text('Episode'), findsNothing);
-    expect(find.text('sebagai Oh Yi-young'), findsOneWidget);
-    await _tab(tester, 'Info');
     await _reach(tester, find.text('Shin Won-ho'));
-    await _tab(tester, 'Terkait');
+    await _reach(tester, find.text('Oh Yi-young'));
+    expect(find.text('Go Youn-jung'), findsOneWidget);
+    expect(find.byType(EpisodeTile), findsNothing);
     await _reach(tester, find.text('Hospital Playlist'));
     await tester.tap(find.text('Hospital Playlist'));
     await tester.pumpAndSettle();

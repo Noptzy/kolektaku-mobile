@@ -2,13 +2,6 @@ import '../../src/rust/dto/films.dart';
 
 enum FilmsStatus { loading, loaded, loadingMore, failed }
 
-String shelfLabel(FilmShelfDto shelf) => switch (shelf) {
-  FilmShelfDto.trending => 'Sedang ramai',
-  FilmShelfDto.popular => 'Populer',
-  FilmShelfDto.topRated => 'Skor tertinggi',
-  FilmShelfDto.newest => 'Terbaru',
-};
-
 class FilmsState {
   const FilmsState({
     this.kind = FilmKindDto.movie,
