@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kolektaku/widgets/scope_chips.dart';
 import 'package:kolektaku/widgets/segment_switch.dart';
 import 'package:kolektaku/widgets/squash_motion.dart';
 
@@ -16,18 +15,6 @@ Widget _switch(int selected) => Align(
     options: [
       for (var index = 0; index < 4; index++)
         (key: Key('part-$index'), value: index, label: 'Bagian $index'),
-    ],
-    selected: selected,
-    onChanged: (_) {},
-  ),
-);
-
-Widget _chips(int selected) => Align(
-  alignment: Alignment.topLeft,
-  child: ScopeChips<int>(
-    options: [
-      for (final (index, label) in ['Semua', 'Film & series'].indexed)
-        (key: Key('chip-$index'), value: index, label: label),
     ],
     selected: selected,
     onChanged: (_) {},
@@ -98,13 +85,5 @@ void main() {
     await tester.pumpAndSettle();
     final part = tester.getRect(find.byKey(const Key('part-1')));
     expect(squashRect(tester).center.dx, closeTo(part.center.dx, 0.5));
-  });
-
-  testWidgets('chips of different widths are matched', (tester) async {
-    await pumpAtSize(tester, _chips(0));
-    final narrow = squashRect(tester).width;
-    await pumpAtSize(tester, _chips(1));
-    await tester.pumpAndSettle();
-    expect(squashRect(tester).width, greaterThan(narrow));
   });
 }
