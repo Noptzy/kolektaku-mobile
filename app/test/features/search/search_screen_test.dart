@@ -1,45 +1,12 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kolektaku/core/routes.dart';
-import 'package:kolektaku/features/detail/detail_request.dart';
-import 'package:kolektaku/features/search/search_tab_screen.dart';
 import 'package:kolektaku/src/rust/dto/cards.dart';
-import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/error.dart';
 
-import '../../support/screen_harness.dart';
 import 'search_support.dart';
-
-Future<ScreenHarness> open(
-  WidgetTester tester, {
-  void Function(ScreenHarness harness)? prepare,
-}) async {
-  final harness = ScreenHarness();
-  prepare?.call(harness);
-  await harness.pump(tester, const SearchTabScreen());
-  return harness;
-}
-
-Future<void> type(WidgetTester tester, String text) async {
-  await tester.enterText(find.byType(EditableText), text);
-  await tester.pump(const Duration(milliseconds: 300));
-  await tester.pumpAndSettle(const Duration(milliseconds: 100));
-}
-
-Future<void> chooseFilter(WidgetTester tester, List<String> keys) async {
-  await tester.tap(find.byKey(const Key('open-filters')));
-  await tester.pumpAndSettle();
-  for (final key in keys) {
-    await tester.ensureVisible(find.byKey(Key(key)));
-    await tester.tap(find.byKey(Key(key)));
-    await tester.pumpAndSettle();
-  }
-  await tester.tap(find.byKey(const Key('filter-apply')));
-  await tester.pumpAndSettle();
-}
+import 'search_screen_scene.dart';
 
 void main() {
-  testWidgets('an empty screen shows past searches and suggestions', (
+  testWidgets('an empty screen shows past searches and wanted titles', (
     tester,
   ) async {
     await open(
@@ -59,8 +26,8 @@ void main() {
     );
     expect(find.text('Pencarian terakhir'), findsOneWidget);
     expect(find.text('kimi no nawa'), findsOneWidget);
-    expect(find.text('Coba cari'), findsOneWidget);
-    expect(find.text('Judul Populer'), findsOneWidget);
+    expect(find.text('Banyak dicari'), findsOneWidget);
+    expect(find.text('Judul Populer'), findsWidgets);
   });
   testWidgets('with nothing to show there is a plain hint', (tester) async {
     await open(tester);
@@ -104,13 +71,11 @@ void main() {
     expect(harness.catalog.searches, ['anime|kimi no nawa|1']);
     expect(find.text('Kimi no Na wa.'), findsOneWidget);
   });
-  testWidgets('no results shows a clear message with the query', (
-    tester,
-  ) async {
+  testWidgets('no results shows a clear message', (tester) async {
     await open(tester);
     await type(tester, 'zzzz');
-    expect(find.text('Tidak ada hasil'), findsOneWidget);
-    expect(find.textContaining('"zzzz"'), findsOneWidget);
+    expect(find.text('Tidak ketemu'), findsOneWidget);
+    expect(find.text('Coba judul lain, atau ejaan aslinya.'), findsOneWidget);
   });
   testWidgets('a network failure shows offline and a retry that works', (
     tester,
@@ -129,57 +94,5 @@ void main() {
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
     expect(find.text('Ketemu'), findsOneWidget);
-  });
-  testWidgets('opening a result remembers the search and opens its detail', (
-    tester,
-  ) async {
-    final harness = await open(
-      tester,
-      prepare: (harness) =>
-          harness.catalog.searchResult = page([card(7, title: 'Pilihan')]),
-    );
-    await type(tester, 'pil');
-    await tester.tap(find.text('Pilihan'));
-    await tester.pumpAndSettle();
-    final visit = harness.visits.single;
-    expect(visit.path, Routes.detail);
-    final request = visit.extra! as DetailRequest;
-    expect(request.reference, card(7).reference);
-    expect(request.kind, MediaKindDto.anime);
-    expect(harness.library.searchHistory, ['pil']);
-  });
-  testWidgets('the filter sheet hides other formats', (tester) async {
-    await open(
-      tester,
-      prepare: (harness) => harness.catalog.searchResult = page([
-        card(1, title: 'Serial', format: 'TV'),
-        card(2, title: 'Layar Lebar', format: 'MOVIE'),
-      ]),
-    );
-    await type(tester, 'a');
-    expect(find.text('Serial'), findsOneWidget);
-    await chooseFilter(tester, ['format-movie']);
-    expect(find.text('Serial'), findsNothing);
-    expect(find.text('Layar Lebar'), findsOneWidget);
-    expect(find.byKey(const Key('active-Film')), findsOneWidget);
-    expect(find.byKey(const Key('filter-badge')), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
-  });
-  testWidgets('the sheet orders by the best score', (tester) async {
-    await open(
-      tester,
-      prepare: (harness) => harness.catalog.searchResult = page([
-        card(1, title: 'Biasa', score: 5),
-        card(2, title: 'Terbaik', score: 9.5),
-      ]),
-    );
-    await type(tester, 'a');
-    final before = tester.getTopLeft(find.text('Biasa')).dx;
-    expect(before, lessThan(tester.getTopLeft(find.text('Terbaik')).dx));
-    await chooseFilter(tester, ['order-score']);
-    expect(
-      tester.getTopLeft(find.text('Terbaik')).dx,
-      lessThan(tester.getTopLeft(find.text('Biasa')).dx),
-    );
   });
 }

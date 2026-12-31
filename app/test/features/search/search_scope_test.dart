@@ -15,9 +15,11 @@ Future<ScreenHarness> _open(WidgetTester tester) async {
 }
 
 Future<void> _pick(WidgetTester tester, String scope) async {
-  final tab = find.byKey(Key('search-scope-$scope'));
-  await tester.ensureVisible(tab);
-  await tester.tap(tab);
+  await tester.tap(find.byKey(const Key('open-filters')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key('scope-$scope')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('filter-apply')));
   await tester.pumpAndSettle();
 }
 
@@ -32,11 +34,11 @@ void main() {
     final harness = await _open(tester);
     await _pick(tester, 'film');
     expect(find.text('Dune: Part Two'), findsOneWidget);
-    expect(find.byKey(const Key('open-filters')), findsNothing);
+    expect(find.byKey(const Key('active-Film')), findsOneWidget);
+    expect(find.byKey(const Key('filter-badge')), findsOneWidget);
     await _type(tester, 'dune');
     expect(harness.films.browsed.last.query, 'dune');
-    await tester.tap(find.byKey(const Key('film-kind-series')));
-    await tester.pumpAndSettle();
+    await _pick(tester, 'series');
     expect(harness.films.browsed.last.kind, FilmKindDto.series);
     expect(harness.films.browsed.last.query, 'dune');
     await tester.tap(find.text('Dune: Part Two'));
@@ -53,6 +55,27 @@ void main() {
     expect(harness.catalog.mangaSearches.last, 'berserk|1');
     await _pick(tester, 'novel');
     expect(harness.catalog.novelSearches.last, 'berserk|1');
-    expect(find.byKey(const Key('film-matches')), findsNothing);
+  });
+
+  testWidgets('the sheet only offers filters that fit the chosen kind', (
+    tester,
+  ) async {
+    await _open(tester);
+    await tester.tap(find.byKey(const Key('open-filters')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('genre-Action')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('scope-series')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('genre-Action')), findsNothing);
+    expect(find.byKey(const Key('scope-novel')), findsOneWidget);
+  });
+
+  testWidgets('removing the kind goes back to everything', (tester) async {
+    await _open(tester);
+    await _pick(tester, 'novel');
+    await tester.tap(find.byKey(const Key('active-Novel')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('active-Novel')), findsNothing);
+    expect(find.byKey(const Key('filter-badge')), findsNothing);
   });
 }

@@ -1,13 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/routes.dart';
+import 'package:kolektaku/features/detail/detail_request.dart';
 import 'package:kolektaku/features/search/people_search_providers.dart';
 import 'package:kolektaku/features/search/person_row.dart';
 import 'package:kolektaku/features/search/search_notifier.dart';
 import 'package:kolektaku/features/search/search_tab_screen.dart';
+import 'package:kolektaku/features/search/side_matches.dart';
+import 'package:kolektaku/features/search/title_grid.dart';
+import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/profile.dart';
 import 'package:kolektaku/src/rust/dto/profile_summary.dart';
 
+import '../../support/fake_film_gateway.dart';
 import '../../support/screen_harness.dart';
 import 'search_support.dart';
 
@@ -110,88 +117,62 @@ void main() {
       expect(find.text('Hasil Anime'), findsOneWidget);
     });
 
-    testWidgets('manga that matches appears as its own rail', (tester) async {
+    testWidgets('every kind that matches shares one counted grid', (
+      tester,
+    ) async {
       final harness = await open(
         tester,
-        prepare: (harness) => harness.catalog.mangaSearchResult = page([
-          card(7, title: 'Manga Cocok', format: 'MANGA'),
-        ]),
+        prepare: (harness) {
+          harness.catalog.mangaSearchResult = page([
+            card(7, title: 'Manga Cocok', format: 'MANGA'),
+          ]);
+          harness.catalog.novelSearchResult = page([
+            card(8, title: 'Novel Cocok', format: 'NOVEL'),
+          ]);
+          harness.films.cards = [filmNamed('Dune: Part Two', dune)];
+        },
       );
       await type(tester, 'berserk');
-      expect(find.byKey(const Key('manga-matches')), findsOneWidget);
-      expect(find.text('Manga Cocok'), findsOneWidget);
-      expect(find.text('Hasil Anime'), findsOneWidget);
+      expect(find.byType(TitleGrid), findsOneWidget);
+      expect(find.text('4 judul'), findsOneWidget);
+      for (final title in ['Hasil Anime', 'Dune: Part Two', 'Novel Cocok']) {
+        expect(find.text(title), findsOneWidget, reason: title);
+      }
       await tester.tap(find.text('Manga Cocok'));
       await tester.pumpAndSettle();
-      expect(harness.visits.single.path, Routes.detail);
+      final request = harness.visits.single.extra! as DetailRequest;
+      expect(request.kind, MediaKindDto.manga);
     });
 
-    testWidgets(
-      'every comic match is listed in a grid that only scrolls down',
-      (tester) async {
-        await open(
-          tester,
-          prepare: (harness) => harness.catalog.mangaSearchResult = page([
-            for (var i = 0; i < 9; i++)
-              card(100 + i, title: 'Komik $i', format: 'MANGA'),
-          ]),
-        );
-        await type(tester, 'berserk');
-        final grid = find.byKey(const Key('manga-matches'));
-        expect(grid, findsOneWidget);
-        expect(
-          find.descendant(
-            of: grid,
-            matching: find.byWidgetPredicate(
-              (widget) =>
-                  widget is Scrollable &&
-                  widget.axisDirection == AxisDirection.right,
-            ),
-          ),
-          findsNothing,
-        );
-        expect(find.text('Komik 0'), findsOneWidget);
-        expect(find.text('Komik 8'), findsOneWidget);
-        expect(find.byKey(const Key('see-all-Komik')), findsOneWidget);
-      },
-    );
-
-    testWidgets('a novel that matches appears as its own rail', (tester) async {
+    testWidgets('a film found among them opens the film page', (tester) async {
       final harness = await open(
         tester,
-        prepare: (harness) => harness.catalog.novelSearchResult = page([
-          card(8, title: 'Novel Cocok', format: 'NOVEL'),
-        ]),
+        prepare: (harness) =>
+            harness.films.cards = [filmNamed('Dune: Part Two', dune)],
       );
-      await type(tester, 'overlord');
-      expect(find.byKey(const Key('novel-matches')), findsOneWidget);
-      expect(find.byKey(const Key('manga-matches')), findsNothing);
-      expect(find.text('Novel Cocok'), findsOneWidget);
-      await tester.tap(find.text('Novel Cocok'));
+      await type(tester, 'dune');
+      await tester.tap(find.text('Dune: Part Two').first);
       await tester.pumpAndSettle();
-      expect(harness.visits.single.path, Routes.detail);
+      expect(harness.visits.single.path, Routes.film);
     });
 
-    testWidgets('no manga match leaves no rail and no extra heading', (
+    testWidgets('a slow side lookup does not hold back the anime for long', (
       tester,
     ) async {
-      await open(tester);
-      await type(tester, 'berserk');
-      expect(find.byKey(const Key('manga-matches')), findsNothing);
-      expect(find.text('Anime'), findsOneWidget);
-    });
-
-    testWidgets('the Anime heading shows only when something sits above', (
-      tester,
-    ) async {
-      await open(
-        tester,
-        prepare: (harness) => harness.catalog.peopleResult = [
-          person(ProfileKindDto.studio, 21, 'Studio Ghibli'),
-        ],
-      );
-      await type(tester, 'ghibli');
-      expect(find.text('Anime'), findsNWidgets(2));
+      final slow = Completer<List<ProfileSummaryDto>>();
+      final harness = ScreenHarness();
+      harness.catalog.searchResult = page([card(1, title: 'Hasil Anime')]);
+      harness.catalog.onPeople = (kind, query) => slow.future;
+      await harness.pump(tester, const SearchTabScreen());
+      await tester.enterText(find.byType(EditableText), 'berserk');
+      await tester.pump(searchDebounce + const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Hasil Anime'), findsNothing);
+      await tester.pump(matchPatience);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Hasil Anime'), findsOneWidget);
+      slow.complete(const []);
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a short text does not ask for people or manga', (

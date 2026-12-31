@@ -1,106 +1,76 @@
-import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
-import '../../widgets/pressable.dart';
-import 'search_filter_button.dart';
+import '../../core/theme/screen_room.dart';
+
+const searchRise = 12.0;
+const _solid = 0.82;
+const _wideBar = 480.0;
+
+double searchBarHeight(ScreenRoom room) => room.wide ? 52 : 56;
+
+double _bodyGap(ScreenRoom room) => room.wide ? Spacing.md : Spacing.sm;
+
+double _headerHeight(ScreenRoom room) =>
+    searchBarHeight(room) + (room.wide ? 28 : 24);
+
+double searchBodyTop(BuildContext context) {
+  final room = ScreenRoom.of(context);
+  final rise = room.wide ? 0.0 : searchRise;
+  return MediaQuery.paddingOf(context).top +
+      rise +
+      _headerHeight(room) +
+      _bodyGap(room);
+}
 
 class SearchTabHeader extends StatelessWidget {
-  const SearchTabHeader({
-    super.key,
-    required this.controller,
-    required this.placeholder,
-    required this.onChanged,
-    required this.onSubmitted,
-    required this.onCamera,
-    this.onFilter,
-    this.filterCount = 0,
-  });
+  const SearchTabHeader({super.key, required this.bar});
 
-  final TextEditingController controller;
-  final String placeholder;
-  final ValueChanged<String> onChanged;
-  final ValueChanged<String> onSubmitted;
-  final VoidCallback onCamera;
-  final VoidCallback? onFilter;
-  final int filterCount;
+  final Widget bar;
 
-  void _clear() {
-    controller.clear();
-    onChanged('');
-  }
+  BoxDecoration _back(Color color, bool wide) => wide
+      ? BoxDecoration(color: color)
+      : BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [color, color, color.withValues(alpha: 0)],
+            stops: const [0, _solid, 1],
+          ),
+        );
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.screenGutter,
-        Spacing.md,
-        Spacing.screenGutter,
-        Spacing.sm,
-      ),
-      child: Row(
+    final room = ScreenRoom.of(context);
+    final safe = MediaQuery.paddingOf(context).top;
+    return SizedBox(
+      height: safe + _headerHeight(room),
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Expanded(
-            child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, child) => ShadInput(
-                controller: controller,
-                placeholder: Text(placeholder),
-                textInputAction: TextInputAction.search,
-                onChanged: onChanged,
-                onSubmitted: onSubmitted,
-                leading: const Icon(LucideIcons.search, size: 18),
-                trailing: controller.text.isEmpty
-                    ? null
-                    : Pressable(
-                        key: const Key('clear-search'),
-                        onTap: _clear,
-                        label: 'Hapus pencarian',
-                        child: const Icon(LucideIcons.x, size: 18),
-                      ),
+          IgnorePointer(
+            child: DecoratedBox(
+              decoration: _back(
+                ShadTheme.of(context).colorScheme.background,
+                room.wide,
               ),
             ),
           ),
-          _HeaderIcon(
-            key: const Key('open-camera'),
-            icon: LucideIcons.camera,
-            label: 'Cari dari gambar',
-            onTap: onCamera,
-          ),
-          if (onFilter != null)
-            SearchFilterButton(
-              key: const Key('open-filters'),
-              count: filterCount,
-              onTap: onFilter!,
+          Padding(
+            padding: room.sides + EdgeInsets.only(top: safe),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: room.wide ? _wideBar : double.infinity,
+                ),
+                child: bar,
+              ),
             ),
+          ),
         ],
       ),
-    );
-  }
-}
-
-class _HeaderIcon extends StatelessWidget {
-  const _HeaderIcon({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = ShadTheme.of(context).colorScheme;
-    return Pressable(
-      onTap: onTap,
-      label: label,
-      minSize: Sizes.touchTarget,
-      child: Center(child: Icon(icon, size: 22, color: scheme.foreground)),
     );
   }
 }
