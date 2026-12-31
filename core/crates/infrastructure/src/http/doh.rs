@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, RwLock};
 
 use application::ports::Clock;
 use reqwest::dns::{Addrs, Name, Resolve, Resolving};
+use url::Url;
 
 use super::doh_answer::{Answer, host_matches, query_url, read_answer};
 use super::{HttpClient, HttpRequest};
@@ -61,6 +62,16 @@ impl DohResolver {
             .unwrap()
             .insert(host.to_string(), (answer.addresses.clone(), until));
         Some(answer.addresses)
+    }
+
+    pub async fn safe_address(&self, page: &str) -> Option<String> {
+        let address = Url::parse(page).ok()?;
+        let host = address.host_str()?;
+        if !self.handles(host) {
+            return None;
+        }
+        let found = self.addresses(host).await?;
+        found.first().map(IpAddr::to_string)
     }
 }
 
