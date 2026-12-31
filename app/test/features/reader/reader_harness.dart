@@ -7,6 +7,7 @@ import 'package:kolektaku/core/theme/kolektaku_theme.dart';
 import 'package:kolektaku/features/reader/chapter_loader.dart';
 import 'package:kolektaku/features/reader/read_progress.dart';
 import 'package:kolektaku/features/reader/read_request.dart';
+import 'package:kolektaku/features/reader/reader_look.dart';
 import 'package:kolektaku/features/reader/reader_screen.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/sources.dart';
@@ -108,6 +109,7 @@ class ReaderHarness {
   Widget app({
     Duration saveDelay = const Duration(milliseconds: 200),
     bool autoContinue = true,
+    ReaderLook look = plainLook,
   }) {
     return ShadApp(
       darkTheme: kolektakuDarkTheme(),
@@ -123,15 +125,21 @@ class ReaderHarness {
         imageFor: (url, width) => MemoryImage(tinyPng),
         saveDelay: saveDelay,
         autoContinue: autoContinue,
+        look: look,
       ),
     );
   }
 
-  Future<void> open(WidgetTester tester, {bool autoContinue = true}) async {
-    tester.view.physicalSize = const Size(390, 844);
+  Future<void> open(
+    WidgetTester tester, {
+    bool autoContinue = true,
+    ReaderLook look = plainLook,
+    Size size = const Size(390, 844),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(app(autoContinue: autoContinue));
+    await tester.pumpWidget(app(autoContinue: autoContinue, look: look));
     await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

@@ -17,6 +17,14 @@ double barOpacity(WidgetTester tester, String key) {
   return tester.widget<AnimatedOpacity>(fade.first).opacity;
 }
 
+VoidCallback? buttonAction(WidgetTester tester, String key) {
+  final button = find.descendant(
+    of: find.byKey(Key(key)),
+    matching: find.byType(ShadIconButton),
+  );
+  return tester.widget<ShadIconButton>(button).onPressed;
+}
+
 Future<void> scrollBy(WidgetTester tester, double pixels) async {
   await tester.drag(find.byType(ListView), Offset(0, -pixels));
   await tester.pump(const Duration(milliseconds: 300));
@@ -47,8 +55,8 @@ void main() {
     await harness.open(tester);
     expect(find.byType(PageImage), findsWidgets);
     expect(find.text('1 / 5'), findsOneWidget);
-    expect(find.textContaining('Chainsaw Man'), findsOneWidget);
-    expect(find.textContaining('Ch 1'), findsOneWidget);
+    expect(find.text('Chainsaw Man'), findsOneWidget);
+    expect(find.text('Chapter 1'), findsOneWidget);
   });
 
   testWidgets('a tap hides the bars and another brings them back', (
@@ -110,7 +118,7 @@ void main() {
     await tester.pump();
     await decoded(tester);
     expect(harness.opened, [1, 2]);
-    expect(find.textContaining('Ch 2'), findsOneWidget);
+    expect(find.text('Chapter 2'), findsOneWidget);
     expect(find.text('1 / 5'), findsOneWidget);
   });
 
@@ -120,28 +128,16 @@ void main() {
     final harness = ReaderHarness();
     await harness.open(tester);
     await tester.pump(const Duration(milliseconds: 300));
-    final previous = tester.widget<ShadIconButton>(
-      find.byKey(const Key('previous-chapter')),
-    );
-    expect(previous.onPressed, isNull);
-    final next = tester.widget<ShadIconButton>(
-      find.byKey(const Key('next-chapter')),
-    );
-    expect(next.onPressed, isNotNull);
+    expect(buttonAction(tester, 'previous-chapter'), isNull);
+    expect(buttonAction(tester, 'next-chapter'), isNotNull);
   });
 
   testWidgets('the last chapter has no next chapter button', (tester) async {
     final harness = ReaderHarness(chapter: 4);
     await harness.open(tester);
     await tester.pump(const Duration(milliseconds: 300));
-    final next = tester.widget<ShadIconButton>(
-      find.byKey(const Key('next-chapter')),
-    );
-    expect(next.onPressed, isNull);
-    final previous = tester.widget<ShadIconButton>(
-      find.byKey(const Key('previous-chapter')),
-    );
-    expect(previous.onPressed, isNotNull);
+    expect(buttonAction(tester, 'next-chapter'), isNull);
+    expect(buttonAction(tester, 'previous-chapter'), isNotNull);
   });
 
   testWidgets('the end of a chapter asks before going on when it is off', (
@@ -189,7 +185,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const Key('chapters')));
     await tester.pumpAndSettle();
-    expect(find.text('Chapter'), findsOneWidget);
+    expect(find.text('4 chapter'), findsOneWidget);
     expect(find.byKey(const Key('episodes-list')), findsOneWidget);
     await tester.tap(
       find.descendant(

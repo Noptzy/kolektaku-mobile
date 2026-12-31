@@ -1,13 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/reader/reader_zoom.dart';
+import 'package:kolektaku/features/reader/zoom_surface.dart';
 
 const _screen = 400.0;
 
 void main() {
   group('ZoomSurface', () {
     late ReaderZoom model;
-    late List<double> widths;
 
     Future<void> show(WidgetTester tester) async {
       tester.view.physicalSize = const Size(_screen, 800);
@@ -15,7 +15,6 @@ void main() {
       addTearDown(tester.view.reset);
       model = ReaderZoom();
       addTearDown(model.dispose);
-      widths = [];
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
@@ -23,20 +22,16 @@ void main() {
             data: const MediaQueryData(size: Size(_screen, 800)),
             child: ZoomSurface(
               model: model,
-              builder: (context, width) {
-                widths.add(width);
-                return Container(
-                  key: const Key('page'),
-                  width: width,
-                  height: 500,
-                  color: const Color(0xFF123456),
-                );
-              },
+              builder: (context, side) =>
+                  const ColoredBox(key: Key('page'), color: Color(0xFF123456)),
             ),
           ),
         ),
       );
     }
+
+    double shown(WidgetTester tester) =>
+        tester.getRect(find.byKey(const Key('page'))).width;
 
     Future<(TestGesture, TestGesture)> twoFingers(
       WidgetTester tester, {
@@ -54,12 +49,12 @@ void main() {
       return (left, right);
     }
 
-    testWidgets('lays its child out as wide as the model says', (tester) async {
+    testWidgets('shows its child as wide as the model says', (tester) async {
       await show(tester);
-      expect(widths.last, _screen);
+      expect(shown(tester), _screen);
       model.setZoom(2, _screen);
       await tester.pump();
-      expect(widths.last, _screen * 2);
+      expect(shown(tester), _screen * 2);
     });
 
     testWidgets('two fingers moving apart zoom in', (tester) async {
