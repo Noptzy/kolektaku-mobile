@@ -5,19 +5,21 @@ import '../../../core/translation_labels.dart';
 import '../../../src/rust/dto/settings.dart';
 import '../../../src/rust/dto/stream.dart';
 import '../../../src/rust/dto/stream_extras.dart';
-import '../../../widgets/option_list.dart';
+import 'menu/menu_item.dart';
 import 'subtitle_logic.dart';
 import 'video_quality.dart';
 
-const playbackSpeeds = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
+const playbackSpeeds = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 
-String speedLabel(double speed) => '${speed}x';
+String speedLabel(double speed) => speed == 1
+    ? 'Normal'
+    : '${speed.toString().replaceFirst(RegExp(r'\.0$'), '')}x';
 
 Widget speedOptions({
   required double current,
   required ValueChanged<double> onPicked,
 }) {
-  return OptionList<double>(
+  return PlayerMenuOptions<double>(
     options: [for (final speed in playbackSpeeds) (speedLabel(speed), speed)],
     selected: current,
     onPicked: onPicked,
@@ -29,7 +31,7 @@ Widget qualityOptions({
   required int current,
   required ValueChanged<int> onPicked,
 }) {
-  return OptionList<int>(
+  return PlayerMenuOptions<int>(
     options: [for (var i = 0; i < sources.length; i++) (sources[i].label, i)],
     selected: current,
     onPicked: onPicked,
@@ -41,7 +43,7 @@ Widget trackOptions({
   required String? current,
   required ValueChanged<String?> onPicked,
 }) {
-  return OptionList<String?>(
+  return PlayerMenuOptions<String?>(
     options: [
       ('Otomatis', null),
       for (final track in tracks) (track.label, track.id),
@@ -66,7 +68,7 @@ Widget subtitleOptions({
     return repeated ? ordered[index].label : titles[index];
   }
 
-  return OptionList<SubtitleDto?>(
+  return PlayerMenuOptions<SubtitleDto?>(
     options: [
       ('Mati', null),
       for (var i = 0; i < ordered.length; i++) (labelOf(i), ordered[i]),
@@ -81,12 +83,11 @@ Widget originalTextToggle({
   required bool showingOriginal,
   required VoidCallback onPressed,
 }) {
-  return ShadButton.outline(
+  return PlayerMenuItem(
     key: const Key('toggle-original-subtitle'),
-    onPressed: onPressed,
-    child: Text(
-      showingOriginal ? 'Tampilkan terjemahan' : 'Tampilkan teks asli',
-    ),
+    icon: LucideIcons.languages,
+    label: showingOriginal ? 'Tampilkan terjemahan' : 'Tampilkan teks asli',
+    onTap: onPressed,
   );
 }
 
@@ -94,15 +95,10 @@ Widget translateNowButton({
   required TranslationLanguageDto target,
   required VoidCallback onPressed,
 }) {
-  return ShadButton.outline(
+  return PlayerMenuItem(
     key: const Key('translate-subtitle-now'),
-    onPressed: onPressed,
-    child: Flexible(
-      child: Text(
-        'Terjemahkan ke ${translationLanguageNames[target]}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-    ),
+    icon: LucideIcons.languages,
+    label: 'Terjemahkan ke ${translationLanguageNames[target]}',
+    onTap: onPressed,
   );
 }

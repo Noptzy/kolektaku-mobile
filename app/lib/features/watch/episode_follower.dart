@@ -3,11 +3,10 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
 import '../../src/rust/dto/sources.dart';
-import '../detail/episode_window.dart';
+import '../detail/episode_window.dart' show episodesPerPart;
 import 'watch_scroll.dart';
 
 const _mostLooks = 40;
-const _nearTop = 3;
 
 class EpisodeFollower {
   final ScrollController scroll = ScrollController();
@@ -18,14 +17,17 @@ class EpisodeFollower {
   void follow(double current, List<UnitDto> units) {
     final count = units.length;
     if (count == 0 || (current == _followed && count == _count)) return;
-    final instant = _followed == null;
+    final first = _followed == null;
+    final moved = current != _followed;
     _followed = current;
     _count = count;
-    final sorted = sortedUnits(units, descending: false);
-    final at = indexOfNumber(sorted, current) ?? 0;
-    if (instant && at < _nearTop) return;
-    _afterFrame(() => _reveal(instant, _mostLooks));
+    if (!moved || (first && !_hides(current, units))) return;
+    _afterFrame(() => _reveal(_mostLooks));
   }
+
+  bool _hides(double current, List<UnitDto> units) =>
+      units.length > episodesPerPart &&
+      units.any((unit) => unit.number == current);
 
   void dispose() => scroll.dispose();
 
@@ -34,7 +36,7 @@ class EpisodeFollower {
     WidgetsBinding.instance.scheduleFrame();
   }
 
-  void _reveal(bool instant, int looks) {
+  void _reveal(int looks) {
     if (!scroll.hasClients) return;
     final position = scroll.position;
     final box = playing.currentContext?.findRenderObject();
@@ -42,7 +44,7 @@ class EpisodeFollower {
       final further = position.pixels + position.viewportDimension;
       if (looks == 0 || position.pixels >= position.maxScrollExtent) return;
       scroll.jumpTo(further.clamp(0.0, position.maxScrollExtent));
-      _afterFrame(() => _reveal(instant, looks - 1));
+      _afterFrame(() => _reveal(looks - 1));
       return;
     }
     final target = scrollTargetFor(
@@ -53,14 +55,10 @@ class EpisodeFollower {
       maxExtent: position.maxScrollExtent,
     );
     if (target == null) return;
-    if (instant) {
-      scroll.jumpTo(target);
-    } else {
-      scroll.animateTo(
-        target,
-        duration: Motion.regular,
-        curve: Curves.easeOutCubic,
-      );
-    }
+    scroll.animateTo(
+      target,
+      duration: Motion.regular,
+      curve: Curves.easeOutCubic,
+    );
   }
 }

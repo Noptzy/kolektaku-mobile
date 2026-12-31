@@ -2,6 +2,7 @@ import '../../../src/rust/dto/cues.dart';
 import '../../../src/rust/dto/stream.dart';
 import '../../../src/rust/dto/stream_extras.dart';
 import 'cue_loading.dart';
+import 'nearby_lines.dart';
 
 const _failedPlan = CuePlanDto(cues: [], translated: false, failed: true);
 
@@ -38,6 +39,19 @@ class CueFetch {
     } on Object {
       return _failedPlan;
     }
+  }
+
+  Future<List<CueDto>?> nearby(
+    SubtitleDto track,
+    List<HeaderDto> headers,
+    List<CueDto> lines,
+  ) async {
+    final span = nearbyLines(lines, position());
+    if (span == null) return null;
+    final near = lines.sublist(span.from, span.to);
+    final plan = await translated(track, headers, near);
+    final whole = plan.translated && plan.cues.length == near.length;
+    return whole ? withNearby(lines, span, plan.cues) : null;
   }
 
   CueRequest _ask(

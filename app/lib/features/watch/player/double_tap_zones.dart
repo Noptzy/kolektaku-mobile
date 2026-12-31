@@ -1,11 +1,11 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 
 import 'hold_badge.dart';
 import 'skip_feedback.dart';
 import 'tap_gesture_logic.dart';
 
-const _backShare = 0.35;
-const _forwardShare = 0.65;
+const sideShare = 0.38;
 
 class DoubleTapZones extends StatefulWidget {
   const DoubleTapZones({
@@ -15,12 +15,14 @@ class DoubleTapZones extends StatefulWidget {
     required this.onTogglePlay,
     required this.onHold,
     required this.step,
+    this.onFullscreen,
   });
 
   final ValueChanged<Duration> onSkip;
   final VoidCallback onTap;
   final VoidCallback onTogglePlay;
   final ValueChanged<bool> onHold;
+  final VoidCallback? onFullscreen;
   final Duration step;
 
   @override
@@ -29,6 +31,10 @@ class DoubleTapZones extends StatefulWidget {
 
 class _DoubleTapZonesState extends State<DoubleTapZones> {
   late final TapGestureLogic _logic;
+  late final ClickLogic _clicks = ClickLogic(
+    onClick: () => widget.onTogglePlay(),
+    onDouble: () => widget.onFullscreen?.call(),
+  );
   final ValueNotifier<SkipBurst?> _burst = ValueNotifier(null);
   bool _holding = false;
 
@@ -70,51 +76,50 @@ class _DoubleTapZonesState extends State<DoubleTapZones> {
   TapZone _zoneAt(double dx, double width) {
     if (width <= 0) return TapZone.center;
     final share = dx / width;
-    if (share < _backShare) return TapZone.back;
-    if (share > _forwardShare) return TapZone.forward;
+    if (share < sideShare) return TapZone.back;
+    if (share > 1 - sideShare) return TapZone.forward;
     return TapZone.center;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) => Listener(
-        behavior: HitTestBehavior.opaque,
-        onPointerDown: (event) => _logic.down(
-          _zoneAt(event.localPosition.dx, box.maxWidth),
-          event.localPosition,
-        ),
-        onPointerMove: (event) => _logic.move(event.localPosition),
-        onPointerUp: (event) => _logic.up(),
-        onPointerCancel: (event) => _logic.cancel(),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  flex: 35,
-                  child: SkipFeedback(
-                    key: const Key('zone-back'),
-                    zone: TapZone.back,
-                    burst: _burst,
-                  ),
-                ),
-                const Spacer(flex: 30),
-                Expanded(
-                  flex: 35,
-                  child: SkipFeedback(
-                    key: const Key('zone-forward'),
-                    zone: TapZone.forward,
-                    burst: _burst,
-                  ),
-                ),
-              ],
-            ),
-            HoldBadge(shown: _holding),
-          ],
-        ),
-      ),
-    );
+  void _down(PointerDownEvent event, double width) {
+    if (event.kind == PointerDeviceKind.mouse) {
+      _clicks.down(event.buttons, event.localPosition);
+    } else {
+      _logic.down(_zoneAt(event.localPosition.dx, width), event.localPosition);
+    }
   }
+
+  void _up(PointerUpEvent event) => event.kind == PointerDeviceKind.mouse
+      ? _clicks.up(event.timeStamp, event.localPosition)
+      : _logic.up();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: (event) => _down(event, box.maxWidth),
+      onPointerMove: (event) => _logic.move(event.localPosition),
+      onPointerUp: _up,
+      onPointerCancel: (event) => _logic.cancel(),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          for (final (key, zone, side) in const [
+            ('zone-back', TapZone.back, Alignment.centerLeft),
+            ('zone-forward', TapZone.forward, Alignment.centerRight),
+          ])
+            Align(
+              alignment: side,
+              child: FractionallySizedBox(
+                key: Key(key),
+                widthFactor: sideShare,
+                heightFactor: 1,
+                child: SkipFeedback(zone: zone, burst: _burst),
+              ),
+            ),
+          HoldBadge(shown: _holding),
+        ],
+      ),
+    ),
+  );
 }

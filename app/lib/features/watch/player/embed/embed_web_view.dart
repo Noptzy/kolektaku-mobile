@@ -3,9 +3,11 @@ import 'dart:collection';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
+import '../../../../platform/device_kind.dart';
 import '../../../../platform/plan_guard.dart';
 import 'embed_event.dart';
 import 'embed_link.dart';
+import 'embed_windows_view.dart';
 
 const embedOrigin = 'https://app.kolektaku.mobile';
 
@@ -17,8 +19,9 @@ typedef EmbedPage = ({
 
 typedef EmbedSurface = Widget Function(EmbedPage page, EmbedLink link);
 
-Widget embedWebView(EmbedPage page, EmbedLink link) =>
-    EmbedWebView(page: page, link: link);
+Widget embedWebView(EmbedPage page, EmbedLink link) => onWindows
+    ? EmbedWindowsView(page: page, link: link)
+    : EmbedWebView(page: page, link: link);
 
 class EmbedWebView extends StatefulWidget {
   const EmbedWebView({super.key, required this.page, required this.link});
