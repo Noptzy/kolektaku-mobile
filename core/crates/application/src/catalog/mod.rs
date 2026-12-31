@@ -16,6 +16,7 @@ mod replies;
 mod rerank;
 mod search_media;
 mod site_feed;
+mod title_art;
 
 #[cfg(test)]
 mod discover_media_tests;
@@ -51,3 +52,5 @@ pub use home_parts::{HomeParts, PartOutcome, fresh_for_secs};
 pub use home_section::{HomeSection, HomeSectionId};
 pub use outcome::{SearchNotice, SearchOutcome};
 pub use search_media::SearchMedia;
+pub(crate) use site_feed::known_title_of;
+pub use title_art::FindTitleArt;

@@ -6,6 +6,7 @@ use domain::source::{SourceDetail, SourceId, SourceLinkStore};
 
 use serde::{Deserialize, Serialize};
 
+use super::site_match::catalog_match;
 use crate::ports::MetadataCatalog;
 use crate::sources::{ResolveSources, ResolvedSources, SourceDirectory};
 
@@ -30,6 +31,8 @@ pub enum MediaView {
 }
 
 pub const EPISODE_TITLES_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
+
+pub const TITLE_MATCH_WAIT: std::time::Duration = std::time::Duration::from_secs(12);
 
 pub struct MediaViewer<C: MetadataCatalog, S: SourceLinkStore> {
     catalog: Arc<C>,
@@ -65,6 +68,16 @@ impl<C: MetadataCatalog + 'static, S: SourceLinkStore + 'static> MediaViewer<C, 
         }))
     }
 
+    async fn known_title(
+        &self,
+        kind: MediaKind,
+        source: &SourceId,
+        detail: &SourceDetail,
+    ) -> Option<CatalogView> {
+        let id = catalog_match(self.catalog.as_ref(), kind, source, detail).await?;
+        self.glance(kind, &MediaRef::catalog(id)).await.ok()?
+    }
+
     pub async fn execute(
         &self,
         kind: MediaKind,
@@ -92,6 +105,10 @@ impl<C: MetadataCatalog + 'static, S: SourceLinkStore + 'static> MediaViewer<C, 
             }
             MediaRef::Source { source, item } => {
                 let detail = self.directory.get(source)?.detail(item.clone()).await?;
+                let known = self.known_title(kind, source, &detail);
+                if let Ok(Some(view)) = tokio::time::timeout(TITLE_MATCH_WAIT, known).await {
+                    return Ok(MediaView::Catalog(Box::new(view)));
+                }
                 Ok(MediaView::Site(Box::new(SiteView {
                     source: source.clone(),
                     detail,

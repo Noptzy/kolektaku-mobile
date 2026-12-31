@@ -19,7 +19,7 @@ pub fn lists_of(kind: MediaKind, part: HomePart) -> Vec<MediaListKind> {
             vec![Trending, TopRated, NewThisWeek, FinishedThisWeek]
         }
         (MediaKind::Manga, HomePart::Rest) => vec![Popular],
-        (MediaKind::Novel, HomePart::Top) => vec![Popular],
+        (MediaKind::Novel, HomePart::Top) => vec![Trending, Popular],
         _ => Vec::new(),
     }
 }

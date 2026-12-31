@@ -1,5 +1,7 @@
 use domain::error::SourceError;
-use domain::film::{FilmDetail, FilmEpisode, FilmKind, FilmPage, FilmRef, FilmShelf};
+use domain::film::{
+    FilmDetail, FilmEpisode, FilmKind, FilmMakerKind, FilmPage, FilmProfile, FilmRef, FilmShelf,
+};
 
 use super::BoxFuture;
 
@@ -25,4 +27,10 @@ pub trait FilmCatalog: Send + Sync {
         series: u64,
         season: u32,
     ) -> BoxFuture<'_, Result<Vec<FilmEpisode>, SourceError>>;
+
+    fn maker(
+        &self,
+        kind: FilmMakerKind,
+        id: u64,
+    ) -> BoxFuture<'_, Result<FilmProfile, SourceError>>;
 }
