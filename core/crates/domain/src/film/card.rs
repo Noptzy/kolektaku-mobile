@@ -5,8 +5,12 @@ pub struct FilmCard {
     pub reference: FilmRef,
     pub title: String,
     pub poster_url: Option<String>,
+    pub poster_hd_url: Option<String>,
+    pub backdrop_url: Option<String>,
     pub year: Option<u16>,
     pub score: Option<f32>,
+    pub overview: Option<String>,
+    pub genres: Vec<String>,
 }
 
 impl FilmCard {
@@ -15,8 +19,12 @@ impl FilmCard {
             reference,
             title: title.into(),
             poster_url: None,
+            poster_hd_url: None,
+            backdrop_url: None,
             year: None,
             score: None,
+            overview: None,
+            genres: Vec::new(),
         }
     }
 }

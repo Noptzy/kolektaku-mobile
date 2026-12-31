@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::{CharacterRole, ExternalLink, MediaSummary};
+use super::{CharacterRole, ExternalLink, MediaSummary, VoiceActor};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ProfileKind {
@@ -22,6 +22,7 @@ pub enum FactKind {
     Language,
     Nicknames,
     StudioType,
+    Headquarters,
     Favourites,
 }
 
@@ -31,11 +32,21 @@ pub struct ProfileFact {
     pub value: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VoicedCharacter {
+    pub id: u64,
+    pub name: String,
+    pub image_url: Option<String>,
+    pub role: Option<CharacterRole>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Appearance {
     pub media: MediaSummary,
     pub role: Option<CharacterRole>,
     pub characters: Vec<String>,
+    #[serde(default)]
+    pub voiced: Vec<VoicedCharacter>,
     pub credit: Option<String>,
 }
 
@@ -49,6 +60,8 @@ pub struct Profile {
     pub facts: Vec<ProfileFact>,
     pub links: Vec<ExternalLink>,
     pub appearances: Vec<Appearance>,
+    #[serde(default)]
+    pub voice: Option<VoiceActor>,
 }
 
 impl Profile {
@@ -62,6 +75,7 @@ impl Profile {
             facts: Vec::new(),
             links: Vec::new(),
             appearances: Vec::new(),
+            voice: None,
         }
     }
 }
@@ -72,6 +86,7 @@ impl Appearance {
             media,
             role: None,
             characters: Vec::new(),
+            voiced: Vec::new(),
             credit: None,
         }
     }
@@ -107,6 +122,19 @@ mod tests {
         assert!(appearance.role.is_none());
         assert!(appearance.characters.is_empty());
         assert!(appearance.credit.is_none());
+    }
+
+    #[test]
+    fn a_profile_saved_before_faces_were_kept_still_opens() {
+        let mut profile = Profile::new(1, "A");
+        profile.appearances.push(Appearance::new(media()));
+        let mut old = serde_json::to_value(&profile).unwrap();
+        old.as_object_mut().unwrap().remove("voice");
+        old["appearances"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("voiced");
+        assert_eq!(serde_json::from_value::<Profile>(old).unwrap(), profile);
     }
 
     #[test]
