@@ -4,20 +4,26 @@ use crate::sources::contract::ContractSite;
 pub fn site() -> ContractSite {
     ContractSite {
         route,
-        search_query: "chainsaw man",
-        item_id: "123213-chainsaw-man",
-        min_units: 39,
+        search_query: "chainsaw",
+        item_id: "chainsaw-man",
+        min_units: 232,
     }
 }
 
-fn route(url: &str) -> Option<String> {
-    if url.contains("post_type=manga") {
-        Some(fixtures::komiku("listing-search.html"))
-    } else if url.starts_with("https://api.komiku.org") {
-        Some(fixtures::komiku("listing-genre.html"))
-    } else if url.contains("/manga/123213-chainsaw-man/") {
-        Some(fixtures::komiku("detail.html"))
+pub fn route(url: &str) -> Option<String> {
+    let path = url.split_once("/api/")?.1;
+    let name = if path.starts_with("search?") {
+        "search.json"
+    } else if path.starts_with("comics?") {
+        "listing.json"
+    } else if path == "comics/chainsaw-man" {
+        "detail.json"
+    } else if path == "comics/chainsaw-man/chapters" {
+        "chapters.json"
+    } else if path.starts_with("comics/chainsaw-man/chapters/") {
+        "pages.json"
     } else {
-        None
-    }
+        return None;
+    };
+    Some(fixtures::komiku(name))
 }

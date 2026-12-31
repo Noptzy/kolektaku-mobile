@@ -1,76 +1,58 @@
 use domain::error::SourceError;
-use domain::source::SourceOrder;
 
-use super::urls::KomikuUrls;
+use super::urls::{KomikuUrls, Shelf};
 
 fn urls() -> KomikuUrls {
-    KomikuUrls::new("https://komiku.example", "https://api.komiku.example").unwrap()
+    KomikuUrls::new("https://komiku.example").unwrap()
 }
 
 #[test]
-fn listing_urls_live_on_the_api_host_with_order_and_page() {
-    let urls = urls();
+fn listings_carry_their_order_page_and_genre() {
+    let api = "https://komiku.example/api/comics";
     assert_eq!(
-        urls.latest(1),
-        "https://api.komiku.example/manga/?orderby=modified"
+        urls().listing(&Shelf::Newest, 2).unwrap(),
+        format!("{api}?sort=latest&per_page=24&page=2")
     );
     assert_eq!(
-        urls.latest(3),
-        "https://api.komiku.example/manga/page/3/?orderby=modified"
-    );
-    assert_eq!(
-        urls.genre("Slice-Of-Life", 2, SourceOrder::Az).unwrap(),
-        "https://api.komiku.example/genre/slice-of-life/page/2/?orderby=title&order=asc"
-    );
-    assert_eq!(
-        urls.genre("action", 1, SourceOrder::Oldest).unwrap(),
-        "https://api.komiku.example/genre/action/?orderby=modified&order=asc"
+        urls().listing(&Shelf::Genre("Action", true), 1).unwrap(),
+        format!("{api}?sort=title&per_page=24&page=1&genre=action")
     );
 }
 
 #[test]
-fn search_urls_carry_the_query_and_only_a_non_default_order() {
-    let urls = urls();
+fn searches_are_escaped() {
     assert_eq!(
-        urls.search(" one piece ", SourceOrder::Newest),
-        "https://api.komiku.example/?post_type=manga&s=one+piece"
-    );
-    assert_eq!(
-        urls.search("one piece", SourceOrder::Za),
-        "https://api.komiku.example/?post_type=manga&s=one+piece&orderby=title&order=desc"
+        urls().search(" spy & family ", 1),
+        "https://komiku.example/api/search?q=spy+%26+family&page=1"
     );
 }
 
 #[test]
-fn page_urls_live_on_the_site_host() {
-    let urls = urls();
-    assert_eq!(urls.genres(), "https://komiku.example/genre/action/");
-    assert_eq!(
-        urls.detail("123213-chainsaw-man").unwrap(),
-        "https://komiku.example/manga/123213-chainsaw-man/"
-    );
-    assert_eq!(
-        urls.chapter("chainsaw-man-chapter-01").unwrap(),
-        "https://komiku.example/chainsaw-man-chapter-01/"
-    );
+fn old_and_new_ids_lead_to_the_same_addresses() {
+    let api = "https://komiku.example/api/comics/chainsaw-man";
+    for id in ["chainsaw-man", "123213-chainsaw-man"] {
+        assert_eq!(urls().detail(id).unwrap(), api);
+        assert_eq!(urls().chapters(id).unwrap(), format!("{api}/chapters"));
+    }
+    for (id, number) in [
+        ("chainsaw-man-chapter-01", "1"),
+        ("chainsaw-man-chapter-10-5", "10.5"),
+        ("chainsaw-man-chapter-232", "232"),
+    ] {
+        assert_eq!(
+            urls().pages(id).unwrap(),
+            format!("{api}/chapters/{number}/pages?merged=1")
+        );
+    }
 }
 
 #[test]
-fn anything_that_is_not_an_id_is_refused() {
-    let urls = urls();
-    assert!(matches!(
-        urls.detail("../admin"),
-        Err(SourceError::NotFound(_))
-    ));
-    assert!(matches!(urls.chapter("a/b"), Err(SourceError::NotFound(_))));
-    assert!(matches!(
-        urls.genre("../x", 1, SourceOrder::Newest),
-        Err(SourceError::NotFound(_))
-    ));
-}
-
-#[test]
-fn both_addresses_must_be_web_addresses() {
-    assert!(KomikuUrls::new("nonsense", "https://api.komiku.example").is_err());
-    assert!(KomikuUrls::new("https://komiku.example", "ftp://x").is_err());
+fn ids_that_could_leave_the_site_are_refused() {
+    for bad in ["../x", "a/b", "", "a?b"] {
+        assert!(matches!(urls().detail(bad), Err(SourceError::NotFound(_))));
+        assert!(matches!(urls().chapters(bad), Err(SourceError::NotFound(_))));
+        assert!(matches!(urls().pages(bad), Err(SourceError::NotFound(_))));
+        let genre = urls().listing(&Shelf::Genre(bad, false), 1);
+        assert!(matches!(genre, Err(SourceError::NotFound(_))));
+    }
 }
