@@ -22,6 +22,7 @@ pub struct FakeCatalog {
     pub(super) titles: HashMap<MediaId, Vec<EpisodeInfo>>,
     pub(super) titles_delay: Option<std::time::Duration>,
     pub(super) formats: HashMap<MediaId, MediaFormat>,
+    pub(super) chains: HashMap<MediaId, Vec<MediaSummary>>,
     pub(super) recorder: CallRecorder,
 }
 
@@ -146,6 +147,15 @@ impl MetadataCatalog for FakeCatalog {
             page,
             has_next_page: false,
         })
+    }
+
+    async fn season_chain(
+        &self,
+        id: MediaId,
+        title: Option<&str>,
+    ) -> Result<Vec<MediaSummary>, SourceError> {
+        self.enter(format!("seasons {} {}", id.get(), title.unwrap_or("-")))?;
+        Ok(self.chains.get(&id).cloned().unwrap_or_default())
     }
 
     async fn comic_formats(

@@ -24,6 +24,9 @@ async fn favorite(library: &MemoryLibrary, media: MediaRef, kind: MediaKind) {
         kind,
         title: "title".into(),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
     };
     library.toggle_favorite(entry).await.unwrap();
 }

@@ -10,7 +10,7 @@ pub struct Cue {
 const MAX_CUES: usize = 5_000;
 
 fn clock_ms(text: &str) -> Option<u64> {
-    let (whole, fraction) = text.trim().split_once('.')?;
+    let (whole, fraction) = text.trim().split_once(['.', ','])?;
     let parts: Vec<&str> = whole.split(':').collect();
     let (hours, minutes, seconds) = match parts.as_slice() {
         [minutes, seconds] => ("0", *minutes, *seconds),
@@ -77,6 +77,16 @@ mod tests {
     use super::*;
 
     const SAMPLE: &str = "WEBVTT\n\n00:12.095 --> 00:16.015\n\u{200e}Gyro Zeppeli finishes!\n\n00:16.766 --> 00:20.937\n\u{200e}We have our first stage champion!\n";
+
+    #[test]
+    fn a_subrip_file_reads_the_same() {
+        let cues = parse_vtt(
+            "1\r\n00:03:36,940 --> 00:03:39,984\r\n<i>Halo</i>\r\n\r\n2\r\n01:00:00,5 --> 01:00:01,000\r\nDua",
+        );
+        assert_eq!((cues[0].start_ms, cues[0].end_ms), (216_940, 219_984));
+        assert_eq!(cues[0].text, "Halo");
+        assert_eq!(cues[1].start_ms, 3_600_500);
+    }
 
     #[test]
     fn a_plain_file_yields_its_cues_in_milliseconds() {

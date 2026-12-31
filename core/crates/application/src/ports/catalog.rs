@@ -88,6 +88,12 @@ pub trait MetadataCatalog: Send + Sync {
         page: u32,
     ) -> impl Future<Output = Result<MediaPage, SourceError>> + Send;
 
+    fn season_chain(
+        &self,
+        id: MediaId,
+        title: Option<&str>,
+    ) -> impl Future<Output = Result<Vec<MediaSummary>, SourceError>> + Send;
+
     fn comic_formats(
         &self,
         ids: &[MediaId],
