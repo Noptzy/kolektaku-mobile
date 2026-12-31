@@ -21,7 +21,6 @@ class Rig {
         apkInstallerProvider.overrideWithValue(installer),
         libraryGatewayProvider.overrideWithValue(library),
         appVersionProvider.overrideWith((ref) async => '2.0.0'),
-        nowSecondsProvider.overrideWithValue(() => now),
         updateFolderProvider.overrideWithValue(() async => '/cache'),
       ],
     );

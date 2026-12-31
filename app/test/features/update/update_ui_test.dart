@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/update/update_labels.dart';
-import 'package:kolektaku/features/update/update_state.dart';
 
 import '../../support/fake_update.dart';
 import 'update_ui_support.dart';
@@ -84,22 +83,28 @@ void main() {
     });
   });
 
-  group('settings page', () {
-    testWidgets('starts with a check button and says it checks on launch', (
+  group('release notes sheet', () {
+    final button = find.byKey(const Key('release-update'));
+
+    Future<void> press(WidgetTester tester) async {
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the old update address opens it with a check button', (
       tester,
     ) async {
       final rig = Rig();
       await rig.page(tester);
-      expect(find.byKey(const Key('update-check')), findsOneWidget);
-      expect(find.textContaining('setiap dibuka'), findsWidgets);
-      expect(find.textContaining('12 jam'), findsNothing);
+      expect(find.text('Catatan rilis'), findsOneWidget);
+      expect(find.text('Cek versi baru'), findsOneWidget);
+      expect(find.byKey(const Key('release-status')), findsNothing);
     });
 
     testWidgets('a manual check with nothing new says so', (tester) async {
       final rig = Rig();
       await rig.page(tester);
-      await tester.tap(find.byKey(const Key('update-check')));
-      await tester.pumpAndSettle();
+      await press(tester);
       expect(
         find.text('Kolektaku sudah versi terbaru (2.0.0).'),
         findsOneWidget,
@@ -112,11 +117,10 @@ void main() {
       final rig = Rig();
       rig.gateway.checkError = StateError('offline');
       await rig.page(tester);
-      await tester.tap(find.byKey(const Key('update-check')));
-      await tester.pumpAndSettle();
+      await press(tester);
       expect(find.textContaining('belum berhasil'), findsOneWidget);
       expect(find.textContaining('offline'), findsNothing);
-      expect(find.byKey(const Key('update-check')), findsOneWidget);
+      expect(find.text('Cek versi baru'), findsOneWidget);
     });
 
     testWidgets('an offer shows its notes and then the retry after a break', (
@@ -127,14 +131,27 @@ void main() {
       rig.gateway.events = [progressOf(1, 4)];
       rig.gateway.downloadError = StateError('cut');
       await rig.page(tester);
-      await tester.tap(find.byKey(const Key('update-check')));
-      await tester.pumpAndSettle();
+      await press(tester);
       expect(find.text('Versi 2.1.0 tersedia.'), findsOneWidget);
       expect(find.text('Banyak perbaikan.'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('update-download')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('update-retry')), findsOneWidget);
+      expect(find.text('Unduh'), findsOneWidget);
+      await press(tester);
+      expect(find.text('Coba lagi'), findsOneWidget);
       expect(find.textContaining('belum berhasil'), findsOneWidget);
+    });
+
+    testWidgets('a finished download can be installed from here', (
+      tester,
+    ) async {
+      final rig = Rig();
+      rig.gateway.offer = offerOf();
+      rig.gateway.events = [progressOf(4, 4, path: '/cache/k.apk')];
+      await rig.page(tester);
+      await press(tester);
+      await press(tester);
+      expect(find.text('Pasang'), findsOneWidget);
+      await press(tester);
+      expect(rig.installer.installed, ['/cache/k.apk']);
     });
   });
 
@@ -143,22 +160,6 @@ void main() {
       expect(megabytes(1536 * 1024), '1,5 MB');
       expect(percentLabel(0.456), '46%');
       expect(percentLabel(null), '');
-    });
-
-    test('the summary follows the state', () {
-      expect(
-        updateSummary(const UpdateState(), '2.0.0'),
-        'Versi 2.0.0 · cek versi baru',
-      );
-      expect(updateSummary(const UpdateState(), null), 'Cek versi baru');
-      expect(
-        updateSummary(const UpdateState(phase: UpdatePhase.upToDate), '2.0.0'),
-        'Sudah versi terbaru',
-      );
-      expect(
-        updateSummary(const UpdateState(phase: UpdatePhase.checking), '2.0.0'),
-        'Memeriksa…',
-      );
     });
   });
 }

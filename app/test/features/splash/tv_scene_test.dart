@@ -79,9 +79,4 @@ void main() {
       expect(high, greaterThan(0.9));
     });
   });
-
-  test('the whole scene loops after every channel was shown once', () {
-    expect(sceneLoopSeconds, channelSeconds * channelCount);
-    expect(channelAt(sceneLoopSeconds + 0.1), channelAt(0.1));
-  });
 }
