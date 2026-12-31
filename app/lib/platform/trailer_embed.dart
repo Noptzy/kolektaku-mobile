@@ -1,3 +1,4 @@
+import '../src/rust/dto/credits.dart';
 import 'plan_guard.dart';
 
 final _safeId = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
@@ -48,5 +49,27 @@ String? youtubeWatchUrl(String videoId) =>
 
 String? youtubePlayerHtml(String videoId) {
   if (!_safeId.hasMatch(videoId)) return null;
-  return '''<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000}#p{width:100%;height:100%}</style></head><body><div id="p"></div><script src="$youtubeOrigin/iframe_api"></script><script>function onYouTubeIframeAPIReady(){new YT.Player("p",{width:"100%",height:"100%",videoId:"$videoId",playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1,origin:"$trailerAppOrigin"},events:{onReady:function(e){e.target.playVideo()},onError:function(e){window.flutter_inappwebview.callHandler("$trailerErrorHandler",e.data)}}})}</script></body></html>''';
+  return '''<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p{display:block;width:100%;height:100%}</style></head><body><div id="p"></div><script src="$youtubeOrigin/iframe_api"></script><script>function onYouTubeIframeAPIReady(){new YT.Player("p",{width:"100%",height:"100%",videoId:"$videoId",playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1,origin:"$trailerAppOrigin"},events:{onReady:function(e){e.target.playVideo()},onError:function(e){window.flutter_inappwebview.callHandler("$trailerErrorHandler",e.data)}}})}</script></body></html>''';
 }
+
+String? trailerPageHtml(String site, String videoId) {
+  if (site.toLowerCase() == 'youtube') return youtubePlayerHtml(videoId);
+  final address = trailerEmbedUrl(site, videoId);
+  if (address == null) return null;
+  return '''<!doctype html><html><head><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe src="$address" allow="autoplay; fullscreen; encrypted-media"></iframe></body></html>''';
+}
+
+const _framePlaces = [1, 2, 3];
+
+String? _youtubePicture(String site, String videoId, String file) =>
+    site.toLowerCase().trim() == 'youtube' && _safeId.hasMatch(videoId)
+    ? 'https://i.ytimg.com/vi/$videoId/$file.jpg'
+    : null;
+
+List<String> trailerFrames(String site, String videoId) => [
+  for (final place in _framePlaces) ?_youtubePicture(site, videoId, 'hq$place'),
+];
+
+String? trailerPicture(TrailerDto trailer) =>
+    _youtubePicture(trailer.site, trailer.videoId, 'hqdefault') ??
+    trailer.thumbnailUrl;
