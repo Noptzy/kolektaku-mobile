@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use application::ports::Clock;
 use domain::error::SourceError;
 
+use super::moved_hosts::MovedHosts;
 use super::page_cache::PageCache;
 use crate::http::{HttpClient, HttpRequest, HttpResponse, ResponseCache};
 
@@ -19,6 +20,7 @@ pub struct PageFetcher {
     clock: Arc<dyn Clock>,
     cache: Mutex<PageCache>,
     saved: Option<Arc<ResponseCache>>,
+    moved: MovedHosts,
 }
 
 impl PageFetcher {
@@ -28,6 +30,7 @@ impl PageFetcher {
             clock,
             cache: Mutex::new(PageCache::default()),
             saved: None,
+            moved: MovedHosts::default(),
         }
     }
 
@@ -72,11 +75,16 @@ impl PageFetcher {
         }
         let response = self.http.send(HttpRequest::get(url)).await?;
         check_status(&response)?;
+        self.moved.notice(url, &response.url);
         self.cache
             .lock()
             .unwrap()
             .put(url, now, response.body.clone());
         Ok(response.body)
+    }
+
+    pub fn current(&self, url: &str) -> String {
+        self.moved.current(url)
     }
 
     pub async fn post_form(

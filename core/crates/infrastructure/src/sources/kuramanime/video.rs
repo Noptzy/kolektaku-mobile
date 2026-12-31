@@ -38,10 +38,11 @@ impl VideoSource for KuramanimeVideo {
             if !is_valid_server_id(&server) {
                 return Err(SourceError::NotFound(format!("stream server {server}")));
             }
+            let url = self.pages.current(&self.urls.episode(&episode)?);
             Ok(StreamPlan::NeedsWebView {
-                url: self.urls.episode(&episode)?,
+                allowed_host: KuramanimeUrls::new(&url)?.host(),
+                url,
                 script: stream_script(&server),
-                allowed_host: self.urls.host(),
                 referer: None,
             })
         })
@@ -104,6 +105,30 @@ mod tests {
         assert_eq!(allowed_host, "v20.kuramanime.example");
         assert!(script.contains("\"kuramadrive\""));
         assert!(http.requests().is_empty());
+    }
+
+    #[tokio::test]
+    async fn the_plan_follows_the_site_to_its_new_address() {
+        let mut reply = HttpResponse::new(200, fixtures::kuramanime("episode.html"));
+        reply.url = "https://v10.baru.example/anime/50/one-piece/episode/3".into();
+        let http = Arc::new(FakeHttp::always(reply));
+        let pages = Arc::new(PageFetcher::new(http, Arc::new(FakeClock::at(0))));
+        let urls = KuramanimeUrls::new("https://v20.kuramanime.example").unwrap();
+        let video = KuramanimeVideo::new(urls, pages);
+        let episode = "50/one-piece/episode/3";
+        video.servers(episode.into()).await.unwrap();
+        let plan = video.stream_plan(episode.into(), "mega".into()).await;
+        let Ok(StreamPlan::NeedsWebView {
+            url, allowed_host, ..
+        }) = plan
+        else {
+            panic!("expected a web view plan");
+        };
+        assert_eq!(
+            url,
+            "https://v10.baru.example/anime/50/one-piece/episode/3"
+        );
+        assert_eq!(allowed_host, "v10.baru.example");
     }
 
     #[tokio::test]

@@ -21,6 +21,7 @@ window.addEventListener("message", (event) => {
 const data = event.data;
 if (!data) return;
 if (data.player === "kolektaku" && data.event === "lines") return tell("lines", data.label, data.lines);
+if (data.player === "kolektaku" && data.event === "deep") return tell("deep");
 if (event.source !== frame.contentWindow || event.origin !== origin || data.ns !== "anipm.player") return;
 const known = data.data || {};
 if (data.event === "qualitychange" && known.qualities) {
@@ -41,7 +42,9 @@ if (off) return send("seek", { time: goal });
 }
 if (name) tell(name, known.currentTime || 0, known.duration || 0);
 });
+const shine = (light) => { for (let one = 0; one < window.frames.length; one += 1) window.frames[one].postMessage({ player: "kolektaku", light }, "*"); };
 window.embed = {
+light: shine,
 open: (seconds) => { wanted = Math.max(0, Math.floor(seconds)); frame.src = address + "&start=" + wanted; },
 play: () => send("play"),
 pause: () => send("pause"),

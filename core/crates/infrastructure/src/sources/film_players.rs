@@ -1,15 +1,21 @@
 use std::sync::Arc;
 
-use application::ports::{AnimePlayer, FilmPlayer};
+use application::ports::{AnimePlayer, FilmPlayer, SubtitleLibrary};
 
 use super::anipm::{self, AnipmPlayer};
 use super::beamcube::{self, BeamcubePlayer};
 use super::cinesrc::{self, CinesrcPlayer};
+use super::opensubs::{self, OpenSubs};
 use crate::config::{Defaults, SourceSettings};
 use crate::http::HttpClient;
 
 pub fn film_defaults() -> Vec<Defaults> {
-    vec![beamcube::DEFAULTS, cinesrc::DEFAULTS, anipm::DEFAULTS]
+    vec![
+        beamcube::DEFAULTS,
+        cinesrc::DEFAULTS,
+        anipm::DEFAULTS,
+        opensubs::DEFAULTS,
+    ]
 }
 
 fn chosen(settings: &[SourceSettings], defaults: Defaults) -> SourceSettings {
@@ -24,16 +30,34 @@ pub fn film_players(
     http: &Arc<dyn HttpClient>,
     settings: &[SourceSettings],
 ) -> Vec<Arc<dyn FilmPlayer>> {
-    let own = chosen(settings, beamcube::DEFAULTS);
-    let spare = chosen(settings, cinesrc::DEFAULTS);
-    vec![
-        Arc::new(BeamcubePlayer::new(http.clone(), own)),
-        Arc::new(CinesrcPlayer::new(spare)),
-    ]
+    let beamcube = chosen(settings, beamcube::DEFAULTS);
+    let cinesrc = chosen(settings, cinesrc::DEFAULTS);
+    let mut players: Vec<(u8, Arc<dyn FilmPlayer>)> = vec![
+        (
+            beamcube.priority,
+            Arc::new(BeamcubePlayer::new(http.clone(), beamcube)),
+        ),
+        (
+            cinesrc.priority,
+            Arc::new(CinesrcPlayer::new(http.clone(), cinesrc)),
+        ),
+    ];
+    players.sort_by_key(|(priority, _)| *priority);
+    players.into_iter().map(|(_, player)| player).collect()
 }
 
 pub fn anime_player(settings: &[SourceSettings]) -> Arc<dyn AnimePlayer> {
     Arc::new(AnipmPlayer::new(chosen(settings, anipm::DEFAULTS)))
+}
+
+pub fn subtitle_library(
+    http: &Arc<dyn HttpClient>,
+    settings: &[SourceSettings],
+) -> Arc<dyn SubtitleLibrary> {
+    Arc::new(OpenSubs::new(
+        http.clone(),
+        chosen(settings, opensubs::DEFAULTS),
+    ))
 }
 
 #[cfg(test)]
@@ -52,6 +76,23 @@ mod tests {
             assert!(host_allowed(defaults.allowed_hosts, defaults.base_url));
             assert!(!host_allowed(defaults.allowed_hosts, "https://evil.test"));
         }
+    }
+
+    async fn first_host(settings: &[SourceSettings]) -> String {
+        let answer = r#"{"available":true,"quality":"4K"}"#;
+        let http: Arc<dyn HttpClient> = Arc::new(FakeHttp::always(HttpResponse::new(200, answer)));
+        let target = FilmTarget::new(FilmRef::movie(1), None).unwrap();
+        let first = film_players(&http, settings).remove(0);
+        first.open(target).await.unwrap().page.allowed_hosts[0].clone()
+    }
+
+    #[tokio::test]
+    async fn the_player_with_the_lowest_priority_goes_first() {
+        assert_eq!(first_host(&[]).await, "embed.beamcube.top");
+        let remote =
+            RemoteConfig::parse(r#"{"sources":[{"id":"beamcube","priority":9}]}"#).unwrap();
+        let settings = merge(&film_defaults(), Some(&remote)).settings;
+        assert_eq!(first_host(&settings).await, "cinesrc.st");
     }
 
     #[tokio::test]
