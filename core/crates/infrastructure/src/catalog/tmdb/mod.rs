@@ -1,6 +1,7 @@
 mod availability;
 mod client;
 mod films;
+mod images;
 mod model;
 mod schema;
 mod search;
@@ -12,6 +13,7 @@ mod url;
 mod client_tests;
 
 pub use client::TmdbClient;
+pub use films::ShowEpisode;
 pub use model::{SeasonSpan, TmdbEpisode, TmdbFound, TmdbRef, TmdbSeason, TmdbTitle};
 pub use season::with_titles_from;
 

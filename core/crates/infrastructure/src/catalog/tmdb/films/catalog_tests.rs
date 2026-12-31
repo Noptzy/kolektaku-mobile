@@ -46,7 +46,7 @@ async fn a_film_without_an_indonesian_synopsis_asks_for_the_english_one() {
 }
 
 #[tokio::test]
-async fn a_list_with_unreadable_titles_asks_for_the_english_names() {
+async fn a_list_with_foreign_titles_asks_for_the_english_names() {
     let body = r#"{"page":1,"total_pages":1,"results":[{"id":1,"title":"\uae30\uc0dd\ucda9"}]}"#;
     let (films, http) = client(body.into());
     films

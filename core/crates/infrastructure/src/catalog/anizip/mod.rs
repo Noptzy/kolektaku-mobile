@@ -1,6 +1,7 @@
 mod episodes;
 mod facts;
 mod merge;
+mod pictures;
 mod scores;
 
 pub use episodes::{
@@ -8,3 +9,4 @@ pub use episodes::{
     pictured_episodes,
 };
 pub use merge::merge_pictures;
+pub use pictures::title_art;

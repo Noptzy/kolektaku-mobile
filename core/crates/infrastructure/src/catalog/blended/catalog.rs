@@ -156,6 +156,14 @@ impl MetadataCatalog for BlendedCatalog {
         self.base.discover(kind, filter, page).await
     }
 
+    async fn season_chain(
+        &self,
+        id: MediaId,
+        title: Option<&str>,
+    ) -> Result<Vec<MediaSummary>, SourceError> {
+        self.base.season_chain(id, title).await
+    }
+
     async fn comic_formats(
         &self,
         ids: &[MediaId],

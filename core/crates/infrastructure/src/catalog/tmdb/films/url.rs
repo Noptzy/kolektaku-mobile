@@ -1,6 +1,8 @@
 use domain::film::{FilmKind, FilmRef, FilmShelf};
 
-use crate::catalog::tmdb::url::INDONESIAN;
+use crate::catalog::tmdb::url::{ENGLISH, INDONESIAN};
+
+const NOT_FICTION: &str = "10767,10763,10764,10766";
 
 fn folder(kind: FilmKind) -> &'static str {
     match kind {
@@ -31,10 +33,49 @@ pub fn film_search_url(base: &str, kind: FilmKind, query: &str, page: u32) -> St
     format!("{base}/3/search/{}?{fields}", folder(kind))
 }
 
+pub fn shows_on_air_url(base: &str, day: &str) -> String {
+    format!(
+        "{base}/3/discover/tv?air_date.gte={day}&air_date.lte={day}\
+         &without_genres={NOT_FICTION}&sort_by=popularity.desc&language={INDONESIAN}&page=1"
+    )
+}
+
+pub fn premieres_url(base: &str, first: &str, last: &str, page: u32) -> String {
+    format!(
+        "{base}/3/discover/movie?primary_release_date.gte={first}&primary_release_date.lte={last}\
+         &sort_by=popularity.desc&language={INDONESIAN}&page={page}"
+    )
+}
+
+pub fn show_url(base: &str, series: u64) -> String {
+    format!("{base}/3/tv/{series}?language={ENGLISH}")
+}
+
+pub fn person_url(base: &str, id: u64, language: &str) -> String {
+    format!(
+        "{base}/3/person/{id}?language={language}\
+         &append_to_response=combined_credits,external_ids"
+    )
+}
+
+pub fn firm_url(base: &str, network: bool, id: u64) -> String {
+    let folder = if network { "network" } else { "company" };
+    format!("{base}/3/{folder}/{id}")
+}
+
+pub fn firm_works_url(base: &str, kind: FilmKind, network: bool, id: u64) -> String {
+    let made_by = if network { "networks" } else { "companies" };
+    format!(
+        "{base}/3/discover/{}?with_{made_by}={id}&sort_by=popularity.desc\
+         &include_adult=false&language={INDONESIAN}&page=1",
+        folder(kind)
+    )
+}
+
 pub fn film_url(base: &str, reference: FilmRef, language: &str) -> String {
     let extras = match reference.kind {
         FilmKind::Movie => "credits,release_dates",
-        FilmKind::Series => "aggregate_credits,content_ratings",
+        FilmKind::Series => "aggregate_credits,content_ratings,external_ids",
     };
     format!(
         "{base}/3/{}/{}?language={language}\
