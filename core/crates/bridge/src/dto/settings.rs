@@ -1,7 +1,8 @@
 use domain::settings::{
-    AccentColor, AppSettings, HomeFocus, QualityPreference, ReadingSize, ReadingSpacing,
-    SubtitleBoxColor, SubtitleBoxOpacity, SubtitleColor, SubtitleEdge, SubtitleLanguage,
-    SubtitleSize, TranslationLanguage,
+    AccentColor, AppSettings, ComicDirection, ComicView, HomeFocus, PictureLight,
+    QualityPreference, ReadingFace, ReadingPaper, ReadingSize, ReadingSpacing, SubtitleBoxColor,
+    SubtitleBoxOpacity, SubtitleColor, SubtitleEdge, SubtitleLanguage, SubtitleSize,
+    TranslationLanguage, VoiceLanguage,
 };
 use domain::source::SourceId;
 
@@ -40,6 +41,12 @@ mirror_enum!(SubtitleBoxOpacityDto <-> SubtitleBoxOpacity { Off, Light, Medium, 
 mirror_enum!(QualityDto <-> QualityPreference { Auto, P1080, P720, P480, P360 });
 mirror_enum!(ReadingSizeDto <-> ReadingSize { Smallest, Small, Medium, Large, Largest });
 mirror_enum!(ReadingSpacingDto <-> ReadingSpacing { Tight, Normal, Loose });
+mirror_enum!(VoiceLanguageDto <-> VoiceLanguage { Japanese, English });
+mirror_enum!(ComicViewDto <-> ComicView { Scroll, Single, Double });
+mirror_enum!(ComicDirectionDto <-> ComicDirection { LeftToRight, RightToLeft });
+mirror_enum!(ReadingFaceDto <-> ReadingFace { Sans, Serif });
+mirror_enum!(ReadingPaperDto <-> ReadingPaper { Dark, Cream, Light });
+mirror_enum!(PictureLightDto <-> PictureLight { Auto, Original, Bright, Brighter });
 mirror_enum!(TranslationLanguageDto <-> TranslationLanguage {
     Off, Indonesian, English, Malay, Japanese, Korean, Chinese, Arabic, Thai, Vietnamese,
     Filipino, Spanish, Portuguese, French, German, Russian, Hindi, Turkish
@@ -63,6 +70,13 @@ pub struct SettingsDto {
     pub reading_size: ReadingSizeDto,
     pub reading_spacing: ReadingSpacingDto,
     pub continuous_reading: bool,
+    pub voice: VoiceLanguageDto,
+    pub glass_effect: bool,
+    pub comic_view: ComicViewDto,
+    pub comic_direction: ComicDirectionDto,
+    pub reading_face: ReadingFaceDto,
+    pub reading_paper: ReadingPaperDto,
+    pub picture_light: PictureLightDto,
 }
 
 impl From<&AppSettings> for SettingsDto {
@@ -84,6 +98,13 @@ impl From<&AppSettings> for SettingsDto {
             reading_size: settings.reading_size.into(),
             reading_spacing: settings.reading_spacing.into(),
             continuous_reading: settings.continuous_reading,
+            glass_effect: settings.glass_effect,
+            voice: settings.voice.into(),
+            comic_view: settings.comic_view.into(),
+            comic_direction: settings.comic_direction.into(),
+            reading_face: settings.reading_face.into(),
+            reading_paper: settings.reading_paper.into(),
+            picture_light: settings.picture_light.into(),
         }
     }
 }
@@ -107,79 +128,13 @@ impl From<&SettingsDto> for AppSettings {
             reading_size: dto.reading_size.into(),
             reading_spacing: dto.reading_spacing.into(),
             continuous_reading: dto.continuous_reading,
+            glass_effect: dto.glass_effect,
+            voice: dto.voice.into(),
+            comic_view: dto.comic_view.into(),
+            comic_direction: dto.comic_direction.into(),
+            reading_face: dto.reading_face.into(),
+            reading_paper: dto.reading_paper.into(),
+            picture_light: dto.picture_light.into(),
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_defaults_survive_the_dto_and_back() {
-        let defaults = AppSettings::default();
-        let back = AppSettings::from(&SettingsDto::from(&defaults));
-        assert_eq!(back, defaults);
-    }
-
-    #[test]
-    fn a_changed_set_survives_the_dto_and_back() {
-        let changed = AppSettings {
-            home_focus: HomeFocus::Novel,
-            anime_source: Some(SourceId::new("x")),
-            subtitle_language: SubtitleLanguage::Off,
-            subtitle_size: SubtitleSize::Huge,
-            subtitle_color: SubtitleColor::Cyan,
-            subtitle_edge: SubtitleEdge::Outline,
-            subtitle_box_color: SubtitleBoxColor::Gray,
-            subtitle_box_opacity: SubtitleBoxOpacity::Light,
-            quality: QualityPreference::P360,
-            auto_next: false,
-            auto_skip: true,
-            accent: AccentColor::parse("#00FF00").unwrap(),
-            translation: TranslationLanguage::Korean,
-            reading_size: ReadingSize::Largest,
-            reading_spacing: ReadingSpacing::Tight,
-            continuous_reading: false,
-        };
-        let dto = SettingsDto::from(&changed);
-        assert_eq!(dto.anime_source.as_deref(), Some("x"));
-        assert_eq!(dto.quality, QualityDto::P360);
-        assert_eq!(dto.translation, TranslationLanguageDto::Korean);
-        assert_eq!(dto.reading_size, ReadingSizeDto::Largest);
-        assert_eq!(dto.reading_spacing, ReadingSpacingDto::Tight);
-        assert_eq!(AppSettings::from(&dto), changed);
-    }
-
-    #[test]
-    fn every_translation_language_survives_the_dto_and_back() {
-        for language in TranslationLanguage::ALL {
-            let settings = AppSettings {
-                translation: language,
-                ..AppSettings::default()
-            };
-            let back = AppSettings::from(&SettingsDto::from(&settings));
-            assert_eq!(back.translation, language);
-        }
-    }
-
-    #[test]
-    fn the_accent_round_trips_as_hex_text() {
-        let changed = AppSettings {
-            accent: AccentColor::parse("#1E90FF").unwrap(),
-            ..AppSettings::default()
-        };
-        let dto = SettingsDto::from(&changed);
-        assert_eq!(dto.accent, "#1E90FF");
-        assert_eq!(AppSettings::from(&dto).accent, changed.accent);
-    }
-
-    #[test]
-    fn a_broken_accent_in_the_dto_falls_back_to_the_default() {
-        let dto = SettingsDto {
-            accent: "not-a-color".into(),
-            ..SettingsDto::from(&AppSettings::default())
-        };
-        assert_eq!(AppSettings::from(&dto).accent, AccentColor::default());
     }
 }

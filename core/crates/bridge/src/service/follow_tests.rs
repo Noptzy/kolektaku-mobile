@@ -29,6 +29,9 @@ async fn the_first_round_is_quiet_and_a_later_round_with_a_new_episode_reports_i
         kind: MediaKind::Anime,
         title: "Show".into(),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
     };
     state.library.toggle_favorite(input).await.unwrap();
     let link = SourceLink::matched(

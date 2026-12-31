@@ -1,9 +1,12 @@
+use std::sync::Arc;
+
 use application::detail::{ListUnits, MediaView, MediaViewer};
+use application::library::AdoptEntries;
 use application::ports::{DetailSnapshots, MetadataCatalog, StoredView};
-use domain::media::MediaKind;
+use domain::media::{MediaId, MediaKind, MediaRef};
 use domain::source::{ItemId, SourceId};
 
-use crate::dto::media::{MediaKindDto, MediaRefDto};
+use crate::dto::media::{MediaKindDto, MediaRefDto, MediaSummaryDto};
 use crate::dto::sources::{DetailViewDto, SourceLinkDto, UnitsDto, links_dto, view_dto};
 use crate::error::BridgeError;
 use crate::state::AppState;
@@ -13,29 +16,50 @@ pub async fn media_detail<C: MetadataCatalog + 'static>(
     kind: MediaKindDto,
     target: &MediaRefDto,
 ) -> Result<DetailViewDto, BridgeError> {
-    media_detail_from(state, state.catalog.clone(), kind, target).await
+    let kind: MediaKind = kind.into();
+    let reference = target.require()?;
+    let view = fetch_view(state, state.catalog.clone(), kind, &reference).await?;
+    let mut shown = view_dto(&view, &state.directory);
+    let MediaRef::Source { .. } = reference else {
+        return Ok(shown);
+    };
+    if let (MediaView::Catalog(found), Some(catalog)) = (&view, &mut shown.catalog) {
+        catalog.matching = true;
+        let _ = AdoptEntries::new(state.library.clone())
+            .execute(kind, &reference, &found.detail.summary)
+            .await;
+    }
+    Ok(shown)
 }
 
 pub async fn media_detail_from<C: MetadataCatalog + 'static>(
     state: &AppState<C>,
-    catalog: std::sync::Arc<C>,
+    catalog: Arc<C>,
     kind: MediaKindDto,
     target: &MediaRefDto,
 ) -> Result<DetailViewDto, BridgeError> {
-    let kind: MediaKind = kind.into();
-    let resolver = std::sync::Arc::new(state.resolver(kind));
+    let view = fetch_view(state, catalog, kind.into(), &target.require()?).await?;
+    Ok(view_dto(&view, &state.directory))
+}
+
+async fn fetch_view<C: MetadataCatalog + 'static>(
+    state: &AppState<C>,
+    catalog: Arc<C>,
+    kind: MediaKind,
+    reference: &MediaRef,
+) -> Result<MediaView, BridgeError> {
+    let resolver = Arc::new(state.resolver(kind));
     let viewer = MediaViewer::new(catalog, resolver, state.directory.clone());
-    let reference = target.require()?;
-    let view = viewer.execute(kind, &reference).await?;
+    let view = viewer.execute(kind, reference).await?;
     let stored = StoredView {
         view: view.clone(),
         fetched_at_secs: state.clock.now_secs(),
     };
     let _ = state
         .detail_snapshots
-        .write_view(kind, &reference, stored)
+        .write_view(kind, reference, stored)
         .await;
-    Ok(view_dto(&view, &state.directory))
+    Ok(view)
 }
 
 pub async fn glance<C: MetadataCatalog + 'static>(
@@ -44,7 +68,7 @@ pub async fn glance<C: MetadataCatalog + 'static>(
     target: &MediaRefDto,
 ) -> Result<Option<DetailViewDto>, BridgeError> {
     let kind: MediaKind = kind.into();
-    let resolver = std::sync::Arc::new(state.resolver(kind));
+    let resolver = Arc::new(state.resolver(kind));
     let viewer = MediaViewer::new(state.catalog.clone(), resolver, state.directory.clone());
     let view = viewer.glance(kind, &target.require()?).await?;
     Ok(view.map(|view| {
@@ -54,6 +78,16 @@ pub async fn glance<C: MetadataCatalog + 'static>(
         }
         shown
     }))
+}
+
+pub async fn season_chain<C: MetadataCatalog>(
+    state: &AppState<C>,
+    id: u64,
+    title: Option<&str>,
+) -> Result<Vec<MediaSummaryDto>, BridgeError> {
+    let id = MediaId::new(id).ok_or_else(|| BridgeError::not_found("the title has no id"))?;
+    let seasons = state.catalog.season_chain(id, title).await?;
+    Ok(seasons.iter().map(Into::into).collect())
 }
 
 pub async fn units<C: MetadataCatalog>(

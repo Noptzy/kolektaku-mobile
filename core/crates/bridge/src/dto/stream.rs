@@ -120,6 +120,7 @@ pub struct StreamPlanDto {
     pub script: String,
     pub allowed_host: String,
     pub referer: String,
+    pub address: String,
 }
 
 impl From<&StreamPlan> for StreamPlanDto {
@@ -139,6 +140,7 @@ impl From<&StreamPlan> for StreamPlanDto {
                 script: String::new(),
                 allowed_host: String::new(),
                 referer: String::new(),
+                address: String::new(),
             },
             StreamPlan::NeedsWebView {
                 url,
@@ -153,6 +155,7 @@ impl From<&StreamPlan> for StreamPlanDto {
                 script: script.clone(),
                 allowed_host: allowed_host.clone(),
                 referer: referer.clone().unwrap_or_default(),
+                address: String::new(),
             },
         }
     }

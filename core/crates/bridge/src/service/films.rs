@@ -4,6 +4,7 @@ use domain::film::{FilmKind, FilmTarget};
 
 use crate::dto::embed::EmbedPlaybackDto;
 use crate::dto::film_detail::{FilmDetailDto, FilmEpisodeDto, FilmProgressDto};
+use crate::dto::film_profile::{FilmMakerKindDto, FilmProfileDto};
 use crate::dto::films::{FilmKindDto, FilmPageDto, FilmRefDto, FilmShelfDto, FilmTargetDto};
 use crate::error::BridgeError;
 use crate::state::AppState;
@@ -40,6 +41,14 @@ pub async fn episodes<C: MetadataCatalog>(
         .execute(u64::from(series), season)
         .await?;
     Ok(found.iter().map(Into::into).collect())
+}
+
+pub async fn maker<C: MetadataCatalog>(
+    state: &AppState<C>,
+    kind: FilmMakerKindDto,
+    id: u64,
+) -> Result<FilmProfileDto, BridgeError> {
+    Ok((&state.films.maker(kind.into(), id).await?).into())
 }
 
 pub async fn open<C: MetadataCatalog>(

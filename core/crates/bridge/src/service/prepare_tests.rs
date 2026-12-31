@@ -33,6 +33,9 @@ async fn favorite(state: &crate::state::AppState<FakeCatalog>) {
         kind: MediaKind::Anime,
         title: "Favorit".into(),
         cover_url: None,
+        score: None,
+        year: None,
+        format: None,
     };
     state.library.toggle_favorite(input).await.unwrap();
 }

@@ -3,7 +3,10 @@ use std::sync::Arc;
 
 use application::ports::Clock;
 use domain::library::LibraryRepository;
+use infrastructure::catalog::access::CatalogAccess;
 use infrastructure::catalog::anilist::AniListCatalog;
+use infrastructure::catalog::blended::CatalogExtras;
+use infrastructure::catalog::memory::CatalogMemory;
 use infrastructure::http::{HttpClient, ResponseCache};
 use infrastructure::storage::{Database, SqliteLibraryRepository, import_legacy};
 use infrastructure::translate::google::GoogleTranslator;
@@ -46,6 +49,16 @@ pub(crate) fn anilist(
     clock: &Arc<dyn Clock>,
 ) -> AniListCatalog {
     AniListCatalog::new(catalog_http, clock.clone()).with_page_client(pages.clone())
+}
+
+pub(crate) fn plain_extras(
+    access: &CatalogAccess,
+    http: &Arc<dyn HttpClient>,
+    cache: &Arc<ResponseCache>,
+) -> Arc<CatalogExtras> {
+    let (tmdb, mal) = (access.tmdb.clone(), access.mal.clone());
+    let memory = CatalogMemory::new(cache.clone());
+    Arc::new(CatalogExtras::new(tmdb, mal, http.clone(), memory))
 }
 
 pub(crate) async fn saved_offline_mode(database: &Database, clock: &Arc<dyn Clock>) -> bool {

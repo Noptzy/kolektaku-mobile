@@ -43,7 +43,7 @@ fn paced(http: &Arc<dyn HttpClient>, pace: BudgetSettings) -> Arc<dyn HttpClient
 
 pub(crate) struct CatalogKit {
     pub access: CatalogAccess,
-    stored: Arc<CatalogExtras>,
+    pub stored: Arc<CatalogExtras>,
     refreshing: Arc<CatalogExtras>,
 }
 
