@@ -6,7 +6,7 @@ void main() {
     final resting = subtitleBottomPadding(lifted: false, safeBottom: 0);
     final above = subtitleBottomPadding(lifted: true, safeBottom: 0);
     expect(above, greaterThan(resting));
-    expect(above, greaterThanOrEqualTo(104));
+    expect(above, 60);
   });
 
   test('a system gesture bar lifts both positions by its height', () {
@@ -22,8 +22,12 @@ void main() {
     );
   });
 
-  test('a short portrait player hides the subtitle while controls show', () {
-    expect(subtitleFitsAboveControls(231), isFalse);
-    expect(subtitleFitsAboveControls(411), isTrue);
+  test('a taller video lifts the subtitle further from its edge', () {
+    double at(double tall, {bool lifted = false}) =>
+        subtitleBottomPadding(lifted: lifted, safeBottom: 0, tall: tall);
+    expect(at(120), 14);
+    expect(at(550), 44);
+    expect(at(1000), 80);
+    expect(at(1000, lifted: true), greaterThan(at(1000)));
   });
 }

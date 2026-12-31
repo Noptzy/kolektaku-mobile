@@ -88,6 +88,9 @@ void main() {
     await load(ask('https://a.test/x.vtt'));
     expect(requests.first.lines, hasLength(2));
     expect(requests.last.lines, isNull);
+    final whole = requests.first;
+    await load(whole.withLines(whole.lines!.take(1).toList()));
+    expect(requests.last.lines, hasLength(1));
     await engine.dispose();
   });
 }

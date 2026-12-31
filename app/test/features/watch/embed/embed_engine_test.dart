@@ -2,53 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/watch/player/embed/embed_engine.dart';
 import 'package:kolektaku/features/watch/player/embed/embed_event.dart';
-import 'package:kolektaku/features/watch/player/embed/embed_link.dart';
 import 'package:kolektaku/features/watch/player/playback_engine.dart';
 
-const _page = (
-  html: '<html></html>',
-  allowedHosts: ['player.test'],
-  frameScript: '',
-);
-const _source = PlayableSource(url: 'film:1');
-
-class _Stage {
-  _Stage() {
-    engine = EmbedPlaybackEngine(
-      pageOf: (url) => url == 'film:1' ? _page : null,
-      surface: (page, link) {
-        this.link = link..attach((script) async => scripts.add(script));
-        return const SizedBox(key: Key('surface'));
-      },
-    );
-  }
-
-  late final EmbedPlaybackEngine engine;
-  late EmbedLink link;
-  final List<String> scripts = [];
-
-  PlaybackSnapshot get now => engine.snapshot.value;
-
-  void say(EmbedSignal signal, [int at = 0, int length = 100]) => link.onEvent(
-    EmbedEvent(
-      signal,
-      at: Duration(seconds: at),
-      length: Duration(seconds: length),
-    ),
-  );
-
-  Future<void> open(WidgetTester tester, {int start = 0}) async {
-    await tester.pumpWidget(
-      Directionality(textDirection: TextDirection.ltr, child: engine.view),
-    );
-    await engine.open(_source, start: Duration(seconds: start));
-    await tester.pump();
-  }
-}
+import 'embed_stage.dart';
 
 void main() {
   testWidgets('waits as buffering until the page plays', (tester) async {
-    final stage = _Stage();
+    final stage = EmbedStage();
     await stage.open(tester, start: 30);
     expect(find.byKey(const Key('surface')), findsOneWidget);
     expect(stage.scripts, ['window.embed.open(30)']);
@@ -64,7 +24,7 @@ void main() {
   testWidgets('a seek shows its target until the page has moved', (
     tester,
   ) async {
-    final stage = _Stage();
+    final stage = EmbedStage();
     await stage.open(tester);
     stage.say(EmbedSignal.play);
     await stage.engine.seekTo(const Duration(seconds: 60));
@@ -78,7 +38,7 @@ void main() {
   });
 
   testWidgets('pausing and ending stop the clock', (tester) async {
-    final stage = _Stage();
+    final stage = EmbedStage();
     await stage.open(tester);
     stage.say(EmbedSignal.play);
     await stage.engine.pause();
@@ -95,7 +55,7 @@ void main() {
   testWidgets('moving time counts as playing without a play signal', (
     tester,
   ) async {
-    final stage = _Stage();
+    final stage = EmbedStage();
     await stage.open(tester, start: 118);
     stage.say(EmbedSignal.seeked, 118);
     stage.say(EmbedSignal.time, 118);
@@ -111,7 +71,7 @@ void main() {
   });
 
   testWidgets('a late time or a jump does not undo a pause', (tester) async {
-    final stage = _Stage();
+    final stage = EmbedStage();
     await stage.open(tester);
     stage.say(EmbedSignal.play);
     stage.say(EmbedSignal.time, 5);
@@ -128,7 +88,7 @@ void main() {
   });
 
   testWidgets('says so when nothing plays in time', (tester) async {
-    final stage = _Stage();
+    final stage = EmbedStage();
     await stage.open(tester);
     await tester.pump(const Duration(seconds: 26));
     expect(stage.now.failure, embedFailure);
@@ -138,7 +98,7 @@ void main() {
   testWidgets('fails on an error, a lost page and an unknown address', (
     tester,
   ) async {
-    final stage = _Stage();
+    final stage = EmbedStage();
     await stage.open(tester);
     stage.say(EmbedSignal.error);
     expect(stage.now.failure, embedFailure);
@@ -154,7 +114,7 @@ void main() {
   testWidgets('opening again shows a fresh page and drops the old one', (
     tester,
   ) async {
-    final stage = _Stage();
+    final stage = EmbedStage();
     await stage.open(tester);
     final old = stage.link;
     await stage.open(tester, start: 40);
@@ -167,7 +127,7 @@ void main() {
   });
 
   testWidgets('a chosen speed reaches the page once it plays', (tester) async {
-    final stage = _Stage();
+    final stage = EmbedStage();
     await stage.open(tester);
     await stage.engine.setSpeed(1.5);
     expect(stage.scripts, hasLength(1));
@@ -183,14 +143,14 @@ void main() {
   testWidgets('offers the heights the page reports and drops them again', (
     tester,
   ) async {
-    final stage = _Stage();
+    final stage = EmbedStage();
     await stage.open(tester);
     expect(await stage.engine.qualities(), isEmpty);
     stage.link.onEvent(
       const EmbedEvent(EmbedSignal.qualities, heights: [480, 2160, 1080]),
     );
     expect(stage.engine.liveQualities.value.map((one) => one.label), [
-      '2160p',
+      '4K',
       '1080p',
       '480p',
     ]);
@@ -198,13 +158,13 @@ void main() {
     expect(stage.scripts.last, 'window.embed.quality(1080)');
     await stage.engine.selectQuality(null);
     expect(stage.scripts.last, 'window.embed.quality(null)');
-    await stage.engine.open(_source);
+    await stage.engine.open(embedSource);
     expect(stage.engine.liveQualities.value, isEmpty);
     await stage.engine.dispose();
   });
 
   testWidgets('has no list of qualities before the page tells', (tester) async {
-    final stage = _Stage();
+    final stage = EmbedStage();
     await stage.engine.selectQuality('720');
     expect(await stage.engine.qualities(), isEmpty);
     await stage.engine.dispose();

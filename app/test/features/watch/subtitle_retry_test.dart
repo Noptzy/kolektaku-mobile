@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/data/providers/settings_providers.dart';
 import 'package:kolektaku/features/watch/player/player_session.dart';
+import 'package:kolektaku/features/watch/player/slow_sign.dart';
 import 'package:kolektaku/features/watch/player/subtitle_coverage.dart';
 import 'package:kolektaku/features/watch/player/subtitle_retry.dart';
 import 'package:kolektaku/features/watch/player/translation_logic.dart';
@@ -77,6 +80,69 @@ void main() {
     expect(extras.subtitle.value?.language, 'en');
     expect(flaky.shown, ['terjemahan']);
     expect(extras.subtitleCues.notice.value, missingSubtitleNotice);
+    await flaky.session.close();
+  });
+
+  testWidgets('the Indonesian one takes over again once it comes', (
+    tester,
+  ) async {
+    final flaky = await _play(tester, _Flaky({_id: 4}));
+    await tester.pump(fetchWait(0));
+    await tester.pump(fetchWait(1));
+    await tester.pump();
+    final extras = flaky.session.extras;
+    expect(extras.subtitle.value?.language, 'en');
+    await tester.pump(returnWait(0)!);
+    await tester.pump();
+    expect(extras.subtitle.value?.language, 'en');
+    await tester.pump(returnWait(1)!);
+    await tester.pump();
+    expect(extras.subtitle.value?.language, 'id');
+    expect(flaky.shown, [_id]);
+    expect(extras.subtitleCues.notice.value, isNull);
+    await flaky.session.close();
+  });
+
+  testWidgets('a subtitle picked by hand is never replaced', (tester) async {
+    final flaky = await _play(tester, _Flaky({_id: 3}));
+    await tester.pump(fetchWait(0));
+    await tester.pump(fetchWait(1));
+    await tester.pump();
+    final extras = flaky.session.extras;
+    await extras.pickSubtitle(extras.subtitle.value);
+    await tester.pump(const Duration(minutes: 3));
+    await tester.pump();
+    expect(extras.subtitle.value?.language, 'en');
+    await flaky.session.close();
+  });
+
+  testWidgets('a subtitle that has no stand-in says so once', (tester) async {
+    final flaky = await _play(tester, _Flaky({_en: 99}));
+    final extras = flaky.session.extras;
+    unawaited(
+      extras.pickSubtitle(
+        extras.available.firstWhere((track) => track.url == _en),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(fetchWait(0));
+    await tester.pump(fetchWait(1));
+    await tester.pump();
+    expect(extras.subtitleCues.notice.value, stuckSubtitleNotice);
+    expect(extras.subtitleCues.slow.value, isFalse);
+    await flaky.session.close();
+  });
+
+  testWidgets('a slow subtitle is announced until it comes', (tester) async {
+    final flaky = await _play(tester, _Flaky({_id: 2}));
+    final slow = flaky.session.extras.subtitleCues.slow;
+    expect(slow.value, isFalse);
+    await tester.pump(slowAfter);
+    expect(slow.value, isTrue);
+    await tester.pump(fetchWait(1));
+    await tester.pump();
+    expect(flaky.shown, [_id]);
+    expect(slow.value, isFalse);
     await flaky.session.close();
   });
 

@@ -79,4 +79,19 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(controls.visible, isFalse);
   });
+
+  testWidgets('stay while a menu is open and leave after it closes', (
+    tester,
+  ) async {
+    final controls = ControlsVisibility(isPlaying: () => true);
+    addTearDown(controls.dispose);
+    controls
+      ..schedule()
+      ..pin(true);
+    await tester.pump(const Duration(seconds: 10));
+    expect(controls.visible, isTrue);
+    controls.pin(false);
+    await tester.pump(const Duration(seconds: 3));
+    expect(controls.visible, isFalse);
+  });
 }
