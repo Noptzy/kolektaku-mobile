@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
@@ -6,9 +7,9 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/pesan_error.dart';
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import '../../src/rust/error.dart';
 import '../../widgets/error_state_view.dart';
-import '../../widgets/clip_radius.dart';
 import '../../widgets/screen_header.dart';
 import '../../widgets/state_view.dart';
 import 'picture_buttons.dart';
@@ -17,8 +18,12 @@ import 'scene_candidate_row.dart';
 import '../../widgets/hairline_loader.dart';
 import 'scene_launch.dart';
 import 'scene_notifier.dart';
+import 'scene_preview.dart';
 import 'scene_start_view.dart';
 import 'scene_state.dart';
+
+const _widest = 640.0;
+const _widestStart = 1080.0;
 
 class SceneSearchScreen extends ConsumerStatefulWidget {
   const SceneSearchScreen({
@@ -61,9 +66,10 @@ class _SceneSearchScreenState extends ConsumerState<SceneSearchScreen> {
       color: ShadTheme.of(context).colorScheme.background,
       child: SafeArea(
         child: ListView(
+          padding: EdgeInsets.only(right: _spare(context, state)),
           children: [
             const ScreenHeader(title: 'Cari dari gambar'),
-            ..._preview(state),
+            if (state.image case final image?) ScenePreview(image: image),
             ..._body(state, notifier),
           ],
         ),
@@ -71,21 +77,13 @@ class _SceneSearchScreenState extends ConsumerState<SceneSearchScreen> {
     );
   }
 
-  List<Widget> _preview(SceneSearchState state) {
-    final image = state.image;
-    if (image == null) return const [];
-    return [
-      Padding(
-        padding: const EdgeInsets.all(Spacing.screenGutter),
-        child: ClipRadius(
-          radius: Radii.card,
-          child: SizedBox(
-            height: 180,
-            child: Image.memory(image, fit: BoxFit.cover),
-          ),
-        ),
-      ),
-    ];
+  double _spare(BuildContext context, SceneSearchState state) {
+    final widest = state.status == SceneStatus.idle ? _widestStart : _widest;
+    final room = ScreenRoom.of(context);
+    return math.max(
+      0,
+      MediaQuery.sizeOf(context).width - room.left - room.right - widest,
+    );
   }
 
   List<Widget> _body(SceneSearchState state, SceneSearchNotifier notifier) {
@@ -161,20 +159,16 @@ class _SceneSearchScreenState extends ConsumerState<SceneSearchScreen> {
     final openError = state.openError;
     return [
       Padding(
-        padding: const EdgeInsets.fromLTRB(
-          Spacing.screenGutter,
-          Spacing.sm,
-          Spacing.screenGutter,
-          Spacing.sm,
-        ),
+        padding:
+            ScreenRoom.of(context).sides +
+            const EdgeInsets.symmetric(vertical: Spacing.sm),
         child: Text('Mungkin ini adegannya', style: theme.textTheme.large),
       ),
       if (openError is BridgeError)
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.screenGutter,
-            vertical: Spacing.sm,
-          ),
+          padding:
+              ScreenRoom.of(context).sides +
+              const EdgeInsets.symmetric(vertical: Spacing.sm),
           child: ShadAlert.destructive(
             description: Text(pesanError(openError)),
           ),

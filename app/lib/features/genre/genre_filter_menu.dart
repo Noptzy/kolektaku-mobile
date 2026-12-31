@@ -1,18 +1,37 @@
+import '../../core/kind_names.dart';
 import '../../core/year_filter.dart';
+import '../../src/rust/dto/media.dart';
 import '../../src/rust/service/browse.dart';
 import '../../widgets/filter_bar.dart';
 import '../../widgets/filter_sheet.dart';
 import 'genre_notifier.dart';
 import 'genre_state.dart';
 
+const _kindKey = 'kind';
 const _orderKey = 'order';
 const _yearKey = 'year';
 const _anyYear = 'all';
 
-const genreInitialChoice = {_orderKey: 'newest', _yearKey: _anyYear};
+FilterChoice genreInitialChoice(MediaKindDto kind) => {
+  _kindKey: kind.name,
+  _orderKey: 'newest',
+  _yearKey: _anyYear,
+};
+
+MediaKindDto genreKindOf(FilterChoice choice, MediaKindDto fallback) =>
+    MediaKindDto.values.asNameMap()[choice[_kindKey]] ?? fallback;
 
 List<FilterSection> genreSections(int currentYear) {
   return [
+    FilterSection(
+      key: _kindKey,
+      title: 'Jenis',
+      asChips: true,
+      options: [
+        for (final kind in MediaKindDto.values)
+          FilterOption(kind.name, kindTitle(kind)),
+      ],
+    ),
     FilterSection(
       key: _orderKey,
       title: 'Urutan',
@@ -33,7 +52,8 @@ List<FilterSection> genreSections(int currentYear) {
   ];
 }
 
-FilterChoice genreChoice(GenreState state) => {
+FilterChoice genreChoice(MediaKindDto kind, GenreState state) => {
+  _kindKey: kind.name,
   _orderKey: state.order.name,
   _yearKey: state.year?.id ?? _anyYear,
 };

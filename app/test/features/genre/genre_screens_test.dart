@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/year_filter.dart';
 import 'package:kolektaku/core/routes.dart';
 import 'package:kolektaku/features/detail/detail_request.dart';
-import 'package:kolektaku/features/genre/genre_list_screen.dart';
 import 'package:kolektaku/features/genre/genre_titles_screen.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
 import 'package:kolektaku/src/rust/dto/sources.dart';
@@ -16,45 +15,6 @@ const action = GenreDto(slug: 'action', name: 'Action');
 const comedy = GenreDto(slug: 'comedy', name: 'Comedy');
 
 void main() {
-  group('GenreListScreen', () {
-    testWidgets('lists every genre in Indonesian', (tester) async {
-      final harness = ScreenHarness();
-      harness.catalog.genreResult = const [action, comedy];
-      await harness.pump(
-        tester,
-        const GenreListScreen(kind: MediaKindDto.anime),
-      );
-      expect(find.text('Genre'), findsOneWidget);
-      expect(find.text('Aksi'), findsOneWidget);
-      expect(find.text('Komedi'), findsOneWidget);
-    });
-
-    testWidgets('tapping a genre opens its list', (tester) async {
-      final harness = ScreenHarness();
-      harness.catalog.genreResult = const [action];
-      await harness.pump(
-        tester,
-        const GenreListScreen(kind: MediaKindDto.anime),
-      );
-      await tester.tap(find.text('Aksi'));
-      await tester.pumpAndSettle();
-      final visit = harness.visits.single;
-      expect(visit.path, Routes.genre);
-      final args = visit.extra! as GenreRouteArgs;
-      expect(args.kind, MediaKindDto.anime);
-      expect(args.genre.slug, 'action');
-    });
-
-    testWidgets('no genres shows an empty state', (tester) async {
-      final harness = ScreenHarness();
-      await harness.pump(
-        tester,
-        const GenreListScreen(kind: MediaKindDto.manga),
-      );
-      expect(find.text('Belum ada genre'), findsOneWidget);
-    });
-  });
-
   group('GenreTitlesScreen', () {
     Future<ScreenHarness> open(
       WidgetTester tester, {
@@ -187,6 +147,45 @@ void main() {
       await tester.tap(find.text('Coba lagi'));
       await tester.pumpAndSettle();
       expect(find.text('Pulih'), findsOneWidget);
+    });
+
+    testWidgets('a genre without a site address asks the catalog by name', (
+      tester,
+    ) async {
+      final harness = ScreenHarness();
+      harness.catalog.discoverResult = page([card(3, title: 'Dari Nama')]);
+      await harness.pump(
+        tester,
+        const GenreTitlesScreen(
+          kind: MediaKindDto.anime,
+          genre: GenreDto(slug: '', name: 'Action'),
+        ),
+      );
+      expect(find.text('Dari Nama'), findsOneWidget);
+      expect(find.text('1 anime'), findsOneWidget);
+      expect(harness.catalog.genrePages, isEmpty);
+      expect(harness.catalog.discoverAsks.single['genre'], 'Action');
+    });
+
+    testWidgets('the sheet can switch the same genre to another kind', (
+      tester,
+    ) async {
+      final harness = await open(
+        tester,
+        prepare: (harness) => harness.catalog.discoverResult = page([
+          card(4, title: 'Komik Aksi', format: 'MANGA'),
+        ]),
+      );
+      for (final key in ['open-filters', 'kind-manga', 'filter-apply']) {
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+      }
+      expect(harness.catalog.discoverAsks.last['kind'], MediaKindDto.manga);
+      expect(find.text('1 komik'), findsOneWidget);
+      await tester.tap(find.text('Komik Aksi'));
+      await tester.pumpAndSettle();
+      final request = harness.visits.single.extra! as DetailRequest;
+      expect(request.kind, MediaKindDto.manga);
     });
   });
 }

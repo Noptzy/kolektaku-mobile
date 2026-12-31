@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/core/routes.dart';
 import 'package:kolektaku/data/providers/gateway_providers.dart';
 import 'package:kolektaku/features/detail/detail_request.dart';
 import 'package:kolektaku/features/scene_search/scene_launch.dart';
+import 'package:kolektaku/features/scene_search/scene_preview.dart';
 import 'package:kolektaku/features/scene_search/scene_search_screen.dart';
 import 'package:kolektaku/platform/picture_source.dart';
 import 'package:kolektaku/src/rust/dto/scene.dart';
@@ -146,9 +146,9 @@ void main() {
       tester,
       prepare: (gateway) => gateway.finding = candidatesOf([sceneMatch()]),
     );
-    expect(find.byType(Image), findsNothing);
+    expect(find.byType(ScenePreview), findsNothing);
     await pickImage(tester);
-    expect(find.byType(Image), findsWidgets);
+    expect(find.byType(ScenePreview), findsOneWidget);
   });
   testWidgets('searching shows progress while waiting', (tester) async {
     final slow = Completer<SceneFindingDto>();
