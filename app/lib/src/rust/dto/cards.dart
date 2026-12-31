@@ -75,6 +75,7 @@ class MediaCardDto {
   final String? titleEnglish;
   final String? coverUrl;
   final String? coverHdUrl;
+  final String? bannerUrl;
   final String? synopsis;
   final String? latestLabel;
   final double? score;
@@ -92,6 +93,7 @@ class MediaCardDto {
     this.titleEnglish,
     this.coverUrl,
     this.coverHdUrl,
+    this.bannerUrl,
     this.synopsis,
     this.latestLabel,
     this.score,
@@ -111,6 +113,7 @@ class MediaCardDto {
       titleEnglish.hashCode ^
       coverUrl.hashCode ^
       coverHdUrl.hashCode ^
+      bannerUrl.hashCode ^
       synopsis.hashCode ^
       latestLabel.hashCode ^
       score.hashCode ^
@@ -132,6 +135,7 @@ class MediaCardDto {
           titleEnglish == other.titleEnglish &&
           coverUrl == other.coverUrl &&
           coverHdUrl == other.coverHdUrl &&
+          bannerUrl == other.bannerUrl &&
           synopsis == other.synopsis &&
           latestLabel == other.latestLabel &&
           score == other.score &&

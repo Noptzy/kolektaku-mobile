@@ -6,7 +6,9 @@
 import '../frb_generated.dart';
 import 'credits.dart';
 import 'film_facts.dart';
+import 'film_makers.dart';
 import 'films.dart';
+import 'links.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -22,6 +24,7 @@ class FilmDetailDto {
   final FilmFactsDto facts;
   final List<CastMemberDto> cast;
   final List<FilmCardDto> related;
+  final List<ExternalLinkDto> links;
 
   const FilmDetailDto({
     required this.card,
@@ -35,6 +38,7 @@ class FilmDetailDto {
     required this.facts,
     required this.cast,
     required this.related,
+    required this.links,
   });
 
   @override
@@ -49,7 +53,8 @@ class FilmDetailDto {
       seasons.hashCode ^
       facts.hashCode ^
       cast.hashCode ^
-      related.hashCode;
+      related.hashCode ^
+      links.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -66,7 +71,8 @@ class FilmDetailDto {
           seasons == other.seasons &&
           facts == other.facts &&
           cast == other.cast &&
-          related == other.related;
+          related == other.related &&
+          links == other.links;
 }
 
 class FilmEpisodeDto {

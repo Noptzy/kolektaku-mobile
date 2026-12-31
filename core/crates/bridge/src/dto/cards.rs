@@ -12,6 +12,7 @@ pub struct MediaCardDto {
     pub title_english: Option<String>,
     pub cover_url: Option<String>,
     pub cover_hd_url: Option<String>,
+    pub banner_url: Option<String>,
     pub synopsis: Option<String>,
     pub latest_label: Option<String>,
     pub score: Option<f32>,
@@ -33,6 +34,7 @@ impl From<&MediaCard> for MediaCardDto {
             title_english: summary.and_then(|media| media.title.english.clone()),
             cover_url: card.cover_url.clone(),
             cover_hd_url: summary.and_then(|media| media.cover_hd_url.clone()),
+            banner_url: summary.and_then(|media| media.banner_url.clone()),
             synopsis: summary.and_then(|media| media.synopsis.clone()),
             latest_label: card.latest_label.clone(),
             score: summary.and_then(|media| media.score),
@@ -154,16 +156,15 @@ mod tests {
 
     #[test]
     fn a_catalog_card_shows_the_catalog_data() {
-        let mut media = MediaSummary::new(
-            MediaId::new(1).unwrap(),
-            MediaKind::Anime,
-            MediaTitle::new("Alpha"),
-        );
+        let id = MediaId::new(1).unwrap();
+        let mut media = MediaSummary::new(id, MediaKind::Anime, MediaTitle::new("Alpha"));
         media.format = Some(MediaFormat::Movie);
         media.score = Some(8.1);
+        media.banner_url = Some("wide".into());
         let card = MediaCardDto::from(&MediaCard::of_media(media));
         assert_eq!(card.format.as_deref(), Some("MOVIE"));
         assert_eq!(card.score, Some(8.1));
+        assert_eq!(card.banner_url.as_deref(), Some("wide"));
         assert!(!card.limited && card.sources.is_empty());
     }
 

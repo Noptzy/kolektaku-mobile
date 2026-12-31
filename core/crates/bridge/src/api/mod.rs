@@ -1,3 +1,4 @@
+pub mod art;
 pub mod browse;
 pub mod catalog_keys;
 pub mod detail;
@@ -14,6 +15,7 @@ pub mod people;
 pub mod play;
 pub mod prepare;
 pub mod scene;
+pub mod schedule;
 pub mod session;
 pub mod settings;
 pub mod sources;

@@ -8,6 +8,7 @@ import '../dto/episodes.dart';
 import '../dto/links.dart';
 import '../dto/media.dart';
 import '../dto/sources.dart';
+import '../dto/standing.dart';
 import '../dto/studio.dart';
 import '../error.dart';
 import '../frb_generated.dart';
@@ -37,6 +38,11 @@ Future<DetailViewDto?> mediaDetailStored({
   kind: kind,
   reference: reference,
 );
+
+Future<List<MediaSummaryDto>> seasonChain({
+  required BigInt id,
+  String? title,
+}) => RustLib.instance.api.crateApiDetailSeasonChain(id: id, title: title);
 
 Future<UnitsDto?> unitsStored({required MediaRefDto reference}) =>
     RustLib.instance.api.crateApiDetailUnitsStored(reference: reference);

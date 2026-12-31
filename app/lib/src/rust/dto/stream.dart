@@ -142,6 +142,7 @@ class StreamPlanDto {
   final String script;
   final String allowedHost;
   final String referer;
+  final String address;
 
   const StreamPlanDto({
     required this.kind,
@@ -151,6 +152,7 @@ class StreamPlanDto {
     required this.script,
     required this.allowedHost,
     required this.referer,
+    required this.address,
   });
 
   @override
@@ -161,7 +163,8 @@ class StreamPlanDto {
       url.hashCode ^
       script.hashCode ^
       allowedHost.hashCode ^
-      referer.hashCode;
+      referer.hashCode ^
+      address.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -174,7 +177,8 @@ class StreamPlanDto {
           url == other.url &&
           script == other.script &&
           allowedHost == other.allowedHost &&
-          referer == other.referer;
+          referer == other.referer &&
+          address == other.address;
 }
 
 enum StreamPlanKind { direct, needsWebView }

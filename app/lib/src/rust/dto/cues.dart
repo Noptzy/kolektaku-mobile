@@ -61,3 +61,19 @@ class CuePlanDto {
           failed == other.failed &&
           retryAtSecs == other.retryAtSecs;
 }
+
+class SubtitleVersionDto {
+  final List<CueDto> cues;
+
+  const SubtitleVersionDto({required this.cues});
+
+  @override
+  int get hashCode => cues.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SubtitleVersionDto &&
+          runtimeType == other.runtimeType &&
+          cues == other.cues;
+}
