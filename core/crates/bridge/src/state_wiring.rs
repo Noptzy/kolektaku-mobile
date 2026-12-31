@@ -1,15 +1,18 @@
 use std::sync::Arc;
 
 use application::ports::{
-    AnimePlayer, FilmPlayer, MetadataCatalog, SourceProvider, TorrentEngine, TorrentIndex,
-    TranslationHealth, Translator,
+    AiringCalendar, AnimePlayer, FilmPlayer, MetadataCatalog, SourceProvider, SubtitleLibrary,
+    TorrentEngine, TorrentIndex, TranslationHealth, Translator,
 };
 use application::sources::ResolveSources;
 use domain::media::MediaKind;
 use infrastructure::catalog::access::CatalogAccess;
+use infrastructure::catalog::blended::CatalogExtras;
 use infrastructure::config::SourceSettings;
+use infrastructure::http::DohResolver;
 use infrastructure::storage::SqliteSourceLinkStore;
 
+use crate::production_support::plain_extras;
 use crate::state::AppState;
 
 impl<C: MetadataCatalog + 'static> AppState<C> {
@@ -47,20 +50,43 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         mut self,
         films: Vec<Arc<dyn FilmPlayer>>,
         anime: Arc<dyn AnimePlayer>,
+        subtitles: Arc<dyn SubtitleLibrary>,
     ) -> Self {
         self.film_players = films;
         self.anime_player = anime;
+        self.subtitle_library = subtitles;
         self
     }
 
     pub fn with_catalog_access(mut self, access: CatalogAccess) -> Self {
         self.films = access.tmdb.clone();
+        self.title_art = plain_extras(&access, &self.http, &self.logo_cache);
         self.catalog_access = access;
+        self
+    }
+
+    pub fn with_catalog_extras(mut self, extras: Arc<CatalogExtras>) -> Self {
+        self.title_art = extras;
+        self
+    }
+
+    pub fn with_safe_names(mut self, names: Arc<DohResolver>) -> Self {
+        self.safe_names = Some(names);
+        self
+    }
+
+    pub fn with_calendars(mut self, calendars: Vec<Arc<dyn AiringCalendar>>) -> Self {
+        self.calendars = calendars;
         self
     }
 
     pub fn with_background_catalog(mut self, catalog: Arc<C>) -> Self {
         self.background_catalog = catalog;
+        self
+    }
+
+    pub fn with_aside_catalog(mut self, catalog: Arc<C>) -> Self {
+        self.aside_catalog = catalog;
         self
     }
 

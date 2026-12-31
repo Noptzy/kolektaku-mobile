@@ -3,18 +3,18 @@ use std::sync::Arc;
 
 use application::downloads::{DownloadQueue, DownloadSettingsStore};
 use application::ports::{
-    AnimePlayer, Clock, FilmCatalog, FilmHistory, FilmPlayer, MetadataCatalog, TorrentEngine,
-    TorrentIndex, TranslationHealth, Translator,
+    AiringCalendar, AnimePlayer, Clock, FilmCatalog, FilmHistory, FilmPlayer, MetadataCatalog,
+    SubtitleLibrary, TitleArtSource, TorrentEngine, TorrentIndex, TranslationHealth, Translator,
 };
 use application::settings::AppSettingsStore;
 use application::sources::{SourceDirectory, SourceHealth, SourceSwitches};
 use infrastructure::catalog::access::CatalogAccess;
 use infrastructure::config::SourceSettings;
 use infrastructure::download::{EpisodeDownloader, GatedBytes};
-use infrastructure::http::{HttpClient, NetworkGate, ReqwestClient, ResponseCache};
+use infrastructure::http::{DohResolver, HttpClient, NetworkGate, ReqwestClient, ResponseCache};
 use infrastructure::scene::trace_moe::TraceMoeSceneSearch;
 use infrastructure::sources::registry::SourceRegistry;
-use infrastructure::sources::{anime_player, film_players};
+use infrastructure::sources::{anime_player, film_players, subtitle_library};
 use infrastructure::storage::{
     Database, SqliteDetailSnapshots, SqliteDownloadLedger, SqliteFilmHistory, SqliteHighlightStore,
     SqliteHomeSnapshots, SqliteLibraryRepository, SqliteOfflineItems, SqliteSourceLinkStore,
@@ -24,6 +24,7 @@ use infrastructure::torrent::RqbitEngine;
 
 use crate::error::BridgeError;
 use crate::service::home_locks::HomeLocks;
+use crate::service::search_turns::SearchTurns;
 
 const LOGO_CACHE_CAPACITY: usize = 200;
 
@@ -31,6 +32,8 @@ pub struct AppState<C: MetadataCatalog> {
     pub catalog: Arc<C>,
     pub fresh_catalog: Arc<C>,
     pub background_catalog: Arc<C>,
+    pub aside_catalog: Arc<C>,
+    pub search_turns: Arc<SearchTurns>,
     pub home_snapshots: Arc<SqliteHomeSnapshots>,
     pub home_locks: Arc<HomeLocks>,
     pub detail_snapshots: Arc<SqliteDetailSnapshots>,
@@ -54,12 +57,16 @@ pub struct AppState<C: MetadataCatalog> {
     pub downloader: Arc<EpisodeDownloader>,
     pub offline_items: Arc<SqliteOfflineItems>,
     pub network: Arc<NetworkGate>,
+    pub safe_names: Option<Arc<DohResolver>>,
     pub torrent_indexes: Arc<Vec<Arc<dyn TorrentIndex>>>,
     pub torrent: Arc<dyn TorrentEngine>,
     pub catalog_access: CatalogAccess,
     pub films: Arc<dyn FilmCatalog>,
+    pub title_art: Arc<dyn TitleArtSource>,
+    pub calendars: Vec<Arc<dyn AiringCalendar>>,
     pub film_players: Vec<Arc<dyn FilmPlayer>>,
     pub anime_player: Arc<dyn AnimePlayer>,
+    pub subtitle_library: Arc<dyn SubtitleLibrary>,
     pub film_history: Arc<dyn FilmHistory>,
 }
 
@@ -132,11 +139,16 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
         let catalog_access = CatalogAccess::new(http.clone(), http.clone(), &[]);
         Ok(Self {
             films: catalog_access.tmdb.clone(),
+            calendars: Vec::new(),
+            title_art: plain_extras(&catalog_access, &http, &logo_cache),
             film_players: film_players(&http, &[]),
             anime_player: anime_player(&[]),
+            subtitle_library: subtitle_library(&http, &[]),
             film_history: Arc::new(SqliteFilmHistory::new(database.clone())),
             fresh_catalog: catalog.clone(),
             background_catalog: catalog.clone(),
+            aside_catalog: catalog.clone(),
+            search_turns: Arc::default(),
             catalog,
             home_snapshots,
             home_locks: Arc::default(),
@@ -162,6 +174,7 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
             downloader,
             offline_items,
             network,
+            safe_names: None,
             torrent_indexes: Arc::default(),
             torrent: Arc::new(RqbitEngine::new(
                 std::env::temp_dir().join("kolektaku-torrent"),
@@ -171,4 +184,4 @@ impl<C: MetadataCatalog + 'static> AppState<C> {
 }
 
 pub use crate::production::{build_production, global, install};
-use crate::production_support::{open_database, translation_service};
+use crate::production_support::{open_database, plain_extras, translation_service};
