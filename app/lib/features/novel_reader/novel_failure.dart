@@ -3,6 +3,28 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
 import '../reader/read_failure.dart';
+import '../watch/player/standby_panel.dart';
+import 'novel_controller.dart';
+
+Widget novelStandby(
+  NovelController controller, {
+  required String title,
+  required String? coverUrl,
+  required VoidCallback onBack,
+}) => controller.error == null
+    ? StandbyPanel(
+        title: title,
+        imageUrl: coverUrl,
+        onBack: onBack,
+        message: 'Menyiapkan chapter…',
+      )
+    : NovelFailure(
+        title: title,
+        error: controller.error,
+        onBack: onBack,
+        onRetry: controller.load,
+        onOtherSource: controller.tryOtherSource,
+      );
 
 class NovelFailure extends StatelessWidget {
   const NovelFailure({
