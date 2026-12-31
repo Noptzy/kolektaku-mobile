@@ -50,23 +50,6 @@ Color accentColorFromHue(double hueDegrees) {
   ).toColor();
 }
 
-const darkTextOnAccent = Color(0xFF16130A);
-const lightTextOnAccent = Color(0xFFF3F1EC);
-
-double _contrastRatio(Color a, Color b) {
-  final luminanceA = a.computeLuminance();
-  final luminanceB = b.computeLuminance();
-  final lighter = luminanceA > luminanceB ? luminanceA : luminanceB;
-  final darker = luminanceA > luminanceB ? luminanceB : luminanceA;
-  return (lighter + 0.05) / (darker + 0.05);
-}
-
-Color accentForegroundFor(Color accent) {
-  final darkContrast = _contrastRatio(darkTextOnAccent, accent);
-  final lightContrast = _contrastRatio(lightTextOnAccent, accent);
-  return darkContrast >= lightContrast ? darkTextOnAccent : lightTextOnAccent;
-}
-
 const accentSelectionAlpha = 0x4D / 0xFF;
 
 Color accentSelectionColor(Color accent) {

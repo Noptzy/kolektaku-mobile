@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import 'theme/kolektaku_tokens.dart';
+import 'theme/screen_room.dart';
 
 enum PageMotion { slide, fade }
 
@@ -20,7 +21,7 @@ Widget pageTransition(
     reverseCurve: Curves.easeInCubic,
   );
   final faded = FadeTransition(opacity: eased, child: child);
-  if (motion == PageMotion.fade) return faded;
+  if (motion == PageMotion.fade || ScreenRoom.of(context).wide) return faded;
   return SlideTransition(
     position: Tween<Offset>(
       begin: const Offset(_slideShift, 0),
