@@ -22,6 +22,7 @@ use super::profile_fetch::{fetch_people, fetch_profile};
 use super::queries::{detail_query, discover_query, list_query, search_query};
 use super::schema::{RawDetailResponse, RawSummary};
 use super::search_request::search_variables;
+use super::season_chain::fetch_season_chain;
 use super::title_cache::match_remembered;
 use crate::catalog::anizip::{merge_pictures, pictured_episodes};
 use crate::catalog::mal::titled_episodes;
@@ -32,7 +33,7 @@ const PAGE_SIZE: u32 = 20;
 const ANIME_COUNTRY: &str = "JP";
 
 pub struct AniListCatalog {
-    graphql: GraphQl,
+    pub(super) graphql: GraphQl,
     pages: Arc<dyn HttpClient>,
     clock: Arc<dyn Clock>,
     titles: Option<Arc<ResponseCache>>,
@@ -174,6 +175,14 @@ impl MetadataCatalog for AniListCatalog {
         let country = (kind == MediaKind::Anime).then_some(ANIME_COUNTRY);
         let variables = discover_variables(kind, filter, page, PAGE_SIZE, country);
         self.page(discover_query(), variables, page).await
+    }
+
+    async fn season_chain(
+        &self,
+        id: MediaId,
+        title: Option<&str>,
+    ) -> Result<Vec<MediaSummary>, SourceError> {
+        fetch_season_chain(&self.graphql, id, title).await
     }
 
     async fn comic_formats(

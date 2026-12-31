@@ -3,6 +3,7 @@ use domain::media::{ExternalLink, LinkKind};
 use crate::catalog::anilist::sanitize::extract_urls;
 
 const MAX_LINKS: usize = 6;
+const CATALOG_HOST: &str = "anilist.co";
 
 const KNOWN: [(&[&str], &str); 7] = [
     (&["twitter.com", "x.com"], "Twitter"),
@@ -37,7 +38,7 @@ fn on_domain(host: &str, domain: &str) -> bool {
 }
 
 fn classify(url: String) -> Option<ExternalLink> {
-    let host = host_of(&url)?;
+    let host = host_of(&url).filter(|host| !on_domain(host, CATALOG_HOST))?;
     let known = KNOWN
         .iter()
         .find(|(domains, _)| domains.iter().any(|domain| on_domain(&host, domain)));
@@ -147,6 +148,20 @@ mod tests {
         );
         assert_eq!(links.len(), 1);
         assert_eq!(links[0].site, "AniList");
+    }
+
+    #[test]
+    fn catalog_pages_named_inside_the_story_are_not_links_of_the_person() {
+        let links = profile_links(
+            Some("https://anilist.co/character/1"),
+            &description(&[
+                "https://anilist.co/character/2",
+                "https://anilist.co/character/3",
+                "https://example.test/a",
+            ]),
+        );
+        let sites: Vec<&str> = links.iter().map(|link| link.site.as_str()).collect();
+        assert_eq!(sites, ["AniList", "example.test"]);
     }
 
     #[test]

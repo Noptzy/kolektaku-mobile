@@ -29,7 +29,9 @@ fn character_reply() -> String {
         "description": "<p><strong>Tinggi:</strong> 153 cm</p>~!bocoran!~",
         "media": { "edges": [
             { "characterRole": "SUPPORTING", "node": media(3, "Film", 2025, false) },
-            { "characterRole": "MAIN", "node": media(2, "Musim", 2023, false) },
+            { "characterRole": "MAIN", "node": media(2, "Musim", 2023, false),
+              "voiceActorRoles": [{ "roleNotes": null, "voiceActor": { "id": 105, "name": { "full": "Akari Kitou" },
+                "image": { "large": "https://img.test/kitou.png" }, "languageV2": "Japanese" } }] },
             { "characterRole": "MAIN", "node": media(9, "Dewasa", 2020, true) },
         ] },
     } } })
@@ -44,9 +46,9 @@ fn staff_reply() -> String {
         "description": null,
         "characterMedia": { "edges": [
             { "characterRole": "MAIN", "node": media(5, "Satu", 2012, false),
-              "characters": [{ "name": { "full": "Mayoi" } }] },
+              "characters": [{ "id": 1, "name": { "full": "Mayoi" }, "image": { "large": "https://img.test/mayoi.png" } }] },
             { "characterRole": "SUPPORTING", "node": media(5, "Satu", 2012, false),
-              "characters": [{ "name": { "full": "Mayoi" } }, { "name": { "full": "Nadeko" } }] },
+              "characters": [{ "id": 1, "name": { "full": "Mayoi" } }, { "id": 2, "name": { "full": "Nadeko" } }] },
             { "characterRole": "MAIN", "node": media(6, "Dua", 2009, false),
               "characters": [{ "name": null }] },
         ] },
@@ -78,6 +80,8 @@ async fn a_character_has_a_name_a_picture_and_its_titles() {
     assert_eq!(titles, vec!["Film", "Musim"]);
     assert_eq!(profile.appearances[0].role, Some(CharacterRole::Supporting));
     assert_eq!(profile.appearances[1].media.year, Some(2023));
+    let voice = profile.voice.unwrap();
+    assert_eq!((voice.id, voice.name.as_str()), (105, "Akari Kitou"));
 }
 
 #[tokio::test]
@@ -111,6 +115,23 @@ async fn a_voice_actor_lists_each_title_once_with_every_character() {
     assert_eq!(first.media.title.romaji, "Satu");
     assert_eq!(first.characters, vec!["Mayoi", "Nadeko"]);
     assert_eq!(first.role, Some(CharacterRole::Main));
+    let faces: Vec<_> = first
+        .voiced
+        .iter()
+        .map(|one| (one.id, one.image_url.as_deref(), one.role))
+        .collect();
+    assert_eq!(
+        faces,
+        vec![
+            (
+                1,
+                Some("https://img.test/mayoi.png"),
+                Some(CharacterRole::Main)
+            ),
+            (2, None, Some(CharacterRole::Supporting)),
+        ]
+    );
+    assert!(profile.voice.is_none());
     assert!(profile.appearances[1].characters.is_empty());
 }
 
