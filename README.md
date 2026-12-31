@@ -5,7 +5,7 @@
 <h1 align="center">Kolektaku</h1>
 
 
-Aplikasi Android pribadi untuk menonton anime, film, dan series serta membaca komik dan novel, dengan katalog dari AniList dan MyAnimeList. Data anime bisa dilengkapi dari TMDB dan MyAnimeList dengan kunci milik sendiri di Pengaturan. Subtitle, sinopsis, dan teks novel berbahasa asing diterjemahkan otomatis ke bahasa pilihan (Indonesia dari awal), dan warna aksen aplikasi bisa dipilih. Antarmuka ditulis dengan Flutter, logika dan pengambilan data dengan Rust.
+Aplikasi Android dan Windows pribadi untuk menonton anime, film, dan series serta membaca komik dan novel, dengan katalog dari AniList dan MyAnimeList. Data anime bisa dilengkapi dari TMDB dan MyAnimeList dengan kunci milik sendiri di Pengaturan. Subtitle, sinopsis, dan teks novel berbahasa asing diterjemahkan otomatis ke bahasa pilihan (Indonesia dari awal), dan warna aksen aplikasi bisa dipilih. Antarmuka ditulis dengan Flutter, logika dan pengambilan data dengan Rust.
 
 Kolektaku mengabari saat favoritmu punya episode atau chapter baru, membaca komik dan novel dengan gulir tersambung antar chapter, membiarkanmu menyorot kalimat di novel untuk disimpan di Koleksi, dan bisa mengunduh episode anime (satu, beberapa, atau semua) menjadi file MKV berisi video dan subtitle terjemahan untuk ditonton tanpa internet.
 
@@ -15,7 +15,7 @@ Tanpa server sendiri: semua pekerjaan berjalan di ponsel, dan pembaruan diambil 
 
 Kolektaku dibagikan lewat halaman [Releases](https://github.com/Noptzy/kolektaku-mobile/releases) repo ini.
 
-1. Buka rilis terbaru lalu unduh satu berkas `kolektaku-mobile-<versi>.apk`. Berkas itu berjalan di ponsel Android 64-bit maupun 32-bit, jadi tidak ada pilihan lain yang perlu dipikirkan.
+1. Buka rilis terbaru lalu unduh satu berkas `kolektaku-mobile-<versi>.apk`. Berkas itu berjalan di ponsel Android 64-bit maupun 32-bit, jadi tidak ada pilihan lain yang perlu dipikirkan. Untuk Windows, unduh `kolektaku-<versi>-setup.exe` lalu jalankan; tidak perlu izin administrator.
 2. Buka berkas yang terunduh. Saat diminta, izinkan pemasangan dari sumber ini ("instal aplikasi tidak dikenal").
 3. Pasang, lalu buka Kolektaku.
 
