@@ -2,11 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/theme/kolektaku_tokens.dart';
+import '../../core/theme/screen_room.dart';
 import 'home_view.dart';
 import 'resume_labels.dart';
-
-const _barHeight = 2.0;
-const _stillShare = 0.35;
 
 String updatedLabel(DateTime now, BigInt fetchedAtSecs) {
   final ago = agoLabel(now, fetchedAtSecs);
@@ -25,17 +23,6 @@ class HomeStatusBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inset = MediaQuery.paddingOf(context).top;
-    if (views.any((view) => view.refreshing)) {
-      final still = MediaQuery.disableAnimationsOf(context);
-      return Padding(
-        padding: EdgeInsets.only(top: inset),
-        child: ShadProgress(
-          key: const Key('home-refreshing'),
-          value: still ? _stillShare : null,
-          minHeight: _barHeight,
-        ),
-      );
-    }
     final offline = views.where(showsUpdatedLabel);
     final oldest = offline
         .map((view) => view.oldestFetchSecs)
@@ -43,13 +30,10 @@ class HomeStatusBar extends StatelessWidget {
         .fold<BigInt?>(null, (min, at) => min == null || at < min ? at : min);
     if (oldest == null) return const SizedBox.shrink();
     final theme = ShadTheme.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        Spacing.screenGutter,
-        inset + Spacing.sm,
-        Spacing.screenGutter,
-        0,
-      ),
+    final room = ScreenRoom.of(context);
+    return Container(
+      alignment: room.wide ? Alignment.topRight : Alignment.topLeft,
+      padding: room.sides.copyWith(top: inset + Spacing.sm),
       child: Text(
         updatedLabel(now, oldest),
         key: const Key('home-updated'),

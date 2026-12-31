@@ -105,25 +105,3 @@ List<ProgressDto> mergeResume(Iterable<List<ProgressDto>> groups) {
     ..sort((a, b) => b.updatedAtSecs.compareTo(a.updatedAtSecs));
   return all.take(resumeLimit).toList();
 }
-
-String railTitle(TitleKind kind, String sectionId) =>
-    switch ((kind, sectionId)) {
-      (TitleKind.anime, 'trending') => 'Top 10 anime',
-      (TitleKind.anime, 'latest') => 'Episode baru',
-      (TitleKind.anime, 'seasonal') => 'Anime musim ini',
-      (TitleKind.anime, 'popular') => 'Anime populer',
-      (TitleKind.manga, 'trending') => 'Top 10 komik',
-      (TitleKind.manga, 'latest') => 'Chapter baru',
-      (TitleKind.manga, 'seasonal') => 'Komik musim ini',
-      (TitleKind.manga, 'popular') => 'Komik populer',
-      (TitleKind.novel, 'popular') => 'Novel populer',
-      (TitleKind.film, 'latest') => 'Film terbaru',
-      (TitleKind.film, 'top_rated') => 'Film skor tertinggi',
-      (TitleKind.film, seriesShelf) => 'Series sedang ramai',
-      _ => sectionId,
-    };
-
-String actionLabelFor(TitleKind kind) => switch (kind) {
-  TitleKind.anime || TitleKind.film => 'Tonton',
-  TitleKind.manga || TitleKind.novel => 'Baca',
-};
