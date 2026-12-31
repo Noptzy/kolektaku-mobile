@@ -15,7 +15,7 @@ class TagBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     return Align(
-      alignment: Alignment.bottomLeft,
+      alignment: Alignment.topLeft,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: theme.colorScheme.scrim,

@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/glass_tokens.dart';
 import '../core/theme/kolektaku_tokens.dart';
+import '../core/theme/screen_room.dart';
 import '../data/providers/download_providers.dart';
 import '../data/providers/toast_providers.dart';
 import '../features/downloads/download_fab.dart';
 import '../features/downloads/download_logic.dart';
 import 'swipe_toast.dart';
+
+const _wideToast = 480.0;
 
 class SwipeToastHost extends ConsumerStatefulWidget {
   const SwipeToastHost({super.key, required this.child, this.dismissOn});
@@ -49,6 +52,7 @@ class _SwipeToastHostState extends ConsumerState<SwipeToastHost> {
   }
 
   double _bottom(bool fabVisible) {
+    if (ScreenRoom.of(context).wide) return Spacing.xl;
     final systemBottom = MediaQuery.paddingOf(context).bottom;
     final aboveDock =
         DockMetrics.bottomOffset(systemBottom) +
@@ -70,15 +74,25 @@ class _SwipeToastHostState extends ConsumerState<SwipeToastHost> {
             left: Spacing.screenGutter,
             right: Spacing.screenGutter,
             bottom: _bottom(fabVisible),
-            child: SwipeToast(
-              key: ValueKey(toast.id),
-              message: toast.message,
-              actionLabel: toast.actionLabel,
-              onAction: () {
-                controller.dismiss(toast.id);
-                toast.onAction();
-              },
-              onClosed: () => controller.dismiss(toast.id),
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: ScreenRoom.of(context).wide
+                      ? _wideToast
+                      : double.infinity,
+                ),
+                child: SwipeToast(
+                  key: ValueKey(toast.id),
+                  message: toast.message,
+                  actionLabel: toast.actionLabel,
+                  onAction: () {
+                    controller.dismiss(toast.id);
+                    toast.onAction();
+                  },
+                  onClosed: () => controller.dismiss(toast.id),
+                ),
+              ),
             ),
           ),
       ],

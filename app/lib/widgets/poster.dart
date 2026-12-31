@@ -1,15 +1,10 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../core/theme/kolektaku_tokens.dart';
+import 'cover_image.dart';
 
-const imageFadeIn = Duration(milliseconds: 160);
-
-int? decodeWidth(double logicalWidth, double pixelRatio) {
-  if (!logicalWidth.isFinite || logicalWidth <= 0) return null;
-  return (logicalWidth * pixelRatio).round().clamp(1, 2048);
-}
+export 'cover_image.dart' show decodeWidth, imageFadeIn;
 
 class Poster extends StatelessWidget {
   const Poster({
@@ -36,29 +31,11 @@ class Poster extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            LayoutBuilder(
-              builder: (context, constraints) =>
-                  _image(context, constraints.maxWidth),
-            ),
+            CoverImage(url: url, placeholder: placeholder),
             ...overlays,
           ],
         ),
       ),
-    );
-  }
-
-  Widget _image(BuildContext context, double width) {
-    final address = url;
-    if (address == null || address.isEmpty) return placeholder;
-    return CachedNetworkImage(
-      imageUrl: address,
-      fit: BoxFit.cover,
-      memCacheWidth: decodeWidth(width, MediaQuery.devicePixelRatioOf(context)),
-      filterQuality: FilterQuality.medium,
-      fadeInDuration: imageFadeIn,
-      fadeOutDuration: Duration.zero,
-      placeholder: (context, url) => placeholder,
-      errorWidget: (context, url, error) => placeholder,
     );
   }
 }
@@ -69,15 +46,6 @@ class PosterPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = ShadTheme.of(context).colorScheme;
-    return ColoredBox(
-      color: scheme.card,
-      child: Center(
-        child: Icon(
-          LucideIcons.clapperboard,
-          size: 28,
-          color: scheme.mutedForeground,
-        ),
-      ),
-    );
+    return SizedBox.expand(child: ColoredBox(color: scheme.secondary));
   }
 }

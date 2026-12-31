@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'focus_door.dart';
+
 class Pressable extends StatelessWidget {
   const Pressable({
     super.key,
@@ -8,6 +10,7 @@ class Pressable extends StatelessWidget {
     this.label,
     this.minSize = 0,
     this.selected,
+    this.onHold,
   });
 
   final VoidCallback? onTap;
@@ -15,6 +18,7 @@ class Pressable extends StatelessWidget {
   final String? label;
   final double minSize;
   final bool? selected;
+  final VoidCallback? onHold;
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +26,17 @@ class Pressable extends StatelessWidget {
       button: onTap != null,
       label: label,
       selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: FocusDoor(
         onTap: onTap,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: minSize, minHeight: minSize),
-          child: child,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          onLongPress: onHold,
+          onSecondaryTap: onHold,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: minSize, minHeight: minSize),
+            child: child,
+          ),
         ),
       ),
     );

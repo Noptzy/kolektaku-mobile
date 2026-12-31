@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../core/loop_clock.dart';
+import '../core/theme/kolektaku_color_scheme.dart';
 import '../core/theme/kolektaku_tokens.dart';
 
-const skeletonBase = Color(0xFF272731);
-const skeletonGlow = Color(0xFF3A3A47);
+const _breath = Duration(milliseconds: 1400);
 
 class Skeleton extends StatefulWidget {
   const Skeleton({
@@ -23,41 +25,37 @@ class Skeleton extends StatefulWidget {
   State<Skeleton> createState() => _SkeletonState();
 }
 
-class _SkeletonState extends State<Skeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
+class _SkeletonState extends State<Skeleton> {
+  final LoopClock _clock = LoopClock(_breath, sways: true);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = !widget.animate || MediaQuery.disableAnimationsOf(context);
-    if (still) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat(reverse: true);
-    }
+    _clock.follow(context, wanted: widget.animate);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _clock.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final scheme = ShadTheme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, box) {
         final width =
             widget.width ?? (box.hasBoundedWidth ? box.maxWidth : null);
-        return AnimatedBuilder(
-          animation: _controller,
+        return ListenableBuilder(
+          listenable: _clock,
           builder: (context, child) => DecoratedBox(
             decoration: BoxDecoration(
-              color: Color.lerp(skeletonBase, skeletonGlow, _controller.value),
+              color: Color.lerp(
+                scheme.secondary,
+                scheme.low,
+                Curves.easeInOut.transform(_clock.value),
+              ),
               borderRadius: BorderRadius.circular(widget.radius),
             ),
             child: SizedBox(width: width, height: widget.height),

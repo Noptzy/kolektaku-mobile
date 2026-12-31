@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../core/theme/kolektaku_tokens.dart';
+import 'laid_out.dart';
 import 'squash_group.dart';
 
 class SlideStrip extends StatefulWidget {
@@ -11,6 +12,7 @@ class SlideStrip extends StatefulWidget {
     required this.look,
     required this.itemBuilder,
     this.top = 0,
+    this.sides,
   });
 
   final int count;
@@ -18,6 +20,7 @@ class SlideStrip extends StatefulWidget {
   final SquashLook look;
   final Widget Function(int index) itemBuilder;
   final double top;
+  final EdgeInsets? sides;
 
   @override
   State<SlideStrip> createState() => _SlideStripState();
@@ -45,10 +48,10 @@ class _SlideStripState extends State<SlideStrip> {
   void _center(Duration duration) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final chosen = _chosen.currentContext;
-      final box = chosen?.findRenderObject();
-      if (chosen == null || box == null) return;
+      if (!mounted || chosen == null) return;
+      if (!isLaidOut(chosen)) return _center(Duration.zero);
       Scrollable.of(chosen).position.ensureVisible(
-        box,
+        chosen.findRenderObject()!,
         alignment: 0.5,
         duration: duration,
         curve: Curves.easeOutCubic,
@@ -67,12 +70,10 @@ class _SlideStripState extends State<SlideStrip> {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.fromLTRB(
-        Spacing.screenGutter,
-        widget.top,
-        Spacing.screenGutter,
-        0,
-      ),
+      padding:
+          (widget.sides ??
+                  const EdgeInsets.symmetric(horizontal: Spacing.screenGutter))
+              .copyWith(top: widget.top),
       child: SquashGroup(
         count: widget.count,
         selected: widget.selected,
