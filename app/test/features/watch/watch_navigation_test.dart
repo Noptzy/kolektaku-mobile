@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
-
+import 'package:kolektaku/features/watch/player/player_button.dart';
 import 'package:kolektaku/features/watch/watch_request.dart';
 
+import 'player_settings_support.dart';
 import 'watch_harness.dart';
 
 Future<void> settle(WidgetTester tester) async {
@@ -12,7 +12,7 @@ Future<void> settle(WidgetTester tester) async {
 }
 
 bool enabled(WidgetTester tester, String key) =>
-    tester.widget<ShadIconButton>(find.byKey(Key(key))).onPressed != null;
+    tester.widget<PlayerButton>(find.byKey(Key(key))).onTap != null;
 
 void main() {
   testWidgets('no site or server name is ever shown', (tester) async {
@@ -27,7 +27,7 @@ void main() {
     final harness = WatchHarness(episode: 5);
     await harness.open(tester);
     expect(find.textContaining('Kimi no Na wa.'), findsWidgets);
-    expect(find.textContaining('Ep 5'), findsWidgets);
+    expect(find.textContaining('Episode 5'), findsWidgets);
   });
 
   testWidgets('the first episode has no previous but has a next', (
@@ -54,22 +54,25 @@ void main() {
     expect(find.text('Server'), findsNothing);
   });
 
-  testWidgets('the source button and download sit on one even row', (
+  testWidgets('the server and the download are in the menu named Lainnya', (
     tester,
   ) async {
     final harness = WatchHarness();
     await harness.open(tester);
-    final source = tester.getRect(find.byKey(const Key('change-server')));
-    final download = tester.getRect(find.byKey(const Key('download-playing')));
-    expect(download.height, source.height);
-    expect(download.top, source.top);
+    await openMore(tester);
+    expect(find.byKey(const Key('settings-row-server')), findsOneWidget);
+    expect(find.byKey(const Key('download-playing')), findsOneWidget);
+    expect(find.byKey(const Key('episodes')), findsNothing);
   });
 
-  testWidgets('a single episode shows no previous or next', (tester) async {
+  testWidgets('a single episode has no previous or next to open', (
+    tester,
+  ) async {
     final harness = WatchHarness(unitCount: 1);
     await harness.open(tester);
     expect(find.byKey(const Key('play-pause')), findsOneWidget);
-    expect(find.byKey(const Key('next-episode')), findsNothing);
+    expect(enabled(tester, 'previous-episode'), isFalse);
+    expect(enabled(tester, 'next-episode'), isFalse);
   });
 
   testWidgets('the last episode has no next', (tester) async {
@@ -85,7 +88,7 @@ void main() {
     await tester.tap(find.byKey(const Key('next-episode')));
     await settle(tester);
     expect(harness.openedEpisodes, [1, 2]);
-    expect(find.textContaining('Ep 2'), findsWidgets);
+    expect(find.textContaining('Episode 2'), findsWidgets);
   });
 
   testWidgets('previous opens the episode before', (tester) async {
@@ -100,26 +103,27 @@ void main() {
     final harness = WatchHarness();
     await harness.open(tester);
     await tester.scrollUntilVisible(
-      find.text('Episode 7'),
+      find.text('7'),
       200,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('watch-page')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
-    await tester.ensureVisible(find.text('Episode 7'));
+    await tester.ensureVisible(find.text('7'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Episode 7'));
+    await tester.tap(find.text('7'));
     await settle(tester);
     expect(harness.openedEpisodes.last, 7);
   });
 
-  testWidgets('change server opens a sheet of numbered servers', (
-    tester,
-  ) async {
+  testWidgets('the server page lists numbered servers', (tester) async {
     final harness = WatchHarness();
     await harness.open(tester);
-    await tester.tap(find.byKey(const Key('change-server')));
-    await tester.pumpAndSettle();
-    expect(find.text('Ganti server'), findsWidgets);
-    final sheet = find.byType(ShadSheet);
+    await openServers(tester);
+    final sheet = find.byKey(playerMenu);
     expect(
       find.descendant(of: sheet, matching: find.text('Server 1')),
       findsOneWidget,
@@ -134,8 +138,7 @@ void main() {
   testWidgets('picking a server reopens the video on it', (tester) async {
     final harness = WatchHarness();
     await harness.open(tester);
-    await tester.tap(find.byKey(const Key('change-server')));
-    await tester.pumpAndSettle();
+    await openServers(tester);
     await tester.tap(find.byKey(const Key('server-option-srv2')));
     await settle(tester);
     expect(harness.resolvedServers.last, 'srv2');
@@ -144,8 +147,7 @@ void main() {
   testWidgets('the sheet can also try another source', (tester) async {
     final harness = WatchHarness();
     await harness.open(tester);
-    await tester.tap(find.byKey(const Key('change-server')));
-    await tester.pumpAndSettle();
+    await openServers(tester);
     await tester.tap(find.byKey(const Key('other-source-option')));
     await settle(tester);
     expect(harness.excluded.last, ['a']);

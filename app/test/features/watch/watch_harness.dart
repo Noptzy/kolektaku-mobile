@@ -82,7 +82,26 @@ class FakePip implements PipHost {
   Future<void> disarm() async => log.add('disarm');
 
   @override
+  Future<bool> enterNow() async {
+    log.add('enter');
+    return true;
+  }
+
+  @override
   Future<void> dispose() async {}
+}
+
+void stillMotion(WidgetTester tester) {
+  final platform = tester.platformDispatcher;
+  platform.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+    disableAnimations: true,
+  );
+  addTearDown(platform.clearAccessibilityFeaturesTestValue);
+}
+
+Offset spotOn(WidgetTester tester, String key, [double below = 70]) {
+  final place = tester.getRect(find.byKey(Key(key)));
+  return Offset(place.center.dx, place.top + below);
 }
 
 class WatchHarness {
@@ -99,7 +118,8 @@ class WatchHarness {
     this.infos = const {},
     this.variants = false,
     this.linked = const [],
-  });
+    FakeEngine? engine,
+  }) : engine = engine ?? FakeEngine();
 
   final Completer<void>? hold;
   final EpisodeInfos infos;
@@ -117,7 +137,7 @@ class WatchHarness {
   final List<double> openedEpisodes = [];
   final List<List<String>> excluded = [];
   final List<String> resolvedServers = [];
-  final FakeEngine engine = FakeEngine();
+  final FakeEngine engine;
   final FakeFullscreen fullscreen = FakeFullscreen();
   final FakePip pip = FakePip();
   final FakeAwake awake = FakeAwake();
@@ -172,12 +192,18 @@ class WatchHarness {
 
   Widget app() => withDownloadFakes(_shad(), downloads);
 
-  Widget _shad() {
-    return ShadApp(
-      darkTheme: kolektakuDarkTheme(),
-      themeMode: ThemeMode.dark,
-      home: WatchScreen(
-        request: WatchRequest(
+  Widget page() => withDownloadFakes(screen(), downloads);
+
+  Widget _shad() => ShadApp(
+    darkTheme: kolektakuDarkTheme(),
+    themeMode: ThemeMode.dark,
+    home: screen(),
+  );
+
+  Widget screen([WatchRequest? again]) => WatchScreen(
+    request:
+        again ??
+        WatchRequest(
           reference: reference,
           kind: MediaKindDto.anime,
           title: 'Kimi no Na wa.',
@@ -185,28 +211,30 @@ class WatchHarness {
           startAt: startAt,
           scene: scene,
         ),
-        loader: loader,
-        engineFactory: () => engine,
-        progress: progress,
-        fullscreen: fullscreen,
-        pip: pip,
-        awake: awake,
-        autoNextDelay: autoNextDelay,
-        episodeInfos: infos,
-        sourceNames: const {'a': 'Sumber anime 1', 'b': 'Sumber anime 2'},
-        sourceSummaries: const {
-          'a': 'Subtitle Indonesia selalu tersedia.',
-          'b': 'Kebanyakan subtitle Inggris.',
-        },
-        linkedSources: linked,
-      ),
-    );
-  }
+    loader: loader,
+    engineFactory: () => engine,
+    progress: progress,
+    fullscreen: fullscreen,
+    pip: pip,
+    awake: awake,
+    autoNextDelay: autoNextDelay,
+    episodeInfos: infos,
+    sourceNames: const {'a': 'Sumber anime 1', 'b': 'Sumber anime 2'},
+    sourceSummaries: const {
+      'a': 'Subtitle Indonesia selalu tersedia.',
+      'b': 'Kebanyakan subtitle Inggris.',
+    },
+    linkedSources: linked,
+  );
 
-  Future<void> open(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(900, 1600);
+  Future<void> open(
+    WidgetTester tester, {
+    Size size = const Size(450, 800),
+  }) async {
+    tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
+    stillMotion(tester);
     await tester.pumpWidget(app());
     await tester.pump();
     await tester.pump();

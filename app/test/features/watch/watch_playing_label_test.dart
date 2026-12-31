@@ -6,6 +6,7 @@ import 'package:kolektaku/features/watch/watch_labels.dart';
 import 'package:kolektaku/src/rust/dto/stream.dart';
 
 import 'watch_fixtures.dart';
+import 'player_settings_support.dart';
 import 'watch_harness.dart';
 
 ServerDto server(String id, {String? variant, String? audio}) =>
@@ -114,12 +115,8 @@ void main() {
     ) async {
       final harness = WatchHarness();
       await harness.open(tester);
-      final label = tester.widget<Text>(find.byKey(const Key('playing-label')));
-      final server = tester.widget<Text>(
-        find.byKey(const Key('playing-server')),
-      );
-      expect(label.data, 'Sumber anime 1');
-      expect(server.data, 'Server 1');
+      await openMore(tester);
+      expect(find.text('Sumber anime 1 · Server 1'), findsOneWidget);
     });
 
     testWidgets('a dub server is named as a dub in the label and the sheet', (
@@ -127,18 +124,15 @@ void main() {
     ) async {
       final harness = WatchHarness(variants: true);
       await harness.open(tester);
-      await tester.tap(find.byKey(const Key('change-server')));
-      await tester.pumpAndSettle();
+      await openServers(tester);
       expect(find.text('Server 1 · Sub'), findsWidgets);
       expect(find.text('Server 1 · Dub'), findsOneWidget);
       expect(find.textContaining('Dub: suara diganti'), findsOneWidget);
       await tester.tap(find.byKey(const Key('server-option-srv3')));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      final server = tester.widget<Text>(
-        find.byKey(const Key('playing-server')),
-      );
-      expect(server.data, contains('Dub'));
+      await tester.pumpAndSettle();
+      await openMore(tester);
+      expect(find.text('Sumber anime 1 · Server 1 · Dub'), findsOneWidget);
     });
 
     testWidgets('a source that does not tell sub from dub keeps it simple', (
@@ -146,21 +140,19 @@ void main() {
     ) async {
       final harness = WatchHarness();
       await harness.open(tester);
-      await tester.tap(find.byKey(const Key('change-server')));
-      await tester.pumpAndSettle();
+      await openServers(tester);
       expect(find.textContaining('Dub'), findsNothing);
       expect(find.text('Server 2'), findsOneWidget);
     });
   });
 
-  group('other sources in the server sheet', () {
+  group('other sources on the server page', () {
     testWidgets('each other source is listed by name with what it is like', (
       tester,
     ) async {
       final harness = WatchHarness(linked: const ['a', 'b']);
       await harness.open(tester);
-      await tester.tap(find.byKey(const Key('change-server')));
-      await tester.pumpAndSettle();
+      await openServers(tester);
       expect(find.byKey(const Key('source-option-b')), findsOneWidget);
       expect(find.byKey(const Key('source-option-a')), findsNothing);
       expect(find.text('Sumber anime 2'), findsWidgets);
@@ -173,22 +165,20 @@ void main() {
     ) async {
       final harness = WatchHarness(linked: const ['a', 'b'], episode: 5);
       await harness.open(tester);
-      await tester.tap(find.byKey(const Key('change-server')));
-      await tester.pumpAndSettle();
+      await openServers(tester);
       await tester.tap(find.byKey(const Key('source-option-b')));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
       expect(harness.openedEpisodes, [5, 5]);
       expect(harness.preferredAsked.last, 'b');
-      final label = tester.widget<Text>(find.byKey(const Key('playing-label')));
-      expect(label.data, contains('Sumber anime 2'));
+      await openMore(tester);
+      expect(find.text('Sumber anime 2 · Server 1'), findsOneWidget);
     });
 
     testWidgets('without known links the generic button stays', (tester) async {
       final harness = WatchHarness();
       await harness.open(tester);
-      await tester.tap(find.byKey(const Key('change-server')));
-      await tester.pumpAndSettle();
+      await openServers(tester);
       expect(find.byKey(const Key('other-source-option')), findsOneWidget);
     });
   });
