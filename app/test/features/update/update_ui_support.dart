@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolektaku/features/settings/settings_logic.dart';
 import 'package:kolektaku/features/settings/settings_page_screen.dart';
-import 'package:kolektaku/features/settings/settings_pages.dart';
 import 'package:kolektaku/features/update/update_host.dart';
 import 'package:kolektaku/features/update/update_providers.dart';
 
 import '../../support/fake_update.dart';
 import '../../support/screen_harness.dart';
+import '../settings/settings_support.dart' show stopMotion;
 
 class Rig {
   Rig({this.auto = false, FakeUpdateGateway? gateway})
@@ -24,7 +24,6 @@ class Rig {
     updateGatewayProvider.overrideWithValue(gateway),
     apkInstallerProvider.overrideWithValue(installer),
     appVersionProvider.overrideWith((ref) async => '2.0.0'),
-    nowSecondsProvider.overrideWithValue(() => 1_000_000),
     updateFolderProvider.overrideWithValue(() async => '/cache'),
   ];
 
@@ -38,9 +37,10 @@ class Rig {
   }
 
   Future<void> page(WidgetTester tester) async {
+    stopMotion(tester);
     await harness.pump(
       tester,
-      const SettingsPageScreen(page: SettingsPage.update),
+      const SettingsPageScreen(slug: 'pembaruan'),
       extra: overrides,
     );
   }

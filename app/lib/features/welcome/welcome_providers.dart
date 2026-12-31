@@ -17,7 +17,7 @@ final welcomeCoversProvider = FutureProvider<List<String>>((ref) async {
   final urls = <String>{};
   for (final kind in MediaKindDto.values) {
     try {
-      final home = await ref.watch(homeProvider(kind).future);
+      final home = await ref.read(homeProvider(kind).future);
       for (final card in cardsOf(home, 'trending')) {
         final url = card.coverUrl;
         if (url != null) urls.add(url);
