@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../core/loop_clock.dart';
 import 'cat_loader_motion.dart';
 import 'cat_loader_painter.dart';
 
@@ -17,23 +18,16 @@ class CatLoader extends StatefulWidget {
   State<CatLoader> createState() => _CatLoaderState();
 }
 
-class _CatLoaderState extends State<CatLoader>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _loop = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: catLoopMillis),
+class _CatLoaderState extends State<CatLoader> {
+  final LoopClock _loop = LoopClock(
+    const Duration(milliseconds: catLoopMillis),
   );
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _loop
-        ..stop()
-        ..value = 0;
-    } else if (!_loop.isAnimating) {
-      _loop.repeat();
-    }
+    _loop.follow(context);
+    if (MediaQuery.disableAnimationsOf(context)) _loop.rewind();
   }
 
   @override
@@ -75,8 +69,8 @@ class _CatLoaderState extends State<CatLoader>
                 color: scheme.foreground,
               ),
               child: Center(
-                child: AnimatedBuilder(
-                  animation: _loop,
+                child: ListenableBuilder(
+                  listenable: _loop,
                   builder: _face,
                   child: Image.asset(
                     catFaceAsset,

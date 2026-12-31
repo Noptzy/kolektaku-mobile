@@ -20,7 +20,8 @@ class FilterSectionView extends StatelessWidget {
   final String? selected;
   final ValueChanged<String> onPick;
 
-  bool get _asList => section.options.length <= filterListMaxOptions;
+  bool get _asList =>
+      !section.asChips && section.options.length <= filterListMaxOptions;
 
   @override
   Widget build(BuildContext context) {

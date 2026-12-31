@@ -38,7 +38,7 @@ class HeroSlideView extends StatelessWidget {
       ),
       child: ClipRRect(
         key: const Key('hero-card'),
-        borderRadius: BorderRadius.circular(Radii.hero),
+        borderRadius: BorderRadius.circular(Radii.poster),
         child: Stack(
           fit: StackFit.expand,
           children: [

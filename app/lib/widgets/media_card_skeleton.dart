@@ -18,9 +18,17 @@ class MediaCardSkeleton extends StatelessWidget {
           child: Skeleton(animate: animate),
         ),
         const SizedBox(height: Spacing.sm),
-        Skeleton(height: 12, radius: 4, animate: animate),
-        const SizedBox(height: Spacing.xs),
-        Skeleton(width: 56, height: 10, radius: 4, animate: animate),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
+            children: [
+              Skeleton(height: 14, radius: 7, animate: animate),
+              Skeleton(width: 56, height: 12, radius: 6, animate: animate),
+            ],
+          ),
+        ),
       ],
     );
   }

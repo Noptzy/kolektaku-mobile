@@ -9,6 +9,8 @@ import 'hero_slide_view.dart';
 
 const _turnDuration = Duration(milliseconds: 450);
 const _loops = 500;
+const _cardAspect = 4 / 5;
+const _maxHeightShare = 0.55;
 
 class HeroCarousel extends StatefulWidget {
   const HeroCarousel({
@@ -37,9 +39,8 @@ class HeroCarousel extends StatefulWidget {
 
   static double cardHeightFor(Size screen, {double inset = 0}) {
     final margins = inset + Spacing.md * 2;
-    final natural =
-        (screen.width - Spacing.screenGutter * 2) / Sizes.heroCardAspect;
-    final cap = screen.height * Sizes.heroMaxHeightFraction - margins;
+    final natural = (screen.width - Spacing.screenGutter * 2) / _cardAspect;
+    final cap = screen.height * _maxHeightShare - margins;
     final room = natural < cap ? natural : cap;
     return room < 0 ? 0 : room;
   }

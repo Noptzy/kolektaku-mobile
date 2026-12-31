@@ -21,6 +21,9 @@ class FilterLinkSection {
   final void Function(String id) onOpen;
 }
 
+typedef FilterMenu = ({List<FilterSection> sections, FilterLinkSection? links});
+typedef FilterMenuOf = FilterMenu Function(FilterChoice draft);
+
 class FilterLinkBlock extends StatelessWidget {
   const FilterLinkBlock({
     super.key,

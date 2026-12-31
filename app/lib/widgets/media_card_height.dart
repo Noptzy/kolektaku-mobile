@@ -2,11 +2,18 @@ import 'package:flutter/widgets.dart';
 
 import '../core/theme/kolektaku_tokens.dart';
 
+const mediaCardMetaGap = 2.0;
+const _titleSize = 14.0;
+const _titleLine = 18.0;
+const _metaSize = 12.0;
+const _metaLine = 16.0;
+
 double mediaCardHeight(double cardWidth, TextScaler scaler) {
-  final text = scaler.scale(2 * 13 * 1.25) + 2 * scaler.scale(12 * 1.3);
+  final title = 2 * scaler.scale(_titleSize) * _titleLine / _titleSize;
+  final meta = scaler.scale(_metaSize) * _metaLine / _metaSize;
   return cardWidth / Sizes.posterAspect +
       Spacing.sm +
-      4 +
-      text.ceilToDouble() +
-      1;
+      title.ceilToDouble() +
+      mediaCardMetaGap +
+      meta.ceilToDouble();
 }
