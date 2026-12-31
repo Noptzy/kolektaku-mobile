@@ -10,10 +10,10 @@ use crate::sources::registry::{Registration, SourceEnv};
 pub const REGISTRATION: Registration = Registration {
     defaults: Defaults {
         id: KOMIKU_ID,
-        base_url: "https://komiku.org",
-        api_url: Some("https://api.komiku.org"),
+        base_url: "https://komiku.to",
+        api_url: None,
         priority: 5,
-        allowed_hosts: &["komiku.org", "*.komiku.org"],
+        allowed_hosts: &["komiku.to", "*.komiku.to"],
         doh: false,
     },
     build,
@@ -25,15 +25,10 @@ fn build(
     env: &SourceEnv,
     settings: &SourceSettings,
 ) -> Result<Arc<dyn SourceProvider>, SourceError> {
-    let api_url = settings
-        .api_url
-        .as_deref()
-        .ok_or_else(|| SourceError::Unsupported("the listing address is missing".into()))?;
     let source = KomikuSource::new(
         env.http.clone(),
         env.clock.clone(),
         &settings.base_url,
-        api_url,
         settings.priority,
     )?;
     Ok(Arc::new(source))

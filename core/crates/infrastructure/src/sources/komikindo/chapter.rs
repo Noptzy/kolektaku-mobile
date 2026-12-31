@@ -52,6 +52,15 @@ mod tests {
     }
 
     #[test]
+    fn reads_the_redesigned_chapter_without_its_banners() {
+        let html = fixtures::komikindo("chapter_k3.html");
+        let chapter = parse_chapter_pages(&html, &base()).unwrap();
+        assert_eq!(chapter.pages.len(), 3);
+        assert!(chapter.pages[0].url.contains("/chapter-386/"));
+        assert!(chapter.pages[1].url.ends_with("?mi_revision=2&mi_delivery=1"));
+    }
+
+    #[test]
     fn lazy_sources_are_read_and_repeats_dropped() {
         let html = r#"<div id="Baca_Komik"><div class="img-landmine"><img data-src="/a.jpg"><img src="/a.jpg"><img src="/b.jpg"></div></div>"#;
         assert_eq!(parse_chapter_pages(html, &base()).unwrap().pages.len(), 2);

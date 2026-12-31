@@ -65,3 +65,25 @@ fn a_list_whose_cards_are_all_unusable_is_a_markup_change() {
         Err(SourceError::MarkupChanged(_))
     ));
 }
+
+#[test]
+fn reads_the_cards_of_the_redesigned_pages() {
+    let search = parse_listing_page(&fixtures::komikindo("search_k3.html"), &base()).unwrap();
+    assert_eq!(search.items.len(), 3);
+    let wanted = &search.items[1];
+    assert_eq!(wanted.item_id.as_str(), "berserk");
+    assert_eq!(wanted.title, "Berserk");
+    assert!(wanted.latest_label.as_deref().unwrap().starts_with("Ch. "));
+    assert!(wanted.cover_url.as_deref().unwrap().ends_with(".jpg"));
+    let latest = parse_listing_page(&fixtures::komikindo("latest_k3.html"), &base()).unwrap();
+    assert_eq!(latest.items.len(), 3);
+    assert_eq!(latest.total_pages, 239);
+}
+
+#[test]
+fn an_empty_redesigned_search_has_no_items() {
+    let html = r#"<h1 class="page-title">Komik Hasil Pencarian zz</h1><div class="k3-grid film-list"></div>
+        <p class="k3-noresult">Belum ada judul yang cocok.</p>"#;
+    let page = parse_listing_page(html, &base()).unwrap();
+    assert!(page.items.is_empty());
+}
