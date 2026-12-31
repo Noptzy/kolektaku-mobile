@@ -20,7 +20,8 @@ class HomeView {
 
   bool get loading => pending.isNotEmpty;
 
-  bool get refreshing => loading && parts.isNotEmpty;
+  bool get busy =>
+      pending.any((part) => part != HomePartDto.latest || parts[part] == null);
 
   bool get waiting => loading && !hasCards;
 
