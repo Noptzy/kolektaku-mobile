@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kolektaku/features/home/home_sections.dart';
+import 'package:kolektaku/features/home/hero/home_hero.dart';
 import 'package:kolektaku/features/dev/gallery/sample_media.dart';
 import 'package:kolektaku/src/rust/dto/cards.dart';
 import 'package:kolektaku/widgets/hero_carousel.dart';
@@ -23,39 +23,6 @@ HomeDto _emptyHome() => const HomeDto(
 
 void main() {
   group('a home with nothing to show', () {
-    test('homeIsEmpty is true when every section of every kind is empty', () {
-      expect(
-        homeIsEmpty(
-          anime: _emptyHome(),
-          manga: _emptyHome(),
-          novel: null,
-          hasResume: false,
-        ),
-        isTrue,
-      );
-    });
-
-    test('a single card or a resume entry makes it not empty', () {
-      expect(
-        homeIsEmpty(
-          anime: homeOf('A'),
-          manga: _emptyHome(),
-          novel: null,
-          hasResume: false,
-        ),
-        isFalse,
-      );
-      expect(
-        homeIsEmpty(
-          anime: _emptyHome(),
-          manga: _emptyHome(),
-          novel: null,
-          hasResume: true,
-        ),
-        isFalse,
-      );
-    });
-
     testWidgets('the page says so and offers a retry instead of going blank', (
       tester,
     ) async {
@@ -66,7 +33,7 @@ void main() {
       );
       expect(find.text('Beranda masih kosong'), findsOneWidget);
       expect(find.text('Coba lagi'), findsOneWidget);
-      expect(find.byType(HeroCarousel), findsNothing);
+      expect(find.byType(HomeHero), findsNothing);
     });
 
     testWidgets('retrying asks the catalog again', (tester) async {

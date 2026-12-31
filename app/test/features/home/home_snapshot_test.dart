@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kolektaku/features/home/home_busy.dart';
+import 'package:kolektaku/features/home/home_screen.dart';
 import 'package:kolektaku/features/home/home_skeleton.dart';
 import 'package:kolektaku/src/rust/dto/home.dart';
 import 'package:kolektaku/src/rust/dto/media.dart';
@@ -30,6 +33,10 @@ void stillMotion(WidgetTester tester) {
       const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }
+
+bool _busy(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(HomeScreen)))
+        .read(homeBusyProvider);
 
 void main() {
   testWidgets('fresh stored parts show at once and are not fetched again', (
@@ -60,12 +67,12 @@ void main() {
       };
       await openHome(tester, prepare: (_) {}, harnessOverride: harness);
       expect(find.text('Lama top 1'), findsWidgets);
-      expect(find.byKey(const Key('home-refreshing')), findsOneWidget);
+      expect(_busy(tester), isTrue);
       gate.complete();
       await tester.pumpAndSettle();
       expect(find.text('Baru top 1'), findsWidgets);
       expect(find.text('Lama top 1'), findsNothing);
-      expect(find.byKey(const Key('home-refreshing')), findsNothing);
+      expect(_busy(tester), isFalse);
     },
   );
 
