@@ -170,4 +170,20 @@ void main() {
       expect(trailerAppOrigin, isNot(contains('youtube')));
     });
   });
+
+  group('the page served on a computer', () {
+    test('holds the player of either site', () {
+      expect(trailerPageHtml('youtube', 'abc'), youtubePlayerHtml('abc'));
+      expect(
+        trailerPageHtml('dailymotion', 'x9abc'),
+        contains('https://www.dailymotion.com/embed/video/x9abc'),
+      );
+    });
+
+    test('refuses strange ids and unknown sites', () {
+      expect(trailerPageHtml('dailymotion', '"><script>'), isNull);
+      expect(trailerPageHtml('youtube', 'a b'), isNull);
+      expect(trailerPageHtml('lain', 'abc'), isNull);
+    });
+  });
 }

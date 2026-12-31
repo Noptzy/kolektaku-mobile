@@ -29,3 +29,15 @@ bool navigationAllowed({required Uri target, required String allowedHost}) {
   if (target.scheme != 'https') return false;
   return registrableDomain(target.host) == registrableDomain(allowedHost);
 }
+
+const _shortestBrand = 5;
+
+String _brandOf(String host) => registrableDomain(host).split('.').first;
+
+bool mirrorAllowed({required Uri target, required String allowedHost}) {
+  if (navigationAllowed(target: target, allowedHost: allowedHost)) return true;
+  final brand = _brandOf(allowedHost);
+  return target.scheme == 'https' &&
+      brand.length >= _shortestBrand &&
+      _brandOf(target.host) == brand;
+}

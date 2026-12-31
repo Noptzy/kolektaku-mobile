@@ -1,12 +1,14 @@
 import '../src/rust/api/play.dart' as core;
 import '../src/rust/dto/stream.dart';
+import '../src/rust/dto/stream_extras.dart';
 import 'webview_stream_runner.dart';
 
 class ResolvedStream {
-  const ResolvedStream({required this.set, required this.headers});
+  const ResolvedStream({required this.set, required this.headers, this.spare});
 
   final StreamSetDto set;
   final Map<String, String> headers;
+  final Future<List<SubtitleDto>> Function()? spare;
 
   ResolvedStream withFirst(StreamSourceDto first) => ResolvedStream(
     set: StreamSetDto(
@@ -17,6 +19,7 @@ class ResolvedStream {
       skips: set.skips,
     ),
     headers: headers,
+    spare: spare,
   );
 }
 

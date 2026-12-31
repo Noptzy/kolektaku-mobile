@@ -4,6 +4,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../src/rust/dto/stream.dart';
 import 'payload_poller.dart';
 import 'plan_guard.dart';
+import 'web_environment.dart';
 
 class WebViewStreamRunner {
   const WebViewStreamRunner({
@@ -17,7 +18,9 @@ class WebViewStreamRunner {
   Future<String> collectPayload(StreamPlanDto plan) async {
     final page = checkedPlanUrl(url: plan.url, allowedHost: plan.allowedHost);
     InAppWebViewController? controller;
+    final environment = await webEnvironment(safeHostOf(page, plan.address));
     final headless = HeadlessInAppWebView(
+      webViewEnvironment: environment,
       initialSize: const Size(1, 1),
       initialUrlRequest: URLRequest(
         url: WebUri.uri(page),
@@ -26,6 +29,7 @@ class WebViewStreamRunner {
       initialSettings: InAppWebViewSettings(
         javaScriptEnabled: true,
         domStorageEnabled: true,
+        useShouldOverrideUrlLoading: true,
         mediaPlaybackRequiresUserGesture: false,
         mixedContentMode: MixedContentMode.MIXED_CONTENT_NEVER_ALLOW,
       ),
@@ -34,7 +38,7 @@ class WebViewStreamRunner {
         final target = action.request.url?.uriValue;
         final allowed =
             target != null &&
-            navigationAllowed(target: target, allowedHost: plan.allowedHost);
+            mirrorAllowed(target: target, allowedHost: plan.allowedHost);
         return allowed
             ? NavigationActionPolicy.ALLOW
             : NavigationActionPolicy.CANCEL;
