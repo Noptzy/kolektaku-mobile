@@ -7,9 +7,19 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+enum ComicDirectionDto { leftToRight, rightToLeft }
+
+enum ComicViewDto { scroll, single, double }
+
 enum HomeFocusDto { anime, manga, novel, film }
 
+enum PictureLightDto { auto, original, bright, brighter }
+
 enum QualityDto { auto, p1080, p720, p480, p360 }
+
+enum ReadingFaceDto { sans, serif }
+
+enum ReadingPaperDto { dark, cream, light }
 
 enum ReadingSizeDto { smallest, small, medium, large, largest }
 
@@ -32,6 +42,13 @@ class SettingsDto {
   final ReadingSizeDto readingSize;
   final ReadingSpacingDto readingSpacing;
   final bool continuousReading;
+  final VoiceLanguageDto voice;
+  final bool glassEffect;
+  final ComicViewDto comicView;
+  final ComicDirectionDto comicDirection;
+  final ReadingFaceDto readingFace;
+  final ReadingPaperDto readingPaper;
+  final PictureLightDto pictureLight;
 
   const SettingsDto({
     required this.homeFocus,
@@ -50,6 +67,13 @@ class SettingsDto {
     required this.readingSize,
     required this.readingSpacing,
     required this.continuousReading,
+    required this.voice,
+    required this.glassEffect,
+    required this.comicView,
+    required this.comicDirection,
+    required this.readingFace,
+    required this.readingPaper,
+    required this.pictureLight,
   });
 
   @override
@@ -69,7 +93,14 @@ class SettingsDto {
       translation.hashCode ^
       readingSize.hashCode ^
       readingSpacing.hashCode ^
-      continuousReading.hashCode;
+      continuousReading.hashCode ^
+      voice.hashCode ^
+      glassEffect.hashCode ^
+      comicView.hashCode ^
+      comicDirection.hashCode ^
+      readingFace.hashCode ^
+      readingPaper.hashCode ^
+      pictureLight.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -91,7 +122,14 @@ class SettingsDto {
           translation == other.translation &&
           readingSize == other.readingSize &&
           readingSpacing == other.readingSpacing &&
-          continuousReading == other.continuousReading;
+          continuousReading == other.continuousReading &&
+          voice == other.voice &&
+          glassEffect == other.glassEffect &&
+          comicView == other.comicView &&
+          comicDirection == other.comicDirection &&
+          readingFace == other.readingFace &&
+          readingPaper == other.readingPaper &&
+          pictureLight == other.pictureLight;
 }
 
 enum SubtitleBoxColorDto { black, gray, navy }
@@ -126,3 +164,5 @@ enum TranslationLanguageDto {
   hindi,
   turkish,
 }
+
+enum VoiceLanguageDto { japanese, english }

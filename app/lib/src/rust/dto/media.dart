@@ -47,6 +47,8 @@ class MediaSummaryDto {
   final String? titleNative;
   final List<String> synonyms;
   final String? coverUrl;
+  final String? coverHdUrl;
+  final String? bannerUrl;
   final String? format;
   final String? status;
   final int? year;
@@ -63,6 +65,8 @@ class MediaSummaryDto {
     this.titleNative,
     required this.synonyms,
     this.coverUrl,
+    this.coverHdUrl,
+    this.bannerUrl,
     this.format,
     this.status,
     this.year,
@@ -81,6 +85,8 @@ class MediaSummaryDto {
       titleNative.hashCode ^
       synonyms.hashCode ^
       coverUrl.hashCode ^
+      coverHdUrl.hashCode ^
+      bannerUrl.hashCode ^
       format.hashCode ^
       status.hashCode ^
       year.hashCode ^
@@ -101,6 +107,8 @@ class MediaSummaryDto {
           titleNative == other.titleNative &&
           synonyms == other.synonyms &&
           coverUrl == other.coverUrl &&
+          coverHdUrl == other.coverHdUrl &&
+          bannerUrl == other.bannerUrl &&
           format == other.format &&
           status == other.status &&
           year == other.year &&

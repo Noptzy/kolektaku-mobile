@@ -3,6 +3,7 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
+import '../dto/credits.dart';
 import '../dto/links.dart';
 import '../dto/media.dart';
 import '../dto/profile.dart';

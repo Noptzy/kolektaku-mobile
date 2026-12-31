@@ -1,8 +1,11 @@
+use crate::dto::cues::{CueDto, SubtitleVersionDto};
 use crate::dto::embed::EmbedPlaybackDto;
 use crate::dto::film_detail::{FilmDetailDto, FilmEpisodeDto, FilmProgressDto};
+use crate::dto::film_profile::{FilmMakerKindDto, FilmProfileDto};
 use crate::dto::films::{FilmKindDto, FilmPageDto, FilmRefDto, FilmShelfDto, FilmTargetDto};
+use crate::dto::stream_extras::SubtitleDto;
 use crate::error::BridgeError;
-use crate::service::films;
+use crate::service::{film_subtitles, films};
 use crate::state::global;
 
 pub async fn films_browse(
@@ -22,11 +25,27 @@ pub async fn films_episodes(series: u32, season: u32) -> Result<Vec<FilmEpisodeD
     films::episodes(global()?, series, season).await
 }
 
+pub async fn films_maker(kind: FilmMakerKindDto, id: u64) -> Result<FilmProfileDto, BridgeError> {
+    films::maker(global()?, kind, id).await
+}
+
 pub async fn films_open(
     target: FilmTargetDto,
     attempt: u32,
 ) -> Result<EmbedPlaybackDto, BridgeError> {
     films::open(global()?, target, attempt).await
+}
+
+pub async fn films_subtitles(target: FilmTargetDto) -> Result<Vec<SubtitleDto>, BridgeError> {
+    film_subtitles::subtitles(global()?, target).await
+}
+
+pub async fn films_subtitle_versions(
+    target: FilmTargetDto,
+    language: String,
+    shown: Vec<CueDto>,
+) -> Result<Vec<SubtitleVersionDto>, BridgeError> {
+    film_subtitles::versions(global()?, target, &language, &shown).await
 }
 
 pub async fn films_save_progress(progress: FilmProgressDto) -> Result<(), BridgeError> {

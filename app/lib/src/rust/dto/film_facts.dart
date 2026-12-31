@@ -4,6 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'film_makers.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -65,6 +66,10 @@ class FilmFactsDto {
   final String? ageRating;
   final int? episodeCount;
   final UpcomingEpisodeDto? upcoming;
+  final List<CrewMemberDto> crew;
+  final List<FilmFirmDto> firms;
+  final PlatformInt64? cost;
+  final PlatformInt64? gross;
 
   const FilmFactsDto({
     this.status,
@@ -78,6 +83,10 @@ class FilmFactsDto {
     this.ageRating,
     this.episodeCount,
     this.upcoming,
+    required this.crew,
+    required this.firms,
+    this.cost,
+    this.gross,
   });
 
   @override
@@ -92,7 +101,11 @@ class FilmFactsDto {
       language.hashCode ^
       ageRating.hashCode ^
       episodeCount.hashCode ^
-      upcoming.hashCode;
+      upcoming.hashCode ^
+      crew.hashCode ^
+      firms.hashCode ^
+      cost.hashCode ^
+      gross.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -109,7 +122,11 @@ class FilmFactsDto {
           language == other.language &&
           ageRating == other.ageRating &&
           episodeCount == other.episodeCount &&
-          upcoming == other.upcoming;
+          upcoming == other.upcoming &&
+          crew == other.crew &&
+          firms == other.firms &&
+          cost == other.cost &&
+          gross == other.gross;
 }
 
 enum FilmStatusDto {

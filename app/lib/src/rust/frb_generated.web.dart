@@ -6,13 +6,13 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/art.dart';
 import 'api/browse.dart';
 import 'api/catalog_keys.dart';
 import 'api/detail.dart';
 import 'api/downloads.dart';
 import 'api/films.dart';
 import 'api/follow.dart';
-import 'api/foundation.dart';
 import 'api/highlights.dart';
 import 'api/home.dart';
 import 'api/library.dart';
@@ -22,6 +22,7 @@ import 'api/people.dart';
 import 'api/play.dart';
 import 'api/prepare.dart';
 import 'api/scene.dart';
+import 'api/schedule.dart';
 import 'api/session.dart';
 import 'api/settings.dart';
 import 'api/sources.dart';
@@ -33,6 +34,7 @@ import 'api/update.dart';
 import 'dart:async';
 import 'dart:convert';
 
+import 'dto/art.dart';
 import 'dto/cards.dart';
 import 'dto/catalog_keys.dart';
 import 'dto/covers.dart';
@@ -44,6 +46,8 @@ import 'dto/embed.dart';
 import 'dto/episodes.dart';
 import 'dto/film_detail.dart';
 import 'dto/film_facts.dart';
+import 'dto/film_makers.dart';
+import 'dto/film_profile.dart';
 import 'dto/films.dart';
 import 'dto/follow.dart';
 import 'dto/highlight.dart';
@@ -59,8 +63,10 @@ import 'dto/profile.dart';
 import 'dto/profile_facts.dart';
 import 'dto/profile_summary.dart';
 import 'dto/scene.dart';
+import 'dto/schedule.dart';
 import 'dto/settings.dart';
 import 'dto/sources.dart';
+import 'dto/standing.dart';
 import 'dto/stream.dart';
 import 'dto/stream_extras.dart';
 import 'dto/studio.dart';
@@ -156,6 +162,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_box_autoadd_i_32(dynamic raw);
 
   @protected
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
+
+  @protected
   MediaRefDto dco_decode_box_autoadd_media_ref_dto(dynamic raw);
 
   @protected
@@ -177,7 +186,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SiteDetailDto dco_decode_box_autoadd_site_detail_dto(dynamic raw);
 
   @protected
+  StandingDto dco_decode_box_autoadd_standing_dto(dynamic raw);
+
+  @protected
   StreamSetDto dco_decode_box_autoadd_stream_set_dto(dynamic raw);
+
+  @protected
+  TitleLogoDto dco_decode_box_autoadd_title_logo_dto(dynamic raw);
 
   @protected
   TorrentChoiceDto dco_decode_box_autoadd_torrent_choice_dto(dynamic raw);
@@ -213,6 +228,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   UpdateOfferDto dco_decode_box_autoadd_update_offer_dto(dynamic raw);
 
   @protected
+  VoiceActorDto dco_decode_box_autoadd_voice_actor_dto(dynamic raw);
+
+  @protected
   BridgeError dco_decode_bridge_error(dynamic raw);
 
   @protected
@@ -238,6 +256,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CharacterDto dco_decode_character_dto(dynamic raw);
+
+  @protected
+  ComicDirectionDto dco_decode_comic_direction_dto(dynamic raw);
+
+  @protected
+  ComicViewDto dco_decode_comic_view_dto(dynamic raw);
+
+  @protected
+  CrewMemberDto dco_decode_crew_member_dto(dynamic raw);
 
   @protected
   CueDto dco_decode_cue_dto(dynamic raw);
@@ -315,10 +342,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FilmFactsDto dco_decode_film_facts_dto(dynamic raw);
 
   @protected
+  FilmFirmDto dco_decode_film_firm_dto(dynamic raw);
+
+  @protected
   FilmKindDto dco_decode_film_kind_dto(dynamic raw);
 
   @protected
+  FilmMakerKindDto dco_decode_film_maker_kind_dto(dynamic raw);
+
+  @protected
   FilmPageDto dco_decode_film_page_dto(dynamic raw);
+
+  @protected
+  FilmProfileDto dco_decode_film_profile_dto(dynamic raw);
 
   @protected
   FilmProgressDto dco_decode_film_progress_dto(dynamic raw);
@@ -337,6 +373,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   FilmTargetDto dco_decode_film_target_dto(dynamic raw);
+
+  @protected
+  FilmWorkDto dco_decode_film_work_dto(dynamic raw);
 
   @protected
   GenreCoverDto dco_decode_genre_cover_dto(dynamic raw);
@@ -390,6 +429,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CharacterDto> dco_decode_list_character_dto(dynamic raw);
 
   @protected
+  List<CrewMemberDto> dco_decode_list_crew_member_dto(dynamic raw);
+
+  @protected
   List<CueDto> dco_decode_list_cue_dto(dynamic raw);
 
   @protected
@@ -414,10 +456,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<FilmEpisodeDto> dco_decode_list_film_episode_dto(dynamic raw);
 
   @protected
+  List<FilmFirmDto> dco_decode_list_film_firm_dto(dynamic raw);
+
+  @protected
   List<FilmProgressDto> dco_decode_list_film_progress_dto(dynamic raw);
 
   @protected
   List<FilmSeasonDto> dco_decode_list_film_season_dto(dynamic raw);
+
+  @protected
+  List<FilmWorkDto> dco_decode_list_film_work_dto(dynamic raw);
 
   @protected
   List<GenreCoverDto> dco_decode_list_genre_cover_dto(dynamic raw);
@@ -471,6 +519,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SceneMatchDto> dco_decode_list_scene_match_dto(dynamic raw);
 
   @protected
+  List<ScheduledTitleDto> dco_decode_list_scheduled_title_dto(dynamic raw);
+
+  @protected
   List<ServerDto> dco_decode_list_server_dto(dynamic raw);
 
   @protected
@@ -498,6 +549,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SubtitleDto> dco_decode_list_subtitle_dto(dynamic raw);
 
   @protected
+  List<SubtitleVersionDto> dco_decode_list_subtitle_version_dto(dynamic raw);
+
+  @protected
   List<TorrentChoiceDto> dco_decode_list_torrent_choice_dto(dynamic raw);
 
   @protected
@@ -511,6 +565,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<VoiceActorDto> dco_decode_list_voice_actor_dto(dynamic raw);
+
+  @protected
+  List<VoicedCharacterDto> dco_decode_list_voiced_character_dto(dynamic raw);
 
   @protected
   MediaCardDto dco_decode_media_card_dto(dynamic raw);
@@ -576,6 +633,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
 
   @protected
+  FilmRefDto? dco_decode_opt_box_autoadd_film_ref_dto(dynamic raw);
+
+  @protected
   FilmStatusDto? dco_decode_opt_box_autoadd_film_status_dto(dynamic raw);
 
   @protected
@@ -585,6 +645,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? dco_decode_opt_box_autoadd_i_32(dynamic raw);
+
+  @protected
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
   NextAiringDto? dco_decode_opt_box_autoadd_next_airing_dto(dynamic raw);
@@ -600,6 +663,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SiteDetailDto? dco_decode_opt_box_autoadd_site_detail_dto(dynamic raw);
+
+  @protected
+  StandingDto? dco_decode_opt_box_autoadd_standing_dto(dynamic raw);
+
+  @protected
+  TitleLogoDto? dco_decode_opt_box_autoadd_title_logo_dto(dynamic raw);
 
   @protected
   TorrentStatusDto? dco_decode_opt_box_autoadd_torrent_status_dto(dynamic raw);
@@ -631,10 +700,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   UpdateOfferDto? dco_decode_opt_box_autoadd_update_offer_dto(dynamic raw);
 
   @protected
+  VoiceActorDto? dco_decode_opt_box_autoadd_voice_actor_dto(dynamic raw);
+
+  @protected
   List<OfflineTrackDto>? dco_decode_opt_list_offline_track_dto(dynamic raw);
 
   @protected
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  PictureLightDto dco_decode_picture_light_dto(dynamic raw);
 
   @protected
   PingVerdictDto dco_decode_ping_verdict_dto(dynamic raw);
@@ -664,6 +739,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   QualityDto dco_decode_quality_dto(dynamic raw);
 
   @protected
+  ReadingFaceDto dco_decode_reading_face_dto(dynamic raw);
+
+  @protected
+  ReadingPaperDto dco_decode_reading_paper_dto(dynamic raw);
+
+  @protected
   ReadingSizeDto dco_decode_reading_size_dto(dynamic raw);
 
   @protected
@@ -686,6 +767,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SceneTargetKind dco_decode_scene_target_kind(dynamic raw);
+
+  @protected
+  ScheduledTitleDto dco_decode_scheduled_title_dto(dynamic raw);
 
   @protected
   ServerDto dco_decode_server_dto(dynamic raw);
@@ -716,6 +800,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   StaffDto dco_decode_staff_dto(dynamic raw);
+
+  @protected
+  StandingBoardDto dco_decode_standing_board_dto(dynamic raw);
+
+  @protected
+  StandingDto dco_decode_standing_dto(dynamic raw);
 
   @protected
   StreamPlanDto dco_decode_stream_plan_dto(dynamic raw);
@@ -754,7 +844,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SubtitleSizeDto dco_decode_subtitle_size_dto(dynamic raw);
 
   @protected
+  SubtitleVersionDto dco_decode_subtitle_version_dto(dynamic raw);
+
+  @protected
   TextTranslationDto dco_decode_text_translation_dto(dynamic raw);
+
+  @protected
+  TitleArtDto dco_decode_title_art_dto(dynamic raw);
+
+  @protected
+  TitleLogoDto dco_decode_title_logo_dto(dynamic raw);
 
   @protected
   TorrentChoiceDto dco_decode_torrent_choice_dto(dynamic raw);
@@ -815,6 +914,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   VoiceActorDto dco_decode_voice_actor_dto(dynamic raw);
+
+  @protected
+  VoiceLanguageDto dco_decode_voice_language_dto(dynamic raw);
+
+  @protected
+  VoicedCharacterDto dco_decode_voiced_character_dto(dynamic raw);
 
   @protected
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
@@ -912,6 +1017,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_box_autoadd_i_32(SseDeserializer deserializer);
 
   @protected
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
   MediaRefDto sse_decode_box_autoadd_media_ref_dto(
     SseDeserializer deserializer,
   );
@@ -943,7 +1051,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  StandingDto sse_decode_box_autoadd_standing_dto(SseDeserializer deserializer);
+
+  @protected
   StreamSetDto sse_decode_box_autoadd_stream_set_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TitleLogoDto sse_decode_box_autoadd_title_logo_dto(
     SseDeserializer deserializer,
   );
 
@@ -991,6 +1107,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  VoiceActorDto sse_decode_box_autoadd_voice_actor_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   BridgeError sse_decode_bridge_error(SseDeserializer deserializer);
 
   @protected
@@ -1018,6 +1139,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CharacterDto sse_decode_character_dto(SseDeserializer deserializer);
+
+  @protected
+  ComicDirectionDto sse_decode_comic_direction_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ComicViewDto sse_decode_comic_view_dto(SseDeserializer deserializer);
+
+  @protected
+  CrewMemberDto sse_decode_crew_member_dto(SseDeserializer deserializer);
 
   @protected
   CueDto sse_decode_cue_dto(SseDeserializer deserializer);
@@ -1103,10 +1235,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FilmFactsDto sse_decode_film_facts_dto(SseDeserializer deserializer);
 
   @protected
+  FilmFirmDto sse_decode_film_firm_dto(SseDeserializer deserializer);
+
+  @protected
   FilmKindDto sse_decode_film_kind_dto(SseDeserializer deserializer);
 
   @protected
+  FilmMakerKindDto sse_decode_film_maker_kind_dto(SseDeserializer deserializer);
+
+  @protected
   FilmPageDto sse_decode_film_page_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmProfileDto sse_decode_film_profile_dto(SseDeserializer deserializer);
 
   @protected
   FilmProgressDto sse_decode_film_progress_dto(SseDeserializer deserializer);
@@ -1125,6 +1266,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   FilmTargetDto sse_decode_film_target_dto(SseDeserializer deserializer);
+
+  @protected
+  FilmWorkDto sse_decode_film_work_dto(SseDeserializer deserializer);
 
   @protected
   GenreCoverDto sse_decode_genre_cover_dto(SseDeserializer deserializer);
@@ -1188,6 +1332,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<CrewMemberDto> sse_decode_list_crew_member_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<CueDto> sse_decode_list_cue_dto(SseDeserializer deserializer);
 
   @protected
@@ -1220,6 +1369,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<FilmFirmDto> sse_decode_list_film_firm_dto(SseDeserializer deserializer);
+
+  @protected
   List<FilmProgressDto> sse_decode_list_film_progress_dto(
     SseDeserializer deserializer,
   );
@@ -1228,6 +1380,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<FilmSeasonDto> sse_decode_list_film_season_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<FilmWorkDto> sse_decode_list_film_work_dto(SseDeserializer deserializer);
 
   @protected
   List<GenreCoverDto> sse_decode_list_genre_cover_dto(
@@ -1301,6 +1456,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ScheduledTitleDto> sse_decode_list_scheduled_title_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ServerDto> sse_decode_list_server_dto(SseDeserializer deserializer);
 
   @protected
@@ -1338,6 +1498,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SubtitleDto> sse_decode_list_subtitle_dto(SseDeserializer deserializer);
 
   @protected
+  List<SubtitleVersionDto> sse_decode_list_subtitle_version_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<TorrentChoiceDto> sse_decode_list_torrent_choice_dto(
     SseDeserializer deserializer,
   );
@@ -1357,6 +1522,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<VoiceActorDto> sse_decode_list_voice_actor_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<VoicedCharacterDto> sse_decode_list_voiced_character_dto(
     SseDeserializer deserializer,
   );
 
@@ -1434,6 +1604,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
+  FilmRefDto? sse_decode_opt_box_autoadd_film_ref_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   FilmStatusDto? sse_decode_opt_box_autoadd_film_status_dto(
     SseDeserializer deserializer,
   );
@@ -1445,6 +1620,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? sse_decode_opt_box_autoadd_i_32(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   NextAiringDto? sse_decode_opt_box_autoadd_next_airing_dto(
@@ -1468,6 +1646,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SiteDetailDto? sse_decode_opt_box_autoadd_site_detail_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StandingDto? sse_decode_opt_box_autoadd_standing_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TitleLogoDto? sse_decode_opt_box_autoadd_title_logo_dto(
     SseDeserializer deserializer,
   );
 
@@ -1507,12 +1695,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  VoiceActorDto? sse_decode_opt_box_autoadd_voice_actor_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<OfflineTrackDto>? sse_decode_opt_list_offline_track_dto(
     SseDeserializer deserializer,
   );
 
   @protected
   Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  PictureLightDto sse_decode_picture_light_dto(SseDeserializer deserializer);
 
   @protected
   PingVerdictDto sse_decode_ping_verdict_dto(SseDeserializer deserializer);
@@ -1546,6 +1742,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   QualityDto sse_decode_quality_dto(SseDeserializer deserializer);
 
   @protected
+  ReadingFaceDto sse_decode_reading_face_dto(SseDeserializer deserializer);
+
+  @protected
+  ReadingPaperDto sse_decode_reading_paper_dto(SseDeserializer deserializer);
+
+  @protected
   ReadingSizeDto sse_decode_reading_size_dto(SseDeserializer deserializer);
 
   @protected
@@ -1570,6 +1772,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SceneTargetKind sse_decode_scene_target_kind(SseDeserializer deserializer);
+
+  @protected
+  ScheduledTitleDto sse_decode_scheduled_title_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ServerDto sse_decode_server_dto(SseDeserializer deserializer);
@@ -1600,6 +1807,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   StaffDto sse_decode_staff_dto(SseDeserializer deserializer);
+
+  @protected
+  StandingBoardDto sse_decode_standing_board_dto(SseDeserializer deserializer);
+
+  @protected
+  StandingDto sse_decode_standing_dto(SseDeserializer deserializer);
 
   @protected
   StreamPlanDto sse_decode_stream_plan_dto(SseDeserializer deserializer);
@@ -1644,9 +1857,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SubtitleSizeDto sse_decode_subtitle_size_dto(SseDeserializer deserializer);
 
   @protected
+  SubtitleVersionDto sse_decode_subtitle_version_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TextTranslationDto sse_decode_text_translation_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  TitleArtDto sse_decode_title_art_dto(SseDeserializer deserializer);
+
+  @protected
+  TitleLogoDto sse_decode_title_logo_dto(SseDeserializer deserializer);
 
   @protected
   TorrentChoiceDto sse_decode_torrent_choice_dto(SseDeserializer deserializer);
@@ -1717,6 +1941,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   VoiceActorDto sse_decode_voice_actor_dto(SseDeserializer deserializer);
+
+  @protected
+  VoiceLanguageDto sse_decode_voice_language_dto(SseDeserializer deserializer);
+
+  @protected
+  VoicedCharacterDto sse_decode_voiced_character_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   void sse_encode_AnyhowException(
@@ -1845,6 +2077,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_i_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_i_64(
+    PlatformInt64 self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_media_ref_dto(
     MediaRefDto self,
     SseSerializer serializer,
@@ -1887,8 +2125,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_standing_dto(
+    StandingDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_stream_set_dto(
     StreamSetDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_title_logo_dto(
+    TitleLogoDto self,
     SseSerializer serializer,
   );
 
@@ -1947,6 +2197,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_voice_actor_dto(
+    VoiceActorDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_bridge_error(BridgeError self, SseSerializer serializer);
 
   @protected
@@ -1987,6 +2243,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_character_dto(CharacterDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_comic_direction_dto(
+    ComicDirectionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_comic_view_dto(ComicViewDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_crew_member_dto(CrewMemberDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_cue_dto(CueDto self, SseSerializer serializer);
@@ -2100,10 +2368,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_film_facts_dto(FilmFactsDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_film_firm_dto(FilmFirmDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_film_kind_dto(FilmKindDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_film_maker_kind_dto(
+    FilmMakerKindDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_film_page_dto(FilmPageDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_film_profile_dto(
+    FilmProfileDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_film_progress_dto(
@@ -2125,6 +2408,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_film_target_dto(FilmTargetDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_film_work_dto(FilmWorkDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_genre_cover_dto(GenreCoverDto self, SseSerializer serializer);
@@ -2196,6 +2482,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_crew_member_dto(
+    List<CrewMemberDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_cue_dto(List<CueDto> self, SseSerializer serializer);
 
   @protected
@@ -2241,6 +2533,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_film_firm_dto(
+    List<FilmFirmDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_film_progress_dto(
     List<FilmProgressDto> self,
     SseSerializer serializer,
@@ -2249,6 +2547,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_film_season_dto(
     List<FilmSeasonDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_film_work_dto(
+    List<FilmWorkDto> self,
     SseSerializer serializer,
   );
 
@@ -2349,6 +2653,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scheduled_title_dto(
+    List<ScheduledTitleDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_server_dto(
     List<ServerDto> self,
     SseSerializer serializer,
@@ -2397,6 +2707,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_subtitle_version_dto(
+    List<SubtitleVersionDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_torrent_choice_dto(
     List<TorrentChoiceDto> self,
     SseSerializer serializer,
@@ -2420,6 +2736,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_voice_actor_dto(
     List<VoiceActorDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_voiced_character_dto(
+    List<VoicedCharacterDto> self,
     SseSerializer serializer,
   );
 
@@ -2520,6 +2842,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_film_ref_dto(
+    FilmRefDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_film_status_dto(
     FilmStatusDto? self,
     SseSerializer serializer,
@@ -2533,6 +2861,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_i_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_64(
+    PlatformInt64? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_next_airing_dto(
@@ -2561,6 +2895,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_site_detail_dto(
     SiteDetailDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_standing_dto(
+    StandingDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_title_logo_dto(
+    TitleLogoDto? self,
     SseSerializer serializer,
   );
 
@@ -2607,6 +2953,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_voice_actor_dto(
+    VoiceActorDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_list_offline_track_dto(
     List<OfflineTrackDto>? self,
     SseSerializer serializer,
@@ -2615,6 +2967,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_list_prim_u_8_strict(
     Uint8List? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_picture_light_dto(
+    PictureLightDto self,
     SseSerializer serializer,
   );
 
@@ -2661,6 +3019,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_quality_dto(QualityDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_reading_face_dto(
+    ReadingFaceDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_reading_paper_dto(
+    ReadingPaperDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_reading_size_dto(
     ReadingSizeDto self,
     SseSerializer serializer,
@@ -2703,6 +3073,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_scheduled_title_dto(
+    ScheduledTitleDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_server_dto(ServerDto self, SseSerializer serializer);
 
   @protected
@@ -2737,6 +3113,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_staff_dto(StaffDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_standing_board_dto(
+    StandingBoardDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_standing_dto(StandingDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_stream_plan_dto(StreamPlanDto self, SseSerializer serializer);
@@ -2799,10 +3184,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_subtitle_version_dto(
+    SubtitleVersionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_text_translation_dto(
     TextTranslationDto self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_title_art_dto(TitleArtDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_title_logo_dto(TitleLogoDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_torrent_choice_dto(
@@ -2893,6 +3290,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_voice_actor_dto(VoiceActorDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_voice_language_dto(
+    VoiceLanguageDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_voiced_character_dto(
+    VoicedCharacterDto self,
+    SseSerializer serializer,
+  );
 }
 
 // Section: wire_class

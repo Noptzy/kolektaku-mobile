@@ -4,10 +4,15 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../dto/credits.dart';
+import '../dto/cues.dart';
 import '../dto/embed.dart';
 import '../dto/film_detail.dart';
 import '../dto/film_facts.dart';
+import '../dto/film_makers.dart';
+import '../dto/film_profile.dart';
 import '../dto/films.dart';
+import '../dto/links.dart';
+import '../dto/profile_facts.dart';
 import '../dto/stream_extras.dart';
 import '../error.dart';
 import '../frb_generated.dart';
@@ -37,12 +42,30 @@ Future<List<FilmEpisodeDto>> filmsEpisodes({
   season: season,
 );
 
+Future<FilmProfileDto> filmsMaker({
+  required FilmMakerKindDto kind,
+  required BigInt id,
+}) => RustLib.instance.api.crateApiFilmsFilmsMaker(kind: kind, id: id);
+
 Future<EmbedPlaybackDto> filmsOpen({
   required FilmTargetDto target,
   required int attempt,
 }) => RustLib.instance.api.crateApiFilmsFilmsOpen(
   target: target,
   attempt: attempt,
+);
+
+Future<List<SubtitleDto>> filmsSubtitles({required FilmTargetDto target}) =>
+    RustLib.instance.api.crateApiFilmsFilmsSubtitles(target: target);
+
+Future<List<SubtitleVersionDto>> filmsSubtitleVersions({
+  required FilmTargetDto target,
+  required String language,
+  required List<CueDto> shown,
+}) => RustLib.instance.api.crateApiFilmsFilmsSubtitleVersions(
+  target: target,
+  language: language,
+  shown: shown,
 );
 
 Future<void> filmsSaveProgress({required FilmProgressDto progress}) =>

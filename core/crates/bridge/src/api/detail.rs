@@ -1,4 +1,4 @@
-use crate::dto::media::{MediaKindDto, MediaRefDto};
+use crate::dto::media::{MediaKindDto, MediaRefDto, MediaSummaryDto};
 use crate::dto::sources::{DetailViewDto, SourceLinkDto, UnitsDto};
 use crate::error::BridgeError;
 use crate::service::{detail, detail_stored};
@@ -23,6 +23,13 @@ pub async fn media_detail_stored(
     reference: MediaRefDto,
 ) -> Result<Option<DetailViewDto>, BridgeError> {
     Ok(detail_stored::stored_detail(global()?, kind, &reference).await)
+}
+
+pub async fn season_chain(
+    id: u64,
+    title: Option<String>,
+) -> Result<Vec<MediaSummaryDto>, BridgeError> {
+    detail::season_chain(global()?, id, title.as_deref()).await
 }
 
 pub async fn units_stored(reference: MediaRefDto) -> Result<Option<UnitsDto>, BridgeError> {

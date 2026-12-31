@@ -10,6 +10,7 @@ import 'media.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+import 'standing.dart';
 import 'studio.dart';
 
 class CharacterDto {
@@ -86,6 +87,11 @@ class MediaDetailDto {
   final NextAiringDto? nextAiring;
   final List<EpisodeInfoDto> episodes;
   final List<ExternalLinkDto> links;
+  final StandingDto? standing;
+  final int? fans;
+  final int? likes;
+  final List<String> themes;
+  final int? volumes;
 
   const MediaDetailDto({
     required this.summary,
@@ -106,6 +112,11 @@ class MediaDetailDto {
     this.nextAiring,
     required this.episodes,
     required this.links,
+    this.standing,
+    this.fans,
+    this.likes,
+    required this.themes,
+    this.volumes,
   });
 
   @override
@@ -127,7 +138,12 @@ class MediaDetailDto {
       recommendations.hashCode ^
       nextAiring.hashCode ^
       episodes.hashCode ^
-      links.hashCode;
+      links.hashCode ^
+      standing.hashCode ^
+      fans.hashCode ^
+      likes.hashCode ^
+      themes.hashCode ^
+      volumes.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -151,7 +167,12 @@ class MediaDetailDto {
           recommendations == other.recommendations &&
           nextAiring == other.nextAiring &&
           episodes == other.episodes &&
-          links == other.links;
+          links == other.links &&
+          standing == other.standing &&
+          fans == other.fans &&
+          likes == other.likes &&
+          themes == other.themes &&
+          volumes == other.volumes;
 }
 
 class NextAiringDto {
