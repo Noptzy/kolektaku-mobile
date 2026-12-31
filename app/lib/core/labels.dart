@@ -5,6 +5,7 @@ String? formatLabel(String? format) {
   return switch (format.toUpperCase()) {
     'TV' || 'TV_SHORT' => 'TV',
     'MOVIE' => 'Film',
+    'SERIES' => 'Series',
     'OVA' => 'OVA',
     'ONA' => 'ONA',
     'SPECIAL' => 'Spesial',
@@ -27,11 +28,6 @@ String? statusLabel(String? status, MediaKindDto kind) {
     'HIATUS' => 'Hiatus',
     _ => status,
   };
-}
-
-String unitCountLabel(int? count, MediaKindDto kind) {
-  if (count == null) return '';
-  return '$count ${kind == MediaKindDto.anime ? 'eps' : 'chapter'}';
 }
 
 String relationLabel(String relation) => switch (relation.toUpperCase()) {

@@ -66,6 +66,4 @@ class HlTween {
     to = target;
     startMs = nowMs + delayMs;
   }
-
-  bool doneAt(double nowMs) => nowMs >= startMs + durationMs;
 }

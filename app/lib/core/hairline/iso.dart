@@ -34,18 +34,6 @@ Project project(Cam cam) {
   };
 }
 
-(double, double) unproject(Cam cam, double sx, double sy, double z) {
-  final cosine = math.cos(cam.azimuth);
-  final sine = math.sin(cam.azimuth);
-  final lift = math.sqrt(1 - cam.k * cam.k);
-  final screenX = (sx - cam.offsetX) / cam.scale;
-  final screenY = ((sy - cam.offsetY) / cam.scale + z * lift) / cam.k;
-  return (
-    screenX * cosine + screenY * sine,
-    -screenX * sine + screenY * cosine,
-  );
-}
-
 void fitCam(Cam cam, List<Point3> points, double centerX, double centerY) {
   cam.offsetX = 0;
   cam.offsetY = 0;
