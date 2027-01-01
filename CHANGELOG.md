@@ -2,6 +2,15 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [1.0.2] — 2027-01-01
+
+Subtitle film yang meleset jauh sekarang dibetulkan beberapa detik setelah video mulai.
+
+### Diperbaiki
+- Subtitle film dari sumber utama yang meleset sampai sekitar satu menit sekarang digeser sendiri tak lama setelah video mulai. Aplikasi mendengarkan beberapa adegan yang ramai dialog lebih dulu, jadi tidak perlu menunggu beberapa menit dialog.
+- Penyesuai waktu subtitle tidak bekerja sama sekali pada sebagian video, karena potongan suaranya dianggap terlalu pendek.
+- Musik di awal film tidak lagi membuat subtitle digeser ke waktu yang salah.
+
 ## [1.0.1] — 2026-12-31
 
 Episode unduhan di Windows sekarang tampil gambarnya, dan aplikasi Windows memperbarui dirinya sendiri.

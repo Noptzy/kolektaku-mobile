@@ -13,6 +13,10 @@ const box = document.querySelector("[data-media-player]");
 if (box) box.dispatchEvent(new CustomEvent("find-media-player", { detail: (one) => { found = one; } }));
 return found;
 };
+window.kolektakuReel = () => {
+const one = player();
+return one && one.provider ? one.provider.instance : null;
+};
 const qualities = () => {
 const one = player();
 return one && one.qualities ? Array.from(one.qualities) : [];

@@ -122,8 +122,8 @@ pwsh scripts/build-setup.ps1        # hasilnya dist/kolektaku_windows.exe
 ### Merilis
 
 ```powershell
-pwsh scripts/release.ps1 -Version 1.0.1              # uji: periksa, bangun, dan siapkan dist/
-pwsh scripts/release.ps1 -Version 1.0.1 -Publish     # tag, push, dan buat rilis GitHub
+pwsh scripts/release.ps1 -Version 1.0.2              # uji: periksa, bangun, dan siapkan dist/
+pwsh scripts/release.ps1 -Version 1.0.2 -Publish     # tag, push, dan buat rilis GitHub
 ```
 
 Versi di `app/pubspec.yaml` harus sama dengan `-Version`. Hasilnya `kolektaku.apk`, `kolektaku_windows.exe`, dan `latest.json` yang dibaca aplikasi untuk memeriksa pembaruan.
