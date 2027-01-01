@@ -2,6 +2,20 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [1.0.1] — 2026-12-31
+
+Episode unduhan di Windows sekarang tampil gambarnya, dan aplikasi Windows memperbarui dirinya sendiri.
+
+### Ditambahkan
+- Di Windows, versi baru diunduh sendiri saat aplikasi dibuka. Tekan Pasang, lalu aplikasinya menutup, diganti, dan terbuka lagi. Dari 1.0.0 ke 1.0.1 masih perlu pasang manual sekali.
+
+### Diperbaiki
+- Pembaruan yang sudah selesai diunduh tidak diunduh ulang setiap aplikasi dibuka.
+- Di Windows, episode unduhan yang diputar dari halaman Unduhan hanya terdengar suaranya, gambarnya hitam.
+- Lembar unduh di Windows menyebut folder yang salah. Berkasnya ada di folder Downloads, Kolektaku.
+- Ikon notifikasi di HP hanya berupa bulatan putih, sekarang kucing Kolektaku.
+- Contoh notifikasi di Pengaturan memasang sampul judul lain.
+
 ## [1.0.0] — 2026-12-31
 
 Kolektaku sekarang ada di Windows, tampilannya baru di semua layar, film dan series mulai jauh lebih cepat, dan video yang macet pulih sendiri.
