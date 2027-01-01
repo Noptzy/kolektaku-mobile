@@ -1,5 +1,20 @@
 [
  {
+  "version": "1.0.2",
+  "date": "2027-01-01",
+  "summary": "Subtitle film yang meleset jauh sekarang dibetulkan beberapa detik setelah video mulai.",
+  "parts": [
+   {
+    "name": "Beres",
+    "items": [
+     "Subtitle film dari sumber utama yang meleset sampai sekitar satu menit sekarang digeser sendiri tak lama setelah video mulai.",
+     "Penyesuai waktu subtitle tidak bekerja sama sekali pada sebagian video, karena potongan suaranya dianggap terlalu pendek.",
+     "Musik di awal film tidak lagi membuat subtitle digeser ke waktu yang salah."
+    ]
+   }
+  ]
+ },
+ {
   "version": "1.0.1",
   "date": "2026-12-31",
   "summary": "Episode unduhan di Windows sekarang tampil gambarnya, dan aplikasi Windows memperbarui dirinya sendiri.",
@@ -214,22 +229,6 @@
      "Tombol dan menu bawaan sumber film tidak lagi bertumpuk atau terpotong di mode berdiri.",
      "Subtitle Indonesia yang ternyata berhenti di tengah video diganti otomatis dengan terjemahan dari Inggris.",
      "Tombol pemutar kembali hilang sendiri setelah video yang lama dimuat mulai berjalan, jadi subtitle tidak tertahan di mode berdiri."
-    ]
-   }
-  ]
- },
- {
-  "version": "0.8.1",
-  "date": "2026-12-29",
-  "summary": "Film dan series sekarang bisa dicari dan ditonton di Kolektaku.",
-  "parts": [
-   {
-    "name": "Baru",
-    "items": [
-     "Halaman Film & series, dibuka dari Beranda.",
-     "Halaman detail film dan series dengan sinopsis, trailer, serta pilihan musim dan episode.",
-     "Film diputar langsung di aplikasi dengan tombol bawaan sumbernya, termasuk kecepatan, kualitas, dan layar penuh.",
-     "Subtitle film berbahasa Inggris diterjemahkan otomatis bila subtitle Indonesia belum ada."
     ]
    }
   ]
