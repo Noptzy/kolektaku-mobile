@@ -13,9 +13,14 @@ static class Setup
     static int Main(string[] args)
     {
         var folder = Common.Target();
-        if (Common.Quiet(args)) return InstallQuietly(folder);
+        var updating = Common.Updating(args);
+        Directory.SetCurrentDirectory(Path.GetTempPath());
+        if (Common.Quiet(args)) return InstallQuietly(folder, updating);
         Application.EnableVisualStyles();
-        var progress = new Progress("Kolektaku", "Memasang Kolektaku…", show => Install(folder, show));
+        var progress = new Progress(
+            "Kolektaku",
+            updating ? "Memperbarui Kolektaku…" : "Memasang Kolektaku…",
+            show => Install(folder, updating, show));
         Application.Run(progress);
         if (progress.Problem != null)
         {
@@ -28,11 +33,11 @@ static class Setup
         return 0;
     }
 
-    static int InstallQuietly(string folder)
+    static int InstallQuietly(string folder, bool updating)
     {
         try
         {
-            Install(folder, share => { });
+            Install(folder, updating, share => { });
             return 0;
         }
         catch (Exception problem)
@@ -42,7 +47,7 @@ static class Setup
         }
     }
 
-    static void Install(string folder, Action<double> show)
+    static void Install(string folder, bool updating, Action<double> show)
     {
         if (!Common.CloseApp(folder))
             throw new IOException("Kolektaku masih terbuka. Tutup dulu, lalu jalankan pemasang ini lagi.");
@@ -64,12 +69,12 @@ static class Setup
         {
             var place = Path.Combine(folder, name);
             Directory.CreateDirectory(Path.GetDirectoryName(place));
-            File.Delete(place);
-            File.Move(Path.Combine(fresh, name), place);
+            Common.Patiently(() => File.Delete(place));
+            Common.Patiently(() => File.Move(Path.Combine(fresh, name), place));
         }
         File.WriteAllLines(Path.Combine(folder, Common.FileList), names);
         Directory.Delete(fresh, true);
-        Common.AddShortcuts(folder);
+        if (!updating) Common.AddShortcuts(folder);
         Common.Register(folder, bytes);
     }
 

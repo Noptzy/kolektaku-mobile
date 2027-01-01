@@ -28,6 +28,29 @@ static class Common
         return args.Contains("/senyap");
     }
 
+    public static bool Updating(string[] args)
+    {
+        return args.Contains("/perbarui");
+    }
+
+    public static void Patiently(Action work)
+    {
+        for (var turn = 1; ; turn++)
+        {
+            try
+            {
+                work();
+                return;
+            }
+            catch (Exception problem)
+            {
+                var locked = problem is IOException || problem is UnauthorizedAccessException;
+                if (!locked || turn == 20) throw;
+                Thread.Sleep(250);
+            }
+        }
+    }
+
     static Process[] Running(string folder)
     {
         return Process.GetProcessesByName(Path.GetFileNameWithoutExtension(AppFile))
@@ -124,7 +147,7 @@ static class Common
         foreach (var name in File.ReadAllLines(list))
         {
             var path = Path.GetFullPath(Path.Combine(folder, name));
-            if (path.StartsWith(root, StringComparison.OrdinalIgnoreCase)) File.Delete(path);
+            if (path.StartsWith(root, StringComparison.OrdinalIgnoreCase)) Patiently(() => File.Delete(path));
         }
         File.Delete(list);
         RemoveEmpty(folder);

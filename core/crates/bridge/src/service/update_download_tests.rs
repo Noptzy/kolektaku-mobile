@@ -1,5 +1,5 @@
 use super::service_support::Folder;
-use super::update::{apk_name, download_update};
+use super::update::{download_name, download_update};
 use super::update_support::{Scripted, offer_for};
 use crate::dto::update::UpdateOfferDto;
 use crate::error::BridgeErrorKind;
@@ -41,7 +41,7 @@ async fn a_tampered_download_is_refused_with_an_unavailable_error() {
         .await
         .unwrap_err();
     assert_eq!(error.kind, BridgeErrorKind::Unavailable);
-    assert!(!folder.0.join(apk_name(&offer_for(&payload))).exists());
+    assert!(!folder.0.join(download_name(&offer_for(&payload))).exists());
 }
 
 #[tokio::test]
@@ -98,7 +98,26 @@ fn the_file_name_cannot_escape_the_folder() {
         abi: "a/b\\c".into(),
         ..offer_for(&[1])
     };
-    let name = apk_name(&offer);
+    let name = download_name(&offer);
     assert!(!name.contains('/') && !name.contains('\\'));
     assert!(name.starts_with("kolektaku-") && name.ends_with(".apk"));
+}
+
+#[tokio::test]
+async fn the_windows_build_arrives_as_a_program_and_clears_the_last_one() {
+    let payload = vec![7u8; 400];
+    let transport = Scripted::new(String::new(), payload.clone(), 2);
+    let folder = Folder::new();
+    std::fs::write(folder.0.join("kolektaku-1.0.0-windows-x64.exe"), b"old").unwrap();
+    std::fs::write(folder.0.join("kolektaku-copot-1.exe"), b"keep").unwrap();
+    let offer = UpdateOfferDto {
+        abi: "windows-x64".into(),
+        ..offer_for(&payload)
+    };
+    let path = download_update(&transport, &offer, &folder.0, |_| {})
+        .await
+        .unwrap();
+    assert!(path.ends_with("kolektaku-2.1.0-windows-x64.exe"));
+    assert!(!folder.0.join("kolektaku-1.0.0-windows-x64.exe").exists());
+    assert!(folder.0.join("kolektaku-copot-1.exe").exists());
 }

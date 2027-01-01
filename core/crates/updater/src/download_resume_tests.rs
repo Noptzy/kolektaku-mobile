@@ -192,3 +192,30 @@ async fn an_old_download_is_replaced_by_the_new_one() {
     .unwrap();
     assert_eq!(std::fs::read(folder.join("update.apk")).unwrap(), body);
 }
+
+#[tokio::test]
+async fn a_finished_download_is_used_again_without_asking() {
+    let body = bytes(3_000);
+    let folder = scratch("again");
+    let target = folder.join("update.apk");
+    std::fs::write(&target, &body).unwrap();
+    let transport = FakeTransport::serving(vec![]);
+    let path = download(&transport, &asset_for(&body), &target, |_| {})
+        .await
+        .unwrap();
+    assert_eq!(path, target);
+    assert!(transport.asked().is_empty());
+}
+
+#[tokio::test]
+async fn a_changed_file_of_the_same_size_is_fetched_again() {
+    let body = bytes(3_000);
+    let folder = scratch("changed");
+    let target = folder.join("update.apk");
+    std::fs::write(&target, vec![0u8; 3_000]).unwrap();
+    let transport = FakeTransport::serving(vec![whole(&body, 2)]);
+    download(&transport, &asset_for(&body), &target, |_| {})
+        .await
+        .unwrap();
+    assert_eq!(std::fs::read(&target).unwrap(), body);
+}
