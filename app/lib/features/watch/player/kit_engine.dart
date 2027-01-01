@@ -17,6 +17,7 @@ Player _newPlayer() {
 
 class KitPlaybackEngine implements PlaybackEngine, LiveQualities {
   KitPlaybackEngine() {
+    _controller = VideoController(_player);
     final stream = _player.stream;
     _watching = [
       stream.position.listen((_) => _publish()),
@@ -31,7 +32,7 @@ class KitPlaybackEngine implements PlaybackEngine, LiveQualities {
   }
 
   final Player _player = _newPlayer();
-  late final VideoController _controller = VideoController(_player);
+  late final VideoController _controller;
   late final List<StreamSubscription<Object?>> _watching;
   final ValueNotifier<PlaybackSnapshot> _snapshot = ValueNotifier(
     const PlaybackSnapshot(),

@@ -45,6 +45,12 @@ void main() {
     expect(deviceScheduler(), isA<NoScheduler>());
   });
 
+  test('each device names the folder that really holds the downloads', () {
+    expect(savedFolder, 'Movies/Kolektaku');
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    expect(savedFolder, 'Downloads/Kolektaku');
+  });
+
   test('parts that windows lacks stay quiet', () async {
     const pip = NoPip();
     await pip.arm(playing: true);
