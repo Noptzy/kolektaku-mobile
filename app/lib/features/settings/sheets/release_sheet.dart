@@ -7,6 +7,7 @@ import '../../../core/theme/kolektaku_tokens.dart';
 import '../../../data/providers/connectivity_providers.dart';
 import '../../update/update_controller.dart';
 import '../../update/update_labels.dart';
+import '../../update/update_providers.dart';
 import '../../update/update_state.dart';
 import '../parts/setting_links.dart';
 import '../release_notes.dart';
@@ -34,6 +35,10 @@ class _UpdateButton extends ConsumerWidget {
       UpdatePhase.checking => ('Mengecek…', null),
       UpdatePhase.downloading => ('Mengunduh…', null),
       UpdatePhase.installing => ('Memasang…', null),
+      UpdatePhase.available when !ref.watch(updatesInPlaceProvider) => (
+        'Buka unduhan',
+        controller.openReleasePage,
+      ),
       UpdatePhase.available => ('Unduh', controller.download),
       UpdatePhase.ready => ('Pasang', controller.install),
       UpdatePhase.failed when offered => (

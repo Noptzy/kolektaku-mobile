@@ -7,6 +7,7 @@ import 'package:kolektaku/features/watch/player/fullscreen_mode.dart';
 import 'package:kolektaku/platform/desktop/desktop_connectivity.dart';
 import 'package:kolektaku/platform/desktop/desktop_downloads.dart';
 import 'package:kolektaku/platform/desktop/desktop_media.dart';
+import 'package:kolektaku/platform/desktop/desktop_installer.dart';
 import 'package:kolektaku/platform/desktop/desktop_quiet.dart';
 import 'package:kolektaku/platform/desktop/desktop_window.dart';
 import 'package:kolektaku/platform/device_kind.dart';

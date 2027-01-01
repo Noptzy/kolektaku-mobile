@@ -42,6 +42,13 @@ async fn hash_of(path: &Path) -> Result<String, UpdateError> {
         .collect())
 }
 
+async fn already_there(destination: &Path, asset: &Asset) -> bool {
+    length_of(destination).await == asset.size
+        && hash_of(destination)
+            .await
+            .is_ok_and(|hash| hash == asset.sha256)
+}
+
 async fn stream_into(
     transport: &dyn Transport,
     asset: &Asset,
@@ -110,6 +117,9 @@ pub async fn download(
     }
     if let Some(folder) = destination.parent() {
         fs::create_dir_all(folder).await?;
+    }
+    if already_there(destination, asset).await {
+        return Ok(destination.to_path_buf());
     }
     let partial = partial_of(destination);
     let mut have = length_of(&partial).await;

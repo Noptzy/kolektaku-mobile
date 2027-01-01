@@ -27,6 +27,8 @@ String updateStatus(UpdateState state) {
     UpdatePhase.downloading => 'Mengunduh versi $version…',
     UpdatePhase.ready => 'Versi $version siap dipasang.',
     UpdatePhase.installing => 'Memasang versi $version…',
+    UpdatePhase.failed when state.path != null =>
+      'Versi $version belum terpasang. Coba lagi.',
     UpdatePhase.failed =>
       'Pembaruan belum berhasil. Periksa koneksi, lalu coba lagi.',
   };

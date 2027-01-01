@@ -21,16 +21,25 @@ pub async fn check_for_update(
     })
 }
 
-pub fn apk_name(offer: &UpdateOfferDto) -> String {
+fn suffix_of(abi: &str) -> &'static str {
+    if abi.starts_with("windows") {
+        "exe"
+    } else {
+        "apk"
+    }
+}
+
+pub fn download_name(offer: &UpdateOfferDto) -> String {
     let clean = |text: &str| -> String {
         text.chars()
             .filter(|c| c.is_ascii_alphanumeric() || *c == '.' || *c == '-')
             .collect()
     };
     format!(
-        "kolektaku-{}-{}.apk",
+        "kolektaku-{}-{}.{}",
         clean(&offer.version),
-        clean(&offer.abi)
+        clean(&offer.abi),
+        suffix_of(&offer.abi)
     )
 }
 
@@ -40,7 +49,10 @@ fn forget_other_downloads(folder: &Path, keep: &str) {
     };
     for entry in entries.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
-        let is_download = name.starts_with("kolektaku-") && name.contains(".apk");
+        let is_download = name.starts_with("kolektaku-")
+            && [".apk", "-windows-x64.exe"]
+                .iter()
+                .any(|ending| name.contains(ending));
         let is_kept = name == keep || name == format!("{keep}.part");
         if is_download && !is_kept {
             let _ = std::fs::remove_file(entry.path());
@@ -68,7 +80,7 @@ pub async fn download_update(
             "the update has no size",
         ));
     }
-    let name = apk_name(offer);
+    let name = download_name(offer);
     forget_other_downloads(folder, &name);
     let destination: PathBuf = folder.join(&name);
     let mut last_percent = None;
