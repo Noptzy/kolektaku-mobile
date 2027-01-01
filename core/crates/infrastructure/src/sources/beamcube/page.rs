@@ -8,6 +8,8 @@ const TEMPLATE: &str = include_str!("page.html");
 const FRAME_SCRIPT: &str = concat!(
     include_str!("../embed/voice.js"),
     "\n",
+    include_str!("../embed/scout.js"),
+    "\n",
     include_str!("../embed/hear.js"),
     "\n",
     include_str!("frame.js")
@@ -86,6 +88,16 @@ mod tests {
             page.html
                 .contains(r#"callHandler("embed", "shift", data.label, data.by, data.pick)"#)
         );
+    }
+
+    #[test]
+    fn talkative_scenes_are_heard_before_they_play() {
+        let script = page().frame_script;
+        let scout = script.find("window.kolektakuScout = { scout }").unwrap();
+        let ears = script.find("window.kolektakuEars = { follow }").unwrap();
+        assert!(scout < ears);
+        assert!(script.contains("window.kolektakuReel = () =>"));
+        assert!(script.contains("kolektakuScout.scout(versions[0] || [], sample)"));
     }
 
     #[test]

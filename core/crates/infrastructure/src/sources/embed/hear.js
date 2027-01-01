@@ -2,19 +2,21 @@
 const app = "https://app.kolektaku.mobile";
 const voice = window.kolektakuVoice;
 const { pace, loud } = voice;
-const close = { reach: 12, farthest: 9, spoken: 16 };
-const wide = { reach: 78, farthest: 75, spoken: 40 };
+const close = { reach: 12, farthest: 9, spoken: 16, clear: 0.2, apart: 0.5 };
+const wide = { reach: 78, farthest: 75, spoken: 40, clear: 0.2, apart: 0.5 };
+const sampled = { reach: 78, farthest: 75, spoken: 5, clear: 0.3, apart: 0.65 };
+const leastSpots = 3;
+const longestGap = 10;
 const around = 10 * pace;
 const leastRun = 8 * pace;
 const longestCue = 6;
-const clear = 0.14;
-const apart = 0.5;
 const apartBy = 10 * pace;
 const near = 0.3;
 const worth = 0.35;
 const better = { lost: 1.2, fitting: 1.5 };
 const atOnce = 4;
 let wanted = null;
+let samples = [];
 const levelled = ({ from, to, values }) => {
 const sums = [0];
 for (const value of values) sums.push(sums[sums.length - 1] + value);
@@ -25,17 +27,22 @@ return value - (sums[more] - sums[less]) / (more - less);
 const spread = Math.sqrt(flat.reduce((sum, value) => sum + value * value, 0) / flat.length) || 1;
 return { from, to, values: flat.map((value) => Math.max(-2, Math.min(2, value / spread))) };
 };
-const runs = () => {
+const runsIn = (loud) => {
 const found = [];
 for (const slot of [...loud.keys()].sort((one, other) => one - other)) {
 const last = found[found.length - 1];
-if (last && slot - last.to <= 2) {
+if (last && slot - last.to <= longestGap) {
 for (let gap = last.to + 1; gap < slot; gap += 1) last.values.push(last.values[last.values.length - 1]);
 last.values.push(loud.get(slot));
 last.to = slot;
 } else found.push({ from: slot, to: slot, values: [loud.get(slot)] });
 }
 return found.filter((run) => run.values.length >= leastRun).map(levelled);
+};
+const heard = () => {
+const now = runsIn(loud);
+const fresh = samples.filter((one) => now.every((run) => one.to < run.from || one.from > run.to));
+return [...fresh, ...now];
 };
 const spokenSlots = (lines) => {
 const slots = new Uint8Array(Math.ceil((lines[lines.length - 1][1] + 2 * wide.reach) * pace) + 1);
@@ -59,7 +66,7 @@ size += values.length;
 }
 return size ? sum / size : 0;
 };
-const guess = (parts, { lines, slots }, center, { reach, farthest, spoken }) => {
+const guess = (parts, { lines, slots }, center, { reach, farthest, spoken, clear, apart }) => {
 const told = lines.filter(([from]) => parts.some((part) => from * pace > part.from && from * pace < part.to)).length;
 if (told < spoken) return null;
 const middle = Math.round(center * pace);
@@ -123,14 +130,34 @@ consider(parts, least, others[wanted.turn % others.length], wide);
 };
 voice.changed = () => {
 if (!wanted) return;
-const parts = runs();
+const parts = heard();
 compare(parts, stay(parts));
+};
+const place = () => {
+if (!wanted) return false;
+const { versions, pick, by } = wanted;
+const order = [pick, ...versions.keys()].filter((at, turn, all) => all.indexOf(at) === turn);
+for (const at of order) {
+const found = guess(samples, versions[at], 0, sampled);
+if (!found) continue;
+const fits = at === pick && Math.abs(found.by - by) < worth;
+if (!fits && samples.length < leastSpots) return false;
+if (!fits) settle(at, found.by);
+return true;
+}
+return false;
+};
+const sample = (levels) => {
+samples = [...samples, ...runsIn(levels)];
+return place();
 };
 const prepared = (versions) => versions.filter((lines) => lines.length > 0).map((lines) => ({ lines, slots: spokenSlots(lines), last: null }));
 const follow = ({ versions, by = 0, pick = 0 }, tell) => {
 const ready = prepared(versions);
 wanted = ready.length > 0 ? { versions: ready, tell, pick: Math.min(pick, ready.length - 1), by, turn: 0, searched: -Infinity } : null;
+place();
 voice.changed();
+window.kolektakuScout.scout(versions[0] || [], sample);
 };
 window.kolektakuEars = { follow };
 window.addEventListener("message", (event) => {

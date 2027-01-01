@@ -52,19 +52,30 @@ if (sound.numberOfChannels > 5) return sound.getChannelData(2);
 const [left, right] = [sound.getChannelData(0), sound.getChannelData(Math.min(1, sound.numberOfChannels - 1))];
 return left.map((value, at) => (value + right[at]) / 2);
 };
-const remember = (sound, start) => {
+const levelsOf = (sound) => {
 const voice = voiceOf(sound);
 const power = new Float64Array(voice.length + 1);
 for (let at = 0, low = 0; at < voice.length; at += 1) {
 low += (voice[at] - (voice[at - hop / 20] || 0)) / (hop / 20);
 power[at + 1] = power[at] + (voice[at] - low) ** 2;
 }
-const first = Math.round(start * pace) + 1;
+const levels = [];
 for (let step = 0; (step + 2) * hop <= voice.length; step += 1) {
-loud.set(first + step, Math.log10(1e-7 + (power[(step + 2) * hop] - power[step * hop]) / (2 * hop)));
+levels.push(Math.log10(1e-7 + (power[(step + 2) * hop] - power[step * hop]) / (2 * hop)));
 }
+return levels;
+};
+const remember = (sound, start) => {
+const first = Math.round(start * pace) + 1;
+levelsOf(sound).forEach((level, step) => loud.set(first + step, level));
 front = first;
 for (const slot of loud.keys()) if (Math.abs(slot - front) > memory) loud.delete(slot);
+};
+const decoded = (head, piece) => {
+const whole = new Uint8Array(head.length + piece.length);
+whole.set(head);
+whole.set(piece, head.length);
+return new OfflineAudioContext(1, 1, rate).decodeAudioData(whole.buffer);
 };
 const listen = async () => {
 if (busy) return;
@@ -73,10 +84,7 @@ while (waiting.length > 0) {
 const { head, track, piece, offset } = waiting.shift();
 try {
 const start = startOf(new DataView(piece.buffer), track) + offset;
-const whole = new Uint8Array(head.length + piece.length);
-whole.set(head);
-whole.set(piece, head.length);
-const sound = await new OfflineAudioContext(1, 1, rate).decodeAudioData(whole.buffer);
+const sound = await decoded(head, piece);
 if (Number.isFinite(start)) remember(sound, start);
 } catch {
 continue;
@@ -108,5 +116,5 @@ init = null;
 }
 return append.call(this, data);
 };
-window.kolektakuVoice = { pace, loud, front: () => front, changed: () => {} };
+window.kolektakuVoice = { pace, loud, levelsOf, decoded, front: () => front, changed: () => {} };
 })();
