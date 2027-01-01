@@ -14,6 +14,8 @@ const TEMPLATE: &str = include_str!("page.html");
 const FRAME_SCRIPT: &str = concat!(
     include_str!("../embed/voice.js"),
     "\n",
+    include_str!("../embed/scout.js"),
+    "\n",
     include_str!("../embed/hear.js"),
     "\n",
     include_str!("lines.js"),
