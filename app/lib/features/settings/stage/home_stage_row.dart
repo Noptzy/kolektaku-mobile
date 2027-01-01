@@ -32,7 +32,7 @@ class HomeStageRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = ShadTheme.of(context).colorScheme;
-    final covers = ref.watch(previewCoversProvider(focus)).value ?? const [];
+    final cards = ref.watch(previewCardsProvider(focus)).value ?? const [];
     final shape = BorderRadius.circular(roomy ? 16 : 12);
     return Column(
       children: [
@@ -91,7 +91,7 @@ class HomeStageRow extends ConsumerWidget {
               child: SizedBox(
                 width: poster,
                 child: CoverImage(
-                  url: index < covers.length ? covers[index] : null,
+                  url: index < cards.length ? cards[index].cover : null,
                   placeholder: ColoredBox(
                     color: index.isEven ? scheme.secondary : scheme.highest,
                   ),
