@@ -4,64 +4,94 @@
 
 <h1 align="center">Kolektaku</h1>
 
+<p align="center">
+  Nonton anime, film, dan series, baca komik dan novel, dalam satu aplikasi.<br>
+  Untuk Android dan Windows.
+</p>
 
-Aplikasi Android dan Windows pribadi untuk menonton anime, film, dan series serta membaca komik dan novel, dengan katalog dari AniList dan MyAnimeList. Data anime bisa dilengkapi dari TMDB dan MyAnimeList dengan kunci milik sendiri di Pengaturan. Subtitle, sinopsis, dan teks novel berbahasa asing diterjemahkan otomatis ke bahasa pilihan (Indonesia dari awal), dan warna aksen aplikasi bisa dipilih. Antarmuka ditulis dengan Flutter, logika dan pengambilan data dengan Rust.
+<p align="center">
+  <a href="https://github.com/Noptzy/kolektaku-mobile/releases/latest"><b>Unduh versi terbaru</b></a> ·
+  <a href="CHANGELOG.md">Catatan perubahan</a>
+</p>
 
-Kolektaku mengabari saat favoritmu punya episode atau chapter baru, membaca komik dan novel dengan gulir tersambung antar chapter, membiarkanmu menyorot kalimat di novel untuk disimpan di Koleksi, dan bisa mengunduh episode anime (satu, beberapa, atau semua) menjadi file MKV berisi video dan subtitle terjemahan untuk ditonton tanpa internet.
+<p align="center">
+  <img src="media/screenshots/windows-beranda.webp" alt="Beranda Kolektaku di Windows" width="820">
+</p>
 
-Tanpa server sendiri: semua pekerjaan berjalan di ponsel, dan pembaruan diambil dari rilis GitHub repo ini.
+## Yang bisa dilakukan
+
+**Menonton**
+- Film dan series sampai 4K kalau sumbernya punya. Video yang macet dibuka ulang sendiri, atau pindah ke sumber lain.
+- Subtitle Indonesia, bawaan maupun terjemahan otomatis. Di film dan series, subtitle yang meleset digeser sampai pas dengan suaranya.
+- Pilihan suara, kecerahan gambar untuk video HDR, dan pemutar kecil yang tetap jalan saat kamu membuka halaman lain.
+- Episode anime bisa diunduh satu, beberapa, atau semuanya menjadi MKV lengkap dengan subtitle, lalu ditonton tanpa internet.
+
+**Membaca**
+- Komik digulir, 1 halaman, atau 2 halaman, dari kiri atau dari kanan. Chapter berikutnya tersambung sendiri.
+- Novel dengan terjemahan otomatis, pilihan kertas, huruf, dan jarak baris. Kalimat yang kamu sorot tersimpan di Koleksi.
+
+**Mencari dan menyimpan**
+- Satu pencarian untuk anime, film, series, komik, novel, karakter, dan studio. Bisa juga dari gambar: kirim potongan adegan anime, Kolektaku mencari judul dan menitnya.
+- Jadwal tayang, riwayat, dan kabar saat favoritmu punya episode atau chapter baru.
+- Halaman pemeran, pengisi suara, kru, dan studio, lengkap dengan karya mereka.
+
+Warna aplikasi, bahasa terjemahan, dan urutan sumber bisa diatur di Pengaturan.
 
 ## Memasang
 
-Kolektaku dibagikan lewat halaman [Releases](https://github.com/Noptzy/kolektaku-mobile/releases) repo ini.
+Buka [rilis terbaru](https://github.com/Noptzy/kolektaku-mobile/releases/latest), lalu unduh satu berkas:
 
-1. Buka rilis terbaru lalu unduh satu berkas `kolektaku.apk`. Berkas itu berjalan di ponsel Android 64-bit maupun 32-bit, jadi tidak ada pilihan lain yang perlu dipikirkan. Untuk Windows, unduh `kolektaku_windows.exe` lalu jalankan; tidak perlu izin administrator.
-2. Buka berkas yang terunduh. Saat diminta, izinkan pemasangan dari sumber ini ("instal aplikasi tidak dikenal").
-3. Pasang, lalu buka Kolektaku.
+| Perangkat | Berkas | Cara |
+|---|---|---|
+| Android | `kolektaku.apk` | Buka berkasnya dan izinkan pemasangan dari sumber ini. Berjalan di ponsel 64-bit dan 32-bit. |
+| Windows | `kolektaku_windows.exe` | Jalankan. Tidak perlu izin administrator. Windows bisa menampilkan peringatan SmartScreen karena pemasangnya belum ditandatangani. |
 
-Pembaruan berikutnya tidak perlu mengunduh manual: aplikasi memeriksa rilis baru sendiri setiap dibuka dan mengunduhnya otomatis, lalu tinggal ketuk Pasang. Kamu juga bisa memeriksanya kapan saja lewat Pengaturan → Pembaruan. APK diverifikasi dengan SHA-256 sebelum dipasang.
+**Versi berikutnya datang sendiri.** Kolektaku mengecek rilis baru setiap dibuka, mengunduhnya, dan mencocokkan isinya dengan SHA-256. Kamu tinggal menekan Pasang. Untuk mengecek manual, buka Pengaturan, ketuk baris Kolektaku, lalu Cek versi baru.
+
+Di Windows, pembaruan otomatis dimulai dari 1.0.1. Kalau kamu masih memakai 1.0.0, pasang 1.0.1 manual sekali.
+
+### Kunci TMDB dan MyAnimeList
+
+Aplikasi tetap bisa dipakai tanpa kunci. Dengan kunci gratis milikmu sendiri, film dan series muncul di Beranda, dan data anime jadi lebih lengkap. Panduannya muncul saat aplikasi pertama dibuka, dan bisa dibuka lagi dari Pengaturan.
 
 ## Tampilan
 
 <table align="center">
   <tr>
-    <td align="center"><img src="media/screenshots/beranda.png" alt="Beranda dengan hero berkategori" width="240"><br><sub>Beranda</sub></td>
-    <td align="center"><img src="media/screenshots/koleksi.png" alt="Koleksi dengan pengalih anime dan komik" width="240"><br><sub>Koleksi</sub></td>
-    <td align="center"><img src="media/screenshots/cari-studio.png" alt="Pencarian otomatis mengenali studio" width="240"><br><sub>Cari, studio dikenali otomatis</sub></td>
+    <td align="center"><img src="media/screenshots/beranda.webp" alt="Beranda" width="240"><br><sub>Beranda</sub></td>
+    <td align="center"><img src="media/screenshots/cari.webp" alt="Cari semua jenis judul" width="240"><br><sub>Cari</sub></td>
+    <td align="center"><img src="media/screenshots/koleksi.webp" alt="Koleksi dengan riwayat dan simpanan" width="240"><br><sub>Koleksi</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="media/screenshots/filter.png" alt="Filter genre, format, dan status" width="240"><br><sub>Filter</sub></td>
-    <td align="center"><img src="media/screenshots/detail.png" alt="Detail anime dengan pilihan sumber" width="240"><br><sub>Detail dan ganti sumber</sub></td>
-    <td align="center"><img src="media/screenshots/info.png" alt="Info yang bisa diklik" width="240"><br><sub>Info yang bisa diklik</sub></td>
+    <td align="center"><img src="media/screenshots/detail.webp" alt="Halaman judul" width="240"><br><sub>Halaman judul</sub></td>
+    <td align="center"><img src="media/screenshots/episode.webp" alt="Daftar musim dan episode" width="240"><br><sub>Musim dan episode</sub></td>
+    <td align="center"><img src="media/screenshots/menonton.webp" alt="Halaman menonton" width="240"><br><sub>Menonton</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="media/screenshots/pemutar.png" alt="Pengaturan pemutar" width="240"><br><sub>Pengaturan pemutar</sub></td>
-    <td align="center"><img src="media/screenshots/subtitle.png" alt="Pengaturan subtitle dengan pratinjau" width="240"><br><sub>Subtitle dengan pratinjau</sub></td>
-    <td align="center"><img src="media/screenshots/cari-dari-gambar.png" alt="Cari dari gambar" width="240"><br><sub>Cari dari gambar</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="media/screenshots/cari-novel.png" alt="Pencarian dengan rel Karakter, Komik, dan Novel" width="240"><br><sub>Cari, novel punya rel sendiri</sub></td>
-    <td align="center"><img src="media/screenshots/detail-novel.png" alt="Detail novel dengan sinopsis terjemahan otomatis" width="240"><br><sub>Detail novel dan terjemahan otomatis</sub></td>
-    <td align="center"><img src="media/screenshots/pembaca-novel.png" alt="Pembaca teks novel" width="240"><br><sub>Pembaca teks</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="media/screenshots/tampilan-baca.png" alt="Lembar Tampilan baca" width="240"><br><sub>Tampilan baca</sub></td>
-    <td align="center"><img src="media/screenshots/koleksi-novel.png" alt="Koleksi dengan pengalih Anime, Komik, dan Novel" width="240"><br><sub>Koleksi Anime, Komik, dan Novel</sub></td>
-    <td></td>
+    <td align="center"><img src="media/screenshots/komik.webp" alt="Pembaca komik" width="240"><br><sub>Membaca komik</sub></td>
+    <td align="center"><img src="media/screenshots/novel.webp" alt="Pembaca novel" width="240"><br><sub>Membaca novel</sub></td>
+    <td align="center"><img src="media/screenshots/pengaturan.webp" alt="Pengaturan" width="240"><br><sub>Pengaturan</sub></td>
   </tr>
 </table>
 
-## Struktur
+<p align="center">
+  <img src="media/screenshots/windows-judul.webp" alt="Halaman judul di layar lebar" width="760"><br>
+  <sub>Halaman judul di Windows</sub>
+</p>
+
+## Untuk pengembang
+
+Antarmuka ditulis dengan Flutter, logika dan pengambilan data dengan Rust. Tidak ada server sendiri: semuanya berjalan di perangkatmu, dan isi awal Beranda disiapkan berkala oleh GitHub Actions di repo ini.
 
 | Folder | Isi |
 |---|---|
-| `app/` | Antarmuka Flutter (Riverpod, go_router, shadcn_ui) |
+| `app/` | Antarmuka Flutter (Riverpod, go_router, shadcn_ui) dan pemasang Windows |
 | `core/` | Workspace Rust: `domain`, `application`, `infrastructure`, `bridge`, `updater` |
 | `scripts/` | Verifikasi, pemeriksa, dan skrip rilis |
 
-Aturan arsitektur: `domain` tidak bergantung pada apa pun, `application` hanya pada `domain`, dan semua HTTP serta parsing situs ada di `infrastructure`. Folder `app/lib` tidak melakukan HTTP atau parsing situs.
+`domain` tidak bergantung pada apa pun, `application` hanya pada `domain`, dan semua HTTP serta parsing situs ada di `infrastructure`. Folder `app/lib` tidak melakukan HTTP atau parsing situs.
 
-## Menjalankan pemeriksaan
+### Memeriksa
 
 ```powershell
 pwsh scripts/verify.ps1
@@ -74,24 +104,30 @@ pwsh scripts/check-lib.ps1          # tidak ada jaringan atau kata Inggris di ap
 pwsh scripts/check-apk.ps1 -Apk <berkas.apk>   # tidak ada rahasia di APK, daftar host
 ```
 
-## Membangun
+### Membangun
 
 ```powershell
 cd app
 flutter build apk --release --target-platform android-arm,android-arm64
 ```
 
-Build rilis ditandatangani dengan keystore lokal yang diatur lewat `app/android/key.properties` (tidak masuk repo).
+Build rilis Android ditandatangani dengan keystore lokal yang diatur lewat `app/android/key.properties` (tidak masuk repo).
 
-## Rilis
+Untuk Windows, skrip ini membangun aplikasinya sekaligus merakit pemasangnya. Butuh Visual Studio Build Tools untuk C++.
 
 ```powershell
-pwsh scripts/release.ps1 -Version 0.3.0              # uji: bangun dan siapkan dist/, tanpa menerbitkan
-pwsh scripts/release.ps1 -Version 0.3.0 -Publish     # tag, push, dan buat rilis GitHub
+pwsh scripts/build-setup.ps1        # hasilnya dist/kolektaku_windows.exe
 ```
 
-Versi pada `app/pubspec.yaml` harus sama dengan `-Version`. Skrip berhenti di kegagalan pertama dan menghasilkan satu berkas `kolektaku.apk` (ARM 64-bit dan 32-bit, tanpa varian emulator) beserta `latest.json` yang dibaca aplikasi untuk memeriksa pembaruan.
+### Merilis
 
-## Menambah sumber baru
+```powershell
+pwsh scripts/release.ps1 -Version 1.0.1              # uji: periksa, bangun, dan siapkan dist/
+pwsh scripts/release.ps1 -Version 1.0.1 -Publish     # tag, push, dan buat rilis GitHub
+```
 
-Cukup satu folder di `core/crates/infrastructure/src/sources/`, fixture-nya, dan satu baris di `registry.rs`; `scripts/new-source.ps1` membuat kerangkanya.
+Versi di `app/pubspec.yaml` harus sama dengan `-Version`. Hasilnya `kolektaku.apk`, `kolektaku_windows.exe`, dan `latest.json` yang dibaca aplikasi untuk memeriksa pembaruan.
+
+### Menambah sumber
+
+Cukup satu folder di `core/crates/infrastructure/src/sources/`, fixture-nya, dan satu baris di `registry.rs`. `scripts/new-source.ps1` membuat kerangkanya.
