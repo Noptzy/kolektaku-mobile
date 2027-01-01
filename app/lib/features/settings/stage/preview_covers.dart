@@ -9,6 +9,8 @@ import '../../films/film_home.dart';
 
 const previewCoverCount = 7;
 
+typedef PreviewCard = ({String title, String cover});
+
 MediaKindDto? _kindOf(HomeFocusDto focus) => switch (focus) {
   HomeFocusDto.anime => MediaKindDto.anime,
   HomeFocusDto.manga => MediaKindDto.manga,
@@ -16,27 +18,30 @@ MediaKindDto? _kindOf(HomeFocusDto focus) => switch (focus) {
   HomeFocusDto.film => null,
 };
 
-List<String> _coversIn(List<HomeSectionDto> sections) {
-  final covers = {
-    for (final section in sections)
-      for (final card in section.cards)
-        if (card.coverUrl case final cover? when cover.isNotEmpty) cover,
-  };
-  return covers.take(previewCoverCount).toList();
+List<PreviewCard> _cardsIn(List<HomeSectionDto> sections) {
+  final cards = <String, PreviewCard>{};
+  for (final section in sections) {
+    for (final card in section.cards) {
+      final cover = card.coverUrl;
+      if (cover == null || cover.isEmpty) continue;
+      cards.putIfAbsent(cover, () => (title: card.title, cover: cover));
+    }
+  }
+  return cards.values.take(previewCoverCount).toList();
 }
 
-final previewCoversProvider = FutureProvider.autoDispose
-    .family<List<String>, HomeFocusDto>((ref, focus) async {
+final previewCardsProvider = FutureProvider.autoDispose
+    .family<List<PreviewCard>, HomeFocusDto>((ref, focus) async {
       final kind = _kindOf(focus);
       if (kind == null) {
         if (!ref.exists(filmHomeProvider)) return const [];
-        return _coversIn((await ref.read(filmHomeProvider.future)).sections);
+        return _cardsIn((await ref.read(filmHomeProvider.future)).sections);
       }
       try {
         final stored = await ref
             .read(catalogGatewayProvider)
             .homeStored(kind, HomePartDto.top);
-        return _coversIn(stored?.sections ?? const []);
+        return _cardsIn(stored?.sections ?? const []);
       } on Object {
         return const [];
       }
