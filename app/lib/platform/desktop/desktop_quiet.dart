@@ -1,11 +1,8 @@
 import 'package:flutter/services.dart';
 
-import '../apk_installer.dart';
 import '../background_checks.dart';
 import '../pip.dart';
 import '../shared_image.dart';
-
-const windowsBuild = 'windows-x64';
 
 class NoPip implements PipHost {
   const NoPip();
@@ -41,17 +38,6 @@ class NoSharedImages implements SharedImages {
 
   @override
   Future<Uint8List?> take() async => null;
-}
-
-class DesktopInstaller implements ApkInstaller {
-  const DesktopInstaller();
-
-  @override
-  Future<List<String>> abis() async => const [windowsBuild];
-
-  @override
-  Future<void> install(String path) =>
-      throw const InstallFailure('pemasang tidak tersedia');
 }
 
 class NoScheduler implements ChecksScheduler {

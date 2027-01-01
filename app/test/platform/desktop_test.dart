@@ -7,6 +7,7 @@ import 'package:kolektaku/features/watch/player/fullscreen_mode.dart';
 import 'package:kolektaku/platform/desktop/desktop_connectivity.dart';
 import 'package:kolektaku/platform/desktop/desktop_downloads.dart';
 import 'package:kolektaku/platform/desktop/desktop_media.dart';
+import 'package:kolektaku/platform/desktop/desktop_installer.dart';
 import 'package:kolektaku/platform/desktop/desktop_quiet.dart';
 import 'package:kolektaku/platform/desktop/desktop_window.dart';
 import 'package:kolektaku/platform/device_kind.dart';
@@ -43,6 +44,12 @@ void main() {
     expect(deviceSharedImages(), isA<NoSharedImages>());
     expect(deviceInstaller(), isA<DesktopInstaller>());
     expect(deviceScheduler(), isA<NoScheduler>());
+  });
+
+  test('each device names the folder that really holds the downloads', () {
+    expect(savedFolder, 'Movies/Kolektaku');
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    expect(savedFolder, 'Downloads/Kolektaku');
   });
 
   test('parts that windows lacks stay quiet', () async {

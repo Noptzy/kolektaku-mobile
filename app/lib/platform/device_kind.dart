@@ -5,6 +5,7 @@ import 'background_checks.dart';
 import 'connectivity.dart';
 import 'desktop/desktop_connectivity.dart';
 import 'desktop/desktop_downloads.dart';
+import 'desktop/desktop_installer.dart';
 import 'desktop/desktop_media.dart';
 import 'desktop/desktop_quiet.dart';
 import 'device_media.dart';
@@ -15,6 +16,8 @@ import 'shared_image.dart';
 bool get onWindows => defaultTargetPlatform == TargetPlatform.windows;
 
 String get deviceName => onWindows ? 'komputer' : 'HP';
+
+String get savedFolder => '${onWindows ? 'Downloads' : 'Movies'}/Kolektaku';
 
 Connectivity deviceConnectivity() =>
     onWindows ? const DesktopConnectivity() : const ChannelConnectivity();

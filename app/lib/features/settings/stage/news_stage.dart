@@ -119,8 +119,21 @@ class _Alerts extends ConsumerWidget {
   final bool awake;
   final int tries;
 
-  String? _cover(WidgetRef ref, HomeFocusDto focus) =>
-      ref.watch(previewCoversProvider(focus)).value?.firstOrNull;
+  Widget _sample(
+    WidgetRef ref,
+    HomeFocusDto focus, {
+    required String spare,
+    required String body,
+    required double shown,
+  }) {
+    final card = ref.watch(previewCardsProvider(focus)).value?.firstOrNull;
+    return NewsAlert(
+      title: card?.title ?? spare,
+      body: body,
+      cover: card?.cover,
+      shown: shown,
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => OverflowBox(
@@ -139,16 +152,18 @@ class _Alerts extends ConsumerWidget {
             builder: (context, at) => Column(
               spacing: 6,
               children: [
-                NewsAlert(
-                  title: 'Sousou no Frieren',
+                _sample(
+                  ref,
+                  HomeFocusDto.anime,
+                  spare: 'Sousou no Frieren',
                   body: 'Episode 5 sudah tayang',
-                  cover: _cover(ref, HomeFocusDto.anime),
                   shown: alertShown(at, 0.06, 0.12, 0.9, 0.95),
                 ),
-                NewsAlert(
-                  title: 'Chainsaw Man',
+                _sample(
+                  ref,
+                  HomeFocusDto.manga,
+                  spare: 'Chainsaw Man',
                   body: 'Chapter 189 sudah ada',
-                  cover: _cover(ref, HomeFocusDto.manga),
                   shown: alertShown(at, 0.26, 0.32, 0.9, 0.95),
                 ),
               ],

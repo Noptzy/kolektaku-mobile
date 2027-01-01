@@ -5,7 +5,7 @@ import '../src/rust/dto/follow.dart';
 
 const updatesChannelId = 'updates_v1';
 const quietChannelId = 'updates_silent_v1';
-const _icon = '@mipmap/ic_launcher';
+const _icon = '@drawable/ic_stat_cat';
 const _soundName = 'tuturu';
 
 abstract interface class Notifier {

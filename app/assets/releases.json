@@ -1,5 +1,28 @@
 [
  {
+  "version": "1.0.1",
+  "date": "2026-12-31",
+  "summary": "Episode unduhan di Windows sekarang tampil gambarnya, dan aplikasi Windows memperbarui dirinya sendiri.",
+  "parts": [
+   {
+    "name": "Baru",
+    "items": [
+     "Di Windows, versi baru diunduh sendiri saat aplikasi dibuka."
+    ]
+   },
+   {
+    "name": "Beres",
+    "items": [
+     "Pembaruan yang sudah selesai diunduh tidak diunduh ulang setiap aplikasi dibuka.",
+     "Di Windows, episode unduhan yang diputar dari halaman Unduhan hanya terdengar suaranya, gambarnya hitam.",
+     "Lembar unduh di Windows menyebut folder yang salah.",
+     "Ikon notifikasi di HP hanya berupa bulatan putih, sekarang kucing Kolektaku.",
+     "Contoh notifikasi di Pengaturan memasang sampul judul lain."
+    ]
+   }
+  ]
+ },
+ {
   "version": "1.0.0",
   "date": "2026-12-31",
   "summary": "Kolektaku sekarang ada di Windows, tampilannya baru di semua layar, film dan series mulai jauh lebih cepat, dan video yang macet pulih sendiri.",
@@ -207,29 +230,6 @@
      "Halaman detail film dan series dengan sinopsis, trailer, serta pilihan musim dan episode.",
      "Film diputar langsung di aplikasi dengan tombol bawaan sumbernya, termasuk kecepatan, kualitas, dan layar penuh.",
      "Subtitle film berbahasa Inggris diterjemahkan otomatis bila subtitle Indonesia belum ada."
-    ]
-   }
-  ]
- },
- {
-  "version": "0.8.0",
-  "date": "2026-12-29",
-  "summary": "Data anime lebih lengkap dari TMDB dan MyAnimeList, memakai kunci milikmu sendiri.",
-  "parts": [
-   {
-    "name": "Baru",
-    "items": [
-     "Halaman Data judul di Pengaturan untuk mengisi kunci TMDB dan MyAnimeList.",
-     "Dengan kunci TMDB: thumbnail dan judul episode dari TMDB, sinopsis bahasa Indonesia bila tersedia, trailer dan banner yang belum ada, serta daftar layanan resmi di Indonesia dari JustWatch.",
-     "Dengan kunci MyAnimeList: sinopsis, dan skor, durasi, tanggal, serta studio yang masih kosong.",
-     "Logo dan atribusi TMDB di halaman Tentang."
-    ]
-   },
-   {
-    "name": "Berubah",
-    "items": [
-     "Thumbnail dan judul episode memakai TMDB lebih dulu bila kuncinya diisi.",
-     "Halaman detail yang tersimpan di HP dihapus setelah 150 hari."
     ]
    }
   ]

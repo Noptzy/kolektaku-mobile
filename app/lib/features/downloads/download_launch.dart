@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../data/providers/download_providers.dart';
+import '../../platform/device_kind.dart';
 import '../../src/rust/dto/downloads.dart';
 import '../../src/rust/dto/media.dart';
 import '../../src/rust/dto/sources.dart';
@@ -91,9 +92,9 @@ Future<void> openDownloadPicker(
     context: context,
     builder: (sheetContext) => ShadSheet(
       title: const Text('Unduh episode'),
-      description: const Text(
+      description: Text(
         'Video dan subtitle (sesuai Pengaturan › Menonton) disimpan sebagai '
-        'satu file MKV di Movies/Kolektaku.',
+        'satu file MKV di $savedFolder.',
       ),
       child: EpisodePicker(
         units: units,
