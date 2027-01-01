@@ -16,6 +16,8 @@ bool get onWindows => defaultTargetPlatform == TargetPlatform.windows;
 
 String get deviceName => onWindows ? 'komputer' : 'HP';
 
+String get savedFolder => '${onWindows ? 'Downloads' : 'Movies'}/Kolektaku';
+
 Connectivity deviceConnectivity() =>
     onWindows ? const DesktopConnectivity() : const ChannelConnectivity();
 

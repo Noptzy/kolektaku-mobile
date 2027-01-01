@@ -88,7 +88,7 @@ class DownloadsScreen extends ConsumerWidget {
                       message:
                           'Tekan Unduh di halaman detail anime untuk menyimpan '
                           'episode ke $deviceName. File tersimpan di folder '
-                          '${onWindows ? 'Downloads' : 'Movies'}/Kolektaku.',
+                          '$savedFolder.',
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.only(bottom: Spacing.xxl),
